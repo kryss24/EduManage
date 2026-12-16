@@ -1,47 +1,54 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { ROLE_LABELS, useAuth } from '../auth'
-import { getDefaultHomeRoute, getVisibleNavItems } from '../config/navigation'
-import type { UserRole } from '../types/auth'
+import { hasFeatureAccess, ROLE_LABELS, useAuth } from '../auth'
 import { BrandLogo } from '../components/BrandLogo'
 import { NavIcon } from '../components/NavIcon'
-import { Badge } from '../components/ui'
+import { SuperAdminSchoolSelector } from '../components/SuperAdminSchoolSelector'
+import { Alert, Badge } from '../components/ui'
+import { resolveApiMode } from '../config/env'
+import { getDefaultHomeRoute, getVisibleNavItems } from '../config/navigation'
+import { useAcademicContext } from '../features/academics/academicContextStore'
 
-const DEMO_ROLES: UserRole[] = [
-  'SUPER_ADMIN',
-  'SCHOOL_ADMIN',
-  'TEACHER',
-  'CASHIER',
-  'PARENT',
-]
+const MockControlPanel =
+  import.meta.env.DEV && resolveApiMode() === 'mock'
+    ? lazy(() =>
+        import('../components/dev/MockControlPanel').then((m) => ({
+          default: m.MockControlPanel,
+        })),
+      )
+    : null
 
 export function AppLayout() {
-  const { user, school, permissions, isMockMode, loginAsRole, logout } = useAuth()
+  const { user, school, permissions, logout } = useAuth()
+  const { activeYear, currentSequence, isEnabled: academicEnabled, isLoading: academicLoading } =
+    useAcademicContext()
   const navigate = useNavigate()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
 
   const navItems = getVisibleNavItems(user?.role, permissions)
+  const isAdmin = hasFeatureAccess(permissions, 'classrooms', 'A')
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setUserMenuOpen(false)
-    logout()
+    await logout()
     navigate('/login', { replace: true })
-  }
-
-  const handleRoleSwitch = (nextRole: UserRole) => {
-    loginAsRole(nextRole)
-    navigate(getDefaultHomeRoute(nextRole), { replace: true })
   }
 
   const initials = user
     ? `${user.first_name.charAt(0)}${user.last_name.charAt(0)}`.toUpperCase()
     : 'ED'
 
+  const contextLabel = activeYear
+    ? currentSequence
+      ? `Année ${activeYear.label} · Séquence ${currentSequence.number}`
+      : `Année ${activeYear.label} · Hors séquence`
+    : null
+
   return (
     <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
-      <header className="bg-[var(--color-surface)] border-b border-[var(--color-border)] h-16 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-40">
-        <div className="flex items-center gap-3">
+      <header className="bg-[var(--color-surface)] border-b border-[var(--color-border)] h-16 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-40 gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={() => setSidebarOpen((open) => !open)}
@@ -62,30 +69,19 @@ export function AppLayout() {
             <BrandLogo />
           </Link>
           {school && (
-            <span className="hidden md:inline-block text-xs font-medium text-[var(--color-text-muted)] border-l border-[var(--color-border)] pl-3">
+            <span className="hidden md:inline-block text-xs font-medium text-[var(--color-text-muted)] border-l border-[var(--color-border)] pl-3 truncate max-w-48">
               {school.name}
             </span>
+          )}
+          {contextLabel && (
+            <Badge variant="success" className="hidden xl:inline-flex">
+              {contextLabel}
+            </Badge>
           )}
         </div>
 
         <div className="flex items-center gap-3">
-          {isMockMode && user && (
-            <label className="hidden sm:flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
-              <span>Rôle démo :</span>
-              <select
-                aria-label="Sélecteur de rôle de test"
-                value={user.role}
-                onChange={(event) => handleRoleSwitch(event.target.value as UserRole)}
-                className="border border-[var(--color-border)] rounded-md px-2 py-1 text-xs bg-[var(--color-surface)] text-[var(--color-text)]"
-              >
-                {DEMO_ROLES.map((role) => (
-                  <option key={role} value={role}>
-                    {ROLE_LABELS[role]}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
+          <SuperAdminSchoolSelector />
 
           <div className="relative">
             <button
@@ -114,15 +110,17 @@ export function AppLayout() {
                   <p className="text-xs font-medium text-[var(--color-text)] truncate">
                     {user?.email}
                   </p>
-                  {isMockMode && (
-                    <Badge variant="warning" className="mt-1">
-                      Mode démo
-                    </Badge>
-                  )}
                 </div>
+                <Link
+                  to="/settings"
+                  onClick={() => setUserMenuOpen(false)}
+                  className="block px-4 py-2 text-sm text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]"
+                >
+                  Profil et sécurité
+                </Link>
                 <button
                   type="button"
-                  onClick={handleLogout}
+                  onClick={() => void handleLogout()}
                   className="w-full text-left px-4 py-2 text-sm text-[var(--color-danger)] hover:bg-[var(--color-surface-muted)]"
                 >
                   Se déconnecter
@@ -170,7 +168,7 @@ export function AppLayout() {
           <div className="p-3 border-t border-[var(--color-border)]">
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={() => void handleLogout()}
               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-danger)] transition-colors"
             >
               <svg
@@ -192,10 +190,26 @@ export function AppLayout() {
           </div>
         </aside>
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+          {academicEnabled && !academicLoading && !activeYear && (
+            <Alert variant="warning" title="Aucune année scolaire active">
+              Aucune année scolaire n’est activée pour cet établissement.{' '}
+              {isAdmin && (
+                <Link to="/settings?tab=general" className="font-semibold underline">
+                  Configurer le calendrier scolaire
+                </Link>
+              )}
+            </Alert>
+          )}
           <Outlet />
         </main>
       </div>
+
+      {MockControlPanel && (
+        <Suspense fallback={null}>
+          <MockControlPanel />
+        </Suspense>
+      )}
     </div>
   )
 }
