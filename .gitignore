@@ -77,3 +77,8 @@ Thumbs.db
 
 # ---- Ruff ----
 .ruff_cache/
+
+# ---- Docs locales et outils agent ----
+AGENT.md
+prompts-frontend-edumanage.md
+docs/visily-multiscreens.pdf
