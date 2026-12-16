@@ -1,45 +1,68 @@
-import { useState, type FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { DEMO_SESSIONS, ROLE_LABELS, useAuth } from '../auth'
+import { ApiError } from '../api/client'
+import { useAuth } from '../auth'
 import { BrandLogo } from '../components/BrandLogo'
 import { Alert, Button, Card, CardContent, Input } from '../components/ui'
+import { resolveApiMode } from '../config/env'
 import { getDefaultHomeRoute } from '../config/navigation'
-import type { UserRole } from '../types/auth'
 
-const DEMO_ROLES: UserRole[] = [
-  'SCHOOL_ADMIN',
-  'TEACHER',
-  'CASHIER',
-  'PARENT',
-  'SUPER_ADMIN',
-]
+const DemoAccountsCard =
+  import.meta.env.DEV && resolveApiMode() === 'mock'
+    ? lazy(() =>
+        import('../components/dev/DemoAccountsCard').then((m) => ({
+          default: m.DemoAccountsCard,
+        })),
+      )
+    : null
 
 export function LoginPage() {
-  const { loginWithEmail, loginAsRole, isMockMode } = useAuth()
+  const {
+    login,
+    isAuthenticated,
+    user,
+    sessionExpiredMessage,
+    clearSessionExpiredMessage,
+  } = useAuth()
   const navigate = useNavigate()
+
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = async (event: FormEvent) => {
-    event.preventDefault()
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      navigate(getDefaultHomeRoute(user.role), { replace: true })
+    }
+  }, [isAuthenticated, user, navigate])
+
+  const submitCredentials = async (targetEmail: string, targetPassword: string) => {
     setError(null)
+    clearSessionExpiredMessage()
     setSubmitting(true)
     try {
-      const role = await loginWithEmail(email, password)
+      const role = await login(targetEmail, targetPassword)
       navigate(getDefaultHomeRoute(role), { replace: true })
-    } catch {
-      setError('Identifiants invalides.')
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 429) {
+        setError('Trop de tentatives. Veuillez réessayer dans quelques minutes.')
+      } else if (err instanceof ApiError && err.status === 401) {
+        setError('Identifiants invalides.')
+      } else if (err instanceof Error && err.message) {
+        setError(err.message)
+      } else {
+        setError('Identifiants invalides.')
+      }
     } finally {
       setSubmitting(false)
     }
   }
 
-  const handleDemoLogin = (role: UserRole) => {
-    loginAsRole(role)
-    navigate(getDefaultHomeRoute(role), { replace: true })
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    void submitCredentials(email, password)
   }
 
   return (
@@ -50,12 +73,16 @@ export function LoginPage() {
             <div className="flex justify-center mb-5">
               <BrandLogo />
             </div>
-            <h1 className="text-xl font-bold text-center text-[var(--color-text)]">
-              Connexion
-            </h1>
+            <h1 className="text-xl font-bold text-center text-[var(--color-text)]">Connexion</h1>
             <p className="text-sm text-center text-[var(--color-text-muted)] mt-1 mb-6">
               Connectez-vous pour accéder à votre espace EduManage.
             </p>
+
+            {sessionExpiredMessage && !error && (
+              <Alert variant="warning" className="mb-4">
+                {sessionExpiredMessage}
+              </Alert>
+            )}
 
             {error && (
               <Alert variant="danger" className="mb-4">
@@ -67,6 +94,7 @@ export function LoginPage() {
               <Input
                 label="Adresse e-mail"
                 type="email"
+                name="email"
                 autoComplete="email"
                 placeholder="nom@ecole.cm"
                 value={email}
@@ -92,6 +120,7 @@ export function LoginPage() {
                 <Input
                   id="login-password"
                   type={showPassword ? 'text' : 'password'}
+                  name="password"
                   autoComplete="current-password"
                   placeholder="••••••••••••"
                   value={password}
@@ -101,7 +130,7 @@ export function LoginPage() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                      className="text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
                       aria-label={
                         showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
                       }
@@ -119,27 +148,17 @@ export function LoginPage() {
           </CardContent>
         </Card>
 
-        {isMockMode && (
-          <Card>
-            <CardContent className="p-4">
-              <p className="text-xs font-semibold text-[var(--color-text)] mb-2">
-                Mode démo temporaire (SCRUM-6) — Connexion rapide :
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                {DEMO_ROLES.map((role) => (
-                  <Button
-                    key={role}
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => handleDemoLogin(role)}
-                    title={DEMO_SESSIONS[role].user.email}
-                  >
-                    {ROLE_LABELS[role]}
-                  </Button>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+        {DemoAccountsCard && (
+          <Suspense fallback={null}>
+            <DemoAccountsCard
+              disabled={submitting}
+              onSelectAccount={(demoEmail, demoPassword) => {
+                setEmail(demoEmail)
+                setPassword(demoPassword)
+                void submitCredentials(demoEmail, demoPassword)
+              }}
+            />
+          </Suspense>
         )}
       </div>
     </div>
