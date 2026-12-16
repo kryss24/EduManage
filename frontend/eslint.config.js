@@ -2,20 +2,52 @@ import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
+import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
   globalIgnores(['dist']),
   {
-    files: ['**/*.{js,jsx}'],
+    files: ['**/*.{ts,tsx}'],
     extends: [
       js.configs.recommended,
+      ...tseslint.configs.recommended,
       reactHooks.configs.flat.recommended,
       reactRefresh.configs.vite,
     ],
     languageOptions: {
+      ecmaVersion: 2022,
       globals: globals.browser,
-      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        {
+          name: 'localStorage',
+          message:
+            "L'utilisation de localStorage est interdite (règle de sécurité EduManage).",
+        },
+        {
+          name: 'sessionStorage',
+          message:
+            "L'utilisation de sessionStorage est interdite (règle de sécurité EduManage).",
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "MemberExpression[object.name='window'][property.name=/^(localStorage|sessionStorage)$/]",
+          message:
+            "L'utilisation de window.localStorage/window.sessionStorage est interdite.",
+        },
+        {
+          selector:
+            "MemberExpression[object.name='globalThis'][property.name=/^(localStorage|sessionStorage)$/]",
+          message:
+            "L'utilisation de globalThis.localStorage/globalThis.sessionStorage est interdite.",
+        },
+      ],
     },
   },
 ])
