@@ -1,0 +1,21 @@
+# Contrats d'API — Procédure « Contrat d'abord » (Frontend → Backend)
+
+Ce dossier regroupe les spécifications d'API rédigées par le frontend pour les modules dont le backend n'est pas encore livré (sprints F2 à F7). Chaque document sert de **référence partagée** entre les développeurs frontend et backend.
+
+## Procédure pour tout nouveau module
+
+1. **Rédiger le contrat** dans `docs/api-contracts/<module>.md` (statut initial : `proposé`) :
+   - Routes, méthodes HTTP et paramètres de requête (`page`, `page_size`, filtres et tris en liste blanche).
+   - Schémas de requête et de réponse (pagination DRF `{ count, next, previous, results }`, types et formats exacts).
+   - Règles métier et validations.
+   - Matrice des droits par rôle (`SUPER_ADMIN`, `SCHOOL_ADMIN`, `TEACHER`, `PARENT`, `CASHIER`) et isolation multi-tenant (`404` pour une autre école, `X-School-Id` pour le `SUPER_ADMIN`).
+   - Codes d'erreur (`400` par champ, `401`, `403`, `404`, `409` avec champ `code`).
+   - Exemples JSON complets.
+2. **Définir les types TypeScript** dans `frontend/src/api/types/` en attendant la génération OpenAPI depuis le backend (`npm run api:types` dans `frontend/src/api/generated/`).
+3. **Implémenter les handlers MSW** dans `frontend/src/mocks/handlers/` en reproduisant strictement le contrat (validations, codes `409`, isolation par école, droits par rôle).
+4. **Bascule vers l'API réelle** (prompt **T**) : lorsque le ticket backend est fusionné dans `develop`, régénérer les types, basculer sur `src/api/generated/`, aligner les handlers MSW et consigner les éventuels écarts dans `docs/api-contracts/<module>-ecarts.md`.
+
+## Modules déjà livrés par le backend (source de vérité directe)
+
+- Authentification (`SCRUM-8`) : [`docs/api-auth.md`](../api-auth.md)
+- Calendrier scolaire et classes (`SCRUM-10`) : [`docs/api-academics.md`](../api-academics.md)
