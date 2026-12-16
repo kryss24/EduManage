@@ -68,11 +68,15 @@ jobs:
 
       - name: Test
         if: steps.check.outputs.exists == 'true'
-        run: npm test
+        run: npm run test:coverage
 
       - name: Build
         if: steps.check.outputs.exists == 'true'
         run: npm run build
+
+      - name: Verify production bundle
+        if: steps.check.outputs.exists == 'true'
+        run: npm run verify:prod
 
       - name: No frontend project yet
         if: steps.check.outputs.exists == 'false'
