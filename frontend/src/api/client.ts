@@ -1,6 +1,7 @@
 export interface ApiErrorPayload {
   detail?: string
   code?: string
+  sequence_number?: number
   [field: string]: unknown
 }
 
@@ -27,6 +28,22 @@ export interface ApiFetchOptions extends Omit<RequestInit, 'body'> {
   body?: unknown
   accessToken?: string | null
   schoolId?: string | null
+  skipAuthRefresh?: boolean
+}
+
+interface AuthClientBridge {
+  getAccessToken: () => string | null
+  getSchoolId: () => string | null
+  refreshAccessToken: () => Promise<string | null>
+  onSessionExpired: () => void
+}
+
+let bridge: AuthClientBridge | null = null
+let activeRefreshPromise: Promise<string | null> | null = null
+
+export function configureApiClient(nextBridge: AuthClientBridge | null): void {
+  bridge = nextBridge
+  activeRefreshPromise = null
 }
 
 function getBaseUrl(): string {
@@ -43,25 +60,54 @@ function buildUrl(path: string): string {
 }
 
 function extractErrorMessage(status: number, payload: ApiErrorPayload | null): string {
+  if (status === 429) {
+    return 'Trop de tentatives. Veuillez réessayer plus tard.'
+  }
   if (payload && typeof payload.detail === 'string' && payload.detail.trim().length > 0) {
     return payload.detail
+  }
+  if (payload) {
+    for (const [key, value] of Object.entries(payload)) {
+      if (key !== 'code' && key !== 'sequence_number') {
+        if (Array.isArray(value) && typeof value[0] === 'string') {
+          return value[0]
+        }
+        if (typeof value === 'string') {
+          return value
+        }
+      }
+    }
   }
   if (status === 401) return 'Session expirée ou non authentifiée.'
   if (status === 403) return 'Accès refusé.'
   if (status === 404) return 'Ressource introuvable.'
-  if (status === 429) return 'Trop de tentatives. Veuillez réessayer plus tard.'
   return `Erreur serveur (${status}).`
 }
 
-/**
- * Client HTTP centralisé pour l'API EduManage.
- * Envoie les cookies HttpOnly (refresh token) et gère les erreurs structurées DRF.
- */
-export async function apiFetch<T>(
+async function runSingleFlightRefresh(): Promise<string | null> {
+  if (!bridge) return null
+  if (!activeRefreshPromise) {
+    activeRefreshPromise = bridge.refreshAccessToken().finally(() => {
+      activeRefreshPromise = null
+    })
+  }
+  return activeRefreshPromise
+}
+
+async function executeFetch<T>(
   path: string,
-  options: ApiFetchOptions = {},
-): Promise<T> {
-  const { body, headers: customHeaders, accessToken, schoolId, ...rest } = options
+  options: ApiFetchOptions,
+  tokenOverride?: string | null,
+): Promise<{ ok: true; data: T } | { ok: false; status: number; payload: ApiErrorPayload | null }> {
+  const {
+    body,
+    headers: customHeaders,
+    accessToken,
+    schoolId,
+    skipAuthRefresh: _skip,
+    ...rest
+  } = options
+  void _skip
 
   const headers = new Headers(customHeaders)
   if (!headers.has('Accept')) {
@@ -78,11 +124,14 @@ export async function apiFetch<T>(
     serializedBody = JSON.stringify(body)
   }
 
-  if (accessToken) {
-    headers.set('Authorization', `Bearer ${accessToken}`)
+  const effectiveToken = tokenOverride ?? accessToken ?? bridge?.getAccessToken() ?? null
+  const effectiveSchoolId = schoolId ?? bridge?.getSchoolId() ?? null
+
+  if (effectiveToken) {
+    headers.set('Authorization', `Bearer ${effectiveToken}`)
   }
-  if (schoolId) {
-    headers.set('X-School-Id', schoolId)
+  if (effectiveSchoolId && !headers.has('X-School-Id')) {
+    headers.set('X-School-Id', effectiveSchoolId)
   }
 
   const response = await fetch(buildUrl(path), {
@@ -93,7 +142,7 @@ export async function apiFetch<T>(
   })
 
   if (response.status === 204) {
-    return undefined as T
+    return { ok: true, data: undefined as T }
   }
 
   const contentType = response.headers.get('content-type') ?? ''
@@ -101,8 +150,45 @@ export async function apiFetch<T>(
   const payload = isJson ? ((await response.json()) as ApiErrorPayload) : null
 
   if (!response.ok) {
-    throw new ApiError(extractErrorMessage(response.status, payload), response.status, payload)
+    return { ok: false, status: response.status, payload }
   }
 
-  return (payload ?? (await response.text())) as T
+  const data = payload !== null ? (payload as T) : ((await response.text()) as unknown as T)
+  return { ok: true, data }
+}
+
+/**
+ * Client HTTP centralisé pour l'API EduManage.
+ * Gère les cookies HttpOnly, l'en-tête X-School-Id et le rafraîchissement 401 unique partagé.
+ */
+export async function apiFetch<T>(
+  path: string,
+  options: ApiFetchOptions = {},
+): Promise<T> {
+  const result = await executeFetch<T>(path, options)
+  if (result.ok) {
+    return result.data
+  }
+
+  if (result.status === 401 && !options.skipAuthRefresh && bridge) {
+    const newToken = await runSingleFlightRefresh()
+    if (newToken) {
+      const retry = await executeFetch<T>(path, options, newToken)
+      if (retry.ok) {
+        return retry.data
+      }
+      throw new ApiError(
+        extractErrorMessage(retry.status, retry.payload),
+        retry.status,
+        retry.payload,
+      )
+    }
+    bridge.onSessionExpired()
+  }
+
+  throw new ApiError(
+    extractErrorMessage(result.status, result.payload),
+    result.status,
+    result.payload,
+  )
 }

@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_USE_MOCK_AUTH?: string
+  readonly VITE_API_MODE?: 'mock' | 'real'
   readonly VITE_API_BASE_URL?: string
 }
 

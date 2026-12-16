@@ -17,7 +17,19 @@ export function ProtectedRoute({
   feature,
   minLevel = 'L',
 }: ProtectedRouteProps) {
-  const { isAuthenticated, user, permissions } = useAuth()
+  const { status, isAuthenticated, user, permissions } = useAuth()
+
+  if (status === 'loading') {
+    return (
+      <div
+        className="min-h-screen flex items-center justify-center bg-[var(--color-bg)]"
+        role="status"
+        aria-live="polite"
+      >
+        <p className="text-sm text-[var(--color-text-muted)]">Restauration de la session...</p>
+      </div>
+    )
+  }
 
   if (!isAuthenticated || !user) {
     return <Navigate to="/login" replace />
@@ -28,9 +40,11 @@ export function ProtectedRoute({
 
   if (!roleAllowed || !featureAllowed) {
     return (
-      <div className="p-6 max-w-lg mx-auto my-8 bg-white border border-gray-200 rounded-xl text-center">
-        <h1 className="text-lg font-semibold text-gray-900 mb-2">Accès non autorisé</h1>
-        <p className="text-sm text-gray-600">
+      <div className="p-6 max-w-lg mx-auto my-8 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl text-center">
+        <h1 className="text-lg font-semibold text-[var(--color-text)] mb-2">
+          Accès non autorisé
+        </h1>
+        <p className="text-sm text-[var(--color-text-muted)]">
           Votre profil ne dispose pas des droits nécessaires pour consulter cette page.
         </p>
       </div>

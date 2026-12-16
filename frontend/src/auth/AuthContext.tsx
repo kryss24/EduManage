@@ -1,15 +1,22 @@
 import { createContext, useContext } from 'react'
 import type { AuthSchool, AuthUser, PermissionsMap, UserRole } from '../types/auth'
 
+export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated'
+
 export interface AuthContextValue {
+  status: AuthStatus
   isAuthenticated: boolean
-  isMockMode: boolean
   user: AuthUser | null
   school: AuthSchool | null
+  selectedSchoolId: string | null
+  effectiveSchoolId: string | null
   permissions: PermissionsMap | null
-  loginWithEmail: (email: string, password: string) => Promise<UserRole>
-  loginAsRole: (role: UserRole) => void
-  logout: () => void
+  sessionExpiredMessage: string | null
+  clearSessionExpiredMessage: () => void
+  setSelectedSchool: (school: AuthSchool | null) => void
+  login: (email: string, password: string) => Promise<UserRole>
+  logout: () => Promise<void>
+  changePassword: (oldPassword: string, newPassword: string) => Promise<void>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

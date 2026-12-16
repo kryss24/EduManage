@@ -1,6 +1,13 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { MockAuthProvider, ProtectedRoute, useAuth } from './auth'
+import { AuthProvider, ProtectedRoute, useAuth } from './auth'
 import { getDefaultHomeRoute } from './config/navigation'
+import { AcademicContextProvider } from './features/academics/AcademicContext'
+import { ClassroomDetailPage } from './features/academics/ClassroomDetailPage'
+import { ClassroomsPage } from './features/academics/ClassroomsPage'
+import { MyClassesPage } from './features/academics/MyClassesPage'
+import { SettingsPage } from './features/settings/SettingsPage'
 import { AppLayout } from './layouts/AppLayout'
 import { ParentLayout } from './layouts/ParentLayout'
 import { LoginPage } from './pages/LoginPage'
@@ -8,7 +15,17 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 
 function RootRedirect() {
-  const { isAuthenticated, user } = useAuth()
+  const { status, isAuthenticated, user } = useAuth()
+  if (status === 'loading') {
+    return (
+      <div
+        className="min-h-screen flex items-center justify-center bg-[var(--color-bg)]"
+        role="status"
+      >
+        <p className="text-sm text-[var(--color-text-muted)]">Restauration de la session...</p>
+      </div>
+    )
+  }
   if (!isAuthenticated || !user) {
     return <Navigate to="/login" replace />
   }
@@ -35,7 +52,11 @@ export function AppRoutes() {
         }
       />
 
-      <Route element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER', 'CASHIER']} />}>
+      <Route
+        element={
+          <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER', 'CASHIER']} />
+        }
+      >
         <Route element={<AppLayout />}>
           <Route
             path="/dashboard"
@@ -64,12 +85,22 @@ export function AppRoutes() {
           <Route
             path="/classrooms"
             element={
-              <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN']} feature="classrooms">
-                <PlaceholderPage
-                  title="Classes"
-                  description="Gestion des classes et niveaux de l'école."
-                  sprintLabel="F1"
-                />
+              <ProtectedRoute
+                allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN']}
+                feature="classrooms"
+              >
+                <ClassroomsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/classrooms/:id"
+            element={
+              <ProtectedRoute
+                allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER']}
+                feature="classrooms"
+              >
+                <ClassroomDetailPage />
               </ProtectedRoute>
             }
           />
@@ -77,11 +108,7 @@ export function AppRoutes() {
             path="/my-classes"
             element={
               <ProtectedRoute allowedRoles={['TEACHER']} feature="classrooms">
-                <PlaceholderPage
-                  title="Mes classes"
-                  description="Classes assignées à l'enseignant."
-                  sprintLabel="F1"
-                />
+                <MyClassesPage />
               </ProtectedRoute>
             }
           />
@@ -112,7 +139,11 @@ export function AppRoutes() {
           <Route
             path="/subjects"
             element={
-              <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN']} feature="classrooms" minLevel="A">
+              <ProtectedRoute
+                allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN']}
+                feature="classrooms"
+                minLevel="A"
+              >
                 <PlaceholderPage
                   title="Matières"
                   description="Programme et coefficients par classe."
@@ -145,18 +176,7 @@ export function AppRoutes() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/settings"
-            element={
-              <ProtectedRoute feature="school_settings">
-                <PlaceholderPage
-                  title="Paramètres"
-                  description="Profil, sécurité, calendrier scolaire et niveaux."
-                  sprintLabel="F1"
-                />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/settings" element={<SettingsPage />} />
         </Route>
       </Route>
 
@@ -220,13 +240,30 @@ export function AppRoutes() {
   )
 }
 
+function createAppQueryClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: false,
+        refetchOnWindowFocus: false,
+      },
+    },
+  })
+}
+
 export function App() {
+  const [queryClient] = useState(createAppQueryClient)
+
   return (
-    <BrowserRouter>
-      <MockAuthProvider>
-        <AppRoutes />
-      </MockAuthProvider>
-    </BrowserRouter>
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <AuthProvider>
+          <AcademicContextProvider>
+            <AppRoutes />
+          </AcademicContextProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </QueryClientProvider>
   )
 }
 

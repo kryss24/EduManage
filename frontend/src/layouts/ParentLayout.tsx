@@ -8,8 +8,8 @@ export function ParentLayout() {
   const { school, logout } = useAuth()
   const navigate = useNavigate()
 
-  const handleLogout = () => {
-    logout()
+  const handleLogout = async () => {
+    await logout()
     navigate('/login', { replace: true })
   }
 
@@ -26,7 +26,7 @@ export function ParentLayout() {
         </div>
         <button
           type="button"
-          onClick={handleLogout}
+          onClick={() => void handleLogout()}
           className="text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-danger)] px-2 py-1 rounded"
         >
           Déconnexion
