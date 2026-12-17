@@ -74,7 +74,7 @@ src/
 3. **Fonctions d'API** : créer `src/api/resources/<module>.ts` (une fonction typée par endpoint utilisant `apiFetch`).
 4. **Clés de cache et hooks** : ajouter les clés dans `src/api/queryKeys.ts` (avec `schoolId`) puis les hooks `useQuery` / `useMutation` dans `src/features/<module>/hooks.ts`.
 5. **Handlers MSW** : étendre `src/mocks/seed.ts` et ajouter `src/mocks/handlers/<module>.ts` (reproduire pagination DRF, listes blanches de tri/filtre, matrice de droits, isolation par école → 404, codes 409).
-6. **Écrans & routes** : implémenter les pages dans `src/features/<module>/` et déclarer les routes + entrées dans `src/config/navigation.ts` et `src/App.tsx`.
+6. **Écrans & routes** : implémenter les pages dans `src/features/<module>/` et déclarer les routes + entrées dans `src/config/navigation.ts` et `src/App.tsx`. Si le module permet de créer des enregistrements, exposer un bouton d'import Excel réutilisant le composant partagé `ExcelImportModal` (`src/components/ui/ExcelImportModal.tsx`) avec un modèle `.xlsx` (`ExcelTemplateSpec`) propre à l'écran.
 7. **Tests** : écrire les tests unitaires/intégration avec Vitest + Testing Library + MSW (`src/mocks/node.ts`) + `vitest-axe`.
 
 ---
