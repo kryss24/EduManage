@@ -1,4 +1,5 @@
 import { ApiError } from './client'
+import type { GradeWorkflowMissingSubjectDto } from './types/grades'
 
 const CONFLICT_MESSAGES: Record<string, string> = {
   year_archived:
@@ -35,7 +36,19 @@ const CONFLICT_MESSAGES: Record<string, string> = {
   target_already_configured:
     'Une ou plusieurs classes cibles possèdent déjà une configuration de pension. Cochez le remplacement pour écraser.',
   sequence_locked:
-    'Cette séquence est verrouillée (validée ou publiée) et ne peut plus être modifiée.',
+    'Cette séquence est verrouillée (soumise, validée ou publiée) et ne peut plus être modifiée.',
+  fee_config_missing:
+    "Aucune configuration de pension n'existe pour cette classe sur cette année scolaire.",
+  installment_already_paid: 'Cette tranche est déjà entièrement soldée.',
+  idempotency_conflict:
+    "Cette clé d'idempotence a déjà été utilisée pour un autre paiement différent.",
+  payment_already_cancelled: 'Ce paiement a déjà été annulé.',
+  incomplete_grades:
+    'Toutes les notes de la classe doivent être saisies avant de soumettre pour validation.',
+  invalid_workflow_transition:
+    "Cette action de validation n'est pas autorisée dans l'état actuel des notes.",
+  publication_irreversible:
+    'Ces notes sont déjà publiées de manière irréversible et ne peuvent plus être renvoyées.',
 }
 
 export function getConflictMessage(error: unknown): string {
@@ -97,4 +110,15 @@ export function getHumanErrorMessage(error: unknown): string {
     return error.message
   }
   return 'Une erreur réseau est survenue.'
+}
+
+export function extractMissingGradeItems(error: unknown): GradeWorkflowMissingSubjectDto[] {
+  if (!(error instanceof ApiError) || !error.data) {
+    return []
+  }
+  const items = error.data.missing_items
+  if (!Array.isArray(items)) {
+    return []
+  }
+  return items as GradeWorkflowMissingSubjectDto[]
 }

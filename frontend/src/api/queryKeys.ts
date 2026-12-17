@@ -54,6 +54,29 @@ export const queryKeys = {
     configs: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
       ['school', tenantScope(schoolId), 'fees', 'configs', params ?? {}] as const,
   },
+  payments: {
+    summary: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
+      ['school', tenantScope(schoolId), 'payments', 'summary', params ?? {}] as const,
+    list: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
+      ['school', tenantScope(schoolId), 'payments', 'list', params ?? {}] as const,
+    students: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
+      ['school', tenantScope(schoolId), 'payments', 'students', params ?? {}] as const,
+    studentStatus: (
+      schoolId: string | null | undefined,
+      studentId: string,
+      yearId?: string | null,
+    ) =>
+      [
+        'school',
+        tenantScope(schoolId),
+        'payments',
+        'student-status',
+        studentId,
+        yearId ?? 'active',
+      ] as const,
+    detail: (schoolId: string | null | undefined, paymentId: string) =>
+      ['school', tenantScope(schoolId), 'payments', 'detail', paymentId] as const,
+  },
   grades: {
     statuses: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
       ['school', tenantScope(schoolId), 'grades', 'statuses', params ?? {}] as const,
@@ -78,6 +101,21 @@ export const queryKeys = {
         'classroom-summary',
         classroomId,
         sequenceId ?? 'current',
+      ] as const,
+    workflow: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
+      ['school', tenantScope(schoolId), 'grades', 'workflow', params ?? {}] as const,
+    workflowDetail: (
+      schoolId: string | null | undefined,
+      classroomId: string,
+      sequenceId: string,
+    ) =>
+      [
+        'school',
+        tenantScope(schoolId),
+        'grades',
+        'workflow-detail',
+        classroomId,
+        sequenceId,
       ] as const,
   },
 }

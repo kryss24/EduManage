@@ -1,4 +1,11 @@
-import type { EntryStatus, PassStatus } from '../api/types/grades'
+import type { EntryStatus, GradeWorkflowStatus, PassStatus } from '../api/types/grades'
+
+export const GRADE_WORKFLOW_LABELS: Record<GradeWorkflowStatus, string> = {
+  OPEN: 'Ouverte',
+  SUBMITTED: 'Soumise',
+  VALIDATED: 'Validée',
+  PUBLISHED: 'Publiée',
+}
 
 /**
  * Seuil provisoire de réussite sur 20 (constante unique, étiquetée « à valider »
@@ -117,4 +124,20 @@ export function classifyEntryStatus(gradedCount: number, totalCount: number): En
     return 'COMPLETE'
   }
   return 'PARTIAL'
+}
+
+/**
+ * Seuils provisoires d'appréciation (à valider avec l'équipe pédagogique
+ * conformément à docs/modele-donnees.md et docs/api-contracts/grade-workflow.md).
+ */
+export function getProvisionalAppreciation(average: number | null | undefined): string | null {
+  if (average === null || average === undefined || !Number.isFinite(average)) {
+    return null
+  }
+  if (average >= 16) return 'Excellent'
+  if (average >= 14) return 'Très bien'
+  if (average >= 12) return 'Bien'
+  if (average >= 10) return 'Assez bien'
+  if (average >= 8) return 'Passable'
+  return 'Insuffisant'
 }
