@@ -88,6 +88,36 @@ export interface MockStudentGuardianRecord {
   relationship: GuardianRelationship
 }
 
+export interface MockFeeInstallmentRecord {
+  id: string
+  order: number
+  label: string
+  amount: number
+  due_date: string
+}
+
+export interface MockFeeConfigRecord {
+  id: string
+  school: string
+  academic_year: string
+  classroom: string
+  total_amount: number
+  installments: MockFeeInstallmentRecord[]
+  created_at: string
+  updated_at: string
+}
+
+export interface MockGradeRecord {
+  id: string
+  school: string
+  student: string
+  subject: string
+  sequence: string
+  value: number
+  entered_by: string
+  updated_at: string
+}
+
 export interface MockPasswordResetToken {
   userId: string
   expiresAt: number
@@ -107,6 +137,11 @@ export interface MockDatabaseState {
   enrollments: MockEnrollmentRecord[]
   guardians: MockGuardianRecord[]
   studentGuardians: MockStudentGuardianRecord[]
+  feeConfigs: MockFeeConfigRecord[]
+  grades: MockGradeRecord[]
+  feeConfigsWithPayments: Set<string>
+  lockedSubjectSequences: Set<string>
+  gradeIdempotencyKeys: Map<string, string>
   sequencesWithGrades: Set<string>
   classroomsWithDependencies: Set<string>
   subjectsWithGrades: Set<string>
@@ -808,6 +843,164 @@ export function createInitialMockDb(): MockDatabaseState {
   seedStudentsForSchool(SCHOOL_A_ID, 'A', schoolAClassrooms)
   seedStudentsForSchool(SCHOOL_B_ID, 'B', schoolBClassrooms)
 
+  // ---- Configurations de pension (F3) ----
+  const feeConfigs: MockFeeConfigRecord[] = []
+  let feeConfigSeq = 1
+  let feeInstSeq = 1
+
+  const presetFeeClassesA = ['CP1', 'CP2', 'CE1', 'CE2']
+  presetFeeClassesA.forEach((clsName, idx) => {
+    const classroom = schoolAClassrooms.find((c) => c.name === clsName)
+    if (!classroom) return
+    const total = idx < 2 ? 145000 : 160000
+    const first = 50000
+    const second = idx < 2 ? 55000 : 60000
+    const third = total - first - second
+    feeConfigs.push({
+      id: deterministicUuid('f0000000', feeConfigSeq++),
+      school: SCHOOL_A_ID,
+      academic_year: classroom.academic_year,
+      classroom: classroom.id,
+      total_amount: total,
+      installments: [
+        {
+          id: deterministicUuid('f1000000', feeInstSeq++),
+          order: 1,
+          label: 'Inscription',
+          amount: first,
+          due_date: '2025-09-15',
+        },
+        {
+          id: deterministicUuid('f1000000', feeInstSeq++),
+          order: 2,
+          label: 'Tranche 1',
+          amount: second,
+          due_date: '2025-11-15',
+        },
+        {
+          id: deterministicUuid('f1000000', feeInstSeq++),
+          order: 3,
+          label: 'Tranche 2',
+          amount: third,
+          due_date: '2026-02-15',
+        },
+      ],
+      created_at: now,
+      updated_at: now,
+    })
+  })
+
+  const cp1SchoolB = schoolBClassrooms.find((c) => c.name === 'CP1')
+  if (cp1SchoolB) {
+    feeConfigs.push({
+      id: deterministicUuid('f0000000', feeConfigSeq++),
+      school: SCHOOL_B_ID,
+      academic_year: cp1SchoolB.academic_year,
+      classroom: cp1SchoolB.id,
+      total_amount: 175000,
+      installments: [
+        {
+          id: deterministicUuid('f1000000', feeInstSeq++),
+          order: 1,
+          label: 'Inscription',
+          amount: 75000,
+          due_date: '2025-09-15',
+        },
+        {
+          id: deterministicUuid('f1000000', feeInstSeq++),
+          order: 2,
+          label: 'Tranche 1',
+          amount: 100000,
+          due_date: '2025-12-10',
+        },
+      ],
+      created_at: now,
+      updated_at: now,
+    })
+  }
+
+  // ---- Notes initiales (F3) ----
+  const grades: MockGradeRecord[] = []
+  let gradeSeq = 1
+  const roundQuarter = (v: number) => Math.max(0, Math.min(20, Math.round(v * 4) / 4))
+
+  const seqsA = sequences
+    .filter((s) => s.school === SCHOOL_A_ID && s.academic_year === yearAId)
+    .sort((a, b) => a.number - b.number)
+  const seqA1 = seqsA.find((s) => s.number === 1)
+  const seqA2 = seqsA.find((s) => s.number === 2)
+  const seqA3 = seqsA.find((s) => s.number === 3)
+
+  for (const classroom of schoolAClassrooms) {
+    const classEnrollments = enrollments.filter(
+      (e) => e.classroom === classroom.id && e.academic_year === yearAId,
+    )
+    const classSubjects = subjects.filter((s) => s.classroom === classroom.id)
+    classSubjects.forEach((subj, subjIdx) => {
+      classEnrollments.forEach((enr, stuIdx) => {
+        const base = 10 + ((stuIdx * 3 + subjIdx * 2) % 9) * 0.75 + (rng() * 2 - 1)
+        if (seqA1) {
+          grades.push({
+            id: deterministicUuid('e0000000', gradeSeq++),
+            school: SCHOOL_A_ID,
+            student: enr.student,
+            subject: subj.id,
+            sequence: seqA1.id,
+            value: roundQuarter(base),
+            entered_by: users[1]!.id,
+            updated_at: '2025-10-20T10:00:00Z',
+          })
+          subjectsWithGrades.add(subj.id)
+        }
+        if (seqA2 && (classroom.name === 'CP1' || subjIdx < 3)) {
+          grades.push({
+            id: deterministicUuid('e0000000', gradeSeq++),
+            school: SCHOOL_A_ID,
+            student: enr.student,
+            subject: subj.id,
+            sequence: seqA2.id,
+            value: roundQuarter(base + 0.5),
+            entered_by: users[2]!.id,
+            updated_at: '2025-12-12T10:00:00Z',
+          })
+        }
+        // Séquence 3 : saisie partielle uniquement sur CP1 / Mathématiques pour tester les statuts
+        if (seqA3 && classroom.name === 'CP1' && subj.name === 'Mathématiques' && stuIdx < 8) {
+          grades.push({
+            id: deterministicUuid('e0000000', gradeSeq++),
+            school: SCHOOL_A_ID,
+            student: enr.student,
+            subject: subj.id,
+            sequence: seqA3.id,
+            value: roundQuarter(base + 0.75),
+            entered_by: users[2]!.id,
+            updated_at: '2026-01-20T10:00:00Z',
+          })
+        }
+      })
+    })
+  }
+
+  const seqB1 = sequences.find((s) => s.school === SCHOOL_B_ID && s.number === 1)
+  if (seqB1 && cp1SchoolB) {
+    const classEnrollmentsB = enrollments.filter((e) => e.classroom === cp1SchoolB.id)
+    const classSubjectsB = subjects.filter((s) => s.classroom === cp1SchoolB.id)
+    classSubjectsB.forEach((subj, subjIdx) => {
+      classEnrollmentsB.forEach((enr, stuIdx) => {
+        grades.push({
+          id: deterministicUuid('e0000000', gradeSeq++),
+          school: SCHOOL_B_ID,
+          student: enr.student,
+          subject: subj.id,
+          sequence: seqB1.id,
+          value: roundQuarter(11 + ((stuIdx + subjIdx) % 7)),
+          entered_by: users[5]!.id,
+          updated_at: '2025-10-20T10:00:00Z',
+        })
+      })
+    })
+  }
+
   const passwordResetTokens = new Map<string, MockPasswordResetToken>([
     [
       DEMO_VALID_RESET_TOKEN,
@@ -832,6 +1025,11 @@ export function createInitialMockDb(): MockDatabaseState {
     enrollments,
     guardians,
     studentGuardians,
+    feeConfigs,
+    grades,
+    feeConfigsWithPayments: new Set<string>(),
+    lockedSubjectSequences: new Set<string>(),
+    gradeIdempotencyKeys: new Map<string, string>(),
     sequencesWithGrades,
     classroomsWithDependencies,
     subjectsWithGrades,

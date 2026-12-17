@@ -10,8 +10,12 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  ChartCard,
   Modal,
 } from '../../components/ui'
+import { formatGradeNumber } from '../../utils/gradeCalculations'
+import { useClassroomGradesSummaryQuery, useSubjectStatusesQuery } from '../grades/hooks'
+import { SubjectCardsGrid } from '../grades/SubjectCardsGrid'
 import { useStudentsQuery } from '../students/hooks'
 import { useSubjectsQuery } from '../subjects/hooks'
 import {
@@ -19,6 +23,7 @@ import {
   useClassroomTeachersQuery,
   useTeachersQuery,
 } from '../teachers/hooks'
+import { useAcademicContext } from './academicContextStore'
 import { useClassroomQuery } from './hooks'
 
 export function ClassroomDetailPage() {
@@ -26,6 +31,11 @@ export function ClassroomDetailPage() {
   const { user, permissions } = useAuth()
   const canAdminClass = hasFeatureAccess(permissions, 'classrooms', 'A')
   const canReadStudents = hasFeatureAccess(permissions, 'students', 'L')
+  const canReadGrades = hasFeatureAccess(permissions, 'grades', 'L')
+  const { sequences, currentSequence } = useAcademicContext()
+  const [selectedSequenceId, setSelectedSequenceId] = useState('')
+
+  const effectiveSequenceId = selectedSequenceId || currentSequence?.id || sequences[0]?.id || ''
 
   const classroomQuery = useClassroomQuery(id)
   const teachersSlotQuery = useClassroomTeachersQuery(id)
@@ -35,6 +45,15 @@ export function ClassroomDetailPage() {
   )
   const allTeachersQuery = useTeachersQuery(
     canAdminClass ? { is_active: true, page_size: 100 } : {},
+  )
+  const subjectStatusesQuery = useSubjectStatusesQuery(
+    id ? { classroom: id, sequence: effectiveSequenceId || undefined } : {},
+    Boolean(id && canReadGrades && effectiveSequenceId),
+  )
+  const classroomGradesQuery = useClassroomGradesSummaryQuery(
+    id,
+    effectiveSequenceId || undefined,
+    Boolean(id && canReadGrades),
   )
   const { assignTeacher, unassignTeacher } = useClassroomTeacherMutations(id ?? '')
 
@@ -291,17 +310,170 @@ export function ClassroomDetailPage() {
         </Card>
 
         <Card>
-          <CardHeader className="flex items-center justify-between">
-            <CardTitle>Classement</CardTitle>
-            <Badge variant="neutral">Disponible en F4 / F5</Badge>
+          <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle>Classement</CardTitle>
+              <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
+                Moyennes et rangs affichés uniquement lorsqu’ils sont fournis par l’API
+              </p>
+            </div>
+            {sequences.length > 0 && (
+              <select
+                aria-label="Séquence de la classe"
+                value={effectiveSequenceId}
+                onChange={(e) => setSelectedSequenceId(e.target.value)}
+                className="border border-[var(--color-border)] rounded-lg px-2.5 py-1 text-xs bg-[var(--color-surface)] text-[var(--color-text)]"
+              >
+                {sequences.map((seq) => (
+                  <option key={seq.id} value={seq.id}>
+                    Séquence {seq.number}
+                  </option>
+                ))}
+              </select>
+            )}
           </CardHeader>
-          <CardContent>
-            <p className="text-sm text-[var(--color-text-muted)]">
-              Moyennes de classe et classement par séquence (prévu en F4 / F5).
-            </p>
+          <CardContent className="space-y-4">
+            {classroomGradesQuery.isLoading ? (
+              <p className="text-sm text-[var(--color-text-muted)]" role="status">
+                Chargement de la synthèse de classe...
+              </p>
+            ) : classroomGradesQuery.isError ? (
+              <Alert variant="danger">{getHumanErrorMessage(classroomGradesQuery.error)}</Alert>
+            ) : !classroomGradesQuery.data || classroomGradesQuery.data.students.length === 0 ? (
+              <p className="text-sm text-[var(--color-text-muted)]">
+                Aucune donnée de notes disponible pour cette classe.
+              </p>
+            ) : (
+              (() => {
+                const summary = classroomGradesQuery.data
+                const showAverage = summary.students.some(
+                  (s) => s.average !== undefined && s.average !== null,
+                )
+                const showRank = summary.students.some(
+                  (s) => s.rank !== undefined && s.rank !== null,
+                )
+                return (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm text-left">
+                      <thead className="text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
+                        <tr>
+                          <th scope="col" className="py-2 pr-3">
+                            Élève
+                          </th>
+                          {showRank && (
+                            <th scope="col" className="py-2 pr-3 text-center">
+                              Rang
+                            </th>
+                          )}
+                          {showAverage && (
+                            <th scope="col" className="py-2 pr-3 text-right">
+                              Moyenne
+                            </th>
+                          )}
+                          <th scope="col" className="py-2 text-right">
+                            Matières notées
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--color-border)]">
+                        {summary.students.slice(0, 10).map((st) => (
+                          <tr key={st.student_id}>
+                            <th scope="row" className="py-2 pr-3 font-medium text-[var(--color-text)]">
+                              <Link
+                                to={`/students/${st.student_id}`}
+                                className="hover:text-[var(--color-primary)] hover:underline"
+                              >
+                                {st.last_name} {st.first_name}
+                              </Link>
+                            </th>
+                            {showRank && (
+                              <td className="py-2 pr-3 text-center">
+                                {st.rank !== null && st.rank !== undefined ? `#${st.rank}` : '—'}
+                              </td>
+                            )}
+                            {showAverage && (
+                              <td className="py-2 pr-3 text-right font-semibold text-[var(--color-text)]">
+                                {st.average !== null && st.average !== undefined
+                                  ? `${formatGradeNumber(st.average)} / 20`
+                                  : '—'}
+                              </td>
+                            )}
+                            <td className="py-2 text-right text-xs text-[var(--color-text-muted)]">
+                              {st.graded_subjects_count} / {st.total_subjects_count}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )
+              })()
+            )}
           </CardContent>
         </Card>
       </div>
+
+      {canReadGrades && (
+        <div className="space-y-4">
+          {classroomGradesQuery.data && classroomGradesQuery.data.evolution.length > 0 && (
+            <ChartCard
+              title="Moyenne générale de la classe par séquence"
+              subtitle={`Évolution sur ${classroom.academic_year_label}`}
+              badgeLabel={
+                classroomGradesQuery.data.average_is_provisional
+                  ? 'Provisoire · à valider'
+                  : undefined
+              }
+              type="line"
+              labels={classroomGradesQuery.data.evolution.map((pt) => pt.label)}
+              datasets={[
+                {
+                  label: `Moyenne ${classroom.name} (/20)`,
+                  data: classroomGradesQuery.data.evolution.map((pt) => pt.average),
+                  color: '#0284c7',
+                },
+              ]}
+              yMin={0}
+              yMax={20}
+              valueSuffix=" / 20"
+              ariaLabel={`Évolution de la moyenne de ${classroom.name}`}
+            />
+          )}
+
+          <Card>
+            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <CardTitle>Saisie des notes par matière</CardTitle>
+                <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
+                  État d’avancement des saisies pour la séquence sélectionnée
+                </p>
+              </div>
+              {effectiveSequenceId && (
+                <Link
+                  to="/grades"
+                  className="text-xs font-medium text-[var(--color-primary)] hover:underline"
+                >
+                  Toutes les notes →
+                </Link>
+              )}
+            </CardHeader>
+            <CardContent>
+              {subjectStatusesQuery.isLoading ? (
+                <p className="text-sm text-[var(--color-text-muted)]" role="status">
+                  Chargement des cartes matières...
+                </p>
+              ) : (
+                <SubjectCardsGrid
+                  items={subjectStatusesQuery.data?.results ?? []}
+                  sequenceId={effectiveSequenceId}
+                  headingLevel="h3"
+                  emptyDescription="Aucune matière assignable à votre profil dans cette classe."
+                />
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       <Modal
         isOpen={assignModalOpen}

@@ -1,0 +1,84 @@
+import { apiFetch } from '../client'
+import { buildQueryString } from '../pagination'
+import type {
+  ClassroomGradesSummaryDto,
+  GradeGridDto,
+  GradeGridSaveInput,
+  GradeGridSaveResponseDto,
+  GradeRecordsResponseDto,
+  StudentGradesResponseDto,
+  SubjectStatusesResponseDto,
+} from '../types/grades'
+
+export interface ListSubjectStatusesParams {
+  classroom?: string
+  sequence?: string
+}
+
+export interface ListGradeRecordsParams {
+  page?: number
+  page_size?: number
+  classroom?: string
+  subject?: string
+  sequence?: string
+  student?: string
+  search?: string
+  ordering?: 'student__last_name' | '-student__last_name' | 'value' | '-value' | 'subject__name'
+}
+
+export interface GetStudentGradesParams {
+  academic_year?: string
+  sequence?: string
+  subject?: string
+}
+
+export function listSubjectGradeStatuses(
+  params: ListSubjectStatusesParams = {},
+): Promise<SubjectStatusesResponseDto> {
+  return apiFetch<SubjectStatusesResponseDto>(
+    `/grades/subject-statuses/${buildQueryString({ ...params })}`,
+  )
+}
+
+export function getGradeGrid(subjectId: string, sequenceId: string): Promise<GradeGridDto> {
+  return apiFetch<GradeGridDto>(
+    `/grades/grid/${buildQueryString({ subject: subjectId, sequence: sequenceId })}`,
+  )
+}
+
+export function saveGradeGrid(
+  payload: GradeGridSaveInput,
+  idempotencyKey?: string,
+): Promise<GradeGridSaveResponseDto> {
+  return apiFetch<GradeGridSaveResponseDto>('/grades/grid/', {
+    method: 'PUT',
+    body: payload,
+    headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
+  })
+}
+
+export function listGradeRecords(
+  params: ListGradeRecordsParams = {},
+): Promise<GradeRecordsResponseDto> {
+  return apiFetch<GradeRecordsResponseDto>(
+    `/grades/records/${buildQueryString({ ...params })}`,
+  )
+}
+
+export function getStudentGrades(
+  studentId: string,
+  params: GetStudentGradesParams = {},
+): Promise<StudentGradesResponseDto> {
+  return apiFetch<StudentGradesResponseDto>(
+    `/students/${studentId}/grades/${buildQueryString({ ...params })}`,
+  )
+}
+
+export function getClassroomGradesSummary(
+  classroomId: string,
+  sequenceId?: string,
+): Promise<ClassroomGradesSummaryDto> {
+  return apiFetch<ClassroomGradesSummaryDto>(
+    `/classrooms/${classroomId}/grades-summary/${buildQueryString({ sequence: sequenceId })}`,
+  )
+}
