@@ -41,7 +41,7 @@ describe('Écoles (SUPER_ADMIN), Utilisateurs et Mot de passe oublié', () => {
     await user.type(within(dialog).getByLabelText('Ville'), 'Bafoussam')
     await user.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
 
-    await screen.findByText('École Bilingue Espoir')
+    await screen.findByRole('row', { name: /École Bilingue Espoir/i })
 
     // Modification
     await user.click(screen.getByRole('button', { name: 'Modifier École Bilingue Espoir' }))
@@ -63,7 +63,7 @@ describe('Écoles (SUPER_ADMIN), Utilisateurs et Mot de passe oublié', () => {
 
     // Filtre par statut puis réactivation & sélection
     await user.selectOptions(screen.getByLabelText('Filtrer par statut'), 'false')
-    await screen.findByText('École Bilingue Espoir')
+    await screen.findByRole('row', { name: /École Bilingue Espoir/i })
     const inactiveRow = screen.getByRole('row', { name: /École Bilingue Espoir/i })
     await user.click(within(inactiveRow).getByRole('button', { name: 'Activer' }))
     const activateDialog = screen.getByRole('dialog', { name: "Activer l'école" })

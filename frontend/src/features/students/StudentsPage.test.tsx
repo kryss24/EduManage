@@ -113,7 +113,10 @@ describe('Élèves, inscriptions atomiques, tuteurs et validation de photo', () 
 
     await screen.findByRole('heading', { name: 'Profil et scolarité' })
     expect(screen.getByRole('heading', { name: 'Parents / Tuteurs' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Notes et évolution' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Relevé de notes' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Évolution des notes par séquence' }),
+    ).toBeInTheDocument()
     expect(screen.getByText(/Enseignant Français/i)).toBeInTheDocument()
     expect(screen.getByText(/Enseignant Anglais/i)).toBeInTheDocument()
 
