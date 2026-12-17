@@ -14,10 +14,13 @@ import {
   CardHeader,
   CardTitle,
   EmptyState,
+  ExcelImportModal,
   Input,
   Modal,
   PaginationBar,
+  runBatchImport,
 } from '../../components/ui'
+import { buildUsersExcelTemplate, parseUserImportRow } from './excelTemplates'
 
 const PAGE_SIZE = 10
 
@@ -34,6 +37,7 @@ export function UsersSection() {
   const [actionError, setActionError] = useState<string | null>(null)
 
   const [formOpen, setFormOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [editing, setEditing] = useState<SchoolUserDto | null>(null)
   const [email, setEmail] = useState('')
   const [firstName, setFirstName] = useState('')
@@ -197,9 +201,14 @@ export function UsersSection() {
             Les nouveaux utilisateurs reçoivent un lien d’invitation sécurisé par e-mail.
           </p>
         </div>
-        <Button type="button" onClick={openCreate}>
-          Ajouter un utilisateur
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="secondary" size="sm" onClick={() => setImportOpen(true)}>
+            Importer (Excel)
+          </Button>
+          <Button type="button" onClick={openCreate}>
+            Ajouter un utilisateur
+          </Button>
+        </div>
       </CardHeader>
       <CardContent className="space-y-4">
         {feedback && (
@@ -450,6 +459,21 @@ export function UsersSection() {
           </div>
         </form>
       </Modal>
+
+      <ExcelImportModal
+        isOpen={importOpen}
+        onClose={() => setImportOpen(false)}
+        title="Importer des utilisateurs (Excel)"
+        description="Créez plusieurs comptes d’accès à la fois ; chaque utilisateur recevra un lien d’invitation sécurisé."
+        template={buildUsersExcelTemplate(isSuperAdmin)}
+        parseRow={(values, rowNumber) => parseUserImportRow(values, rowNumber, isSuperAdmin)}
+        importRows={(rows) => runBatchImport(rows, (payload) => createMutation.mutateAsync(payload))}
+        onCompleted={(count) =>
+          setFeedback(
+            `${count} compte${count > 1 ? 's créés' : ' créé'} et invitations envoyées.`,
+          )
+        }
+      />
 
       <Modal
         isOpen={Boolean(toggleTarget)}

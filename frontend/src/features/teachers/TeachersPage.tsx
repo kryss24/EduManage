@@ -10,14 +10,17 @@ import {
   Card,
   CardContent,
   EmptyState,
+  ExcelImportModal,
   Input,
   Modal,
   PaginationBar,
   PersonAvatar,
+  runBatchImport,
 } from '../../components/ui'
 import { formatMoney, SECTION_LABELS } from '../../utils/formatters'
 import { useAcademicContext } from '../academics/academicContextStore'
 import { useClassroomsQuery } from '../academics/hooks'
+import { buildTeachersExcelTemplate, parseTeacherImportRow } from './excelTemplate'
 import { useTeacherMutations, useTeachersQuery } from './hooks'
 import { TeacherFormModal } from './TeacherFormModal'
 
@@ -27,6 +30,8 @@ export function TeachersPage() {
   const { user, permissions, effectiveSchoolId } = useAuth()
   const { activeYear } = useAcademicContext()
   const canWrite = hasFeatureAccess(permissions, 'teachers', 'A')
+  const canSetSalary =
+    user?.role === 'SUPER_ADMIN' || user?.role === 'SCHOOL_ADMIN' || user?.role === 'CASHIER'
 
   const [search, setSearch] = useState('')
   const [classroomFilter, setClassroomFilter] = useState('')
@@ -35,6 +40,7 @@ export function TeachersPage() {
 
   const [feedback, setFeedback] = useState<string | null>(null)
   const [formOpen, setFormOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [editingTeacher, setEditingTeacher] = useState<TeacherDto | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<TeacherDto | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
@@ -53,7 +59,7 @@ export function TeachersPage() {
     ordering: 'last_name',
   })
 
-  const { deleteTeacher } = useTeacherMutations()
+  const { createTeacher, deleteTeacher } = useTeacherMutations()
 
   if (user?.role === 'SUPER_ADMIN' && !effectiveSchoolId) {
     return (
@@ -90,15 +96,20 @@ export function TeachersPage() {
           </p>
         </div>
         {canWrite && (
-          <Button
-            type="button"
-            onClick={() => {
-              setEditingTeacher(null)
-              setFormOpen(true)
-            }}
-          >
-            Ajouter un enseignant
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="secondary" onClick={() => setImportOpen(true)}>
+              Importer (Excel)
+            </Button>
+            <Button
+              type="button"
+              onClick={() => {
+                setEditingTeacher(null)
+                setFormOpen(true)
+              }}
+            >
+              Ajouter un enseignant
+            </Button>
+          </div>
         )}
       </div>
 
@@ -316,6 +327,21 @@ export function TeachersPage() {
           />
         </Card>
       )}
+
+      <ExcelImportModal
+        isOpen={importOpen}
+        onClose={() => setImportOpen(false)}
+        title="Importer des enseignants (Excel)"
+        description="Importez votre équipe pédagogique FR/EN et ses affectations de classes via le modèle Excel."
+        template={buildTeachersExcelTemplate(classrooms, canSetSalary)}
+        parseRow={(values, rowNumber) =>
+          parseTeacherImportRow(values, rowNumber, classrooms, canSetSalary)
+        }
+        importRows={(rows) => runBatchImport(rows, (payload) => createTeacher.mutateAsync(payload))}
+        onCompleted={(count) =>
+          setFeedback(`${count} enseignant${count > 1 ? 's importés' : ' importé'} avec succès.`)
+        }
+      />
 
       <TeacherFormModal
         isOpen={formOpen}

@@ -9,11 +9,14 @@ import {
   Card,
   CardContent,
   EmptyState,
+  ExcelImportModal,
   Input,
   Modal,
   PaginationBar,
+  runBatchImport,
 } from '../../components/ui'
 import { PLAN_LABELS } from '../../utils/formatters'
+import { parseSchoolImportRow, SCHOOLS_EXCEL_TEMPLATE } from './excelTemplate'
 import { useSchoolMutations, useSchoolsQuery } from './hooks'
 
 const PAGE_SIZE = 10
@@ -28,6 +31,7 @@ export function SchoolsPage() {
 
   const [feedback, setFeedback] = useState<string | null>(null)
   const [formOpen, setFormOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [editing, setEditing] = useState<SchoolDto | null>(null)
   const [confirmToggleTarget, setConfirmToggleTarget] = useState<SchoolDto | null>(null)
 
@@ -143,9 +147,14 @@ export function SchoolsPage() {
             Administration des établissements clients de la plateforme EduManage.
           </p>
         </div>
-        <Button type="button" onClick={openCreateModal}>
-          Ajouter une école
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="secondary" onClick={() => setImportOpen(true)}>
+            Importer (Excel)
+          </Button>
+          <Button type="button" onClick={openCreateModal}>
+            Ajouter une école
+          </Button>
+        </div>
       </div>
 
       {feedback && (
@@ -396,6 +405,19 @@ export function SchoolsPage() {
           </div>
         </form>
       </Modal>
+
+      <ExcelImportModal
+        isOpen={importOpen}
+        onClose={() => setImportOpen(false)}
+        title="Importer des écoles (Excel)"
+        description="Téléchargez le modèle Excel, renseignez vos établissements puis importez-les en lot."
+        template={SCHOOLS_EXCEL_TEMPLATE}
+        parseRow={parseSchoolImportRow}
+        importRows={(rows) => runBatchImport(rows, (payload) => createSchool.mutateAsync(payload))}
+        onCompleted={(count) =>
+          setFeedback(`${count} école${count > 1 ? 's importées' : ' importée'} avec succès.`)
+        }
+      />
 
       <Modal
         isOpen={Boolean(confirmToggleTarget)}

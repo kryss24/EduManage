@@ -9,14 +9,17 @@ import {
   Card,
   CardContent,
   EmptyState,
+  ExcelImportModal,
   Input,
   Modal,
   PaginationBar,
+  runBatchImport,
 } from '../../components/ui'
 import { useAcademicContext } from '../academics/academicContextStore'
 import { useClassroomsQuery } from '../academics/hooks'
-import { useClassroomTeachersQuery } from '../teachers/hooks'
+import { useClassroomTeachersQuery, useTeachersQuery } from '../teachers/hooks'
 import { BulkSubjectsModal } from './BulkSubjectsModal'
+import { buildSubjectsExcelTemplate, parseSubjectImportRow } from './excelTemplate'
 import { useSubjectMutations, useSubjectsQuery } from './hooks'
 
 const PAGE_SIZE = 20
@@ -35,6 +38,7 @@ export function SubjectsPage() {
 
   const [formOpen, setFormOpen] = useState(false)
   const [bulkOpen, setBulkOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [editingSubject, setEditingSubject] = useState<SubjectDto | null>(null)
   const [formClassroomId, setFormClassroomId] = useState('')
   const [formTeacherId, setFormTeacherId] = useState('')
@@ -62,6 +66,9 @@ export function SubjectsPage() {
   const formTeachersQuery = useClassroomTeachersQuery(
     formOpen ? formClassroomId || undefined : undefined,
   )
+  const schoolTeachersQuery = useTeachersQuery(
+    importOpen ? { is_active: true, page_size: 100 } : {},
+  )
 
   const { createSubject, updateSubject, deleteSubject } = useSubjectMutations()
 
@@ -74,6 +81,7 @@ export function SubjectsPage() {
   }
 
   const classrooms = classroomsQuery.data?.results ?? []
+  const schoolTeachers = schoolTeachersQuery.data?.results ?? []
   const subjects = subjectsQuery.data?.results ?? []
   const totalCount = subjectsQuery.data?.count ?? 0
 
@@ -194,6 +202,9 @@ export function SubjectsPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="secondary" onClick={() => setImportOpen(true)}>
+            Importer (Excel)
+          </Button>
           <Button type="button" variant="secondary" onClick={() => setBulkOpen(true)}>
             Ajout groupé
           </Button>
@@ -488,6 +499,21 @@ export function SubjectsPage() {
           </div>
         </form>
       </Modal>
+
+      <ExcelImportModal
+        isOpen={importOpen}
+        onClose={() => setImportOpen(false)}
+        title="Importer des matières (Excel)"
+        description="Associez en masse des matières, coefficients et enseignants à vos classes."
+        template={buildSubjectsExcelTemplate(classrooms, schoolTeachers)}
+        parseRow={(values, rowNumber) =>
+          parseSubjectImportRow(values, rowNumber, classrooms, schoolTeachers)
+        }
+        importRows={(rows) => runBatchImport(rows, (payload) => createSubject.mutateAsync(payload))}
+        onCompleted={(count) =>
+          setFeedback(`${count} matière${count > 1 ? 's importées' : ' importée'} avec succès.`)
+        }
+      />
 
       <BulkSubjectsModal
         isOpen={bulkOpen}

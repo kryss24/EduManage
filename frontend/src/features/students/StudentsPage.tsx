@@ -10,13 +10,16 @@ import {
   Card,
   CardContent,
   EmptyState,
+  ExcelImportModal,
   Input,
   Modal,
   PaginationBar,
   PersonAvatar,
+  runBatchImport,
 } from '../../components/ui'
 import { useAcademicContext } from '../academics/academicContextStore'
 import { useClassroomsQuery, useYearsQuery } from '../academics/hooks'
+import { buildStudentsExcelTemplate, parseStudentImportRow } from './excelTemplate'
 import { useStudentMutations, useStudentsQuery } from './hooks'
 import { StudentFormModal } from './StudentFormModal'
 import { StudentPhotoModal } from './StudentPhotoModal'
@@ -37,6 +40,7 @@ export function StudentsPage() {
 
   const [feedback, setFeedback] = useState<string | null>(null)
   const [formOpen, setFormOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [editingStudent, setEditingStudent] = useState<StudentListItemDto | null>(null)
   const [photoTarget, setPhotoTarget] = useState<StudentListItemDto | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<StudentListItemDto | null>(null)
@@ -58,7 +62,7 @@ export function StudentsPage() {
     ordering: 'last_name',
   })
 
-  const { deleteStudent } = useStudentMutations()
+  const { createStudent, deleteStudent } = useStudentMutations()
 
   if (user?.role === 'SUPER_ADMIN' && !effectiveSchoolId) {
     return (
@@ -95,15 +99,20 @@ export function StudentsPage() {
           </p>
         </div>
         {canWrite && (
-          <Button
-            type="button"
-            onClick={() => {
-              setEditingStudent(null)
-              setFormOpen(true)
-            }}
-          >
-            Ajouter un élève
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="secondary" onClick={() => setImportOpen(true)}>
+              Importer (Excel)
+            </Button>
+            <Button
+              type="button"
+              onClick={() => {
+                setEditingStudent(null)
+                setFormOpen(true)
+              }}
+            >
+              Ajouter un élève
+            </Button>
+          </div>
         )}
       </div>
 
@@ -309,6 +318,19 @@ export function StudentsPage() {
           />
         </Card>
       )}
+
+      <ExcelImportModal
+        isOpen={importOpen}
+        onClose={() => setImportOpen(false)}
+        title="Importer des élèves (Excel)"
+        description="Inscrivez plusieurs élèves et leurs responsables légaux à partir du modèle Excel."
+        template={buildStudentsExcelTemplate(classrooms)}
+        parseRow={(values, rowNumber) => parseStudentImportRow(values, rowNumber, classrooms)}
+        importRows={(rows) => runBatchImport(rows, (payload) => createStudent.mutateAsync(payload))}
+        onCompleted={(count) =>
+          setFeedback(`${count} élève${count > 1 ? 's inscrits' : ' inscrit'} avec succès.`)
+        }
+      />
 
       <StudentFormModal
         isOpen={formOpen}

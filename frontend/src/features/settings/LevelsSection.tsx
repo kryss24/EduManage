@@ -8,10 +8,13 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  ExcelImportModal,
   Input,
   Modal,
+  runBatchImport,
 } from '../../components/ui'
 import { useLevelMutations, useLevelsQuery } from '../academics/hooks'
+import { LEVELS_EXCEL_TEMPLATE, parseLevelImportRow } from './excelTemplates'
 
 export function LevelsSection() {
   const levelsQuery = useLevelsQuery({ page_size: 50, ordering: 'order' })
@@ -26,6 +29,8 @@ export function LevelsSection() {
 
   const [deleteTarget, setDeleteTarget] = useState<LevelDto | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [feedback, setFeedback] = useState<string | null>(null)
+  const [importOpen, setImportOpen] = useState(false)
 
   const levels = levelsQuery.data?.results ?? []
 
@@ -92,11 +97,21 @@ export function LevelsSection() {
             Ordre de progression des niveaux (ex. CP1 à CM2).
           </p>
         </div>
-        <Button size="sm" onClick={openCreate}>
-          Ajouter un niveau
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="secondary" onClick={() => setImportOpen(true)}>
+            Importer (Excel)
+          </Button>
+          <Button size="sm" onClick={openCreate}>
+            Ajouter un niveau
+          </Button>
+        </div>
       </CardHeader>
       <CardContent>
+        {feedback && (
+          <Alert variant="success" className="mb-3" onClose={() => setFeedback(null)}>
+            {feedback}
+          </Alert>
+        )}
         {levelsQuery.isError && (
           <Alert variant="danger" className="mb-3">
             {getHumanErrorMessage(levelsQuery.error)}
@@ -183,6 +198,19 @@ export function LevelsSection() {
           </div>
         </form>
       </Modal>
+
+      <ExcelImportModal
+        isOpen={importOpen}
+        onClose={() => setImportOpen(false)}
+        title="Importer des niveaux scolaires (Excel)"
+        description="Ajoutez plusieurs niveaux scolaires en une opération via le modèle Excel."
+        template={LEVELS_EXCEL_TEMPLATE}
+        parseRow={parseLevelImportRow}
+        importRows={(rows) => runBatchImport(rows, (payload) => createLevel.mutateAsync(payload))}
+        onCompleted={(count) =>
+          setFeedback(`${count} niveau${count > 1 ? 'x importés' : ' importé'} avec succès.`)
+        }
+      />
 
       <Modal
         isOpen={Boolean(deleteTarget)}
