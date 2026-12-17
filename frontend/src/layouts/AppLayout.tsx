@@ -46,8 +46,8 @@ export function AppLayout() {
     : null
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
-      <header className="bg-[var(--color-surface)] border-b border-[var(--color-border)] h-16 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-40 gap-3">
+    <div className="h-screen supports-[height:100dvh]:h-dvh bg-[var(--color-bg)] flex flex-col overflow-hidden">
+      <header className="bg-[var(--color-surface)] border-b border-[var(--color-border)] h-16 shrink-0 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-40 gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -131,7 +131,7 @@ export function AppLayout() {
         </div>
       </header>
 
-      <div className="flex flex-1 min-h-0">
+      <div className="flex flex-1 min-h-0 overflow-hidden">
         {sidebarOpen && (
           <div
             className="fixed inset-0 bg-black/30 z-30 lg:hidden"
@@ -143,9 +143,9 @@ export function AppLayout() {
         <aside
           className={`${
             sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-          } lg:translate-x-0 fixed lg:static inset-y-16 left-0 z-30 w-60 bg-[var(--color-surface)] border-r border-[var(--color-border)] flex flex-col justify-between transition-transform duration-200`}
+          } lg:translate-x-0 fixed top-16 bottom-0 left-0 lg:static z-30 w-60 shrink-0 bg-[var(--color-surface)] border-r border-[var(--color-border)] flex flex-col justify-between overflow-hidden transition-transform duration-200`}
         >
-          <nav aria-label="Navigation principale" className="p-3 space-y-1 overflow-y-auto">
+          <nav aria-label="Navigation principale" className="p-3 space-y-1 flex-1 min-h-0 overflow-y-auto">
             {navItems.map((item) => (
               <NavLink
                 key={item.id}
@@ -190,7 +190,7 @@ export function AppLayout() {
           </div>
         </aside>
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+        <main className="flex-1 min-w-0 overflow-y-auto p-4 sm:p-6 space-y-4">
           {academicEnabled && !academicLoading && !activeYear && (
             <Alert variant="warning" title="Aucune année scolaire active">
               Aucune année scolaire n’est activée pour cet établissement.{' '}

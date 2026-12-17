@@ -1,118 +1,25 @@
 import { http, HttpResponse } from 'msw'
 import type { AcademicYearDto, ClassroomDto, LevelDto, SequenceDto } from '../../api/generated/schema'
 import {
-  applySimulation,
-  authenticateBearer,
-  mockDb,
-  nextMockUuid,
-  userHasFeature,
-} from '../db'
-import type { MockUserRecord } from '../seed'
+  applySort,
+  getTeacherAssignedClassroomIds,
+  paginate,
+  requireFeatureAccess,
+  validateOrdering,
+} from '../helpers'
+import { mockDb, nextMockUuid } from '../db'
+import { applySimulation } from '../db'
 
-function resolveScopedSchool(
-  request: Request,
-  user: MockUserRecord,
-): { schoolId: string } | { error: Response } {
-  if (user.role === 'SUPER_ADMIN') {
-    const headerSchool = request.headers.get('X-School-Id')
-    if (!headerSchool) {
-      return {
-        error: HttpResponse.json(
-          { detail: "L'en-tête X-School-Id est requis pour un SUPER_ADMIN." },
-          { status: 400 },
-        ),
-      }
-    }
-    const found = mockDb.schools.find((s) => s.id === headerSchool && s.is_active !== false)
-    if (!found) {
-      return {
-        error: HttpResponse.json(
-          { detail: 'École inconnue ou désactivée.' },
-          { status: 400 },
-        ),
-      }
-    }
-    return { schoolId: found.id }
-  }
-
-  if (!user.schoolId) {
-    return {
-      error: HttpResponse.json({ detail: 'Aucune école rattachée.' }, { status: 400 }),
-    }
-  }
-  return { schoolId: user.schoolId }
+function requireAcademicsAccess(request: Request, requiredLevel: 'L' | 'E' | 'A') {
+  return requireFeatureAccess(request, 'classrooms', requiredLevel)
 }
 
-function requireAcademicsAccess(
-  request: Request,
-  requiredLevel: 'L' | 'E' | 'A',
-):
-  | { user: MockUserRecord; schoolId: string }
-  | { error: Response } {
-  const user = authenticateBearer(request)
-  if (!user) {
-    return {
-      error: HttpResponse.json({ detail: 'Authentification invalide.' }, { status: 401 }),
-    }
-  }
-  if (!userHasFeature(user.role, 'classrooms', requiredLevel)) {
-    return {
-      error: HttpResponse.json(
-        { detail: "Vous n'avez pas la permission d'effectuer cette action." },
-        { status: 403 },
-      ),
-    }
-  }
-  const scoped = resolveScopedSchool(request, user)
-  if ('error' in scoped) {
-    return { error: scoped.error }
-  }
-  return { user, schoolId: scoped.schoolId }
-}
-
-function paginate<T>(items: T[], url: URL) {
-  const page = Math.max(1, Number(url.searchParams.get('page') ?? '1') || 1)
-  const rawSize = Number(url.searchParams.get('page_size') ?? '20') || 20
-  const pageSize = Math.min(100, Math.max(1, rawSize))
-  const start = (page - 1) * pageSize
-  const results = items.slice(start, start + pageSize)
-  const totalPages = Math.max(1, Math.ceil(items.length / pageSize))
+function hydrateClassroom(c: ClassroomDto): ClassroomDto {
+  const enrolledCount = mockDb.enrollments.filter((e) => e.classroom === c.id).length
   return {
-    count: items.length,
-    next: page < totalPages ? `?page=${page + 1}&page_size=${pageSize}` : null,
-    previous: page > 1 ? `?page=${page - 1}&page_size=${pageSize}` : null,
-    results,
+    ...c,
+    students_count: enrolledCount,
   }
-}
-
-function validateOrdering(
-  url: URL,
-  whitelist: readonly string[],
-): string | null | Response {
-  const ordering = url.searchParams.get('ordering')
-  if (!ordering) return null
-  const stripped = ordering.replace(/^[-+]/, '')
-  if (!whitelist.includes(stripped)) {
-    return HttpResponse.json(
-      { ordering: `Le champ de tri '${ordering}' n'est pas autorisé.` },
-      { status: 400 },
-    )
-  }
-  return ordering
-}
-
-function applySort<T>(items: T[], ordering: string, getters: Record<string, (x: T) => string | number>) {
-  const desc = ordering.startsWith('-')
-  const key = ordering.replace(/^[-+]/, '')
-  const getter = getters[key]
-  if (!getter) return items
-  return [...items].sort((a, b) => {
-    const va = getter(a)
-    const vb = getter(b)
-    if (va < vb) return desc ? 1 : -1
-    if (va > vb) return desc ? -1 : 1
-    return 0
-  })
 }
 
 export const academicsHandlers = [
@@ -695,7 +602,8 @@ export const academicsHandlers = [
 
     let items = mockDb.classrooms.filter((c) => c.school === auth.schoolId)
     if (auth.user.role === 'TEACHER') {
-      items = items.filter((c) => auth.user.assignedClassroomIds.includes(c.id))
+      const assignedIds = getTeacherAssignedClassroomIds(auth.user, auth.schoolId)
+      items = items.filter((c) => assignedIds.includes(c.id))
     }
 
     const yearId = url.searchParams.get('academic_year')
@@ -715,7 +623,7 @@ export const academicsHandlers = [
       name: (c) => c.name.toLowerCase(),
       level__order: (c) =>
         mockDb.levels.find((l) => l.id === c.level)?.order ?? 999,
-    })
+    }).map(hydrateClassroom)
 
     return HttpResponse.json(paginate(items, url))
   }),
@@ -735,12 +643,12 @@ export const academicsHandlers = [
     }
     if (
       auth.user.role === 'TEACHER' &&
-      !auth.user.assignedClassroomIds.includes(classroom.id)
+      !getTeacherAssignedClassroomIds(auth.user, auth.schoolId).includes(classroom.id)
     ) {
       return HttpResponse.json({ detail: 'Classe introuvable.' }, { status: 404 })
     }
 
-    return HttpResponse.json(classroom)
+    return HttpResponse.json(hydrateClassroom(classroom))
   }),
 
   http.post('/api/academics/classrooms/', async ({ request }) => {
@@ -905,7 +813,12 @@ export const academicsHandlers = [
       )
     }
 
-    if (mockDb.classroomsWithDependencies.has(classroom.id) || classroom.students_count > 0) {
+    const hasDeps =
+      mockDb.classroomsWithDependencies.has(classroom.id) ||
+      mockDb.enrollments.some((e) => e.classroom === classroom.id) ||
+      mockDb.classroomTeachers.some((ct) => ct.classroom === classroom.id) ||
+      mockDb.subjects.some((s) => s.classroom === classroom.id)
+    if (hasDeps) {
       return HttpResponse.json(
         {
           detail:

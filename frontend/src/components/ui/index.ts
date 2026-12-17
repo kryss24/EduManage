@@ -8,7 +8,19 @@ export { Card, CardContent, CardHeader, CardTitle } from './Card'
 export type { CardProps } from './Card'
 export { EmptyState } from './EmptyState'
 export type { EmptyStateProps } from './EmptyState'
+export { ExcelImportModal } from './ExcelImportModal'
+export { runBatchImport } from '../../utils/excel'
+export type {
+  ExcelImportModalProps,
+  ImportRowOutcome,
+  ParsedImportRow,
+  ValidImportRow,
+} from './ExcelImportModal'
 export { Input } from './Input'
 export type { InputProps } from './Input'
 export { Modal } from './Modal'
 export type { ModalProps } from './Modal'
+export { PaginationBar } from './PaginationBar'
+export type { PaginationBarProps } from './PaginationBar'
+export { PersonAvatar } from './PersonAvatar'
+export type { PersonAvatarProps } from './PersonAvatar'

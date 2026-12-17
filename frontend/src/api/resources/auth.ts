@@ -6,6 +6,11 @@ import type {
   MeResponse,
   RefreshResponse,
 } from '../generated/schema'
+import type {
+  MessageDetailResponse,
+  PasswordResetConfirmInput,
+  PasswordResetRequestInput,
+} from '../types/schoolsUsers'
 
 export function login(payload: LoginRequest): Promise<LoginResponse> {
   return apiFetch<LoginResponse>('/auth/login/', {
@@ -41,5 +46,25 @@ export function changePassword(payload: ChangePasswordRequest): Promise<void> {
   return apiFetch<void>('/auth/change-password/', {
     method: 'POST',
     body: payload,
+  })
+}
+
+export function requestPasswordReset(
+  payload: PasswordResetRequestInput,
+): Promise<MessageDetailResponse> {
+  return apiFetch<MessageDetailResponse>('/auth/password-reset/', {
+    method: 'POST',
+    body: payload,
+    skipAuthRefresh: true,
+  })
+}
+
+export function confirmPasswordReset(
+  payload: PasswordResetConfirmInput,
+): Promise<MessageDetailResponse> {
+  return apiFetch<MessageDetailResponse>('/auth/password-reset/confirm/', {
+    method: 'POST',
+    body: payload,
+    skipAuthRefresh: true,
   })
 }

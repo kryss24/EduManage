@@ -5,8 +5,21 @@ import {
   getHumanErrorMessage,
 } from '../../api/errors'
 import type { AcademicYearDto, SequenceDto, SequencePeriodInput } from '../../api/generated/schema'
-import { Alert, Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Modal } from '../../components/ui'
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  ExcelImportModal,
+  Input,
+  Modal,
+  runBatchImport,
+} from '../../components/ui'
 import { useYearMutations, useYearSequencesQuery, useYearsQuery } from '../academics/hooks'
+import { parseAcademicYearImportRow, YEARS_EXCEL_TEMPLATE } from './excelTemplates'
 
 const EMPTY_PERIODS: SequencePeriodInput[] = Array.from({ length: 6 }, () => ({
   start_date: '',
@@ -44,6 +57,8 @@ export function AcademicYearsSection() {
   >(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [bannerError, setBannerError] = useState<string | null>(null)
+  const [feedback, setFeedback] = useState<string | null>(null)
+  const [importOpen, setImportOpen] = useState(false)
 
   const [wizardYear, setWizardYear] = useState<AcademicYearDto | null>(null)
   const [periods, setPeriods] = useState<SequencePeriodInput[]>(EMPTY_PERIODS)
@@ -168,11 +183,21 @@ export function AcademicYearsSection() {
               Une année archivée est strictement en lecture seule.
             </p>
           </div>
-          <Button size="sm" onClick={openCreateYear}>
-            Nouvelle année scolaire
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" variant="secondary" onClick={() => setImportOpen(true)}>
+              Importer (Excel)
+            </Button>
+            <Button size="sm" onClick={openCreateYear}>
+              Nouvelle année scolaire
+            </Button>
+          </div>
         </CardHeader>
         <CardContent className="space-y-3">
+          {feedback && (
+            <Alert variant="success" onClose={() => setFeedback(null)}>
+              {feedback}
+            </Alert>
+          )}
           {bannerError && <Alert variant="danger">{bannerError}</Alert>}
           {yearsQuery.isError && (
             <Alert variant="danger">{getHumanErrorMessage(yearsQuery.error)}</Alert>
@@ -477,6 +502,21 @@ export function AcademicYearsSection() {
           </div>
         </form>
       </Modal>
+
+      <ExcelImportModal
+        isOpen={importOpen}
+        onClose={() => setImportOpen(false)}
+        title="Importer des années scolaires (Excel)"
+        description="Importez plusieurs années scolaires depuis le modèle Excel."
+        template={YEARS_EXCEL_TEMPLATE}
+        parseRow={parseAcademicYearImportRow}
+        importRows={(rows) => runBatchImport(rows, (payload) => createYear.mutateAsync(payload))}
+        onCompleted={(count) =>
+          setFeedback(
+            `${count} année${count > 1 ? 's scolaires importées' : ' scolaire importée'} avec succès.`,
+          )
+        }
+      />
 
       <Modal
         isOpen={Boolean(confirmAction)}

@@ -11,6 +11,23 @@ const CONFLICT_MESSAGES: Record<string, string> = {
     'Impossible de supprimer ce niveau car des classes y sont rattachées.',
   classroom_has_dependencies:
     'Impossible de supprimer cette classe car des inscriptions, matières, affectations ou notes en dépendent.',
+  school_name_taken: 'Une école avec ce nom existe déjà.',
+  cannot_deactivate_self: 'Vous ne pouvez pas désactiver votre propre compte.',
+  student_has_dependencies:
+    'Impossible de supprimer cet élève car des notes, paiements ou inscriptions y sont associés.',
+  guardian_already_linked: 'Ce tuteur est déjà rattaché à cet élève.',
+  last_guardian_required: 'Un élève doit conserver au moins un tuteur rattaché.',
+  section_already_assigned:
+    'Cette classe possède déjà un enseignant affecté pour cette section linguistique.',
+  teacher_has_assignments:
+    'Impossible de modifier la section linguistique tant que cet enseignant est affecté à une classe ou porte des matières.',
+  teacher_has_subjects_in_classroom:
+    'Impossible de retirer cet enseignant car il est titulaire de matières dans cette classe.',
+  teacher_has_dependencies:
+    'Impossible de supprimer cet enseignant car des affectations, matières ou notes y sont rattachées.',
+  subject_already_exists: 'Cette matière existe déjà dans cette classe.',
+  subject_has_grades:
+    'Impossible de supprimer cette matière car des notes y sont déjà saisies.',
 }
 
 export function getConflictMessage(error: unknown): string {

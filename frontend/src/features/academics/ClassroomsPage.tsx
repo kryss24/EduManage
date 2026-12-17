@@ -10,10 +10,13 @@ import {
   Card,
   CardContent,
   EmptyState,
+  ExcelImportModal,
   Input,
   Modal,
+  runBatchImport,
 } from '../../components/ui'
 import { useAcademicContext } from './academicContextStore'
+import { buildClassroomsExcelTemplate, parseClassroomImportRow } from './excelTemplate'
 import {
   useClassroomMutations,
   useClassroomsQuery,
@@ -41,6 +44,8 @@ export function ClassroomsPage() {
 
   const [deleteTarget, setDeleteTarget] = useState<ClassroomDto | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [feedback, setFeedback] = useState<string | null>(null)
+  const [importOpen, setImportOpen] = useState(false)
 
   const yearsQuery = useYearsQuery({ page_size: 50, ordering: '-start_date' })
   const levelsQuery = useLevelsQuery({ page_size: 50, ordering: 'order' })
@@ -135,9 +140,20 @@ export function ClassroomsPage() {
           </p>
         </div>
         {canManage && (
-          <Button onClick={openCreateModal}>Ajouter une classe</Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="secondary" onClick={() => setImportOpen(true)}>
+              Importer (Excel)
+            </Button>
+            <Button onClick={openCreateModal}>Ajouter une classe</Button>
+          </div>
         )}
       </div>
+
+      {feedback && (
+        <Alert variant="success" onClose={() => setFeedback(null)}>
+          {feedback}
+        </Alert>
+      )}
 
       <Card>
         <CardContent className="p-4">
@@ -420,6 +436,21 @@ export function ClassroomsPage() {
           </div>
         </form>
       </Modal>
+
+      <ExcelImportModal
+        isOpen={importOpen}
+        onClose={() => setImportOpen(false)}
+        title="Importer des classes (Excel)"
+        description="Téléchargez le modèle Excel adapté aux niveaux et années de l'école pour créer vos classes en masse."
+        template={buildClassroomsExcelTemplate(levels, years, activeYear)}
+        parseRow={(values, rowNumber) =>
+          parseClassroomImportRow(values, rowNumber, levels, years, activeYear)
+        }
+        importRows={(rows) => runBatchImport(rows, (payload) => createClassroom.mutateAsync(payload))}
+        onCompleted={(count) =>
+          setFeedback(`${count} classe${count > 1 ? 's importées' : ' importée'} avec succès.`)
+        }
+      />
 
       <Modal
         isOpen={Boolean(deleteTarget)}
