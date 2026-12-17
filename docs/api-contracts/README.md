@@ -25,3 +25,5 @@ Ce dossier regroupe les spécifications d'API rédigées par le frontend pour le
 - Écoles, utilisateurs et réinitialisation de mot de passe (`SCRUM-12`) : [`schools-users.md`](schools-users.md)
 - Élèves, inscriptions et tuteurs (`SCRUM-12`) : [`students.md`](students.md)
 - Enseignants, affectations et matières (`SCRUM-12`) : [`teachers-subjects.md`](teachers-subjects.md)
+- Configuration de la pension (`SCRUM-15`) : [`fees.md`](fees.md)
+- Notes, grilles de saisie et évolution (`SCRUM-15`) : [`grades.md`](grades.md)
