@@ -28,6 +28,14 @@ const CONFLICT_MESSAGES: Record<string, string> = {
   subject_already_exists: 'Cette matière existe déjà dans cette classe.',
   subject_has_grades:
     'Impossible de supprimer cette matière car des notes y sont déjà saisies.',
+  fee_config_already_exists:
+    'Une configuration de pension existe déjà pour cette classe et cette année.',
+  fee_config_has_payments:
+    'Impossible de modifier ou supprimer cette configuration car des paiements y sont déjà associés.',
+  target_already_configured:
+    'Une ou plusieurs classes cibles possèdent déjà une configuration de pension. Cochez le remplacement pour écraser.',
+  sequence_locked:
+    'Cette séquence est verrouillée (validée ou publiée) et ne peut plus être modifiée.',
 }
 
 export function getConflictMessage(error: unknown): string {

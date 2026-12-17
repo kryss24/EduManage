@@ -48,4 +48,36 @@ export const queryKeys = {
     all: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
       ['school', tenantScope(schoolId), 'subjects', params ?? {}] as const,
   },
+  fees: {
+    overview: (schoolId: string | null | undefined, yearId?: string | null) =>
+      ['school', tenantScope(schoolId), 'fees', 'overview', yearId ?? 'active'] as const,
+    configs: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
+      ['school', tenantScope(schoolId), 'fees', 'configs', params ?? {}] as const,
+  },
+  grades: {
+    statuses: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
+      ['school', tenantScope(schoolId), 'grades', 'statuses', params ?? {}] as const,
+    grid: (schoolId: string | null | undefined, subjectId: string, sequenceId: string) =>
+      ['school', tenantScope(schoolId), 'grades', 'grid', subjectId, sequenceId] as const,
+    records: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
+      ['school', tenantScope(schoolId), 'grades', 'records', params ?? {}] as const,
+    student: (
+      schoolId: string | null | undefined,
+      studentId: string,
+      params?: Record<string, unknown>,
+    ) => ['school', tenantScope(schoolId), 'grades', 'student', studentId, params ?? {}] as const,
+    classroomSummary: (
+      schoolId: string | null | undefined,
+      classroomId: string,
+      sequenceId?: string | null,
+    ) =>
+      [
+        'school',
+        tenantScope(schoolId),
+        'grades',
+        'classroom-summary',
+        classroomId,
+        sequenceId ?? 'current',
+      ] as const,
+  },
 }
