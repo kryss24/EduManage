@@ -4,12 +4,15 @@ import * as subjectsApi from '../../api/resources/subjects'
 import type { BulkSubjectsInput, SubjectInput } from '../../api/types/teachersSubjects'
 import { useAuth } from '../../auth'
 
-export function useSubjectsQuery(params: subjectsApi.ListSubjectsParams = {}) {
+export function useSubjectsQuery(
+  params: subjectsApi.ListSubjectsParams = {},
+  enabled = true,
+) {
   const { effectiveSchoolId } = useAuth()
   return useQuery({
     queryKey: queryKeys.subjects.all(effectiveSchoolId, { ...params }),
     queryFn: () => subjectsApi.listSubjects(params),
-    enabled: Boolean(effectiveSchoolId),
+    enabled: Boolean(effectiveSchoolId) && enabled,
   })
 }
 

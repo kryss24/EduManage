@@ -16,10 +16,18 @@ import {
   PersonAvatar,
 } from '../../components/ui'
 import { formatDateFr, GENDER_LABELS, RELATIONSHIP_LABELS } from '../../utils/formatters'
+import {
+  PROVISIONAL_PASS_THRESHOLD,
+  formatGradeNumber,
+} from '../../utils/gradeCalculations'
+import { useAcademicContext } from '../academics/academicContextStore'
 import { useClassroomsQuery } from '../academics/hooks'
+import { useStudentGradesQuery } from '../grades/hooks'
+import { useSubjectsQuery } from '../subjects/hooks'
 import { useGuardiansQuery, useStudentMutations, useStudentQuery } from './hooks'
 import { StudentFormModal } from './StudentFormModal'
 import { StudentPhotoModal } from './StudentPhotoModal'
+import { ChartCard } from '../../components/ui'
 
 export function StudentDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -35,6 +43,8 @@ export function StudentDetailPage() {
   const [photoOpen, setPhotoOpen] = useState(false)
   const [attachOpen, setAttachOpen] = useState(false)
   const [attachMode, setAttachMode] = useState<'new' | 'existing'>('new')
+  const [gradeSubjectId, setGradeSubjectId] = useState('')
+  const [gradeSequenceId, setGradeSequenceId] = useState('')
   const [selectedGuardianId, setSelectedGuardianId] = useState('')
   const [gFirstName, setGFirstName] = useState('')
   const [gLastName, setGLastName] = useState('')
@@ -44,6 +54,17 @@ export function StudentDetailPage() {
 
   const guardiansQuery = useGuardiansQuery({ page_size: 100 }, attachOpen && canWrite)
   const { attachGuardian, detachGuardian } = useStudentMutations()
+  const { activeYear, sequences } = useAcademicContext()
+  const studentClassroomId = studentQuery.data?.current_enrollment?.classroom
+  const studentSubjectsQuery = useSubjectsQuery(
+    studentClassroomId ? { classroom: studentClassroomId, page_size: 100 } : {},
+    Boolean(studentClassroomId),
+  )
+  const studentGradesQuery = useStudentGradesQuery(id, {
+    academic_year: activeYear?.id,
+    subject: gradeSubjectId || undefined,
+    sequence: gradeSequenceId || undefined,
+  })
 
   if (studentQuery.isLoading) {
     return (
@@ -268,18 +289,159 @@ export function StudentDetailPage() {
         </Card>
       </div>
 
-      <Card>
-        <CardHeader className="flex items-center justify-between">
-          <CardTitle>Notes et évolution</CardTitle>
-          <Badge variant="info">Disponible en F3</Badge>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-[var(--color-text-muted)]">
-            Le relevé des notes par séquence et la courbe d’évolution seront affichés ici au
-            sprint F3.
-          </p>
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <Card>
+          <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle>Relevé de notes</CardTitle>
+              <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
+                Moyenne pondérée provisoire · seuil {PROVISIONAL_PASS_THRESHOLD}/20 à valider
+              </p>
+            </div>
+            {studentGradesQuery.data &&
+              studentGradesQuery.data.average !== undefined &&
+              studentGradesQuery.data.average !== null && (
+                <div className="flex items-center gap-2">
+                  <Badge variant="info">
+                    Moy. {formatGradeNumber(studentGradesQuery.data.average)} / 20
+                    {studentGradesQuery.data.average_is_provisional ? ' (provisoire)' : ''}
+                  </Badge>
+                  {studentGradesQuery.data.pass_status && (
+                    <Badge
+                      variant={
+                        studentGradesQuery.data.pass_status === 'PASS' ? 'success' : 'danger'
+                      }
+                    >
+                      {studentGradesQuery.data.pass_status === 'PASS' ? 'Réussi' : 'Échoué'}
+                    </Badge>
+                  )}
+                </div>
+              )}
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label
+                  htmlFor="student-grade-subject"
+                  className="block text-xs font-medium text-[var(--color-text-muted)] mb-1"
+                >
+                  Matière
+                </label>
+                <select
+                  id="student-grade-subject"
+                  value={gradeSubjectId}
+                  onChange={(e) => setGradeSubjectId(e.target.value)}
+                  className="w-full border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
+                >
+                  <option value="">Toutes les matières</option>
+                  {(studentSubjectsQuery.data?.results ?? []).map((subj) => (
+                    <option key={subj.id} value={subj.id}>
+                      {subj.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor="student-grade-sequence"
+                  className="block text-xs font-medium text-[var(--color-text-muted)] mb-1"
+                >
+                  Séquence
+                </label>
+                <select
+                  id="student-grade-sequence"
+                  value={gradeSequenceId}
+                  onChange={(e) => setGradeSequenceId(e.target.value)}
+                  className="w-full border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
+                >
+                  <option value="">Toutes les séquences</option>
+                  {sequences.map((seq) => (
+                    <option key={seq.id} value={seq.id}>
+                      Séquence {seq.number}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {studentGradesQuery.isError ? (
+              <Alert variant="danger">{getHumanErrorMessage(studentGradesQuery.error)}</Alert>
+            ) : studentGradesQuery.isLoading ? (
+              <p className="text-sm text-[var(--color-text-muted)]" role="status">
+                Chargement des notes...
+              </p>
+            ) : (studentGradesQuery.data?.grades.length ?? 0) === 0 ? (
+              <p className="text-sm text-[var(--color-text-muted)]">
+                Aucune note enregistrée pour ces filtres.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm text-left">
+                  <thead className="text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
+                    <tr>
+                      <th scope="col" className="py-2 pr-3">
+                        Matière
+                      </th>
+                      <th scope="col" className="py-2 pr-3">
+                        Séquence
+                      </th>
+                      <th scope="col" className="py-2 pr-3 text-center">
+                        Coef.
+                      </th>
+                      <th scope="col" className="py-2 text-right">
+                        Note
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--color-border)]">
+                    {studentGradesQuery.data?.grades.map((g) => (
+                      <tr key={g.id}>
+                        <th scope="row" className="py-2 pr-3 font-medium text-[var(--color-text)]">
+                          {g.subject_name}
+                        </th>
+                        <td className="py-2 pr-3 text-[var(--color-text-muted)]">
+                          Séq. {g.sequence_number}
+                        </td>
+                        <td className="py-2 pr-3 text-center">{g.coefficient}</td>
+                        <td className="py-2 text-right font-semibold text-[var(--color-text)]">
+                          {formatGradeNumber(g.value)} / 20
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <ChartCard
+          title="Évolution des notes par séquence"
+          subtitle="Courbe des moyennes pondérées sur l’année en cours"
+          badgeLabel={
+            studentGradesQuery.data?.average_is_provisional ? 'Provisoire · à valider' : undefined
+          }
+          type="line"
+          labels={(studentGradesQuery.data?.evolution ?? []).map((pt) => pt.label)}
+          datasets={[
+            {
+              label: gradeSubjectId ? 'Note matière (/20)' : 'Moyenne élève (/20)',
+              data: (studentGradesQuery.data?.evolution ?? []).map((pt) => pt.average),
+              color: '#15803d',
+            },
+          ]}
+          yMin={0}
+          yMax={20}
+          valueSuffix=" / 20"
+          isLoading={studentGradesQuery.isLoading}
+          isError={studentGradesQuery.isError}
+          errorMessage={
+            studentGradesQuery.error ? getHumanErrorMessage(studentGradesQuery.error) : undefined
+          }
+          emptyMessage="Aucune donnée de séquence disponible pour tracer l’évolution."
+          ariaLabel={`Graphique d’évolution des notes de ${student.first_name} ${student.last_name}`}
+        />
+      </div>
 
       <StudentFormModal
         isOpen={editOpen}

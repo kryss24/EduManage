@@ -54,6 +54,21 @@ const SubjectsPage = lazy(() =>
     default: m.SubjectsPage,
   })),
 )
+const FeesPage = lazy(() =>
+  import('./features/fees/FeesPage').then((m) => ({
+    default: m.FeesPage,
+  })),
+)
+const GradesHubPage = lazy(() =>
+  import('./features/grades/GradesHubPage').then((m) => ({
+    default: m.GradesHubPage,
+  })),
+)
+const GradeEntryPage = lazy(() =>
+  import('./features/grades/GradeEntryPage').then((m) => ({
+    default: m.GradeEntryPage,
+  })),
+)
 
 function RouteLoadingFallback() {
   return (
@@ -205,12 +220,16 @@ export function AppRoutes() {
           <Route
             path="/grades"
             element={
-              <ProtectedRoute feature="grades">
-                <PlaceholderPage
-                  title="Notes"
-                  description="Saisie et validation des notes par séquence."
-                  sprintLabel="F3 / F4"
-                />
+              <ProtectedRoute feature="grades" minLevel="L">
+                <GradesHubPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/grades/entry"
+            element={
+              <ProtectedRoute feature="grades" minLevel="L">
+                <GradeEntryPage />
               </ProtectedRoute>
             }
           />
@@ -218,11 +237,7 @@ export function AppRoutes() {
             path="/finance"
             element={
               <ProtectedRoute feature="tuition_payments" minLevel="E">
-                <PlaceholderPage
-                  title="Finance"
-                  description="Pensions, paiements, reçus et salaires."
-                  sprintLabel="F3 / F4 / F5"
-                />
+                <FeesPage />
               </ProtectedRoute>
             }
           />
