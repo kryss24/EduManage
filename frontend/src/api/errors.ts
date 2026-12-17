@@ -112,6 +112,9 @@ export function getHumanErrorMessage(error: unknown): string {
     }
     return error.message
   }
+  if (error instanceof TypeError) {
+    return 'Erreur réseau : impossible de joindre le serveur.'
+  }
   if (error instanceof Error) {
     return error.message
   }

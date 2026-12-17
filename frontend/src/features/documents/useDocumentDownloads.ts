@@ -46,26 +46,32 @@ export function useBatchReportCardsExport() {
 
   useEffect(() => stopPolling, [stopPolling])
 
-  const pollOnce = useCallback(
-    async (jobId: string) => {
+  const pollOnce = useCallback(async (jobId: string) => {
+    if (activeJobIdRef.current !== jobId) return
+    try {
+      const updated = await getDocumentExportStatus(jobId)
       if (activeJobIdRef.current !== jobId) return
-      try {
-        const updated = await getDocumentExportStatus(jobId)
-        if (activeJobIdRef.current !== jobId) return
-        setJob(updated)
-        if (updated.status === 'PENDING' || updated.status === 'RUNNING') {
-          timerRef.current = window.setTimeout(() => {
-            void pollOnce(jobId)
-          }, 250)
-        } else if (updated.status === 'FAILED') {
-          setError(updated.error ?? "L'export groupé a échoué.")
-        }
-      } catch (err) {
-        setError(getHumanErrorMessage(err))
+      setJob(updated)
+      if (updated.status === 'FAILED') {
+        setError(updated.error ?? "L'export groupé a échoué.")
       }
-    },
-    [],
-  )
+    } catch (err) {
+      setError(getHumanErrorMessage(err))
+    }
+  }, [])
+
+  const jobId = job?.job_id
+  const jobStatus = job?.status
+  useEffect(() => {
+    if (!jobId || error) return
+    if (jobStatus !== 'PENDING' && jobStatus !== 'RUNNING') return
+    timerRef.current = window.setTimeout(() => {
+      void pollOnce(jobId)
+    }, 200)
+    return () => {
+      stopPolling()
+    }
+  }, [jobId, jobStatus, error, pollOnce, stopPolling])
 
   const start = useCallback(
     async (classroomId: string, sequenceId: string) => {
@@ -77,16 +83,13 @@ export function useBatchReportCardsExport() {
         const created = await startClassroomReportCardsExport(classroomId, sequenceId)
         activeJobIdRef.current = created.job_id
         setJob(created)
-        timerRef.current = window.setTimeout(() => {
-          void pollOnce(created.job_id)
-        }, 200)
       } catch (err) {
         setError(getHumanErrorMessage(err))
       } finally {
         setIsStarting(false)
       }
     },
-    [pollOnce, stopPolling],
+    [stopPolling],
   )
 
   const retryPoll = useCallback(() => {

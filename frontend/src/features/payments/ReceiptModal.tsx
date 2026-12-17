@@ -1,5 +1,8 @@
+import { useState } from 'react'
 import { getHumanErrorMessage } from '../../api/errors'
+import { downloadPaymentReceiptPdf } from '../../api/resources/documents'
 import { Alert, Button, Modal } from '../../components/ui'
+import { triggerBlobDownload } from '../../utils/download'
 import { formatDateTimeFr, formatMoney } from '../../utils/formatters'
 import { PAYMENT_METHOD_LABELS } from '../../utils/paymentStatus'
 import { usePaymentDetailQuery } from './hooks'
@@ -13,6 +16,22 @@ export function ReceiptModal({
 }) {
   const detailQuery = usePaymentDetailQuery(paymentId ?? undefined, Boolean(paymentId))
   const receipt = detailQuery.data
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false)
+  const [pdfError, setPdfError] = useState<string | null>(null)
+
+  const handleDownloadPdf = async () => {
+    if (!receipt) return
+    setIsDownloadingPdf(true)
+    setPdfError(null)
+    try {
+      const { blob, filename } = await downloadPaymentReceiptPdf(receipt.id)
+      triggerBlobDownload(blob, filename)
+    } catch (err) {
+      setPdfError(getHumanErrorMessage(err))
+    } finally {
+      setIsDownloadingPdf(false)
+    }
+  }
 
   return (
     <Modal
@@ -114,14 +133,23 @@ export function ReceiptModal({
             )}
 
             <p className="text-[11px] text-[var(--color-text-muted)] border-t border-[var(--color-border)] pt-2">
-              Reçu provisoire imprimable — l’export PDF officiel sera disponible au prochain jalon
-              (F5).
+              Reçu provisoire imprimable — le téléchargement PDF officiel est disponible ci-dessous.
             </p>
           </div>
 
-          <div className="no-print flex justify-end gap-2">
+          {pdfError && <Alert variant="danger">{pdfError}</Alert>}
+
+          <div className="no-print flex flex-wrap justify-end gap-2">
             <Button type="button" variant="secondary" onClick={onClose}>
               Fermer
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              isLoading={isDownloadingPdf}
+              onClick={() => void handleDownloadPdf()}
+            >
+              Télécharger le PDF
             </Button>
             <Button type="button" onClick={() => window.print()}>
               Imprimer le reçu

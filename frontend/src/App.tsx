@@ -69,6 +69,31 @@ const GradeEntryPage = lazy(() =>
     default: m.GradeEntryPage,
   })),
 )
+const ParentHomePage = lazy(() =>
+  import('./features/parent/ParentHomePage').then((m) => ({
+    default: m.ParentHomePage,
+  })),
+)
+const ParentResultsPage = lazy(() =>
+  import('./features/parent/ParentResultsPage').then((m) => ({
+    default: m.ParentResultsPage,
+  })),
+)
+const ParentSupportPage = lazy(() =>
+  import('./features/parent/ParentSupportPage').then((m) => ({
+    default: m.ParentSupportPage,
+  })),
+)
+const ParentNotificationsPage = lazy(() =>
+  import('./features/parent/ParentNotificationsPage').then((m) => ({
+    default: m.ParentNotificationsPage,
+  })),
+)
+const ParentProfilePage = lazy(() =>
+  import('./features/parent/ParentProfilePage').then((m) => ({
+    default: m.ParentProfilePage,
+  })),
+)
 
 function RouteLoadingFallback() {
   return (
@@ -247,56 +272,11 @@ export function AppRoutes() {
 
       <Route element={<ProtectedRoute allowedRoles={['PARENT']} />}>
         <Route element={<ParentLayout />}>
-          <Route
-            path="/parent"
-            element={
-              <PlaceholderPage
-                title="Accueil parent"
-                description="Synthèse scolaire et pension de vos enfants."
-                sprintLabel="F5"
-              />
-            }
-          />
-          <Route
-            path="/parent/results"
-            element={
-              <PlaceholderPage
-                title="Résultats"
-                description="Notes et bulletins publiés par séquence."
-                sprintLabel="F5"
-              />
-            }
-          />
-          <Route
-            path="/parent/support"
-            element={
-              <PlaceholderPage
-                title="Assistance"
-                description="Messagerie et demandes auprès de l'école."
-                sprintLabel="F5"
-              />
-            }
-          />
-          <Route
-            path="/parent/notifications"
-            element={
-              <PlaceholderPage
-                title="Notifications"
-                description="Alertes scolaires et paiements."
-                sprintLabel="F5"
-              />
-            }
-          />
-          <Route
-            path="/parent/profile"
-            element={
-              <PlaceholderPage
-                title="Profil parent"
-                description="Informations personnelles et sécurité."
-                sprintLabel="F5"
-              />
-            }
-          />
+          <Route path="/parent" element={<ParentHomePage />} />
+          <Route path="/parent/results" element={<ParentResultsPage />} />
+          <Route path="/parent/support" element={<ParentSupportPage />} />
+          <Route path="/parent/notifications" element={<ParentNotificationsPage />} />
+          <Route path="/parent/profile" element={<ParentProfilePage />} />
         </Route>
       </Route>
 

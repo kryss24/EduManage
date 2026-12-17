@@ -13,7 +13,14 @@ import {
   ChartCard,
   Modal,
 } from '../../components/ui'
-import { formatGradeNumber } from '../../utils/gradeCalculations'
+import {
+  PROVISIONAL_PASS_THRESHOLD,
+  formatGradeNumber,
+} from '../../utils/gradeCalculations'
+import {
+  useBatchReportCardsExport,
+  useStudentReportCardDownload,
+} from '../documents/useDocumentDownloads'
 import { useClassroomGradesSummaryQuery, useSubjectStatusesQuery } from '../grades/hooks'
 import { SubjectCardsGrid } from '../grades/SubjectCardsGrid'
 import { WorkflowStatusBadge } from '../grades/WorkflowStatusBadge'
@@ -33,6 +40,9 @@ export function ClassroomDetailPage() {
   const canAdminClass = hasFeatureAccess(permissions, 'classrooms', 'A')
   const canReadStudents = hasFeatureAccess(permissions, 'students', 'L')
   const canReadGrades = hasFeatureAccess(permissions, 'grades', 'L')
+  const canDownloadReportCards = hasFeatureAccess(permissions, 'report_cards', 'L')
+  const batchExport = useBatchReportCardsExport()
+  const studentPdfDownload = useStudentReportCardDownload()
   const { sequences, currentSequence } = useAcademicContext()
   const [selectedSequenceId, setSelectedSequenceId] = useState('')
 
@@ -310,7 +320,7 @@ export function ClassroomDetailPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card id="classement">
           <CardHeader className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="flex flex-wrap items-center gap-2">
@@ -323,22 +333,92 @@ export function ClassroomDetailPage() {
                 Rangs, moyennes et appréciations affichés lorsque fournis par l’API
               </p>
             </div>
-            {sequences.length > 0 && (
-              <select
-                aria-label="Séquence de la classe"
-                value={effectiveSequenceId}
-                onChange={(e) => setSelectedSequenceId(e.target.value)}
-                className="border border-[var(--color-border)] rounded-lg px-2.5 py-1 text-xs bg-[var(--color-surface)] text-[var(--color-text)]"
-              >
-                {sequences.map((seq) => (
-                  <option key={seq.id} value={seq.id}>
-                    Séquence {seq.number}
-                  </option>
-                ))}
-              </select>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {canDownloadReportCards && effectiveSequenceId && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  isLoading={batchExport.isStarting}
+                  onClick={() => void batchExport.start(classroom.id, effectiveSequenceId)}
+                >
+                  Exporter les bulletins (PDF)
+                </Button>
+              )}
+              {sequences.length > 0 && (
+                <select
+                  aria-label="Séquence de la classe"
+                  value={effectiveSequenceId}
+                  onChange={(e) => {
+                    setSelectedSequenceId(e.target.value)
+                    batchExport.reset()
+                  }}
+                  className="border border-[var(--color-border)] rounded-lg px-2.5 py-1 text-xs bg-[var(--color-surface)] text-[var(--color-text)]"
+                >
+                  {sequences.map((seq) => (
+                    <option key={seq.id} value={seq.id}>
+                      Séquence {seq.number}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
           </CardHeader>
           <CardContent className="space-y-4">
+            {studentPdfDownload.error && (
+              <Alert variant="warning" onClose={studentPdfDownload.clearError}>
+                {studentPdfDownload.error}
+              </Alert>
+            )}
+
+            {(batchExport.job || batchExport.error) && (
+              <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-[var(--color-text)]">
+                    Export groupé des bulletins{' '}
+                    {batchExport.job ? `(${batchExport.job.progress} %)` : ''}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {batchExport.error && batchExport.job && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        onClick={batchExport.retryPoll}
+                      >
+                        Reprendre
+                      </Button>
+                    )}
+                    {batchExport.job?.status === 'COMPLETED' && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        isLoading={batchExport.isDownloadingFile}
+                        onClick={() => void batchExport.downloadArchive()}
+                      >
+                        Télécharger l’archive
+                      </Button>
+                    )}
+                  </div>
+                </div>
+                {batchExport.job && (
+                  <div
+                    role="progressbar"
+                    aria-label="Progression de l’export des bulletins"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={batchExport.job.progress}
+                    className="w-full h-2 rounded-full bg-[var(--color-surface)] overflow-hidden border border-[var(--color-border)]"
+                  >
+                    <div
+                      className="h-full bg-[var(--color-primary)] transition-all"
+                      style={{ width: `${batchExport.job.progress}%` }}
+                    />
+                  </div>
+                )}
+                {batchExport.error && <Alert variant="danger">{batchExport.error}</Alert>}
+              </div>
+            )}
             {classroomGradesQuery.isLoading ? (
               <p className="text-sm text-[var(--color-text-muted)]" role="status">
                 Chargement de la synthèse de classe...
@@ -366,8 +446,30 @@ export function ClassroomDetailPage() {
                       .slice()
                       .sort((a, b) => (a.rank ?? 9999) - (b.rank ?? 9999))
                   : summary.students
+                const rankedWithAvg = summary.students.filter(
+                  (s) => s.average !== undefined && s.average !== null,
+                )
+                const passCount = rankedWithAvg.filter(
+                  (s) => (s.average ?? 0) >= PROVISIONAL_PASS_THRESHOLD,
+                ).length
+                const passRate =
+                  rankedWithAvg.length > 0
+                    ? Math.round((passCount / rankedWithAvg.length) * 1000) / 10
+                    : null
                 return (
-                  <div className="overflow-x-auto">
+                  <div className="space-y-3">
+                    {passRate !== null && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-xs">
+                        <span className="text-[var(--color-text-muted)]">
+                          Taux de réussite (seuil {PROVISIONAL_PASS_THRESHOLD}/20 · provisoire à
+                          valider)
+                        </span>
+                        <span className="font-bold text-[var(--color-primary)]">
+                          {passRate.toLocaleString('fr-FR')} % ({passCount}/{rankedWithAvg.length})
+                        </span>
+                      </div>
+                    )}
+                    <div className="overflow-x-auto">
                     <table className="w-full text-sm text-left">
                       <thead className="text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
                         <tr>
@@ -389,9 +491,14 @@ export function ClassroomDetailPage() {
                               Appréciation
                             </th>
                           )}
-                          <th scope="col" className="py-2 text-right">
+                          <th scope="col" className="py-2 pr-3 text-right">
                             Matières notées
                           </th>
+                          {canDownloadReportCards && effectiveSequenceId && (
+                            <th scope="col" className="py-2 text-right">
+                              Bulletin
+                            </th>
+                          )}
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[var(--color-border)]">
@@ -428,13 +535,32 @@ export function ClassroomDetailPage() {
                                 )}
                               </td>
                             )}
-                            <td className="py-2 text-right text-xs text-[var(--color-text-muted)]">
+                            <td className="py-2 pr-3 text-right text-xs text-[var(--color-text-muted)]">
                               {st.graded_subjects_count} / {st.total_subjects_count}
                             </td>
+                            {canDownloadReportCards && effectiveSequenceId && (
+                              <td className="py-2 text-right">
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="ghost"
+                                  disabled={studentPdfDownload.isDownloading}
+                                  onClick={() =>
+                                    void studentPdfDownload.download(
+                                      st.student_id,
+                                      effectiveSequenceId,
+                                    )
+                                  }
+                                >
+                                  Bulletin PDF
+                                </Button>
+                              </td>
+                            )}
                           </tr>
                         ))}
                       </tbody>
                     </table>
+                  </div>
                   </div>
                 )
               })()
