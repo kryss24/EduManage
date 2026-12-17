@@ -1067,6 +1067,7 @@ export function createInitialMockDb(): MockDatabaseState {
   const paymentReceiptCounterBySchoolYear = new Map<string, number>()
   const paymentIdempotencyRecords = new Map<string, { payloadHash: string; paymentId: string }>()
   let paySeq = 1
+  const nextPayId = () => deterministicUuid('d0000000', paySeq++)
 
   const nextSeedReceipt = (schoolId: string, yearNumber: number) => {
     const key = `${schoolId}:${yearNumber}`
@@ -1094,7 +1095,7 @@ export function createInitialMockDb(): MockDatabaseState {
     if (cp1StudentIds[0]) {
       payments.push(
         {
-          id: deterministicUuid('d0000000', paySeq++),
+          id: nextPayId(),
           receipt_number: nextSeedReceipt(SCHOOL_A_ID, currentYearNumber),
           school: SCHOOL_A_ID,
           academic_year: yearAId,
@@ -1112,7 +1113,7 @@ export function createInitialMockDb(): MockDatabaseState {
           cancellation_reason: null,
         },
         {
-          id: deterministicUuid('d0000000', paySeq++),
+          id: nextPayId(),
           receipt_number: nextSeedReceipt(SCHOOL_A_ID, currentYearNumber),
           school: SCHOOL_A_ID,
           academic_year: yearAId,
@@ -1130,7 +1131,7 @@ export function createInitialMockDb(): MockDatabaseState {
           cancellation_reason: null,
         },
         {
-          id: deterministicUuid('d0000000', paySeq++),
+          id: nextPayId(),
           receipt_number: nextSeedReceipt(SCHOOL_A_ID, currentYearNumber),
           school: SCHOOL_A_ID,
           academic_year: yearAId,
@@ -1154,7 +1155,7 @@ export function createInitialMockDb(): MockDatabaseState {
     if (cp1StudentIds[1]) {
       payments.push(
         {
-          id: deterministicUuid('d0000000', paySeq++),
+          id: nextPayId(),
           receipt_number: nextSeedReceipt(SCHOOL_A_ID, currentYearNumber),
           school: SCHOOL_A_ID,
           academic_year: yearAId,
@@ -1172,7 +1173,7 @@ export function createInitialMockDb(): MockDatabaseState {
           cancellation_reason: null,
         },
         {
-          id: deterministicUuid('d0000000', paySeq++),
+          id: nextPayId(),
           receipt_number: nextSeedReceipt(SCHOOL_A_ID, currentYearNumber),
           school: SCHOOL_A_ID,
           academic_year: yearAId,
@@ -1190,7 +1191,7 @@ export function createInitialMockDb(): MockDatabaseState {
           cancellation_reason: null,
         },
         {
-          id: deterministicUuid('d0000000', paySeq++),
+          id: nextPayId(),
           receipt_number: nextSeedReceipt(SCHOOL_A_ID, currentYearNumber),
           school: SCHOOL_A_ID,
           academic_year: yearAId,
@@ -1208,7 +1209,7 @@ export function createInitialMockDb(): MockDatabaseState {
           cancellation_reason: 'Erreur de saisie caisse corrigée',
         },
         {
-          id: deterministicUuid('d0000000', paySeq++),
+          id: nextPayId(),
           receipt_number: nextSeedReceipt(SCHOOL_A_ID, currentYearNumber),
           school: SCHOOL_A_ID,
           academic_year: yearAId,
@@ -1231,7 +1232,7 @@ export function createInitialMockDb(): MockDatabaseState {
     // Élève 3 : uniquement inscription payée (tranches restantes en retard)
     if (cp1StudentIds[2]) {
       payments.push({
-        id: deterministicUuid('d0000000', paySeq++),
+        id: nextPayId(),
         receipt_number: nextSeedReceipt(SCHOOL_A_ID, currentYearNumber),
         school: SCHOOL_A_ID,
         academic_year: yearAId,
@@ -1244,6 +1245,32 @@ export function createInitialMockDb(): MockDatabaseState {
         status: 'VALID',
         paid_at: '2025-09-14T10:10:00Z',
         recorded_by_name: cashierName,
+        cancelled_at: null,
+        cancelled_by_name: null,
+        cancellation_reason: null,
+      })
+    }
+  }
+
+  const cp1ConfigB = cp1SchoolB ? feeConfigs.find((fc) => fc.classroom === cp1SchoolB.id) : undefined
+  if (cp1SchoolB && cp1ConfigB) {
+    feeConfigsWithPayments.add(cp1ConfigB.id)
+    const cp1StudentB = enrollments.find((e) => e.classroom === cp1SchoolB.id)?.student
+    if (cp1StudentB && cp1ConfigB.installments[0]) {
+      payments.push({
+        id: nextPayId(),
+        receipt_number: nextSeedReceipt(SCHOOL_B_ID, currentYearNumber),
+        school: SCHOOL_B_ID,
+        academic_year: yearBId,
+        classroom: cp1SchoolB.id,
+        student: cp1StudentB,
+        installment: cp1ConfigB.installments[0].id,
+        amount: cp1ConfigB.installments[0].amount,
+        payment_method: 'CASH',
+        note: 'Inscription École B',
+        status: 'VALID',
+        paid_at: todayIso,
+        recorded_by_name: `${users[5]!.first_name} ${users[5]!.last_name}`.trim(),
         cancelled_at: null,
         cancelled_by_name: null,
         cancellation_reason: null,

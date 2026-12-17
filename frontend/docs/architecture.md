@@ -98,4 +98,8 @@ src/
    - Les graphiques (`StudentDetailPage`, `ClassroomDetailPage`) utilisent `ChartCard` (`src/components/ui/ChartCard.tsx`) avec **chargement différé** de `chart.js` (tree-shaké dans un chunk dédié `ChartJsCanvas`) et un bouton systématique **« Afficher en tableau »** garantissant l'accessibilité.
    - Les endpoints `/api/fees/*` et `/api/grades/*` (ainsi que `/api/students/{id}/grades/` et `/api/classrooms/{id}/grades-summary/`) suivent les contrats proposés `docs/api-contracts/fees.md` et `docs/api-contracts/grades.md` en attente d'implémentation backend.
    - Les formules de moyenne provisoire, de seuil de réussite (`PROVISIONAL_PASS_THRESHOLD = 10/20`) et la granularité mono-note isolée dans `GradeEntry` (`src/features/grades/entryAdapter.ts`) restent explicitement étiquetées **« à valider »** avec l'équipe pédagogique et backend.
+7. **Paiements, reçus et validation des notes F4 (`SCRUM-18`)** :
+   - Les endpoints `/api/payments/*` et `/api/grades/workflow/*` reposent sur les contrats proposés `docs/api-contracts/payments.md` et `docs/api-contracts/grade-workflow.md`.
+   - Les statuts d'échéance (`PAID`, `PARTIAL`, `OVERDUE`, `PENDING`) sont calculés à partir de la date locale dans le fuseau horaire de l'école (`getLocalDateInTimezone`, ex. `Africa/Douala`) et les reçus provisoires utilisent la numérotation serveur `EDU-AAAA-XXXXXX` (l'export PDF officiel viendra en F5).
+   - Le workflow d'annulation de paiement (réservé à `SCHOOL_ADMIN` / `SUPER_ADMIN`) et l'irréversibilité de la publication des notes restent à valider avec l'équipe backend.
 7. **Environnement local `real`** : non testé en direct dans cette session car le daemon Docker n'est pas disponible sur la machine d'exécution.

@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { getHumanErrorMessage } from '../../api/errors'
-import { useAuth } from '../../auth'
+import { extractMissingGradeItems, getHumanErrorMessage } from '../../api/errors'
+import type { GradeWorkflowMissingSubjectDto } from '../../api/types/grades'
+import { hasFeatureAccess, useAuth } from '../../auth'
 import {
   Alert,
   Badge,
@@ -19,20 +20,32 @@ import {
 } from '../../utils/gradeCalculations'
 import { useAcademicContext } from '../academics/academicContextStore'
 import { useClassroomsQuery } from '../academics/hooks'
-import { useGradeRecordsQuery, useSubjectStatusesQuery } from './hooks'
+import { GradeWorkflowAdminPanel } from './GradeWorkflowAdminPanel'
+import {
+  useGradeRecordsQuery,
+  useGradeWorkflowMutations,
+  useGradeWorkflowsQuery,
+  useSubjectStatusesQuery,
+} from './hooks'
 import { SubjectCardsGrid } from './SubjectCardsGrid'
+import { WorkflowStatusBadge } from './WorkflowStatusBadge'
 
 export function GradesHubPage() {
-  const { user } = useAuth()
+  const { user, permissions } = useAuth()
   const { activeYear, sequences, currentSequence } = useAcademicContext()
   const isTeacher = user?.role === 'TEACHER'
+  const canAdminGrades = hasFeatureAccess(permissions, 'grades', 'A')
+  const canSubmitGrades = hasFeatureAccess(permissions, 'grades', 'E')
 
-  const [activeTab, setActiveTab] = useState<'entry' | 'records'>('entry')
+  const [activeTab, setActiveTab] = useState<'entry' | 'records' | 'validation'>('entry')
   const [classroomId, setClassroomId] = useState('')
   const [sequenceId, setSequenceId] = useState('')
   const [subjectId, setSubjectId] = useState('')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
+  const [submitFeedback, setSubmitFeedback] = useState<string | null>(null)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [missingItems, setMissingItems] = useState<GradeWorkflowMissingSubjectDto[]>([])
 
   const effectiveSequenceId = sequenceId || currentSequence?.id || sequences[0]?.id || ''
 
@@ -44,6 +57,34 @@ export function GradesHubPage() {
     },
     Boolean(effectiveSequenceId),
   )
+
+  const workflowsQuery = useGradeWorkflowsQuery(
+    {
+      classroom: classroomId || undefined,
+      sequence: effectiveSequenceId || undefined,
+    },
+    Boolean(effectiveSequenceId) && activeTab === 'entry',
+  )
+  const { submitWorkflow } = useGradeWorkflowMutations()
+
+  const handleSubmitClassGrades = async (targetClassroomId: string, targetClassName: string) => {
+    if (!effectiveSequenceId) return
+    setSubmitFeedback(null)
+    setSubmitError(null)
+    setMissingItems([])
+    try {
+      await submitWorkflow.mutateAsync({
+        classroom: targetClassroomId,
+        sequence: effectiveSequenceId,
+      })
+      setSubmitFeedback(
+        `Les notes de ${targetClassName} ont été soumises pour validation par l’administration.`,
+      )
+    } catch (err) {
+      setSubmitError(getHumanErrorMessage(err))
+      setMissingItems(extractMissingGradeItems(err))
+    }
+  }
 
   const recordsQuery = useGradeRecordsQuery(
     {
@@ -59,6 +100,7 @@ export function GradesHubPage() {
 
   const classrooms = classroomsQuery.data?.results ?? []
   const subjectStatuses = statusesQuery.data?.results ?? []
+  const workflowItems = workflowsQuery.data?.results ?? []
   const records = recordsQuery.data?.results ?? []
   const recordsSummary = recordsQuery.data?.summary
   const totalRecords = recordsQuery.data?.count ?? 0
@@ -70,12 +112,12 @@ export function GradesHubPage() {
           <h1 className="text-2xl font-bold text-[var(--color-text)]">Gestion des notes</h1>
           <p className="text-sm text-[var(--color-text-muted)]">
             {isTeacher
-              ? 'Saisissez les notes de vos matières et consultez les résultats de vos classes.'
-              : 'Suivez l’avancement de saisie par matière et consultez les notes enregistrées.'}
+              ? 'Saisissez les notes de vos matières, soumettez vos classes et consultez les classements.'
+              : 'Suivez l’avancement de saisie, validez et publiez les notes par classe et séquence.'}
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             size="sm"
@@ -92,6 +134,16 @@ export function GradesHubPage() {
           >
             Notes enregistrées
           </Button>
+          {canAdminGrades && (
+            <Button
+              type="button"
+              size="sm"
+              variant={activeTab === 'validation' ? 'primary' : 'secondary'}
+              onClick={() => setActiveTab('validation')}
+            >
+              Validation & Publication
+            </Button>
+          )}
         </div>
       </div>
 
@@ -190,16 +242,95 @@ export function GradesHubPage() {
         </CardContent>
       </Card>
 
-      {activeTab === 'entry' ? (
-        statusesQuery.isError ? (
-          <Alert variant="danger">{getHumanErrorMessage(statusesQuery.error)}</Alert>
-        ) : statusesQuery.isLoading ? (
-          <p className="text-sm text-[var(--color-text-muted)]" role="status">
-            Chargement des matières...
-          </p>
-        ) : (
-          <SubjectCardsGrid items={subjectStatuses} sequenceId={effectiveSequenceId} />
-        )
+      {activeTab === 'validation' && canAdminGrades ? (
+        <GradeWorkflowAdminPanel classroomId={classroomId} sequenceId={effectiveSequenceId} />
+      ) : activeTab === 'entry' ? (
+        <div className="space-y-4">
+          {submitFeedback && (
+            <Alert variant="success" onClose={() => setSubmitFeedback(null)}>
+              {submitFeedback}
+            </Alert>
+          )}
+          {submitError && (
+            <Alert variant="danger" onClose={() => { setSubmitError(null); setMissingItems([]) }}>
+              <p>{submitError}</p>
+              {missingItems.length > 0 && (
+                <ul className="mt-2 list-disc list-inside space-y-1 text-xs">
+                  {missingItems.map((m) => (
+                    <li key={m.subject}>
+                      <strong>{m.subject_name}</strong> ({m.teacher_name}) : {m.missing_count} note(s)
+                      manquante(s) sur {m.total_students} —{' '}
+                      {m.missing_students
+                        .slice(0, 4)
+                        .map((s) => `${s.full_name} (${s.matricule})`)
+                        .join(', ')}
+                      {m.missing_students.length > 4
+                        ? ` et ${m.missing_students.length - 4} autre(s)`
+                        : ''}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Alert>
+          )}
+
+          {workflowItems.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Statut de validation par classe (Séquence sélectionnée)</CardTitle>
+              </CardHeader>
+              <CardContent className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                {workflowItems.map((wf) => (
+                  <div
+                    key={`${wf.classroom}:${wf.sequence}`}
+                    className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3 space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-sm text-[var(--color-text)]">
+                        {wf.classroom_name}
+                      </span>
+                      <WorkflowStatusBadge status={wf.workflow_status} />
+                    </div>
+                    <p className="text-xs text-[var(--color-text-muted)]">
+                      {wf.completed_subjects}/{wf.total_subjects} matières complètes ·{' '}
+                      {wf.entered_grades}/{wf.total_expected_grades} notes
+                    </p>
+                    {wf.last_return_comment && wf.workflow_status === 'OPEN' && (
+                      <p className="text-xs text-[var(--color-warning)]">
+                        Commentaire de renvoi : {wf.last_return_comment}
+                      </p>
+                    )}
+                    {canSubmitGrades &&
+                      wf.workflow_status === 'OPEN' &&
+                      !wf.is_year_archived && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="secondary"
+                          isLoading={submitWorkflow.isPending}
+                          onClick={() =>
+                            void handleSubmitClassGrades(wf.classroom, wf.classroom_name)
+                          }
+                        >
+                          Soumettre pour validation
+                        </Button>
+                      )}
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
+
+          {statusesQuery.isError ? (
+            <Alert variant="danger">{getHumanErrorMessage(statusesQuery.error)}</Alert>
+          ) : statusesQuery.isLoading ? (
+            <p className="text-sm text-[var(--color-text-muted)]" role="status">
+              Chargement des matières...
+            </p>
+          ) : (
+            <SubjectCardsGrid items={subjectStatuses} sequenceId={effectiveSequenceId} />
+          )}
+        </div>
       ) : (
         <div className="space-y-4">
           {recordsSummary && (

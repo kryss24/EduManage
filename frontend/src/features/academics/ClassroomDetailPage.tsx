@@ -16,6 +16,7 @@ import {
 import { formatGradeNumber } from '../../utils/gradeCalculations'
 import { useClassroomGradesSummaryQuery, useSubjectStatusesQuery } from '../grades/hooks'
 import { SubjectCardsGrid } from '../grades/SubjectCardsGrid'
+import { WorkflowStatusBadge } from '../grades/WorkflowStatusBadge'
 import { useStudentsQuery } from '../students/hooks'
 import { useSubjectsQuery } from '../subjects/hooks'
 import {
@@ -312,9 +313,14 @@ export function ClassroomDetailPage() {
         <Card>
           <CardHeader className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <CardTitle>Classement</CardTitle>
+              <div className="flex flex-wrap items-center gap-2">
+                <CardTitle>Classement</CardTitle>
+                {classroomGradesQuery.data?.workflow_status && (
+                  <WorkflowStatusBadge status={classroomGradesQuery.data.workflow_status} />
+                )}
+              </div>
               <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
-                Moyennes et rangs affichés uniquement lorsqu’ils sont fournis par l’API
+                Rangs, moyennes et appréciations affichés lorsque fournis par l’API
               </p>
             </div>
             {sequences.length > 0 && (
@@ -352,6 +358,14 @@ export function ClassroomDetailPage() {
                 const showRank = summary.students.some(
                   (s) => s.rank !== undefined && s.rank !== null,
                 )
+                const showAppreciation = summary.students.some(
+                  (s) => s.appreciation !== undefined && s.appreciation !== null && s.appreciation !== '',
+                )
+                const sortedStudents = showRank
+                  ? summary.students
+                      .slice()
+                      .sort((a, b) => (a.rank ?? 9999) - (b.rank ?? 9999))
+                  : summary.students
                 return (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm text-left">
@@ -370,13 +384,18 @@ export function ClassroomDetailPage() {
                               Moyenne
                             </th>
                           )}
+                          {showAppreciation && (
+                            <th scope="col" className="py-2 pr-3">
+                              Appréciation
+                            </th>
+                          )}
                           <th scope="col" className="py-2 text-right">
                             Matières notées
                           </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[var(--color-border)]">
-                        {summary.students.slice(0, 10).map((st) => (
+                        {sortedStudents.map((st) => (
                           <tr key={st.student_id}>
                             <th scope="row" className="py-2 pr-3 font-medium text-[var(--color-text)]">
                               <Link
@@ -396,6 +415,17 @@ export function ClassroomDetailPage() {
                                 {st.average !== null && st.average !== undefined
                                   ? `${formatGradeNumber(st.average)} / 20`
                                   : '—'}
+                              </td>
+                            )}
+                            {showAppreciation && (
+                              <td className="py-2 pr-3">
+                                {st.appreciation ? (
+                                  <Badge variant={(st.average ?? 0) >= 10 ? 'success' : 'warning'}>
+                                    {st.appreciation}
+                                  </Badge>
+                                ) : (
+                                  '—'
+                                )}
                               </td>
                             )}
                             <td className="py-2 text-right text-xs text-[var(--color-text-muted)]">
