@@ -78,6 +78,25 @@ describe('Élèves, inscriptions atomiques, tuteurs et validation de photo', () 
         /notes, paiements ou inscriptions/i,
       )
     })
+    await user.click(within(conflictDialog).getByRole('button', { name: 'Annuler' }))
+
+    // Import Excel en masse d'élèves depuis StudentsPage
+    await user.clear(screen.getByLabelText('Rechercher un élève'))
+    await user.click(screen.getByRole('button', { name: 'Importer (Excel)' }))
+    const importDialog = screen.getByRole('dialog', { name: 'Importer des élèves (Excel)' })
+    const csvPayload = [
+      'Prénom *;Nom *;Date de naissance *;Sexe *;Classe *;Nom du tuteur *;Téléphone du tuteur *',
+      'Brice;Tchinda;14/06/2018;M;CP1;Tchinda;+237 677223344',
+    ].join('\n')
+    const csvFile = new File([csvPayload], 'eleves.csv', { type: 'text/csv' })
+    fireEvent.change(within(importDialog).getByLabelText(/importer le fichier complété/i), {
+      target: { files: [csvFile] },
+    })
+    await within(importDialog).findByText(/1 ligne valide/i)
+    await user.click(within(importDialog).getByRole('button', { name: /importer \(1\)/i }))
+    await within(importDialog).findByText(/1 élément importé avec succès/i)
+    await user.click(within(importDialog).getByRole('button', { name: 'Fermer' }))
+    await screen.findByText(/1 élève inscrit avec succès/i)
   })
 
   it('affiche la fiche profil élève, gère les tuteurs (409 dernier tuteur) et valide la photo PNG/JPG côté client et serveur', { timeout: 30000 }, async () => {
@@ -154,6 +173,7 @@ describe('Élèves, inscriptions atomiques, tuteurs et validation de photo', () 
     renderApp(['/students'])
     await screen.findByText('30 résultats', {}, { timeout: 8000 })
     expect(screen.queryByRole('button', { name: 'Ajouter un élève' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Importer (Excel)' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Modifier /i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Supprimer /i })).not.toBeInTheDocument()
   })
