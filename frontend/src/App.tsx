@@ -54,9 +54,9 @@ const SubjectsPage = lazy(() =>
     default: m.SubjectsPage,
   })),
 )
-const FeesPage = lazy(() =>
-  import('./features/fees/FeesPage').then((m) => ({
-    default: m.FeesPage,
+const FinanceHubPage = lazy(() =>
+  import('./features/payments/FinanceHubPage').then((m) => ({
+    default: m.FinanceHubPage,
   })),
 )
 const GradesHubPage = lazy(() =>
@@ -237,7 +237,7 @@ export function AppRoutes() {
             path="/finance"
             element={
               <ProtectedRoute feature="tuition_payments" minLevel="E">
-                <FeesPage />
+                <FinanceHubPage />
               </ProtectedRoute>
             }
           />

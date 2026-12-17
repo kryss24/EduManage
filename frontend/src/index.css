@@ -31,3 +31,22 @@ body {
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
 }
+
+@media print {
+  aside,
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background-color: #ffffff;
+  }
+
+  .print-receipt {
+    border: 1px solid #d1d5db;
+    padding: 1.5rem;
+    box-shadow: none !important;
+  }
+}

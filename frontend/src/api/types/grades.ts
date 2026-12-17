@@ -178,6 +178,7 @@ export interface ClassroomGradeStudentSummaryDto {
   last_name: string
   average?: number | null
   rank?: number | null
+  appreciation?: string | null
   graded_subjects_count: number
   total_subjects_count: number
 }
@@ -185,7 +186,95 @@ export interface ClassroomGradeStudentSummaryDto {
 export interface ClassroomGradesSummaryDto {
   classroom: string
   sequence: string | null
+  workflow_status?: GradeWorkflowStatus
   average_is_provisional?: boolean
   students: ClassroomGradeStudentSummaryDto[]
   evolution: SequenceEvolutionPointDto[]
+}
+
+export type GradeWorkflowHistoryAction = 'SUBMITTED' | 'VALIDATED' | 'RETURNED' | 'PUBLISHED'
+
+export interface GradeWorkflowItemDto {
+  classroom: string
+  classroom_name: string
+  level_name: string
+  sequence: string
+  sequence_number: number
+  trimester: number
+  academic_year: string
+  academic_year_label: string
+  is_year_archived: boolean
+  workflow_status: GradeWorkflowStatus
+  total_subjects: number
+  completed_subjects: number
+  entered_grades: number
+  total_expected_grades: number
+  missing_grades: number
+  last_return_comment: string | null
+  submitted_by_name: string | null
+  submitted_at: string | null
+  validated_by_name: string | null
+  validated_at: string | null
+  published_by_name: string | null
+  published_at: string | null
+}
+
+export interface GradeWorkflowListResponseDto {
+  results: GradeWorkflowItemDto[]
+}
+
+export interface GradeWorkflowSubjectItemDto {
+  subject: string
+  subject_name: string
+  coefficient: number
+  teacher_name: string
+  graded_count: number
+  total_students: number
+  entry_status: EntryStatus
+  class_average: number | null
+}
+
+export interface GradeWorkflowHistoryEntryDto {
+  id: string
+  action: GradeWorkflowHistoryAction
+  from_status: GradeWorkflowStatus
+  to_status: GradeWorkflowStatus
+  actor_name: string
+  comment: string | null
+  created_at: string
+}
+
+export interface GradeWorkflowDetailDto {
+  summary: GradeWorkflowItemDto
+  subjects: GradeWorkflowSubjectItemDto[]
+  students: ClassroomGradeStudentSummaryDto[]
+  history: GradeWorkflowHistoryEntryDto[]
+}
+
+export interface GradeWorkflowMissingStudentDto {
+  student_id: string
+  matricule: string
+  full_name: string
+}
+
+export interface GradeWorkflowMissingSubjectDto {
+  subject: string
+  subject_name: string
+  teacher_name: string
+  missing_count: number
+  total_students: number
+  missing_students: GradeWorkflowMissingStudentDto[]
+}
+
+export interface GradeWorkflowTargetInput {
+  classroom: string
+  sequence: string
+}
+
+export interface GradeWorkflowReturnInput extends GradeWorkflowTargetInput {
+  comment: string
+}
+
+export interface GradeWorkflowPublishInput extends GradeWorkflowTargetInput {
+  confirm_irreversible: boolean
 }

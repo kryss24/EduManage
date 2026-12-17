@@ -1,7 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '../../api/queryKeys'
 import * as gradesApi from '../../api/resources/grades'
-import type { GradeGridSaveInput } from '../../api/types/grades'
+import type {
+  GradeGridSaveInput,
+  GradeWorkflowPublishInput,
+  GradeWorkflowReturnInput,
+  GradeWorkflowTargetInput,
+} from '../../api/types/grades'
 import { useAuth } from '../../auth'
 
 export function useSubjectStatusesQuery(
@@ -80,4 +85,66 @@ export function useClassroomGradesSummaryQuery(
     queryFn: () => gradesApi.getClassroomGradesSummary(classroomId!, sequenceId),
     enabled: Boolean(effectiveSchoolId && classroomId) && enabled,
   })
+}
+
+export function useGradeWorkflowsQuery(
+  params: gradesApi.ListGradeWorkflowsParams = {},
+  enabled = true,
+) {
+  const { effectiveSchoolId } = useAuth()
+  return useQuery({
+    queryKey: queryKeys.grades.workflow(effectiveSchoolId, { ...params }),
+    queryFn: () => gradesApi.listGradeWorkflows(params),
+    enabled: Boolean(effectiveSchoolId) && enabled,
+  })
+}
+
+export function useGradeWorkflowDetailQuery(
+  classroomId: string | undefined,
+  sequenceId: string | undefined,
+  enabled = true,
+) {
+  const { effectiveSchoolId } = useAuth()
+  return useQuery({
+    queryKey: queryKeys.grades.workflowDetail(
+      effectiveSchoolId,
+      classroomId ?? '',
+      sequenceId ?? '',
+    ),
+    queryFn: () => gradesApi.getGradeWorkflowDetail(classroomId!, sequenceId!),
+    enabled: Boolean(effectiveSchoolId && classroomId && sequenceId) && enabled,
+  })
+}
+
+export function useGradeWorkflowMutations() {
+  const queryClient = useQueryClient()
+  const { effectiveSchoolId } = useAuth()
+
+  const invalidateGrades = () => {
+    void queryClient.invalidateQueries({
+      queryKey: ['school', effectiveSchoolId ?? 'no-school', 'grades'],
+    })
+  }
+
+  const submitWorkflow = useMutation({
+    mutationFn: (payload: GradeWorkflowTargetInput) => gradesApi.submitGradeWorkflow(payload),
+    onSuccess: invalidateGrades,
+  })
+
+  const validateWorkflow = useMutation({
+    mutationFn: (payload: GradeWorkflowTargetInput) => gradesApi.validateGradeWorkflow(payload),
+    onSuccess: invalidateGrades,
+  })
+
+  const returnWorkflow = useMutation({
+    mutationFn: (payload: GradeWorkflowReturnInput) => gradesApi.returnGradeWorkflow(payload),
+    onSuccess: invalidateGrades,
+  })
+
+  const publishWorkflow = useMutation({
+    mutationFn: (payload: GradeWorkflowPublishInput) => gradesApi.publishGradeWorkflow(payload),
+    onSuccess: invalidateGrades,
+  })
+
+  return { submitWorkflow, validateWorkflow, returnWorkflow, publishWorkflow }
 }

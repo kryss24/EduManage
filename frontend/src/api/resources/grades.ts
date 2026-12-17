@@ -6,6 +6,12 @@ import type {
   GradeGridSaveInput,
   GradeGridSaveResponseDto,
   GradeRecordsResponseDto,
+  GradeWorkflowDetailDto,
+  GradeWorkflowListResponseDto,
+  GradeWorkflowPublishInput,
+  GradeWorkflowReturnInput,
+  GradeWorkflowStatus,
+  GradeWorkflowTargetInput,
   StudentGradesResponseDto,
   SubjectStatusesResponseDto,
 } from '../types/grades'
@@ -81,4 +87,63 @@ export function getClassroomGradesSummary(
   return apiFetch<ClassroomGradesSummaryDto>(
     `/classrooms/${classroomId}/grades-summary/${buildQueryString({ sequence: sequenceId })}`,
   )
+}
+
+export interface ListGradeWorkflowsParams {
+  classroom?: string
+  sequence?: string
+  status?: GradeWorkflowStatus
+}
+
+export function listGradeWorkflows(
+  params: ListGradeWorkflowsParams = {},
+): Promise<GradeWorkflowListResponseDto> {
+  return apiFetch<GradeWorkflowListResponseDto>(
+    `/grades/workflow/${buildQueryString({ ...params })}`,
+  )
+}
+
+export function getGradeWorkflowDetail(
+  classroomId: string,
+  sequenceId: string,
+): Promise<GradeWorkflowDetailDto> {
+  return apiFetch<GradeWorkflowDetailDto>(
+    `/grades/workflow/detail/${buildQueryString({ classroom: classroomId, sequence: sequenceId })}`,
+  )
+}
+
+export function submitGradeWorkflow(
+  payload: GradeWorkflowTargetInput,
+): Promise<GradeWorkflowDetailDto> {
+  return apiFetch<GradeWorkflowDetailDto>('/grades/workflow/submit/', {
+    method: 'POST',
+    body: payload,
+  })
+}
+
+export function validateGradeWorkflow(
+  payload: GradeWorkflowTargetInput,
+): Promise<GradeWorkflowDetailDto> {
+  return apiFetch<GradeWorkflowDetailDto>('/grades/workflow/validate/', {
+    method: 'POST',
+    body: payload,
+  })
+}
+
+export function returnGradeWorkflow(
+  payload: GradeWorkflowReturnInput,
+): Promise<GradeWorkflowDetailDto> {
+  return apiFetch<GradeWorkflowDetailDto>('/grades/workflow/return/', {
+    method: 'POST',
+    body: payload,
+  })
+}
+
+export function publishGradeWorkflow(
+  payload: GradeWorkflowPublishInput,
+): Promise<GradeWorkflowDetailDto> {
+  return apiFetch<GradeWorkflowDetailDto>('/grades/workflow/publish/', {
+    method: 'POST',
+    body: payload,
+  })
 }

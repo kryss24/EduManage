@@ -18,6 +18,21 @@ export function formatDateFr(isoDate: string | null | undefined): string {
   return `${match[3]}/${match[2]}/${match[1]}`
 }
 
+export function formatDateTimeFr(isoDateTime: string | null | undefined): string {
+  if (!isoDateTime) return '—'
+  const parsed = new Date(isoDateTime)
+  if (Number.isNaN(parsed.getTime())) {
+    return formatDateFr(isoDateTime)
+  }
+  return new Intl.DateTimeFormat('fr-FR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(parsed)
+}
+
 export const GENDER_LABELS: Record<StudentGender, string> = {
   M: 'Masculin',
   F: 'Féminin',
