@@ -8,7 +8,7 @@ import { resolveApiMode } from '../config/env'
 import { getDefaultHomeRoute } from '../config/navigation'
 
 const DemoAccountsCard =
-  import.meta.env.DEV && resolveApiMode() === 'mock'
+  (import.meta.env.DEV || import.meta.env.MODE === 'demo') && resolveApiMode() === 'mock'
     ? lazy(() =>
         import('../components/dev/DemoAccountsCard').then((m) => ({
           default: m.DemoAccountsCard,

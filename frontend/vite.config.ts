@@ -4,16 +4,23 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
 function forbidMocksInProduction() {
+  let buildMode = 'production'
   return {
     name: 'forbid-mocks-in-production',
-    configResolved(config: { command: string; env?: Record<string, string> }) {
-      if (config.command === 'build' && process.env.VITE_API_MODE === 'mock') {
+    configResolved(config: { command: string; mode: string; env?: Record<string, string> }) {
+      buildMode = config.mode
+      if (
+        config.command === 'build' &&
+        config.mode !== 'demo' &&
+        process.env.VITE_API_MODE === 'mock'
+      ) {
         throw new Error(
           'Interdit : impossible de construire le bundle de production avec VITE_API_MODE=mock.',
         )
       }
     },
     closeBundle() {
+      if (buildMode === 'demo') return
       const swPath = resolve(import.meta.dirname, 'dist/mockServiceWorker.js')
       if (existsSync(swPath)) {
         rmSync(swPath)
