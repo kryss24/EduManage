@@ -192,3 +192,107 @@ export async function apiFetch<T>(
     result.payload,
   )
 }
+
+export function parseContentDispositionFilename(
+  headerValue: string | null | undefined,
+  fallback = 'document',
+): string {
+  if (!headerValue) return fallback
+  const utf8Match = /filename\*=UTF-8''([^;\n]+)/i.exec(headerValue)
+  if (utf8Match?.[1]) {
+    try {
+      return decodeURIComponent(utf8Match[1].trim().replace(/^"|"$/g, ''))
+    } catch {
+      return utf8Match[1].trim()
+    }
+  }
+  const plainMatch = /filename="?([^";\n]+)"?/i.exec(headerValue)
+  if (plainMatch?.[1]) {
+    return plainMatch[1].trim()
+  }
+  return fallback
+}
+
+async function executeDownload(
+  path: string,
+  options: ApiFetchOptions,
+  tokenOverride?: string | null,
+): Promise<
+  | { ok: true; blob: Blob; filename: string }
+  | { ok: false; status: number; payload: ApiErrorPayload | null }
+> {
+  const {
+    body: _body,
+    headers: customHeaders,
+    accessToken,
+    schoolId,
+    skipAuthRefresh: _skip,
+    ...rest
+  } = options
+  void _body
+  void _skip
+
+  const headers = new Headers(customHeaders)
+  const effectiveToken = tokenOverride ?? accessToken ?? bridge?.getAccessToken() ?? null
+  const effectiveSchoolId = schoolId ?? bridge?.getSchoolId() ?? null
+
+  if (effectiveToken) {
+    headers.set('Authorization', `Bearer ${effectiveToken}`)
+  }
+  if (effectiveSchoolId && !headers.has('X-School-Id')) {
+    headers.set('X-School-Id', effectiveSchoolId)
+  }
+
+  const response = await fetch(buildUrl(path), {
+    ...rest,
+    headers,
+    credentials: 'include',
+  })
+
+  if (!response.ok) {
+    const contentType = response.headers.get('content-type') ?? ''
+    const payload = contentType.includes('application/json')
+      ? ((await response.json()) as ApiErrorPayload)
+      : null
+    return { ok: false, status: response.status, payload }
+  }
+
+  const blob = await response.blob()
+  const filename = parseContentDispositionFilename(
+    response.headers.get('content-disposition'),
+    'document',
+  )
+  return { ok: true, blob, filename }
+}
+
+export async function apiDownload(
+  path: string,
+  options: ApiFetchOptions = {},
+): Promise<{ blob: Blob; filename: string }> {
+  const result = await executeDownload(path, options)
+  if (result.ok) {
+    return { blob: result.blob, filename: result.filename }
+  }
+
+  if (result.status === 401 && !options.skipAuthRefresh && bridge) {
+    const newToken = await runSingleFlightRefresh()
+    if (newToken) {
+      const retry = await executeDownload(path, options, newToken)
+      if (retry.ok) {
+        return { blob: retry.blob, filename: retry.filename }
+      }
+      throw new ApiError(
+        extractErrorMessage(retry.status, retry.payload),
+        retry.status,
+        retry.payload,
+      )
+    }
+    bridge.onSessionExpired()
+  }
+
+  throw new ApiError(
+    extractErrorMessage(result.status, result.payload),
+    result.status,
+    result.payload,
+  )
+}

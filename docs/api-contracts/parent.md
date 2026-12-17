@@ -1,0 +1,83 @@
+# Contrats d'API — Espace Parent Mobile (`SCRUM-21`)
+
+- **Statut** : `proposé` (à valider par l'équipe backend avant implémentation Django/DRF)
+- **Sprint frontend** : F5 (`SCRUM-21`)
+- **Rôle autorisé** : **`PARENT` uniquement** (`403 Forbidden` pour tout autre rôle sur `/api/parent/*`).
+
+---
+
+## 1. Sécurité et cloisonnement strict
+
+1. **Isolation par parent** : chaque requête `/api/parent/*` filtre impérativement sur les élèves rattachés à `request.user` via `Guardian` / `StudentGuardian`.
+2. Toute tentative d'accès aux résultats, à la pension ou au bulletin d'un enfant non rattaché renvoie **`404 Not Found`** (jamais `403`, afin de ne pas divulguer l'existence d'un élève).
+3. **Publication des notes** : le parent ne voit **jamais** les notes d'une séquence dont `workflow_status !== "PUBLISHED"`. Si la séquence n'est pas publiée, `is_published` vaut `false` et `overall_average`, `rank`, `grades` restent masqués.
+4. **Notifications in-app** : aucune dépendance push/SMS en F5 ; les notifications sont une liste consultée et rafraîchie dans l'application (interrogation toutes les 60 s tant que l'onglet est actif).
+
+---
+
+## 2. Endpoints
+
+### 2.1 `GET /api/parent/children/`
+Retourne la liste des enfants rattachés au parent connecté.
+- **Réponse `200 OK`** : `{ "results": ParentChildDTO[] }`
+  - `ParentChildDTO` : `{ student_id, matricule, first_name, last_name, classroom, classroom_name, academic_year, academic_year_label, fr_teacher_name, en_teacher_name }`
+
+### 2.2 `GET /api/parent/children/{student_id}/overview/`
+Vue d'accueil mobile d'un enfant (moyenne générale et rang si publiés, notes récentes, évolution sur séquences publiées, carte pension).
+- **Query params** : `sequence` (UUID, optionnel — défaut : dernière séquence publiée ou courante).
+- **Réponse `200 OK`** :
+```json
+{
+  "child": { "...": "ParentChildDTO" },
+  "sequences": [
+    { "id": "33333333-0000-4000-8000-000000000001", "number": 1, "trimester": 1, "is_published": true }
+  ],
+  "selected_sequence": {
+    "id": "33333333-0000-4000-8000-000000000001",
+    "number": 1,
+    "trimester": 1,
+    "is_published": true
+  },
+  "overall_average": 14.35,
+  "rank": 2,
+  "class_size": 15,
+  "appreciation": "Très bien",
+  "recent_grades": [
+    { "subject_id": "...", "subject_name": "Mathématiques", "coefficient": 3, "value": 15.5, "appreciation": "Très bien" }
+  ],
+  "evolution": [
+    { "sequence_id": "...", "sequence_number": 1, "label": "Séq. 1", "average": 14.35 }
+  ],
+  "tuition_summary": {
+    "overall_status": "PARTIAL",
+    "total_due": 145000,
+    "total_paid": 125000,
+    "total_remaining": 20000,
+    "next_installment": {
+      "label": "Tranche 2",
+      "due_date": "2026-02-15",
+      "remaining_amount": 20000
+    }
+  }
+}
+```
+
+### 2.3 `GET /api/parent/children/{student_id}/results/`
+Résultats détaillés par matière pour une séquence donnée.
+- **Query params** : `sequence` (UUID, optionnel).
+- **Réponse `200 OK`** :
+  `{ child, sequences, selected_sequence, is_published, overall_average, rank, class_size, appreciation, can_download_report_card, subjects: [{ subject_id, subject_name, coefficient, teacher_name, value, class_average, appreciation }] }`
+
+### 2.4 `GET /api/parent/support-messages/` & `POST /api/parent/support-messages/`
+Messagerie d'assistance du parent vers l'école.
+- **Création (`POST`)** : `{ "student"?: "<uuid>", "subject": "Question sur les frais", "description": "Détail de la demande..." }` (`subject` et `description` obligatoires).
+- **Réponse `GET` `200 OK`** : `{ "results": ParentSupportMessageDTO[] }` (`id`, `student`, `student_name`, `subject`, `description`, `status`: `"OPEN" | "IN_PROGRESS" | "RESOLVED"`, `school_reply`: `string | null`, `created_at`, `updated_at`).
+
+### 2.5 `GET /api/parent/notifications/`, `POST /api/parent/notifications/{id}/read/` & `POST /api/parent/notifications/read-all/`
+Liste des notifications in-app du parent (`unread_count`, `results[]` avec `id`, `title`, `message`, `category`: `"GRADES" | "PAYMENT" | "GENERAL"`, `is_read`, `created_at`, `student_id`).
+
+### 2.6 `GET /api/parent/profile/` & `PATCH /api/parent/profile/`
+Profil du parent connecté :
+- `GET` → `{ id, first_name, last_name, email, phone, children_count }`
+- `PATCH` → `{ first_name, last_name, phone }` (`400` si téléphone invalide ; mise à jour instantanée du profil sans modifier l'e-mail).
+- Changement de mot de passe : réutilise `POST /api/auth/change-password/` (`docs/api-auth.md`).

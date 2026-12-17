@@ -15,4 +15,9 @@ describe('resolveApiMode', () => {
   it('autorise VITE_API_MODE=real en production', () => {
     expect(resolveApiMode('real', true)).toBe('real')
   })
+
+  it('autorise le mode demo explicite avec mocks pour les aperçus Vercel', () => {
+    expect(resolveApiMode('mock', true, true)).toBe('mock')
+    expect(resolveApiMode(undefined, true, true)).toBe('mock')
+  })
 })

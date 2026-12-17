@@ -10,7 +10,7 @@ import { getDefaultHomeRoute, getVisibleNavItems } from '../config/navigation'
 import { useAcademicContext } from '../features/academics/academicContextStore'
 
 const MockControlPanel =
-  import.meta.env.DEV && resolveApiMode() === 'mock'
+  (import.meta.env.DEV || import.meta.env.MODE === 'demo') && resolveApiMode() === 'mock'
     ? lazy(() =>
         import('../components/dev/MockControlPanel').then((m) => ({
           default: m.MockControlPanel,

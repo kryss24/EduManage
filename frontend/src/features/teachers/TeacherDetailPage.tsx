@@ -120,12 +120,20 @@ export function TeacherDetailPage() {
                         {a.academic_year_label}
                       </span>
                     </div>
-                    <Link
-                      to={`/classrooms/${a.classroom}`}
-                      className="text-xs font-medium text-[var(--color-primary)] hover:underline"
-                    >
-                      Voir la classe
-                    </Link>
+                    <div className="flex items-center gap-3">
+                      <Link
+                        to={`/classrooms/${a.classroom}`}
+                        className="text-xs font-medium text-[var(--color-primary)] hover:underline"
+                      >
+                        Voir la classe
+                      </Link>
+                      <Link
+                        to={`/classrooms/${a.classroom}#classement`}
+                        className="text-xs font-medium text-[var(--color-info)] hover:underline"
+                      >
+                        Bulletin & élèves
+                      </Link>
+                    </div>
                   </li>
                 ))}
               </ul>

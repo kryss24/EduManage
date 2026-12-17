@@ -1,5 +1,6 @@
 import type { AcademicYearDto, ClassroomDto, LevelDto, SequenceDto } from '../api/generated/schema'
 import type { GradeWorkflowHistoryAction, GradeWorkflowStatus } from '../api/types/grades'
+import type { ParentNotificationCategory, ParentSupportStatus } from '../api/types/parent'
 import type { PaymentMethod, PaymentRecordStatus } from '../api/types/payments'
 import type { SchoolDto } from '../api/types/schoolsUsers'
 import type {
@@ -169,6 +170,61 @@ export interface MockPasswordResetToken {
   expiresAt: number
 }
 
+export interface MockSalaryPaymentRecord {
+  id: string
+  reference: string
+  school: string
+  teacher: string
+  month: string
+  amount: number
+  payment_method: PaymentMethod
+  note: string
+  status: 'PAID'
+  paid_at: string
+  recorded_by_name: string
+}
+
+export interface MockDocumentExportJob {
+  job_id: string
+  school: string
+  classroom: string
+  classroom_name: string
+  sequence: string
+  sequence_number: number
+  polls: number
+  status: 'PENDING' | 'RUNNING' | 'COMPLETED' | 'FAILED'
+  progress: number
+  total_students: number
+  processed_students: number
+  filename: string | null
+  error: string | null
+}
+
+export interface MockParentSupportRecord {
+  id: string
+  school: string
+  parent_user: string
+  student: string | null
+  subject: string
+  description: string
+  status: ParentSupportStatus
+  school_reply: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface MockParentNotificationRecord {
+  id: string
+  school: string
+  parent_user: string
+  student_id: string | null
+  title: string
+  message: string
+  category: ParentNotificationCategory
+  is_read: boolean
+  created_at: string
+}
+
 export interface MockDatabaseState {
   schools: SchoolDto[]
   users: MockUserRecord[]
@@ -188,6 +244,12 @@ export interface MockDatabaseState {
   payments: MockPaymentRecord[]
   paymentReceiptCounterBySchoolYear: Map<string, number>
   paymentIdempotencyRecords: Map<string, { payloadHash: string; paymentId: string }>
+  salaryPayments: MockSalaryPaymentRecord[]
+  salaryReceiptCounterBySchoolYear: Map<string, number>
+  salaryIdempotencyRecords: Map<string, { payloadHash: string; paymentId: string }>
+  documentExportJobs: Map<string, MockDocumentExportJob>
+  parentSupportMessages: MockParentSupportRecord[]
+  parentNotifications: MockParentNotificationRecord[]
   gradeWorkflows: MockGradeWorkflowRecord[]
   feeConfigsWithPayments: Set<string>
   lockedSubjectSequences: Set<string>
@@ -1440,6 +1502,86 @@ export function createInitialMockDb(): MockDatabaseState {
     })
   }
 
+  // ---- Salaires initiaux, assistance parent et notifications (F5) ----
+  const currentMonth = todayIso.slice(0, 7)
+  const salaryReceiptCounterBySchoolYear = new Map<string, number>()
+  const salaryIdempotencyRecords = new Map<string, { payloadHash: string; paymentId: string }>()
+  const salaryPayments: MockSalaryPaymentRecord[] = []
+  const firstFrTeacherA = teachers.find((t) => t.school === SCHOOL_A_ID)
+  if (firstFrTeacherA) {
+    salaryReceiptCounterBySchoolYear.set(`${SCHOOL_A_ID}:${currentYearNumber}`, 1)
+    salaryPayments.push({
+      id: deterministicUuid('b1000000', 1),
+      reference: `SAL-${currentYearNumber}-000001`,
+      school: SCHOOL_A_ID,
+      teacher: firstFrTeacherA.id,
+      month: currentMonth,
+      amount: firstFrTeacherA.monthly_salary ?? 145000,
+      payment_method: 'BANK_TRANSFER',
+      note: `Salaire ${currentMonth}`,
+      status: 'PAID',
+      paid_at: todayIso,
+      recorded_by_name: `${users[3]!.first_name} ${users[3]!.last_name}`.trim(),
+    })
+  }
+
+  const cp1ChildrenIds = cp1SchoolA
+    ? enrollments
+        .filter((e) => e.classroom === cp1SchoolA.id && e.academic_year === yearAId)
+        .map((e) => e.student)
+    : []
+
+  const parentSupportMessages: MockParentSupportRecord[] = [
+    {
+      id: deterministicUuid('b2000000', 1),
+      school: SCHOOL_A_ID,
+      parent_user: users[4]!.id,
+      student: cp1ChildrenIds[0] ?? null,
+      subject: 'Attestation de scolarité',
+      description: 'Bonjour, pourriez-vous confirmer la date limite de la deuxième tranche ?',
+      status: 'RESOLVED',
+      school_reply: 'La deuxième tranche est attendue pour le 15 février.',
+      created_at: '2026-01-10T09:00:00Z',
+      updated_at: '2026-01-11T11:30:00Z',
+    },
+  ]
+
+  const parentNotifications: MockParentNotificationRecord[] = [
+    {
+      id: deterministicUuid('b3000000', 1),
+      school: SCHOOL_A_ID,
+      parent_user: users[4]!.id,
+      student_id: cp1ChildrenIds[0] ?? null,
+      title: 'Bulletin Séquence 1 publié',
+      message: 'Les notes et le classement de la Séquence 1 (CP1) sont disponibles en PDF.',
+      category: 'GRADES',
+      is_read: false,
+      created_at: '2025-10-27T09:00:00Z',
+    },
+    {
+      id: deterministicUuid('b3000000', 2),
+      school: SCHOOL_A_ID,
+      parent_user: users[4]!.id,
+      student_id: cp1ChildrenIds[0] ?? null,
+      title: 'Échéance Tranche 2',
+      message: 'Un versement partiel reste attendu pour solder la Tranche 2.',
+      category: 'PAYMENT',
+      is_read: false,
+      created_at: todayIso,
+    },
+    {
+      id: deterministicUuid('b3000000', 3),
+      school: SCHOOL_A_ID,
+      parent_user: users[4]!.id,
+      student_id: cp1ChildrenIds[1] ?? null,
+      title: 'Réunion de rentrée',
+      message: 'La rencontre parents-enseignants s’est tenue avec succès.',
+      category: 'GENERAL',
+      is_read: true,
+      created_at: '2025-09-20T08:00:00Z',
+    },
+  ]
+
   return {
     schools,
     users,
@@ -1459,6 +1601,12 @@ export function createInitialMockDb(): MockDatabaseState {
     payments,
     paymentReceiptCounterBySchoolYear,
     paymentIdempotencyRecords,
+    salaryPayments,
+    salaryReceiptCounterBySchoolYear,
+    salaryIdempotencyRecords,
+    documentExportJobs: new Map<string, MockDocumentExportJob>(),
+    parentSupportMessages,
+    parentNotifications,
     gradeWorkflows,
     feeConfigsWithPayments,
     lockedSubjectSequences,

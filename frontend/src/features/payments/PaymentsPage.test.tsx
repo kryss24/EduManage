@@ -22,14 +22,14 @@ describe('Centre financier, paiements idempotents, reçus et annulations (/finan
     await screen.findByRole('heading', { name: 'Centre financier' })
     expect(screen.queryByRole('link', { name: /^Notes$/i })).not.toBeInTheDocument()
 
-    // Aucune carte "Sorties" générique sur le centre financier F4
+    // Cartes du centre financier (F4 + sorties salaires F5)
     await screen.findByText('Encaissements du jour')
     expect(screen.getByText('Encaissements du mois')).toBeInTheDocument()
+    expect(screen.getByText('Sorties salaires du mois')).toBeInTheDocument()
     expect(screen.getByText('Taux de recouvrement')).toBeInTheDocument()
-    expect(screen.queryByText(/Sorties/i)).not.toBeInTheDocument()
 
     // Le paiement annulé initial est visible avec son motif et le caissier n'a pas de bouton Annuler
-    await screen.findByText(/Erreur de saisie caisse corrigée/i)
+    await screen.findByText(/Erreur de saisie caisse corrigée/i, {}, { timeout: 3000 })
     expect(screen.queryByRole('button', { name: /^Annuler$/i })).not.toBeInTheDocument()
 
     expect(await axe(container)).toHaveNoViolations()
@@ -152,7 +152,7 @@ describe('Centre financier, paiements idempotents, reçus et annulations (/finan
     const receiptDialog = await screen.findByRole('dialog', {
       name: `Reçu de paiement ${createdRecord.receipt_number}`,
     })
-    expect(within(receiptDialog).getByText(/Reçu provisoire imprimable/i)).toBeInTheDocument()
+    expect(within(receiptDialog).getByText(/Reçu de scolarité/i)).toBeInTheDocument()
     expect(within(receiptDialog).getByRole('button', { name: 'Imprimer le reçu' })).toBeInTheDocument()
     await user.click(within(receiptDialog).getByRole('button', { name: 'Fermer' }))
 

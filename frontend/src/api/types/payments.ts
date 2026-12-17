@@ -5,6 +5,8 @@ export type PaymentMethod = 'CASH' | 'MOBILE_MONEY' | 'BANK_TRANSFER' | 'CHECK'
 
 export type PaymentRecordStatus = 'VALID' | 'CANCELLED'
 
+export type PaymentEntryType = 'INCOME' | 'EXPENSE'
+
 export type InstallmentPaymentStatus = 'PAID' | 'PARTIAL' | 'OVERDUE' | 'PENDING'
 
 export type StudentTuitionStatus = 'PAID' | 'PARTIAL' | 'OVERDUE' | 'PENDING' | 'UNCONFIGURED'
@@ -19,6 +21,7 @@ export interface PaymentClassroomOptionDto {
 export interface PaymentTransactionDto {
   id: string
   receipt_number: string
+  entry_type?: PaymentEntryType
   school: string
   academic_year: string
   academic_year_label: string
@@ -109,6 +112,7 @@ export interface PaymentSummaryDto {
   reference_date: string
   today_collected: number
   month_collected: number
+  month_expenses?: number
   total_expected: number
   total_collected: number
   total_remaining: number

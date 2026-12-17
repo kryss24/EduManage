@@ -22,6 +22,7 @@ import {
 } from '../../utils/gradeCalculations'
 import { useAcademicContext } from '../academics/academicContextStore'
 import { useClassroomsQuery } from '../academics/hooks'
+import { useStudentReportCardDownload } from '../documents/useDocumentDownloads'
 import { useStudentGradesQuery } from '../grades/hooks'
 import { useSubjectsQuery } from '../subjects/hooks'
 import { useGuardiansQuery, useStudentMutations, useStudentQuery } from './hooks'
@@ -33,6 +34,8 @@ export function StudentDetailPage() {
   const { id } = useParams<{ id: string }>()
   const { permissions } = useAuth()
   const canWrite = hasFeatureAccess(permissions, 'students', 'A')
+  const canDownloadReportCard = hasFeatureAccess(permissions, 'report_cards', 'L')
+  const reportCardDownload = useStudentReportCardDownload()
 
   const studentQuery = useStudentQuery(id)
   const classroomsQuery = useClassroomsQuery({ page_size: 100 })
@@ -298,27 +301,50 @@ export function StudentDetailPage() {
                 Moyenne pondérée provisoire · seuil {PROVISIONAL_PASS_THRESHOLD}/20 à valider
               </p>
             </div>
-            {studentGradesQuery.data &&
-              studentGradesQuery.data.average !== undefined &&
-              studentGradesQuery.data.average !== null && (
-                <div className="flex items-center gap-2">
-                  <Badge variant="info">
-                    Moy. {formatGradeNumber(studentGradesQuery.data.average)} / 20
-                    {studentGradesQuery.data.average_is_provisional ? ' (provisoire)' : ''}
-                  </Badge>
-                  {studentGradesQuery.data.pass_status && (
-                    <Badge
-                      variant={
-                        studentGradesQuery.data.pass_status === 'PASS' ? 'success' : 'danger'
-                      }
-                    >
-                      {studentGradesQuery.data.pass_status === 'PASS' ? 'Réussi' : 'Échoué'}
+            <div className="flex flex-wrap items-center gap-2">
+              {studentGradesQuery.data &&
+                studentGradesQuery.data.average !== undefined &&
+                studentGradesQuery.data.average !== null && (
+                  <>
+                    <Badge variant="info">
+                      Moy. {formatGradeNumber(studentGradesQuery.data.average)} / 20
+                      {studentGradesQuery.data.average_is_provisional ? ' (provisoire)' : ''}
                     </Badge>
-                  )}
-                </div>
+                    {studentGradesQuery.data.pass_status && (
+                      <Badge
+                        variant={
+                          studentGradesQuery.data.pass_status === 'PASS' ? 'success' : 'danger'
+                        }
+                      >
+                        {studentGradesQuery.data.pass_status === 'PASS' ? 'Réussi' : 'Échoué'}
+                      </Badge>
+                    )}
+                  </>
+                )}
+              {canDownloadReportCard && sequences.length > 0 && id && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  isLoading={reportCardDownload.isDownloading}
+                  onClick={() => {
+                    const targetSeq = gradeSequenceId || sequences[0]?.id
+                    if (targetSeq) {
+                      void reportCardDownload.download(id, targetSeq)
+                    }
+                  }}
+                >
+                  Télécharger le bulletin (PDF)
+                </Button>
               )}
+            </div>
           </CardHeader>
           <CardContent className="space-y-4">
+            {reportCardDownload.error && (
+              <Alert variant="warning" onClose={reportCardDownload.clearError}>
+                {reportCardDownload.error}
+              </Alert>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label

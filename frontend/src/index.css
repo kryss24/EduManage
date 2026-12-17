@@ -24,6 +24,12 @@
   box-sizing: border-box;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -45,8 +51,10 @@ body {
   }
 
   .print-receipt {
-    border: 1px solid #d1d5db;
-    padding: 1.5rem;
+    border: 2px solid #15803d;
+    padding: 0;
     box-shadow: none !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }

@@ -1,9 +1,14 @@
 import { useState } from 'react'
 import { getHumanErrorMessage } from '../../api/errors'
-import type { PaymentRecordStatus, PaymentTransactionDto } from '../../api/types/payments'
+import type {
+  PaymentEntryType,
+  PaymentRecordStatus,
+  PaymentTransactionDto,
+} from '../../api/types/payments'
 import { hasFeatureAccess, useAuth } from '../../auth'
 import {
   Alert,
+  Badge,
   Button,
   Card,
   CardContent,
@@ -31,6 +36,7 @@ export function FinancialCenterPanel({
   const [yearId, setYearId] = useState('')
   const [classroomId, setClassroomId] = useState('')
   const [statusFilter, setStatusFilter] = useState<'' | PaymentRecordStatus>('')
+  const [entryTypeFilter, setEntryTypeFilter] = useState<'' | PaymentEntryType>('')
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
   const [search, setSearch] = useState('')
@@ -53,6 +59,7 @@ export function FinancialCenterPanel({
       academic_year: effectiveYearId || undefined,
       classroom: classroomId || undefined,
       status: statusFilter || undefined,
+      entry_type: entryTypeFilter || undefined,
       date_from: dateFrom || undefined,
       date_to: dateTo || undefined,
       search: search.trim() || undefined,
@@ -70,8 +77,8 @@ export function FinancialCenterPanel({
         <Alert variant="danger">{getHumanErrorMessage(summaryQuery.error)}</Alert>
       )}
 
-      {/* Cartes KPI encaissements uniquement (sans sorties génériques — salaires en F5) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* Cartes KPI encaissements et sorties salaires */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-5">
             <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
@@ -110,6 +117,20 @@ export function FinancialCenterPanel({
         <Card>
           <CardContent className="p-5">
             <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
+              Sorties salaires du mois
+            </p>
+            <p className="mt-2 text-2xl font-bold text-[var(--color-warning)]">
+              {summary ? formatMoney(summary.month_expenses ?? 0) : '—'}
+            </p>
+            <p className="mt-1 text-xs text-[var(--color-text-muted)]">
+              Rémunérations versées aux enseignants
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-5">
+            <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
               Taux de recouvrement
             </p>
             <p className="mt-2 text-2xl font-bold text-[var(--color-info)]">
@@ -126,7 +147,7 @@ export function FinancialCenterPanel({
 
       {/* Filtres transactions */}
       <Card>
-        <CardContent className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+        <CardContent className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 items-end">
           <div>
             <label
               htmlFor="finance-center-year"
@@ -199,6 +220,28 @@ export function FinancialCenterPanel({
             </select>
           </div>
 
+          <div>
+            <label
+              htmlFor="finance-center-type"
+              className="block text-xs font-medium text-[var(--color-text)] mb-1"
+            >
+              Flux
+            </label>
+            <select
+              id="finance-center-type"
+              value={entryTypeFilter}
+              onChange={(e) => {
+                setEntryTypeFilter(e.target.value as '' | PaymentEntryType)
+                setPage(1)
+              }}
+              className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
+            >
+              <option value="">Entrées & Sorties</option>
+              <option value="INCOME">Entrées (Pensions)</option>
+              <option value="EXPENSE">Sorties (Salaires)</option>
+            </select>
+          </div>
+
           <Input
             label="Du"
             type="date"
@@ -260,11 +303,12 @@ export function FinancialCenterPanel({
                 <table className="w-full text-sm text-left">
                   <thead className="text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
                     <tr>
-                      <th scope="col" className="py-2 pr-3">Reçu</th>
+                      <th scope="col" className="py-2 pr-3">Référence</th>
                       <th scope="col" className="py-2 pr-3">Date</th>
-                      <th scope="col" className="py-2 pr-3">Élève</th>
-                      <th scope="col" className="py-2 pr-3">Classe</th>
-                      <th scope="col" className="py-2 pr-3">Tranche</th>
+                      <th scope="col" className="py-2 pr-3">Flux</th>
+                      <th scope="col" className="py-2 pr-3">Tiers</th>
+                      <th scope="col" className="py-2 pr-3">Classe / Catégorie</th>
+                      <th scope="col" className="py-2 pr-3">Libellé</th>
                       <th scope="col" className="py-2 pr-3">Mode</th>
                       <th scope="col" className="py-2 pr-3 text-right">Montant</th>
                       <th scope="col" className="py-2 pr-3">Statut</th>
@@ -272,80 +316,92 @@ export function FinancialCenterPanel({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--color-border)]">
-                    {transactions.map((tx) => (
-                      <tr key={tx.id}>
-                        <th scope="row" className="py-2.5 pr-3 font-mono text-xs font-semibold text-[var(--color-text)]">
-                          {tx.receipt_number}
-                        </th>
-                        <td className="py-2.5 pr-3 text-xs text-[var(--color-text-muted)]">
-                          {formatDateTimeFr(tx.paid_at)}
-                        </td>
-                        <td className="py-2.5 pr-3">
-                          <div className="font-medium text-[var(--color-text)]">
-                            {tx.student_name}
-                          </div>
-                          <div className="text-xs text-[var(--color-text-muted)]">
-                            {tx.student_matricule}
-                          </div>
-                        </td>
-                        <td className="py-2.5 pr-3 text-[var(--color-text-muted)]">
-                          {tx.classroom_name}
-                        </td>
-                        <td className="py-2.5 pr-3 text-[var(--color-text)]">
-                          {tx.installment_label}
-                        </td>
-                        <td className="py-2.5 pr-3 text-xs text-[var(--color-text-muted)]">
-                          {PAYMENT_METHOD_LABELS[tx.payment_method]}
-                        </td>
-                        <td
-                          className={`py-2.5 pr-3 text-right font-semibold ${
-                            tx.status === 'CANCELLED'
-                              ? 'line-through text-[var(--color-danger)]'
-                              : 'text-[var(--color-text)]'
-                          }`}
-                        >
-                          {formatMoney(tx.amount)}
-                        </td>
-                        <td className="py-2.5 pr-3">
-                          <PaymentRecordStatusBadge status={tx.status} />
-                          {tx.cancellation_reason && (
-                            <p className="text-xs text-[var(--color-danger)] mt-1">
-                              {tx.cancellation_reason}
-                            </p>
-                          )}
-                        </td>
-                        <td className="py-2.5 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center gap-1">
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => setReceiptPaymentId(tx.id)}
-                            >
-                              Reçu
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => onSelectStudent(tx.student)}
-                            >
-                              Fiche
-                            </Button>
-                            {canAdminPayments && tx.status === 'VALID' && (
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="danger"
-                                onClick={() => setCancelTarget(tx)}
-                              >
-                                Annuler
-                              </Button>
+                    {transactions.map((tx) => {
+                      const isExpense = tx.entry_type === 'EXPENSE'
+                      return (
+                        <tr key={tx.id}>
+                          <th scope="row" className="py-2.5 pr-3 font-mono text-xs font-semibold text-[var(--color-text)]">
+                            {tx.receipt_number}
+                          </th>
+                          <td className="py-2.5 pr-3 text-xs text-[var(--color-text-muted)]">
+                            {formatDateTimeFr(tx.paid_at)}
+                          </td>
+                          <td className="py-2.5 pr-3">
+                            <Badge variant={isExpense ? 'warning' : 'success'}>
+                              {isExpense ? 'Sortie' : 'Entrée'}
+                            </Badge>
+                          </td>
+                          <td className="py-2.5 pr-3">
+                            <div className="font-medium text-[var(--color-text)]">
+                              {tx.student_name}
+                            </div>
+                            <div className="text-xs text-[var(--color-text-muted)]">
+                              {tx.student_matricule}
+                            </div>
+                          </td>
+                          <td className="py-2.5 pr-3 text-[var(--color-text-muted)]">
+                            {tx.classroom_name}
+                          </td>
+                          <td className="py-2.5 pr-3 text-[var(--color-text)]">
+                            {tx.installment_label}
+                          </td>
+                          <td className="py-2.5 pr-3 text-xs text-[var(--color-text-muted)]">
+                            {PAYMENT_METHOD_LABELS[tx.payment_method]}
+                          </td>
+                          <td
+                            className={`py-2.5 pr-3 text-right font-semibold ${
+                              tx.status === 'CANCELLED'
+                                ? 'line-through text-[var(--color-danger)]'
+                                : isExpense
+                                  ? 'text-[var(--color-warning)]'
+                                  : 'text-[var(--color-text)]'
+                            }`}
+                          >
+                            {isExpense ? `-${formatMoney(tx.amount)}` : formatMoney(tx.amount)}
+                          </td>
+                          <td className="py-2.5 pr-3">
+                            <PaymentRecordStatusBadge status={tx.status} />
+                            {tx.cancellation_reason && (
+                              <p className="text-xs text-[var(--color-danger)] mt-1">
+                                {tx.cancellation_reason}
+                              </p>
                             )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                          </td>
+                          <td className="py-2.5 text-right whitespace-nowrap">
+                            {!isExpense && (
+                              <div className="inline-flex items-center gap-1">
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => setReceiptPaymentId(tx.id)}
+                                >
+                                  Reçu
+                                </Button>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => onSelectStudent(tx.student)}
+                                >
+                                  Fiche
+                                </Button>
+                                {canAdminPayments && tx.status === 'VALID' && (
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="danger"
+                                    onClick={() => setCancelTarget(tx)}
+                                  >
+                                    Annuler
+                                  </Button>
+                                )}
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      )
+                    })}
                   </tbody>
                 </table>
               </div>

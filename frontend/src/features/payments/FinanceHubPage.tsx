@@ -1,16 +1,28 @@
 import { useSearchParams } from 'react-router-dom'
+import { hasFeatureAccess, useAuth } from '../../auth'
 import { Button } from '../../components/ui'
 import { FeesPage } from '../fees/FeesPage'
+import { ReportsPanel } from '../reports/ReportsPanel'
+import { SalariesPanel } from '../salaries/SalariesPanel'
 import { FinancialCenterPanel } from './FinancialCenterPanel'
 import { StudentTuitionsPanel } from './StudentTuitionsPanel'
 
-type FinanceTab = 'center' | 'pensions' | 'config'
+type FinanceTab = 'center' | 'pensions' | 'salaries' | 'reports' | 'config'
 
 export function FinanceHubPage() {
+  const { permissions } = useAuth()
+  const canReadSalaries = hasFeatureAccess(permissions, 'teacher_salaries', 'L')
+  const canReadReports = hasFeatureAccess(permissions, 'financial_reports', 'L')
+
   const [searchParams, setSearchParams] = useSearchParams()
   const rawTab = searchParams.get('tab')
   const activeTab: FinanceTab =
-    rawTab === 'pensions' || rawTab === 'config' ? rawTab : 'center'
+    rawTab === 'pensions' ||
+    rawTab === 'config' ||
+    (rawTab === 'salaries' && canReadSalaries) ||
+    (rawTab === 'reports' && canReadReports)
+      ? rawTab
+      : 'center'
   const selectedStudent = searchParams.get('student') ?? ''
 
   const setTab = (tab: FinanceTab, studentId?: string) => {
@@ -32,7 +44,7 @@ export function FinanceHubPage() {
         <div>
           <h1 className="text-2xl font-bold text-[var(--color-text)]">Centre financier</h1>
           <p className="text-sm text-[var(--color-text-muted)]">
-            Encaissements des pensions, suivi des tranches par élève, reçus et configurations.
+            Encaissements des pensions, salaires, rapports financiers, reçus et configurations.
           </p>
         </div>
 
@@ -57,6 +69,30 @@ export function FinanceHubPage() {
           >
             Pensions & Encaissements
           </Button>
+          {canReadSalaries && (
+            <Button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'salaries'}
+              size="sm"
+              variant={activeTab === 'salaries' ? 'primary' : 'secondary'}
+              onClick={() => setTab('salaries')}
+            >
+              Salaires
+            </Button>
+          )}
+          {canReadReports && (
+            <Button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'reports'}
+              size="sm"
+              variant={activeTab === 'reports' ? 'primary' : 'secondary'}
+              onClick={() => setTab('reports')}
+            >
+              Rapports financiers
+            </Button>
+          )}
           <Button
             type="button"
             role="tab"
@@ -78,6 +114,8 @@ export function FinanceHubPage() {
       {activeTab === 'pensions' && (
         <StudentTuitionsPanel key={selectedStudent || 'default'} initialStudentId={selectedStudent} />
       )}
+      {activeTab === 'salaries' && canReadSalaries && <SalariesPanel />}
+      {activeTab === 'reports' && canReadReports && <ReportsPanel />}
       {activeTab === 'config' && <FeesPage />}
     </div>
   )

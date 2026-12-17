@@ -5,8 +5,7 @@ import { resolveApiMode } from './config/env'
 import './index.css'
 
 async function enableMockingIfNeeded(): Promise<void> {
-  const mode = resolveApiMode()
-  if (import.meta.env.DEV && mode === 'mock') {
+  if ((import.meta.env.DEV || import.meta.env.MODE === 'demo') && resolveApiMode() === 'mock') {
     const { worker } = await import('./mocks/browser')
     await worker.start({ onUnhandledFrame: 'bypass' })
   }

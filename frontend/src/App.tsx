@@ -1,8 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { lazy, Suspense, useState } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { AuthProvider, ProtectedRoute, useAuth } from './auth'
-import { getDefaultHomeRoute } from './config/navigation'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { AuthProvider, ProtectedRoute } from './auth'
 import { AcademicContextProvider } from './features/academics/AcademicContext'
 import { ClassroomDetailPage } from './features/academics/ClassroomDetailPage'
 import { ClassroomsPage } from './features/academics/ClassroomsPage'
@@ -13,6 +12,12 @@ import { ParentLayout } from './layouts/ParentLayout'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
+
+const LandingPage = lazy(() =>
+  import('./pages/LandingPage').then((m) => ({
+    default: m.LandingPage,
+  })),
+)
 
 const ForgotPasswordPage = lazy(() =>
   import('./features/auth/ForgotPasswordPage').then((m) => ({
@@ -69,6 +74,31 @@ const GradeEntryPage = lazy(() =>
     default: m.GradeEntryPage,
   })),
 )
+const ParentHomePage = lazy(() =>
+  import('./features/parent/ParentHomePage').then((m) => ({
+    default: m.ParentHomePage,
+  })),
+)
+const ParentResultsPage = lazy(() =>
+  import('./features/parent/ParentResultsPage').then((m) => ({
+    default: m.ParentResultsPage,
+  })),
+)
+const ParentSupportPage = lazy(() =>
+  import('./features/parent/ParentSupportPage').then((m) => ({
+    default: m.ParentSupportPage,
+  })),
+)
+const ParentNotificationsPage = lazy(() =>
+  import('./features/parent/ParentNotificationsPage').then((m) => ({
+    default: m.ParentNotificationsPage,
+  })),
+)
+const ParentProfilePage = lazy(() =>
+  import('./features/parent/ParentProfilePage').then((m) => ({
+    default: m.ParentProfilePage,
+  })),
+)
 
 function RouteLoadingFallback() {
   return (
@@ -78,29 +108,11 @@ function RouteLoadingFallback() {
   )
 }
 
-function RootRedirect() {
-  const { status, isAuthenticated, user } = useAuth()
-  if (status === 'loading') {
-    return (
-      <div
-        className="min-h-screen flex items-center justify-center bg-[var(--color-bg)]"
-        role="status"
-      >
-        <p className="text-sm text-[var(--color-text-muted)]">Restauration de la session...</p>
-      </div>
-    )
-  }
-  if (!isAuthenticated || !user) {
-    return <Navigate to="/login" replace />
-  }
-  return <Navigate to={getDefaultHomeRoute(user.role)} replace />
-}
-
 export function AppRoutes() {
   return (
     <Suspense fallback={<RouteLoadingFallback />}>
       <Routes>
-        <Route path="/" element={<RootRedirect />} />
+        <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
@@ -247,56 +259,11 @@ export function AppRoutes() {
 
       <Route element={<ProtectedRoute allowedRoles={['PARENT']} />}>
         <Route element={<ParentLayout />}>
-          <Route
-            path="/parent"
-            element={
-              <PlaceholderPage
-                title="Accueil parent"
-                description="Synthèse scolaire et pension de vos enfants."
-                sprintLabel="F5"
-              />
-            }
-          />
-          <Route
-            path="/parent/results"
-            element={
-              <PlaceholderPage
-                title="Résultats"
-                description="Notes et bulletins publiés par séquence."
-                sprintLabel="F5"
-              />
-            }
-          />
-          <Route
-            path="/parent/support"
-            element={
-              <PlaceholderPage
-                title="Assistance"
-                description="Messagerie et demandes auprès de l'école."
-                sprintLabel="F5"
-              />
-            }
-          />
-          <Route
-            path="/parent/notifications"
-            element={
-              <PlaceholderPage
-                title="Notifications"
-                description="Alertes scolaires et paiements."
-                sprintLabel="F5"
-              />
-            }
-          />
-          <Route
-            path="/parent/profile"
-            element={
-              <PlaceholderPage
-                title="Profil parent"
-                description="Informations personnelles et sécurité."
-                sprintLabel="F5"
-              />
-            }
-          />
+          <Route path="/parent" element={<ParentHomePage />} />
+          <Route path="/parent/results" element={<ParentResultsPage />} />
+          <Route path="/parent/support" element={<ParentSupportPage />} />
+          <Route path="/parent/notifications" element={<ParentNotificationsPage />} />
+          <Route path="/parent/profile" element={<ParentProfilePage />} />
         </Route>
       </Route>
 
