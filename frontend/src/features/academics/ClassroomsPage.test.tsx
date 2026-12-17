@@ -125,6 +125,7 @@ describe('Contexte scolaire, Classes, Mes classes et Super Admin', () => {
 
     await screen.findByText(/Sélection d'école requise/i)
     const select = await screen.findByLabelText("Sélecteur d'école")
+    await screen.findByRole('option', { name: '[DEMO] École Les Palmiers' })
 
     await user.selectOptions(select, '11111111-1111-4111-8111-111111111101')
     await screen.findByText('CM2 B')

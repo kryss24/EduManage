@@ -6,8 +6,40 @@ import { server } from '../mocks/node'
 
 expect.extend(axeMatchers)
 
-beforeAll(() => {
+beforeAll(async () => {
   server.listen({ onUnhandledFrame: 'error' })
+
+  // Contourne le bug Vitest/jsdom 30 sur FormData + Blob multipart lors des uploads vers MSW Node
+  const nodeBufferId = 'node:' + 'buffer'
+  const { File: NodeFile } = (await import(/* @vite-ignore */ nodeBufferId)) as {
+    File: typeof File
+  }
+  const sampleFd = await new Request('http://localhost', {
+    method: 'POST',
+    body: new URLSearchParams(),
+  }).formData()
+  const NativeFormData = sampleFd.constructor as typeof FormData
+  const mswFetch = globalThis.fetch
+
+  globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (init?.body && typeof FormData !== 'undefined' && init.body instanceof FormData) {
+      const converted = new NativeFormData()
+      for (const [key, value] of init.body.entries()) {
+        if (typeof value !== 'string' && typeof value.arrayBuffer === 'function') {
+          const bytes = await value.arrayBuffer()
+          const filename = 'name' in value && typeof value.name === 'string' ? value.name : 'blob'
+          converted.append(
+            key,
+            new NodeFile([bytes], filename, { type: value.type }) as unknown as Blob,
+          )
+        } else {
+          converted.append(key, value)
+        }
+      }
+      return mswFetch(input, { ...init, body: converted })
+    }
+    return mswFetch(input, init)
+  }
 })
 
 afterEach(() => {

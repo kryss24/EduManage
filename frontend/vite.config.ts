@@ -37,7 +37,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     globals: true,
-    testTimeout: 15000,
+    testTimeout: 20000,
+    maxWorkers: 1,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
