@@ -45,8 +45,10 @@ body {
   }
 
   .print-receipt {
-    border: 1px solid #d1d5db;
-    padding: 1.5rem;
+    border: 2px solid #15803d;
+    padding: 0;
     box-shadow: none !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }

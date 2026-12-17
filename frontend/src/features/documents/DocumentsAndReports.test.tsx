@@ -6,6 +6,7 @@ import { axe } from 'vitest-axe'
 import { mockDb } from '../../mocks/db'
 import { server } from '../../mocks/node'
 import { renderApp, seedMockSessionCookie } from '../../test/renderApp'
+import { formatFcfaInWords } from '../../utils/formatters'
 
 describe('PDF, Salaires et Rapports financiers (F5)', () => {
   it('télécharge les reçus/bulletins PDF (succès, 409 non publié, erreur réseau, révocation URL objet) et export groupé asynchrone', async () => {
@@ -113,6 +114,16 @@ describe('PDF, Salaires et Rapports financiers (F5)', () => {
     const receiptBtns = await screen.findAllByRole('button', { name: 'Reçu' })
     await user.click(receiptBtns[0]!)
     const receiptDialog = await screen.findByRole('dialog', { name: /Reçu de paiement EDU-/i })
+    expect(within(receiptDialog).getByText(/Reçu de scolarité/i)).toBeInTheDocument()
+    expect(
+      within(receiptDialog).getByText(/Arrêté le présent reçu à la somme de/i),
+    ).toBeInTheDocument()
+    expect(within(receiptDialog).getByText(/Visa & Cachet de l’Économat/i)).toBeInTheDocument()
+    expect(formatFcfaInWords(50000)).toBe('Cinquante mille francs CFA')
+    expect(formatFcfaInWords(80000)).toBe('Quatre-vingt mille francs CFA')
+    expect(formatFcfaInWords(200)).toBe('Deux cents francs CFA')
+    expect(formatFcfaInWords(145071)).toBe('Cent quarante-cinq mille soixante-et-onze francs CFA')
+    expect(await axe(receiptDialog)).toHaveNoViolations()
     await user.click(within(receiptDialog).getByRole('button', { name: 'Télécharger le PDF' }))
     await waitFor(() => {
       expect(createObjectURLSpy).toHaveBeenCalledTimes(3)

@@ -38,12 +38,14 @@ export const documentsHandlers = [
 
     const school = mockDb.schools.find((s) => s.id === auth.schoolId)!
     const student = mockDb.students.find((s) => s.id === record.student)
+    const classroom = mockDb.classrooms.find((c) => c.id === record.classroom)
     const pdfBytes = buildMinimalPdfBytes([
-      `EduManage - Recu officiel ${record.receipt_number}`,
-      `Ecole : ${school.name}`,
-      `Eleve : ${student ? `${student.first_name} ${student.last_name}` : record.student}`,
-      `Montant : ${record.amount} FCFA`,
-      `Statut : ${record.status === 'CANCELLED' ? 'ANNULE' : 'VALIDE'}`,
+      `${school.name} - ${school.city}`,
+      `RECU DE SCOLARITE OFFICIEL N° ${record.receipt_number}`,
+      `Eleve : ${student ? `${student.first_name} ${student.last_name} (${student.matricule})` : record.student}`,
+      `Classe : ${classroom?.name ?? record.classroom}`,
+      `Montant encaisse : ${record.amount} FCFA`,
+      `Caissier : ${record.recorded_by_name} | Statut : ${record.status === 'CANCELLED' ? 'ANNULE' : 'VALIDE'}`,
     ])
 
     return new HttpResponse(new Uint8Array(pdfBytes), {

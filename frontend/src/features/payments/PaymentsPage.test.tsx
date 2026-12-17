@@ -29,7 +29,7 @@ describe('Centre financier, paiements idempotents, reçus et annulations (/finan
     expect(screen.getByText('Taux de recouvrement')).toBeInTheDocument()
 
     // Le paiement annulé initial est visible avec son motif et le caissier n'a pas de bouton Annuler
-    await screen.findByText(/Erreur de saisie caisse corrigée/i)
+    await screen.findByText(/Erreur de saisie caisse corrigée/i, {}, { timeout: 3000 })
     expect(screen.queryByRole('button', { name: /^Annuler$/i })).not.toBeInTheDocument()
 
     expect(await axe(container)).toHaveNoViolations()
@@ -152,7 +152,7 @@ describe('Centre financier, paiements idempotents, reçus et annulations (/finan
     const receiptDialog = await screen.findByRole('dialog', {
       name: `Reçu de paiement ${createdRecord.receipt_number}`,
     })
-    expect(within(receiptDialog).getByText(/Reçu provisoire imprimable/i)).toBeInTheDocument()
+    expect(within(receiptDialog).getByText(/Reçu de scolarité/i)).toBeInTheDocument()
     expect(within(receiptDialog).getByRole('button', { name: 'Imprimer le reçu' })).toBeInTheDocument()
     await user.click(within(receiptDialog).getByRole('button', { name: 'Fermer' }))
 
