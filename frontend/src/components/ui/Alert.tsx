@@ -7,6 +7,7 @@ export interface AlertProps {
   title?: string
   children: ReactNode
   className?: string
+  onClose?: () => void
 }
 
 const ALERT_CLASSES: Record<AlertVariant, string> = {
@@ -16,14 +17,32 @@ const ALERT_CLASSES: Record<AlertVariant, string> = {
   danger: 'bg-[var(--color-danger-light)] border-red-200 text-red-900',
 }
 
-export function Alert({ variant = 'info', title, children, className = '' }: AlertProps) {
+export function Alert({
+  variant = 'info',
+  title,
+  children,
+  className = '',
+  onClose,
+}: AlertProps) {
   return (
     <div
       role={variant === 'danger' ? 'alert' : 'status'}
-      className={`p-3.5 border rounded-lg text-sm ${ALERT_CLASSES[variant]} ${className}`}
+      className={`p-3.5 border rounded-lg text-sm flex items-start justify-between gap-3 ${ALERT_CLASSES[variant]} ${className}`}
     >
-      {title && <p className="font-semibold mb-0.5">{title}</p>}
-      <div>{children}</div>
+      <div className="flex-1 min-w-0">
+        {title && <p className="font-semibold mb-0.5">{title}</p>}
+        <div>{children}</div>
+      </div>
+      {onClose && (
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Fermer le message"
+          className="shrink-0 text-xs font-medium opacity-75 hover:opacity-100 underline"
+        >
+          Fermer
+        </button>
+      )}
     </div>
   )
 }

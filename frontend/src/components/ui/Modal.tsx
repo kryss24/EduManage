@@ -6,9 +6,16 @@ export interface ModalProps {
   title: string
   children: ReactNode
   footer?: ReactNode
+  size?: 'md' | 'lg' | 'xl'
 }
 
-export function Modal({ isOpen, onClose, title, children, footer }: ModalProps) {
+const SIZE_CLASSES: Record<'md' | 'lg' | 'xl', string> = {
+  md: 'max-w-lg',
+  lg: 'max-w-2xl',
+  xl: 'max-w-3xl',
+}
+
+export function Modal({ isOpen, onClose, title, children, footer, size = 'md' }: ModalProps) {
   const titleId = useId()
 
   useEffect(() => {
@@ -38,9 +45,9 @@ export function Modal({ isOpen, onClose, title, children, footer }: ModalProps) 
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-lg bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl shadow-lg overflow-hidden"
+        className={`w-full ${SIZE_CLASSES[size]} max-h-[90vh] flex flex-col bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl shadow-lg overflow-hidden`}
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border)]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border)] shrink-0">
           <h2 id={titleId} className="text-base font-semibold text-[var(--color-text)]">
             {title}
           </h2>
@@ -60,7 +67,7 @@ export function Modal({ isOpen, onClose, title, children, footer }: ModalProps) 
             </svg>
           </button>
         </div>
-        <div className="p-5">{children}</div>
+        <div className="p-5 overflow-y-auto">{children}</div>
         {footer && (
           <div className="flex items-center justify-end gap-2 px-5 py-3 bg-[var(--color-bg)] border-t border-[var(--color-border)]">
             {footer}

@@ -12,30 +12,12 @@ import {
   CardTitle,
   Input,
 } from '../../components/ui'
+import { computePasswordStrength } from '../../utils/password'
 import { AcademicYearsSection } from './AcademicYearsSection'
 import { LevelsSection } from './LevelsSection'
+import { UsersSection } from './UsersSection'
 
 type SettingsTab = 'profile' | 'security' | 'general' | 'notifications' | 'users'
-
-function computePasswordStrength(password: string): {
-  score: number
-  label: string
-  colorClass: string
-} {
-  if (!password) {
-    return { score: 0, label: 'Saisissez un mot de passe', colorClass: 'bg-gray-200' }
-  }
-  let score = 0
-  if (password.length >= 12) score += 1
-  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score += 1
-  if (/\d/.test(password)) score += 1
-  if (/[^A-Za-z0-9]/.test(password)) score += 1
-
-  if (score <= 1) return { score: 25, label: 'Faible', colorClass: 'bg-red-500' }
-  if (score <= 2) return { score: 55, label: 'Moyen', colorClass: 'bg-amber-500' }
-  if (score === 3) return { score: 80, label: 'Bon', colorClass: 'bg-emerald-500' }
-  return { score: 100, label: 'Fort', colorClass: 'bg-[var(--color-primary)]' }
-}
 
 export function SettingsPage() {
   const { user, permissions, effectiveSchoolId, changePassword } = useAuth()
@@ -43,6 +25,7 @@ export function SettingsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
 
   const canManageAcademics = hasFeatureAccess(permissions, 'classrooms', 'A')
+  const canManageUsers = hasFeatureAccess(permissions, 'school_settings', 'A')
   const requestedTab = searchParams.get('tab') as SettingsTab | null
   const activeTab: SettingsTab =
     requestedTab &&
@@ -90,7 +73,7 @@ export function SettingsPage() {
     { id: 'security', label: 'Sécurité', visible: true },
     { id: 'general', label: 'Général', visible: canManageAcademics },
     { id: 'notifications', label: 'Notifications', visible: true },
-    { id: 'users', label: 'Utilisateurs', visible: true },
+    { id: 'users', label: 'Utilisateurs', visible: canManageUsers },
   ]
 
   return (
@@ -254,19 +237,17 @@ export function SettingsPage() {
             </Card>
           )}
 
-          {activeTab === 'users' && (
-            <Card>
-              <CardHeader className="flex items-center justify-between">
-                <CardTitle>Utilisateurs de l’école</CardTitle>
-                <Badge variant="info">Disponible en F2</Badge>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-[var(--color-text-muted)]">
-                  La création, la désactivation et la réinitialisation des comptes seront ajoutées
-                  au sprint F2.
-                </p>
-              </CardContent>
-            </Card>
+          {activeTab === 'users' && canManageUsers && (
+            <>
+              {user?.role === 'SUPER_ADMIN' && !effectiveSchoolId ? (
+                <Alert variant="info" title="Sélection d'école requise">
+                  Sélectionnez une école dans la barre supérieure pour gérer ses comptes
+                  utilisateurs.
+                </Alert>
+              ) : (
+                <UsersSection />
+              )}
+            </>
           )}
         </div>
       </div>

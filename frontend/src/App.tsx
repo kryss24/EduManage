@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, ProtectedRoute, useAuth } from './auth'
 import { getDefaultHomeRoute } from './config/navigation'
@@ -13,6 +13,55 @@ import { ParentLayout } from './layouts/ParentLayout'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
+
+const ForgotPasswordPage = lazy(() =>
+  import('./features/auth/ForgotPasswordPage').then((m) => ({
+    default: m.ForgotPasswordPage,
+  })),
+)
+const ResetPasswordPage = lazy(() =>
+  import('./features/auth/ResetPasswordPage').then((m) => ({
+    default: m.ResetPasswordPage,
+  })),
+)
+const SchoolsPage = lazy(() =>
+  import('./features/schools/SchoolsPage').then((m) => ({
+    default: m.SchoolsPage,
+  })),
+)
+const StudentsPage = lazy(() =>
+  import('./features/students/StudentsPage').then((m) => ({
+    default: m.StudentsPage,
+  })),
+)
+const StudentDetailPage = lazy(() =>
+  import('./features/students/StudentDetailPage').then((m) => ({
+    default: m.StudentDetailPage,
+  })),
+)
+const TeachersPage = lazy(() =>
+  import('./features/teachers/TeachersPage').then((m) => ({
+    default: m.TeachersPage,
+  })),
+)
+const TeacherDetailPage = lazy(() =>
+  import('./features/teachers/TeacherDetailPage').then((m) => ({
+    default: m.TeacherDetailPage,
+  })),
+)
+const SubjectsPage = lazy(() =>
+  import('./features/subjects/SubjectsPage').then((m) => ({
+    default: m.SubjectsPage,
+  })),
+)
+
+function RouteLoadingFallback() {
+  return (
+    <div className="p-6 text-sm text-[var(--color-text-muted)]" role="status">
+      Chargement de la page...
+    </div>
+  )
+}
 
 function RootRedirect() {
   const { status, isAuthenticated, user } = useAuth()
@@ -34,23 +83,12 @@ function RootRedirect() {
 
 export function AppRoutes() {
   return (
-    <Routes>
-      <Route path="/" element={<RootRedirect />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route
-        path="/forgot-password"
-        element={
-          <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center p-4">
-            <div className="max-w-md w-full">
-              <PlaceholderPage
-                title="Mot de passe oublié"
-                description="La réinitialisation du mot de passe sera disponible prochainement."
-                sprintLabel="F2"
-              />
-            </div>
-          </div>
-        }
-      />
+    <Suspense fallback={<RouteLoadingFallback />}>
+      <Routes>
+        <Route path="/" element={<RootRedirect />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
 
       <Route
         element={
@@ -74,11 +112,7 @@ export function AppRoutes() {
             path="/schools"
             element={
               <ProtectedRoute allowedRoles={['SUPER_ADMIN']} feature="tenants">
-                <PlaceholderPage
-                  title="Écoles"
-                  description="Gestion des établissements de la plateforme."
-                  sprintLabel="F2"
-                />
+                <SchoolsPage />
               </ProtectedRoute>
             }
           />
@@ -115,24 +149,44 @@ export function AppRoutes() {
           <Route
             path="/students"
             element={
-              <ProtectedRoute feature="students">
-                <PlaceholderPage
-                  title="Élèves"
-                  description="Dossiers des élèves et inscriptions."
-                  sprintLabel="F2"
-                />
+              <ProtectedRoute
+                allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER']}
+                feature="students"
+              >
+                <StudentsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/students/:id"
+            element={
+              <ProtectedRoute
+                allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER']}
+                feature="students"
+              >
+                <StudentDetailPage />
               </ProtectedRoute>
             }
           />
           <Route
             path="/teachers"
             element={
-              <ProtectedRoute feature="teachers">
-                <PlaceholderPage
-                  title="Enseignants"
-                  description="Équipe pédagogique et affectations."
-                  sprintLabel="F2"
-                />
+              <ProtectedRoute
+                allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER']}
+                feature="teachers"
+              >
+                <TeachersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/teachers/:id"
+            element={
+              <ProtectedRoute
+                allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER']}
+                feature="teachers"
+              >
+                <TeacherDetailPage />
               </ProtectedRoute>
             }
           />
@@ -144,11 +198,7 @@ export function AppRoutes() {
                 feature="classrooms"
                 minLevel="A"
               >
-                <PlaceholderPage
-                  title="Matières"
-                  description="Programme et coefficients par classe."
-                  sprintLabel="F2"
-                />
+                <SubjectsPage />
               </ProtectedRoute>
             }
           />
@@ -236,7 +286,8 @@ export function AppRoutes() {
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+      </Routes>
+    </Suspense>
   )
 }
 
