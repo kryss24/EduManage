@@ -13,6 +13,8 @@ describe('Configuration de la pension (/finance)', () => {
     seedMockSessionCookie('admin@ecole-demo-a.test')
 
     const { container } = renderApp(['/finance'])
+    await screen.findByRole('heading', { name: 'Centre financier' })
+    await user.click(screen.getByRole('tab', { name: 'Configuration des tranches' }))
     await screen.findByRole('heading', { name: 'Configuration des pensions' })
 
     const cm1Button = await screen.findByRole('button', { name: /CM1/i })
@@ -114,9 +116,12 @@ describe('Configuration de la pension (/finance)', () => {
   })
 
   it('autorise le caissier uniquement en lecture et refuse la modification API (403)', async () => {
+    const user = userEvent.setup()
     seedMockSessionCookie('caisse@ecole-demo-a.test')
     renderApp(['/finance'])
 
+    await screen.findByRole('heading', { name: 'Centre financier' })
+    await user.click(screen.getByRole('tab', { name: 'Configuration des tranches' }))
     await screen.findByText(/Mode consultation uniquement/i)
     expect(
       screen.queryByRole('button', { name: 'Enregistrer la configuration' }),
