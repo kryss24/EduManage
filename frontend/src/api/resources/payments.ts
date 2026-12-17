@@ -2,6 +2,7 @@ import { apiFetch } from '../client'
 import { buildQueryString, type PaginatedResponse } from '../pagination'
 import type {
   CancelPaymentInput,
+  PaymentEntryType,
   PaymentReceiptDetailDto,
   PaymentRecordStatus,
   PaymentStudentsResponseDto,
@@ -24,6 +25,7 @@ export interface ListPaymentsParams {
   classroom?: string
   student?: string
   status?: PaymentRecordStatus
+  entry_type?: PaymentEntryType
   date_from?: string
   date_to?: string
   search?: string

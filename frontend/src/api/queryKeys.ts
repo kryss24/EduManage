@@ -77,6 +77,40 @@ export const queryKeys = {
     detail: (schoolId: string | null | undefined, paymentId: string) =>
       ['school', tenantScope(schoolId), 'payments', 'detail', paymentId] as const,
   },
+  salaries: {
+    teachers: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
+      ['school', tenantScope(schoolId), 'salaries', 'teachers', params ?? {}] as const,
+    payments: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
+      ['school', tenantScope(schoolId), 'salaries', 'payments', params ?? {}] as const,
+  },
+  reports: {
+    recovery: (schoolId: string | null | undefined, yearId?: string | null) =>
+      ['school', tenantScope(schoolId), 'reports', 'recovery', yearId ?? 'active'] as const,
+    unpaid: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
+      ['school', tenantScope(schoolId), 'reports', 'unpaid', params ?? {}] as const,
+  },
+  parent: {
+    children: (schoolId: string | null | undefined) =>
+      ['school', tenantScope(schoolId), 'parent', 'children'] as const,
+    overview: (
+      schoolId: string | null | undefined,
+      studentId: string,
+      sequenceId?: string | null,
+    ) =>
+      ['school', tenantScope(schoolId), 'parent', 'overview', studentId, sequenceId ?? 'default'] as const,
+    results: (
+      schoolId: string | null | undefined,
+      studentId: string,
+      sequenceId?: string | null,
+    ) =>
+      ['school', tenantScope(schoolId), 'parent', 'results', studentId, sequenceId ?? 'default'] as const,
+    support: (schoolId: string | null | undefined) =>
+      ['school', tenantScope(schoolId), 'parent', 'support'] as const,
+    notifications: (schoolId: string | null | undefined) =>
+      ['school', tenantScope(schoolId), 'parent', 'notifications'] as const,
+    profile: (schoolId: string | null | undefined) =>
+      ['school', tenantScope(schoolId), 'parent', 'profile'] as const,
+  },
   grades: {
     statuses: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
       ['school', tenantScope(schoolId), 'grades', 'statuses', params ?? {}] as const,

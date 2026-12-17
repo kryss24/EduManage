@@ -49,6 +49,12 @@ const CONFLICT_MESSAGES: Record<string, string> = {
     "Cette action de validation n'est pas autorisée dans l'état actuel des notes.",
   publication_irreversible:
     'Ces notes sont déjà publiées de manière irréversible et ne peuvent plus être renvoyées.',
+  sequence_not_published:
+    'Le bulletin ne peut être téléchargé qu’après publication définitive des notes de cette séquence.',
+  export_not_ready:
+    'L’export groupé est encore en cours de préparation.',
+  salary_already_paid:
+    'Le salaire de cet enseignant a déjà été enregistré pour le mois sélectionné.',
 }
 
 export function getConflictMessage(error: unknown): string {

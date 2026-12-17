@@ -28,7 +28,7 @@ const VALID_METHODS: ReadonlySet<PaymentMethod> = new Set([
   'CHECK',
 ])
 
-function getGuardianChildStudentIds(user: MockUserRecord, schoolId: string): Set<string> {
+export function getGuardianChildStudentIds(user: MockUserRecord, schoolId: string): Set<string> {
   const guardianIds = new Set(
     mockDb.guardians
       .filter((g) => g.school === schoolId && g.user === user.id)
@@ -41,7 +41,7 @@ function getGuardianChildStudentIds(user: MockUserRecord, schoolId: string): Set
   )
 }
 
-function serializePayment(record: MockPaymentRecord): PaymentTransactionDto {
+export function serializePayment(record: MockPaymentRecord): PaymentTransactionDto {
   const year = mockDb.years.find((y) => y.id === record.academic_year)
   const student = mockDb.students.find((s) => s.id === record.student)
   const classroom = mockDb.classrooms.find((c) => c.id === record.classroom)
@@ -56,6 +56,7 @@ function serializePayment(record: MockPaymentRecord): PaymentTransactionDto {
   return {
     id: record.id,
     receipt_number: record.receipt_number,
+    entry_type: 'INCOME',
     school: record.school,
     academic_year: record.academic_year,
     academic_year_label: year?.label ?? classroom?.academic_year_label ?? '',
@@ -78,7 +79,7 @@ function serializePayment(record: MockPaymentRecord): PaymentTransactionDto {
   }
 }
 
-function resolveSchoolYearId(schoolId: string, requestedYearId: string | null): string | null {
+export function resolveSchoolYearId(schoolId: string, requestedYearId: string | null): string | null {
   const schoolYears = mockDb.years.filter((y) => y.school === schoolId)
   if (requestedYearId) {
     return schoolYears.find((y) => y.id === requestedYearId)?.id ?? null
@@ -90,7 +91,7 @@ function resolveSchoolYearId(schoolId: string, requestedYearId: string | null): 
   )
 }
 
-function computeStudentTuition(
+export function computeStudentTuition(
   schoolId: string,
   studentId: string,
   academicYearId: string,
@@ -319,6 +320,15 @@ export const paymentHandlers = [
         academic_year,
       }))
 
+    const monthExpenses = mockDb.salaryPayments
+      .filter((sp) => sp.school === auth.schoolId)
+      .filter(
+        (sp) =>
+          getLocalDateInTimezone(school.timezone, new Date(sp.paid_at)).slice(0, 7) ===
+          referenceMonth,
+      )
+      .reduce((sum, sp) => sum + sp.amount, 0)
+
     return HttpResponse.json({
       academic_year: academicYearId,
       available_years: availableYears,
@@ -327,6 +337,7 @@ export const paymentHandlers = [
       reference_date: referenceDate,
       today_collected: todayCollected,
       month_collected: monthCollected,
+      month_expenses: monthExpenses,
       total_expected: totalExpected,
       total_collected: totalCollected,
       total_remaining: totalRemaining,
@@ -510,6 +521,7 @@ export const paymentHandlers = [
     const classroom = url.searchParams.get('classroom')
     const student = url.searchParams.get('student')
     const status = url.searchParams.get('status')
+    const entryType = url.searchParams.get('entry_type')
     const dateFrom = url.searchParams.get('date_from')
     const dateTo = url.searchParams.get('date_to')
     const search = (url.searchParams.get('search') ?? '').trim().toLowerCase()
@@ -525,12 +537,54 @@ export const paymentHandlers = [
     }
 
     const school = mockDb.schools.find((s) => s.id === auth.schoolId)!
-    let rows = mockDb.payments
+    const incomeRows = mockDb.payments
       .filter((p) => p.school === auth.schoolId)
       .map(serializePayment)
 
+    const activeYear = mockDb.years.find((y) => y.school === auth.schoolId && y.is_active)
+    const salaryRows: PaymentTransactionDto[] =
+      !student && !classroom
+        ? mockDb.salaryPayments
+            .filter((sp) => sp.school === auth.schoolId)
+            .map((sp) => {
+              const teacher = mockDb.teachers.find((t) => t.id === sp.teacher)
+              return {
+                id: sp.id,
+                receipt_number: sp.reference,
+                entry_type: 'EXPENSE' as const,
+                school: sp.school,
+                academic_year: activeYear?.id ?? '',
+                academic_year_label: activeYear?.label ?? '',
+                student: '',
+                student_matricule: teacher?.language_section ?? 'ENS',
+                student_name: teacher
+                  ? `${teacher.first_name} ${teacher.last_name}`.trim()
+                  : 'Enseignant',
+                classroom: '',
+                classroom_name: 'Salaires',
+                installment: '',
+                installment_label: `Salaire ${sp.month}`,
+                amount: sp.amount,
+                payment_method: sp.payment_method,
+                note: sp.note,
+                status: 'VALID' as const,
+                paid_at: sp.paid_at,
+                recorded_by_name: sp.recorded_by_name,
+                cancelled_at: null,
+                cancelled_by_name: null,
+                cancellation_reason: null,
+              }
+            })
+        : []
+
+    let rows = [...incomeRows, ...salaryRows]
+
+    if (entryType === 'INCOME' || entryType === 'EXPENSE') {
+      rows = rows.filter((r) => (r.entry_type ?? 'INCOME') === entryType)
+    }
+
     if (academicYear) {
-      rows = rows.filter((r) => r.academic_year === academicYear)
+      rows = rows.filter((r) => !r.academic_year || r.academic_year === academicYear)
     }
     if (classroom) {
       rows = rows.filter((r) => r.classroom === classroom)
