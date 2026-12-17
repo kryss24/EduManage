@@ -29,3 +29,7 @@ Ce dossier regroupe les spécifications d'API rédigées par le frontend pour le
 - Notes, grilles de saisie et évolution (`SCRUM-15`) : [`grades.md`](grades.md)
 - Paiements de pension, reçus et annulations (`SCRUM-18`) : [`payments.md`](payments.md)
 - Workflow de validation des notes et classements (`SCRUM-18`) : [`grade-workflow.md`](grade-workflow.md)
+- Reçus PDF, bulletins PDF et export asynchrone (`SCRUM-21`) : [`documents.md`](documents.md)
+- Salaires des enseignants (`SCRUM-21`) : [`salaries.md`](salaries.md)
+- Rapports financiers et export CSV impayés (`SCRUM-21`) : [`reports.md`](reports.md)
+- Espace parent mobile (`SCRUM-21`) : [`parent.md`](parent.md)
