@@ -6,6 +6,14 @@ export const queryKeys = {
   auth: {
     me: () => ['auth', 'me'] as const,
   },
+  schools: {
+    all: (params?: Record<string, unknown>) => ['schools', params ?? {}] as const,
+    detail: (schoolId: string) => ['schools', schoolId] as const,
+  },
+  users: {
+    all: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
+      ['school', tenantScope(schoolId), 'users', params ?? {}] as const,
+  },
   academics: {
     context: (schoolId: string | null | undefined) =>
       ['school', tenantScope(schoolId), 'academics', 'context'] as const,
@@ -19,5 +27,25 @@ export const queryKeys = {
       ['school', tenantScope(schoolId), 'academics', 'classrooms', params ?? {}] as const,
     classroom: (schoolId: string | null | undefined, classroomId: string) =>
       ['school', tenantScope(schoolId), 'academics', 'classrooms', classroomId] as const,
+    classroomTeachers: (schoolId: string | null | undefined, classroomId: string) =>
+      ['school', tenantScope(schoolId), 'academics', 'classrooms', classroomId, 'teachers'] as const,
+  },
+  students: {
+    all: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
+      ['school', tenantScope(schoolId), 'students', params ?? {}] as const,
+    detail: (schoolId: string | null | undefined, studentId: string) =>
+      ['school', tenantScope(schoolId), 'students', studentId] as const,
+    guardians: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
+      ['school', tenantScope(schoolId), 'guardians', params ?? {}] as const,
+  },
+  teachers: {
+    all: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
+      ['school', tenantScope(schoolId), 'teachers', params ?? {}] as const,
+    detail: (schoolId: string | null | undefined, teacherId: string) =>
+      ['school', tenantScope(schoolId), 'teachers', teacherId] as const,
+  },
+  subjects: {
+    all: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
+      ['school', tenantScope(schoolId), 'subjects', params ?? {}] as const,
   },
 }

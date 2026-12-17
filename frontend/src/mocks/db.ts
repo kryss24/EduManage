@@ -177,5 +177,9 @@ export function authenticateBearer(request: Request): MockUserRecord | null {
   if (!userId) return null
   const user = mockDb.users.find((u) => u.id === userId)
   if (!user || !user.isActive) return null
+  if (user.role !== 'SUPER_ADMIN') {
+    const school = user.schoolId ? mockDb.schools.find((s) => s.id === user.schoolId) : null
+    if (!school || !school.is_active) return null
+  }
   return user
 }

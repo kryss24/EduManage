@@ -1,35 +1,165 @@
 import type { AcademicYearDto, ClassroomDto, LevelDto, SequenceDto } from '../api/generated/schema'
-import type { SchoolOption } from '../api/types/contracts'
+import type { SchoolDto } from '../api/types/schoolsUsers'
+import type {
+  GuardianRelationship,
+  StudentGender,
+} from '../api/types/students'
+import type { LanguageSection } from '../api/types/teachersSubjects'
 import type { AuthUser, UserRole } from '../types/auth'
 
 export interface MockUserRecord extends AuthUser {
   password: string
   schoolId: string | null
   isActive: boolean
+  dateJoined: string
   assignedClassroomIds: string[]
 }
 
+export interface MockTeacherRecord {
+  id: string
+  school: string
+  user: string | null
+  first_name: string
+  last_name: string
+  email: string
+  phone: string
+  language_section: LanguageSection
+  is_active: boolean
+  monthly_salary: number | null
+  created_at: string
+  updated_at: string
+}
+
+export interface MockClassroomTeacherRecord {
+  id: string
+  school: string
+  classroom: string
+  teacher: string
+  section: LanguageSection
+}
+
+export interface MockSubjectRecord {
+  id: string
+  school: string
+  classroom: string
+  teacher: string
+  name: string
+  coefficient: number
+  created_at: string
+  updated_at: string
+}
+
+export interface MockStudentRecord {
+  id: string
+  school: string
+  matricule: string
+  first_name: string
+  last_name: string
+  birth_date: string
+  gender: StudentGender
+  photo_url: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface MockEnrollmentRecord {
+  id: string
+  school: string
+  student: string
+  classroom: string
+  academic_year: string
+}
+
+export interface MockGuardianRecord {
+  id: string
+  school: string
+  user: string | null
+  first_name: string
+  last_name: string
+  phone: string
+  email: string
+}
+
+export interface MockStudentGuardianRecord {
+  id: string
+  school: string
+  student: string
+  guardian: string
+  relationship: GuardianRelationship
+}
+
+export interface MockPasswordResetToken {
+  userId: string
+  expiresAt: number
+}
+
 export interface MockDatabaseState {
-  schools: SchoolOption[]
+  schools: SchoolDto[]
   users: MockUserRecord[]
   years: AcademicYearDto[]
   sequences: SequenceDto[]
   levels: LevelDto[]
   classrooms: ClassroomDto[]
+  teachers: MockTeacherRecord[]
+  classroomTeachers: MockClassroomTeacherRecord[]
+  subjects: MockSubjectRecord[]
+  students: MockStudentRecord[]
+  enrollments: MockEnrollmentRecord[]
+  guardians: MockGuardianRecord[]
+  studentGuardians: MockStudentGuardianRecord[]
   sequencesWithGrades: Set<string>
   classroomsWithDependencies: Set<string>
+  subjectsWithGrades: Set<string>
+  studentsWithDependencies: Set<string>
+  studentMatriculeCounterBySchool: Record<string, number>
   failedAttemptsByEmail: Record<string, number>
   activeRefreshUserByToken: Map<string, string>
+  passwordResetTokens: Map<string, MockPasswordResetToken>
 }
 
 export const DEMO_PASSWORD = 'DemoPassword2026!'
+export const DEMO_VALID_RESET_TOKEN = 'demo-reset-token-valid'
 
-const SCHOOL_A_ID = '11111111-1111-4111-8111-111111111101'
-const SCHOOL_B_ID = '11111111-1111-4111-8111-111111111102'
+export const SCHOOL_A_ID = '11111111-1111-4111-8111-111111111101'
+export const SCHOOL_B_ID = '11111111-1111-4111-8111-111111111102'
 
 const FIRST_NAMES_M = ['Jean', 'Paul', 'Pierre', 'Emmanuel', 'Samuel', 'Patrick', 'Hervé', 'Boris']
-const FIRST_NAMES_F = ['Marie', 'Grace', 'Esther', 'Chantal', 'Sandrine', 'Pauline', 'Nadège', 'Carine']
+const FIRST_NAMES_F = [
+  'Marie',
+  'Grace',
+  'Esther',
+  'Chantal',
+  'Sandrine',
+  'Pauline',
+  'Nadège',
+  'Carine',
+]
 const LAST_NAMES = ['Nkomo', 'Mballa', 'Ngo', 'Fotso', 'Kamga', 'Tchoumi', 'Ewane', 'Fouda']
+
+const FRENCH_SUBJECTS: ReadonlyArray<readonly [string, number]> = [
+  ['Mathématiques', 3],
+  ['Français', 3],
+  ['Sciences', 2],
+  ['Histoire-Géographie', 2],
+  ['Éducation civique', 1],
+]
+
+const ENGLISH_SUBJECTS: ReadonlyArray<readonly [string, number]> = [
+  ['English', 3],
+  ['Reading', 2],
+  ['Writing', 2],
+  ['Grammar', 2],
+  ['Phonics', 1],
+]
+
+export const STANDARD_SUBJECT_CATALOG: ReadonlyArray<{
+  name: string
+  coefficient: number
+  section: LanguageSection
+}> = [
+  ...FRENCH_SUBJECTS.map(([name, coefficient]) => ({ name, coefficient, section: 'FR' as const })),
+  ...ENGLISH_SUBJECTS.map(([name, coefficient]) => ({ name, coefficient, section: 'EN' as const })),
+]
 
 function mulberry32(seed: number): () => number {
   let state = seed >>> 0
@@ -107,22 +237,28 @@ export function createInitialMockDb(): MockDatabaseState {
 
   const now = '2025-08-15T09:00:00Z'
 
-  const schools: SchoolOption[] = [
+  const schools: SchoolDto[] = [
     {
       id: SCHOOL_A_ID,
       name: '[DEMO] École Les Palmiers',
       city: 'Douala',
+      plan: 'STANDARD',
       currency: 'XAF',
       timezone: 'Africa/Douala',
       is_active: true,
+      created_at: now,
+      updated_at: now,
     },
     {
       id: SCHOOL_B_ID,
       name: '[DEMO] École Horizon',
       city: 'Yaoundé',
+      plan: 'PREMIUM',
       currency: 'XAF',
       timezone: 'Africa/Douala',
       is_active: true,
+      created_at: now,
+      updated_at: now,
     },
   ]
 
@@ -217,7 +353,7 @@ export function createInitialMockDb(): MockDatabaseState {
   const classroomsWithDependencies = new Set<string>()
   let classCounter = 1
 
-  // École Les Palmiers : CP1..CM2 (avec élèves) + CM2 B (sans dépendances, supprimable en démo)
+  // École Les Palmiers : CP1..CM2 (15 élèves chacun) + CM2 B (vide, pour création/affectation en démo)
   LEVEL_NAMES.forEach((name) => {
     const level = levelBySchoolAndName.get(`${SCHOOL_A_ID}:${name}`)!
     const id = deterministicUuid('55555555', classCounter++)
@@ -250,7 +386,7 @@ export function createInitialMockDb(): MockDatabaseState {
     updated_at: now,
   })
 
-  // École Horizon : CP1..CM2
+  // École Horizon : CP1..CM2 (15 élèves chacun)
   LEVEL_NAMES.forEach((name) => {
     const level = levelBySchoolAndName.get(`${SCHOOL_B_ID}:${name}`)!
     const id = deterministicUuid('55555555', classCounter++)
@@ -286,6 +422,7 @@ export function createInitialMockDb(): MockDatabaseState {
       password: DEMO_PASSWORD,
       schoolId: null,
       isActive: true,
+      dateJoined: now,
       assignedClassroomIds: [],
     },
     {
@@ -298,6 +435,7 @@ export function createInitialMockDb(): MockDatabaseState {
       password: DEMO_PASSWORD,
       schoolId: SCHOOL_A_ID,
       isActive: true,
+      dateJoined: now,
       assignedClassroomIds: [],
     },
     {
@@ -310,6 +448,7 @@ export function createInitialMockDb(): MockDatabaseState {
       password: DEMO_PASSWORD,
       schoolId: SCHOOL_A_ID,
       isActive: true,
+      dateJoined: now,
       assignedClassroomIds: teacherClassroomIdsA,
     },
     {
@@ -322,6 +461,7 @@ export function createInitialMockDb(): MockDatabaseState {
       password: DEMO_PASSWORD,
       schoolId: SCHOOL_A_ID,
       isActive: true,
+      dateJoined: now,
       assignedClassroomIds: [],
     },
     {
@@ -334,6 +474,7 @@ export function createInitialMockDb(): MockDatabaseState {
       password: DEMO_PASSWORD,
       schoolId: SCHOOL_A_ID,
       isActive: true,
+      dateJoined: now,
       assignedClassroomIds: [],
     },
     {
@@ -346,9 +487,336 @@ export function createInitialMockDb(): MockDatabaseState {
       password: DEMO_PASSWORD,
       schoolId: SCHOOL_B_ID,
       isActive: true,
+      dateJoined: now,
       assignedClassroomIds: [],
     },
   ]
+
+  // ---- Enseignants & Affectations ----
+  const teachers: MockTeacherRecord[] = []
+  const classroomTeachers: MockClassroomTeacherRecord[] = []
+  const subjects: MockSubjectRecord[] = []
+  const subjectsWithGrades = new Set<string>()
+  let teacherCounter = 1
+  let ctCounter = 1
+  let subjectCounter = 1
+
+  const schoolAClassrooms = classrooms.filter((c) => c.school === SCHOOL_A_ID && c.name !== 'CM2 B')
+  const pairsA: ReadonlyArray<{ classes: string[]; frUserId: string | null; slug: string }> = [
+    { classes: ['CP1', 'CP2'], frUserId: users[2]!.id, slug: 'cp1' },
+    { classes: ['CE1', 'CE2'], frUserId: null, slug: 'ce1' },
+    { classes: ['CM1', 'CM2'], frUserId: null, slug: 'cm1' },
+  ]
+
+  pairsA.forEach((pair, pairIdx) => {
+    const frName = pairIdx === 0 ? teacherNameA : pickName(false)
+    const enName = pickName(true)
+
+    const frTeacher: MockTeacherRecord = {
+      id: deterministicUuid('99999999', teacherCounter++),
+      school: SCHOOL_A_ID,
+      user: pair.frUserId,
+      first_name: frName.first,
+      last_name: frName.last,
+      email:
+        pairIdx === 0
+          ? 'enseignant.cp1.fr@ecole-demo-a.test'
+          : `enseignant.${pair.slug}.fr@ecole-demo-a.test`,
+      phone: `+237 6700001${pairIdx}1`,
+      language_section: 'FR',
+      is_active: true,
+      monthly_salary: 145000 + pairIdx * 5000,
+      created_at: now,
+      updated_at: now,
+    }
+    const enTeacher: MockTeacherRecord = {
+      id: deterministicUuid('99999999', teacherCounter++),
+      school: SCHOOL_A_ID,
+      user: null,
+      first_name: enName.first,
+      last_name: enName.last,
+      email: `enseignant.${pair.slug}.en@ecole-demo-a.test`,
+      phone: `+237 6700001${pairIdx}2`,
+      language_section: 'EN',
+      is_active: true,
+      monthly_salary: 145000 + pairIdx * 5000,
+      created_at: now,
+      updated_at: now,
+    }
+    teachers.push(frTeacher, enTeacher)
+
+    for (const className of pair.classes) {
+      const classroom = schoolAClassrooms.find((c) => c.name === className)
+      if (!classroom) continue
+      classroomTeachers.push(
+        {
+          id: deterministicUuid('aaaaaaaa', ctCounter++),
+          school: SCHOOL_A_ID,
+          classroom: classroom.id,
+          teacher: frTeacher.id,
+          section: 'FR',
+        },
+        {
+          id: deterministicUuid('aaaaaaaa', ctCounter++),
+          school: SCHOOL_A_ID,
+          classroom: classroom.id,
+          teacher: enTeacher.id,
+          section: 'EN',
+        },
+      )
+
+      for (const [subjName, coefficient] of FRENCH_SUBJECTS) {
+        const subjectId = deterministicUuid('bbbbbbbb', subjectCounter++)
+        subjects.push({
+          id: subjectId,
+          school: SCHOOL_A_ID,
+          classroom: classroom.id,
+          teacher: frTeacher.id,
+          name: subjName,
+          coefficient,
+          created_at: now,
+          updated_at: now,
+        })
+        if (classroom.name === 'CP1' && subjName === 'Mathématiques') {
+          subjectsWithGrades.add(subjectId)
+        }
+      }
+      for (const [subjName, coefficient] of ENGLISH_SUBJECTS) {
+        subjects.push({
+          id: deterministicUuid('bbbbbbbb', subjectCounter++),
+          school: SCHOOL_A_ID,
+          classroom: classroom.id,
+          teacher: enTeacher.id,
+          name: subjName,
+          coefficient,
+          created_at: now,
+          updated_at: now,
+        })
+      }
+    }
+  })
+
+  // Enseignants disponibles (non encore affectés) pour École A (utile pour CM2 B et tests)
+  teachers.push(
+    {
+      id: deterministicUuid('99999999', teacherCounter++),
+      school: SCHOOL_A_ID,
+      user: null,
+      first_name: 'Solange',
+      last_name: 'Atangana',
+      email: 'solange.atangana@ecole-demo-a.test',
+      phone: '+237 670000191',
+      language_section: 'FR',
+      is_active: true,
+      monthly_salary: 140000,
+      created_at: now,
+      updated_at: now,
+    },
+    {
+      id: deterministicUuid('99999999', teacherCounter++),
+      school: SCHOOL_A_ID,
+      user: null,
+      first_name: 'Daniel',
+      last_name: 'Tchatchoua',
+      email: 'daniel.tchatchoua@ecole-demo-a.test',
+      phone: '+237 670000192',
+      language_section: 'EN',
+      is_active: true,
+      monthly_salary: 140000,
+      created_at: now,
+      updated_at: now,
+    },
+  )
+
+  // Enseignants pour École Horizon (School B)
+  const schoolBClassrooms = classrooms.filter((c) => c.school === SCHOOL_B_ID)
+  const frTeacherB: MockTeacherRecord = {
+    id: deterministicUuid('99999999', teacherCounter++),
+    school: SCHOOL_B_ID,
+    user: null,
+    first_name: 'Hélène',
+    last_name: 'Bikim',
+    email: 'enseignant.fr@ecole-demo-b.test',
+    phone: '+237 670000201',
+    language_section: 'FR',
+    is_active: true,
+    monthly_salary: 155000,
+    created_at: now,
+    updated_at: now,
+  }
+  const enTeacherB: MockTeacherRecord = {
+    id: deterministicUuid('99999999', teacherCounter++),
+    school: SCHOOL_B_ID,
+    user: null,
+    first_name: 'Francis',
+    last_name: 'Ndi',
+    email: 'enseignant.en@ecole-demo-b.test',
+    phone: '+237 670000202',
+    language_section: 'EN',
+    is_active: true,
+    monthly_salary: 155000,
+    created_at: now,
+    updated_at: now,
+  }
+  teachers.push(frTeacherB, enTeacherB)
+
+  for (const classroom of schoolBClassrooms) {
+    classroomTeachers.push(
+      {
+        id: deterministicUuid('aaaaaaaa', ctCounter++),
+        school: SCHOOL_B_ID,
+        classroom: classroom.id,
+        teacher: frTeacherB.id,
+        section: 'FR',
+      },
+      {
+        id: deterministicUuid('aaaaaaaa', ctCounter++),
+        school: SCHOOL_B_ID,
+        classroom: classroom.id,
+        teacher: enTeacherB.id,
+        section: 'EN',
+      },
+    )
+    for (const [subjName, coefficient] of FRENCH_SUBJECTS.slice(0, 2)) {
+      subjects.push({
+        id: deterministicUuid('bbbbbbbb', subjectCounter++),
+        school: SCHOOL_B_ID,
+        classroom: classroom.id,
+        teacher: frTeacherB.id,
+        name: subjName,
+        coefficient,
+        created_at: now,
+        updated_at: now,
+      })
+    }
+  }
+
+  // ---- Élèves, Inscriptions et Tuteurs ----
+  const students: MockStudentRecord[] = []
+  const enrollments: MockEnrollmentRecord[] = []
+  const guardians: MockGuardianRecord[] = []
+  const studentGuardians: MockStudentGuardianRecord[] = []
+  const studentsWithDependencies = new Set<string>()
+  const studentMatriculeCounterBySchool: Record<string, number> = {
+    [SCHOOL_A_ID]: 0,
+    [SCHOOL_B_ID]: 0,
+  }
+
+  let studentSeq = 1
+  let enrollmentSeq = 1
+  let guardianSeq = 1
+  let sgSeq = 1
+
+  const seedStudentsForSchool = (
+    schoolId: string,
+    schoolCode: 'A' | 'B',
+    targetClassrooms: ClassroomDto[],
+  ) => {
+    let counter = 0
+    const createdStudents: MockStudentRecord[] = []
+    for (const classroom of targetClassrooms) {
+      const levelOrder = levels.find((l) => l.id === classroom.level)?.order ?? 1
+      for (let i = 0; i < 15; i += 1) {
+        counter += 1
+        const gender: StudentGender = rng() < 0.5 ? 'M' : 'F'
+        const name = pickName(gender === 'M')
+        const age = 5 + levelOrder
+        const birthYear = 2025 - age
+        const birthMonth = String(Math.floor(rng() * 12) + 1).padStart(2, '0')
+        const birthDay = String(Math.floor(rng() * 28) + 1).padStart(2, '0')
+        const student: MockStudentRecord = {
+          id: deterministicUuid('88888888', studentSeq++),
+          school: schoolId,
+          matricule: `DEMO-${schoolCode}-${String(counter).padStart(4, '0')}`,
+          first_name: name.first,
+          last_name: name.last,
+          birth_date: `${birthYear}-${birthMonth}-${birthDay}`,
+          gender,
+          photo_url: null,
+          created_at: now,
+          updated_at: now,
+        }
+        students.push(student)
+        createdStudents.push(student)
+        enrollments.push({
+          id: deterministicUuid('77777777', enrollmentSeq++),
+          school: schoolId,
+          student: student.id,
+          classroom: classroom.id,
+          academic_year: classroom.academic_year,
+        })
+        if (i === 0 && classroom.name === 'CP1') {
+          studentsWithDependencies.add(student.id)
+        }
+      }
+    }
+    studentMatriculeCounterBySchool[schoolId] = counter
+
+    // Tuteurs liés (dont parent@ecole-demo-a.test pour les 2 premiers élèves de l'école A)
+    let cursor = 0
+    for (let gIdx = 0; gIdx < 12 && cursor < createdStudents.length; gIdx += 1) {
+      const isPrimaryDemoParent = schoolId === SCHOOL_A_ID && gIdx === 0
+      const gMale = isPrimaryDemoParent ? true : rng() < 0.5
+      const gName = isPrimaryDemoParent ? parentNameA : pickName(gMale)
+      const phoneOffset = (schoolCode === 'A' ? 67100000 : 69100000) + gIdx + 1
+      const guardian: MockGuardianRecord = {
+        id: deterministicUuid('66666666', guardianSeq++),
+        school: schoolId,
+        user: isPrimaryDemoParent ? users[4]!.id : null,
+        first_name: gName.first,
+        last_name: gName.last,
+        phone: `+237 6${String(phoneOffset).slice(-8).padStart(8, '0')}`,
+        email: isPrimaryDemoParent
+          ? 'parent@ecole-demo-a.test'
+          : `tuteur${gIdx + 1}@ecole-demo-${schoolCode.toLowerCase()}.test`,
+      }
+      guardians.push(guardian)
+
+      const siblingsCount = isPrimaryDemoParent ? 2 : (gIdx % 3) + 1
+      for (let k = 0; k < siblingsCount && cursor < createdStudents.length; k += 1) {
+        const student = createdStudents[cursor++]!
+        studentGuardians.push({
+          id: deterministicUuid('cccccccc', sgSeq++),
+          school: schoolId,
+          student: student.id,
+          guardian: guardian.id,
+          relationship: gMale ? 'FATHER' : 'MOTHER',
+        })
+      }
+    }
+
+    // S'assure que chaque élève restant a au moins un tuteur par défaut
+    const linkedStudentIds = new Set(
+      studentGuardians.filter((sg) => sg.school === schoolId).map((sg) => sg.student),
+    )
+    const fallbackGuardian = guardians.find((g) => g.school === schoolId && !g.user)
+    if (fallbackGuardian) {
+      for (const student of createdStudents) {
+        if (!linkedStudentIds.has(student.id)) {
+          studentGuardians.push({
+            id: deterministicUuid('cccccccc', sgSeq++),
+            school: schoolId,
+            student: student.id,
+            guardian: fallbackGuardian.id,
+            relationship: 'TUTOR',
+          })
+        }
+      }
+    }
+  }
+
+  seedStudentsForSchool(SCHOOL_A_ID, 'A', schoolAClassrooms)
+  seedStudentsForSchool(SCHOOL_B_ID, 'B', schoolBClassrooms)
+
+  const passwordResetTokens = new Map<string, MockPasswordResetToken>([
+    [
+      DEMO_VALID_RESET_TOKEN,
+      {
+        userId: users[1]!.id,
+        expiresAt: Date.now() + 24 * 60 * 60 * 1000,
+      },
+    ],
+  ])
 
   return {
     schools,
@@ -357,9 +825,20 @@ export function createInitialMockDb(): MockDatabaseState {
     sequences,
     levels,
     classrooms,
+    teachers,
+    classroomTeachers,
+    subjects,
+    students,
+    enrollments,
+    guardians,
+    studentGuardians,
     sequencesWithGrades,
     classroomsWithDependencies,
+    subjectsWithGrades,
+    studentsWithDependencies,
+    studentMatriculeCounterBySchool,
     failedAttemptsByEmail: {},
     activeRefreshUserByToken: new Map<string, string>(),
+    passwordResetTokens,
   }
 }
