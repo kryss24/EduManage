@@ -282,6 +282,7 @@ class ClassroomSerializer(TenantModelSerializer):
     academic_year_label = serializers.CharField(source="academic_year.label", read_only=True)
     level_name = serializers.CharField(source="level.name", read_only=True)
     students_count = serializers.SerializerMethodField()
+    subjects_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Classroom
@@ -293,7 +294,9 @@ class ClassroomSerializer(TenantModelSerializer):
             "level",
             "level_name",
             "name",
+            "capacity",
             "students_count",
+            "subjects_count",
             "created_at",
             "updated_at",
         ]
@@ -303,6 +306,7 @@ class ClassroomSerializer(TenantModelSerializer):
             "academic_year_label",
             "level_name",
             "students_count",
+            "subjects_count",
             "created_at",
             "updated_at",
         ]
@@ -312,6 +316,11 @@ class ClassroomSerializer(TenantModelSerializer):
         if hasattr(obj, "students_count"):
             return obj.students_count
         return obj.enrollments.count()
+
+    def get_subjects_count(self, obj) -> int:
+        if hasattr(obj, "subjects_count"):
+            return obj.subjects_count
+        return obj.subjects.count()
 
     def validate(self, attrs):
         instance = self.instance

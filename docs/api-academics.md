@@ -235,7 +235,9 @@ Crée les 6 séquences de l'année scolaire en une transaction atomique.
 - `name` (string, max 100 car., obligatoire) : Unique par année scolaire, insensible à la casse (ex. `"SIL A"`).
 - `academic_year_label` (string, lecture seule)
 - `level_name` (string, lecture seule)
+- `capacity` (entier ≥ 1 ou `null`, facultatif) : Nombre de places prévu. Indicatif : il ne bloque pas les inscriptions.
 - `students_count` (entier, lecture seule) : Nombre d'inscriptions d'élèves enregistrées dans cette classe.
+- `subjects_count` (entier, lecture seule) : Nombre de matières de cette classe.
 
 ### Visibilité selon le rôle
 - **`SCHOOL_ADMIN` & `SUPER_ADMIN`** : Voient toutes les classes de l'école.

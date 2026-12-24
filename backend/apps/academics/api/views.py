@@ -284,7 +284,10 @@ class ClassroomViewSet(TenantScopedViewSetMixin, ModelViewSet):
         qs = classrooms_visible_to(user, school=school)
         return (
             qs.select_related("academic_year", "level")
-            .annotate(students_count=Count("enrollments", distinct=True))
+            .annotate(
+                students_count=Count("enrollments", distinct=True),
+                subjects_count=Count("subjects", distinct=True),
+            )
             .distinct()
         )
 
