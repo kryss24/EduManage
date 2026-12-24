@@ -1,7 +1,9 @@
 import { lazy, Suspense, useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { hasFeatureAccess, ROLE_LABELS, useAuth } from '../auth'
 import logoUrl from '../assets/logo.webp'
+import { OfflineBanner } from '../components/OfflineBanner'
+import { PageOutlet } from '../components/PageOutlet'
 import { SuperAdminSchoolSelector } from '../components/SuperAdminSchoolSelector'
 import { Alert } from '../components/ui'
 import { resolveApiMode } from '../config/env'
@@ -162,8 +164,9 @@ export function AppLayout() {
             </Link>
           </div>
         </header>
+        <OfflineBanner />
 
-        <main className="school-page flex-1 min-w-0 overflow-y-auto overflow-x-hidden p-3 sm:p-6 space-y-4">
+        <main className="school-page relative flex-1 min-w-0 overflow-y-auto overflow-x-hidden p-3 sm:p-6 space-y-4">
           {academicEnabled && !academicLoading && !activeYear && (
             <Alert variant="warning" title="Aucune année scolaire active">
               Aucune année scolaire n’est activée pour cet établissement.{' '}
@@ -174,7 +177,7 @@ export function AppLayout() {
               )}
             </Alert>
           )}
-          <Outlet />
+          <PageOutlet />
         </main>
       </div>
 

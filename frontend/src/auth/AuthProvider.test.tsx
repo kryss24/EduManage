@@ -19,7 +19,7 @@ describe('Authentification réelle, navigation par rôle et accessibilité conne
     await user.type(screen.getByLabelText('Mot de passe'), DEMO_PASSWORD)
     await user.click(screen.getByRole('button', { name: 'Se connecter' }))
 
-    await screen.findByRole('heading', { name: 'Gestion des classes' })
+    await screen.findByRole('heading', { name: 'Tableau de bord' })
     expect(screen.getByText('[DEMO] École Les Palmiers')).toBeInTheDocument()
   })
 

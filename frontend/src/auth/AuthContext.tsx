@@ -12,6 +12,8 @@ export interface AuthContextValue {
   effectiveSchoolId: string | null
   permissions: PermissionsMap | null
   sessionExpiredMessage: string | null
+  /** Session expirée pendant l'utilisation : mot de passe redemandé sans quitter la page. */
+  reauthRequired: boolean
   clearSessionExpiredMessage: () => void
   setSelectedSchool: (school: AuthSchool | null) => void
   login: (email: string, password: string) => Promise<UserRole>

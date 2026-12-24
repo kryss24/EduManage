@@ -44,7 +44,7 @@ export function DividerTabs<T extends string>({
                 className={`relative rounded-t-lg border border-b-0 px-4 py-2.5 text-sm font-medium whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[var(--color-primary)] ${
                   isActive
                     ? 'z-10 border-[var(--color-border)] bg-[var(--color-surface)] font-semibold text-[var(--color-brand-navy)]'
-                    : 'border-[var(--color-ruling)] bg-[var(--color-primary-light)]/60 text-[var(--color-text-muted)] hover:text-[var(--color-brand-navy)]'
+                    : 'border-[var(--color-ruling)] bg-[var(--color-primary-light)]/60 text-[#4b5563] hover:text-[var(--color-brand-navy)]'
                 }`}
               >
                 {tab.label}

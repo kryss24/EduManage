@@ -7,7 +7,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 export function Card({ children, className = '', ...props }: CardProps) {
   return (
     <div
-      className={`bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl shadow-xs ${className}`}
+      className={`bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl ${className}`}
       {...props}
     >
       {children}
@@ -29,7 +29,7 @@ export function CardTitle({
   ...props
 }: HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <h2 className={`text-base font-semibold text-[var(--color-text)] ${className}`} {...props}>
+    <h2 className={`font-cursive text-lg leading-loose text-[var(--color-brand-navy)] ${className}`} {...props}>
       {children}
     </h2>
   )
