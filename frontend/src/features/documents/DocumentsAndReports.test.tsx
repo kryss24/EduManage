@@ -169,6 +169,28 @@ describe('PDF, Salaires et Rapports financiers (F5)', () => {
     await user.click(within(payModal).getByRole('button', { name: 'Confirmer le paiement' }))
     await screen.findByText(/Salaire payé pour/i)
 
+    // Historique d'un enseignant : tous ses mois, et uniquement ses versements
+    const paidTeacher = mockDb.salaryPayments[0]!
+    const teacher = mockDb.teachers.find((t) => t.id === paidTeacher.teacher)!
+    mockDb.salaryPayments.push({
+      ...paidTeacher,
+      id: 'b1000000-0000-4000-8000-000000000099',
+      reference: 'SAL-2025-000099',
+      month: '2025-10',
+    })
+    await user.selectOptions(screen.getByLabelText('Statut'), '')
+    await user.click(
+      await screen.findByRole('button', {
+        name: `Historique de ${teacher.first_name} ${teacher.last_name}`,
+      }),
+    )
+    const historyModal = await screen.findByRole('dialog', { name: /Historique des salaires/i })
+    await within(historyModal).findByText('2025-10')
+    expect(within(historyModal).getByText(paidTeacher.month)).toBeInTheDocument()
+    expect(within(historyModal).getAllByRole('row')).toHaveLength(3)
+    expect(await axe(historyModal)).toHaveNoViolations()
+    await user.click(within(historyModal).getByRole('button', { name: 'Fermer la fenêtre' }))
+
     // Vérifie que la sortie apparaît dans le Centre financier avec filtre Flux = Sorties
     await user.click(screen.getByRole('tab', { name: 'Centre financier' }))
     await user.selectOptions(screen.getByLabelText('Flux'), 'EXPENSE')

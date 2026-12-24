@@ -24,6 +24,7 @@ import {
   useSalaryPaymentsQuery,
   useTeacherSalariesQuery,
 } from './hooks'
+import { TeacherSalaryHistoryModal } from './TeacherSalaryHistoryModal'
 
 function generateSalaryIdempotencyKey(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -43,6 +44,7 @@ export function SalariesPanel() {
   const [historyPage, setHistoryPage] = useState(1)
 
   const [payTarget, setPayTarget] = useState<TeacherSalarySummaryDto | null>(null)
+  const [historyTarget, setHistoryTarget] = useState<TeacherSalarySummaryDto | null>(null)
   const [payMonth, setPayMonth] = useState('')
   const [payAmountRaw, setPayAmountRaw] = useState('')
   const [payMethod, setPayMethod] = useState<PaymentMethod>('BANK_TRANSFER')
@@ -264,7 +266,15 @@ export function SalariesPanel() {
                         <td className="py-2.5 pr-3 text-xs font-mono text-[var(--color-text-muted)]">
                           {t.latest_payment?.reference ?? '—'}
                         </td>
-                        <td className="py-2.5 text-right">
+                        <td className="py-2.5 text-right whitespace-nowrap">
+                          <button
+                            type="button"
+                            aria-label={`Historique de ${t.first_name} ${t.last_name}`}
+                            className="mr-3 py-1 text-sm font-medium text-[var(--color-action)] hover:underline"
+                            onClick={() => setHistoryTarget(t)}
+                          >
+                            Historique
+                          </button>
                           {canPaySalary && t.month_status === 'UNPAID' && (
                             <Button
                               type="button"
@@ -361,6 +371,13 @@ export function SalariesPanel() {
           )}
         </CardContent>
       </Card>
+
+      {historyTarget && (
+        <TeacherSalaryHistoryModal
+          teacher={historyTarget}
+          onClose={() => setHistoryTarget(null)}
+        />
+      )}
 
       <Modal
         isOpen={Boolean(payTarget)}
