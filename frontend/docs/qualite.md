@@ -2,9 +2,9 @@
 
 ## 1. Budgets de poids
 
-| Mesure (gzip) | Limite | Relevé F6 |
+| Mesure (gzip) | Limite | Relevé F7 |
 |---|---|---|
-| JS chargé au démarrage | 200 Ko | 118,1 Ko |
+| JS chargé au démarrage | 200 Ko | 122,4 Ko |
 | Chaque page ou module chargé à la demande, dépendances comprises | 120 Ko | 64,7 Ko au plus (Chart.js) |
 
 - `npm run build && npm run verify:prod` mesure et échoue en cas de dépassement ; la CI l'exécute à chaque PR.
@@ -34,14 +34,23 @@ jsdom ne calcule pas les couleurs : **les contrastes se vérifient dans un navig
 |---|---|
 | Erreur dans une page | `RouteErrorBoundary` : message et bouton Réessayer, le menu reste utilisable |
 | Code d'une page impossible à charger | Message et bouton Recharger |
-| Hors connexion | Bandeau permanent ; un enregistrement échoue tout de suite avec un message, sans envoi différé caché |
+| Hors connexion, grille préparée | Notes gardées sur l'appareil, nombre en attente affiché, envoi au retour du réseau ([`hors-ligne.md`](hors-ligne.md)) |
+| Hors connexion, autres écrans | Bandeau permanent ; un enregistrement échoue tout de suite avec un message, sans envoi différé caché |
 | Coupure pendant le rafraîchissement du jeton | La session est conservée |
 | Session expirée pendant l'utilisation | Mot de passe redemandé par-dessus la page ; la saisie est conservée, l'enregistrement est à relancer |
 
-## 4. Écarts connus
+## 4. Tests de bout en bout
+
+`npm run test:e2e` construit la démo dans `dist-e2e/`, la sert et joue `e2e/` dans Chromium (job `frontend-e2e` en CI). Pour utiliser un Chromium déjà installé : `E2E_CHROMIUM=/usr/bin/chromium npm run test:e2e`.
+
+- Parcours : connexion par rôle, notes en ligne et hors connexion, conflit, paiement sans doublon, espace parent à 360 px, installation, effacement à la déconnexion.
+- axe, **contrastes compris**, sur les écrans de la direction, la saisie et les grilles hors connexion.
+- Affichage de la connexion sur réseau lent (1,6 Mbit/s, 150 ms) : **10 s** au plus à la première visite, **4 s** ensuite. Le build testé contient les mocks : la production est plus légère.
+
+## 5. Écarts connus
 
 - **Graphiques SVG et CSS** : le détail au survol (`title`) n'est pas accessible au clavier. Les mêmes valeurs sont dans la version en tableau.
-- **Rechargement de la page** : une saisie non enregistrée est perdue ; la reprise relève du mode hors ligne (F7).
+- **Rechargement de la page** : une saisie non enregistrée est perdue, même sur une grille préparée ; il faut appuyer sur Enregistrer.
 - **Lecteurs d'écran** : aucun essai réel avec NVDA, VoiceOver ou TalkBack.
 - **Fiches détaillées, saisie des notes, Mon compte, Paramètres** : titres et couleurs alignés, mise en page d'origine conservée.
 - **Images sources du logo** dans `public/` (1,7 Mo) : jamais chargées par l'application, mais copiées dans `dist/`.
