@@ -188,6 +188,21 @@ défaut). Le niveau requis dépend par défaut de la méthode HTTP (lecture =
   différence de temps de réponse exploitable (recette standard de
   `django.contrib.auth.backends.ModelBackend`).
 
+### Invitations et mot de passe oublié (SCRUM-11)
+
+- **Aucun jeton n'est stocké** : un lien contient un HMAC (sel distinct par
+  usage) calculé sur le hash du mot de passe actuel. Changer le mot de passe
+  annule donc tous les liens envoyés ; la ligne du compte est verrouillée
+  pendant l'opération pour qu'un lien ne serve pas deux fois en parallèle.
+- **Pas d'énumération** : `POST /api/auth/password-reset/` répond toujours la
+  même chose. La recherche du compte, l'audit et l'envoi se font dans un fil
+  séparé (`apps.core.background`) : la requête elle-même fait un travail
+  identique que le compte existe ou non.
+- Limites : 5/min par IP et 5/heure par adresse visée, connue ou non.
+- Les liens et adresses ne sont jamais journalisés : en cas d'échec d'envoi,
+  seul le type de l'erreur l'est.
+- Désactiver un compte ou une école révoque ses refresh tokens.
+
 ## 5. Audit et journalisation
 
 - `apps.core.audit.record_audit(request, action, ...)` écrit dans
@@ -239,8 +254,7 @@ Seule cette faille est ignorée : toute autre vulnérabilité continue de bloque
 
 ## 7. Ce qui reste hors périmètre (SCRUM-8)
 
-CRUD métier, gestion des comptes par les admins (création/désactivation
-d'utilisateurs via l'API), mot de passe oublié, 2FA, Row-Level Security
+CRUD métier, 2FA, Row-Level Security
 PostgreSQL, finance, notes. Ces tickets devront réutiliser le socle
 ci-dessus (`TenantScopedViewSetMixin`, `HasFeatureAccess`, `scoping.py`)
 plutôt que le redévelopper.

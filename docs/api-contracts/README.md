@@ -19,10 +19,10 @@ Ce dossier regroupe les spécifications d'API rédigées par le frontend pour le
 
 - Authentification (`SCRUM-8`) : [`docs/api-auth.md`](../api-auth.md)
 - Calendrier scolaire et classes (`SCRUM-10`) : [`docs/api-academics.md`](../api-academics.md)
+- Écoles, comptes et mot de passe oublié (`SCRUM-11`) : [`docs/api-tenants-users.md`](../api-tenants-users.md), écarts avec le contrat : [`schools-users-ecarts.md`](schools-users-ecarts.md)
 
 ## Contrats proposés (en attente d'implémentation backend)
 
-- Écoles, utilisateurs et réinitialisation de mot de passe (`SCRUM-12`) : [`schools-users.md`](schools-users.md)
 - Élèves, inscriptions et tuteurs (`SCRUM-12`) : [`students.md`](students.md)
 - Enseignants, affectations et matières (`SCRUM-12`) : [`teachers-subjects.md`](teachers-subjects.md)
 - Configuration de la pension (`SCRUM-15`) : [`fees.md`](fees.md)

@@ -302,6 +302,15 @@ class Command(BaseCommand):
             self._seed_staff_user(
                 school, school_cfg, "caisse", User.Role.CASHIER, password, summary
             )
+            self._seed_staff_user(
+                school,
+                school_cfg,
+                "ancienne.caisse",
+                User.Role.CASHIER,
+                password,
+                summary,
+                is_active=False,
+            )
 
             for classroom in classrooms:
                 fr_teacher = self._seed_teacher(
@@ -395,7 +404,9 @@ class Command(BaseCommand):
                 classrooms.append(extra)
         return classrooms
 
-    def _seed_staff_user(self, school, school_cfg, local_part, role, password, summary):
+    def _seed_staff_user(
+        self, school, school_cfg, local_part, role, password, summary, is_active=True
+    ):
         email = f"{local_part}@{school_cfg['domain']}"
         user, created = User.objects.get_or_create(
             email=email,
@@ -404,6 +415,7 @@ class Command(BaseCommand):
                 "last_name": role.label,
                 "role": role,
                 "school": school,
+                "is_active": is_active,
             },
         )
         if created:
