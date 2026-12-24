@@ -69,8 +69,10 @@ describe('Contexte scolaire, Classes, Mes classes et Super Admin', () => {
     expect(within(editDialog).getByLabelText('Année scolaire')).toBeDisabled()
     await user.clear(within(editDialog).getByLabelText('Nom de la classe'))
     await user.type(within(editDialog).getByLabelText('Nom de la classe'), 'CP1 C')
+    await user.type(within(editDialog).getByLabelText('Capacité (facultatif)'), '37')
     await user.click(within(editDialog).getByRole('button', { name: 'Enregistrer' }))
     await screen.findByText('CP1 C')
+    expect(await screen.findByText('37')).toBeInTheDocument()
 
     // 3. Suppression refusée 409 sur classe avec dépendances (CP1)
     await user.click(screen.getByRole('button', { name: 'Supprimer CP1' }))

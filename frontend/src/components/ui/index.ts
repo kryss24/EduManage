@@ -1,3 +1,5 @@
+export { ActionIcon } from './ActionIcon'
+export type { ActionIconProps } from './ActionIcon'
 export { Alert } from './Alert'
 export type { AlertProps, AlertVariant } from './Alert'
 export { Badge } from './Badge'

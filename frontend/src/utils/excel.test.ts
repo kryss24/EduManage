@@ -168,6 +168,10 @@ describe('Utilitaire Excel (.xlsx et .csv)', () => {
       parseClassroomImportRow({ name: 'CP1 C', level: 'Inconnu', academic_year: '' }, 3, levels, years, years[0]!)
         .error,
     ).toMatch(/niveau introuvable/i)
+    const capacityRow = (capacity: string) =>
+      parseClassroomImportRow({ name: 'CP1 C', level: 'CP1', academic_year: '', capacity }, 4, levels, years, years[0]!)
+    expect(capacityRow('40').payload?.capacity).toBe(40)
+    expect(capacityRow('0').error).toMatch(/capacité invalide/i)
 
     // Élèves
     const classrooms = [
@@ -180,6 +184,8 @@ describe('Utilitaire Excel (.xlsx et .csv)', () => {
         academic_year: 'yr-1',
         academic_year_label: '2025-2026',
         students_count: 10,
+        capacity: null,
+        subjects_count: 0,
         created_at: '',
         updated_at: '',
       },

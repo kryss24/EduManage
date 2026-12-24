@@ -35,7 +35,7 @@ export function PaginationBar({
         <Button
           type="button"
           size="sm"
-          variant="secondary"
+          variant="ghost"
           disabled={!hasPrevious || page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
@@ -47,7 +47,7 @@ export function PaginationBar({
         <Button
           type="button"
           size="sm"
-          variant="secondary"
+          variant="ghost"
           disabled={!hasNext || page >= totalPages}
           onClick={() => onPageChange(page + 1)}
         >

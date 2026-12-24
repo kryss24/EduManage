@@ -41,10 +41,19 @@ export function buildClassroomsExcelTemplate(
         example: yearExample,
         width: 20,
       },
+      {
+        key: 'capacity',
+        label: 'Capacité',
+        required: false,
+        aliases: ['capacite', 'places'],
+        description: 'Nombre de places prévu, entier positif (facultatif).',
+        example: '40',
+        width: 12,
+      },
     ],
     sampleRows: [
-      { name: `${levelExample} C`, level: levelExample, academic_year: yearExample },
-      { name: `${levelExample} D`, level: levelExample, academic_year: yearExample },
+      { name: `${levelExample} C`, level: levelExample, academic_year: yearExample, capacity: '40' },
+      { name: `${levelExample} D`, level: levelExample, academic_year: yearExample, capacity: '' },
     ],
   }
 }
@@ -59,6 +68,7 @@ export function parseClassroomImportRow(
   const name = (values.name ?? '').trim()
   const levelRaw = (values.level ?? '').trim()
   const yearRaw = (values.academic_year ?? '').trim()
+  const capacityRaw = (values.capacity ?? '').trim()
   const summary = name || `Ligne ${rowNumber}`
 
   if (!name) {
@@ -92,6 +102,13 @@ export function parseClassroomImportRow(
       error: `L’année ${matchedYear.label} est archivée (lecture seule).`,
     }
   }
+  if (capacityRaw && !/^[1-9]\d{0,3}$/.test(capacityRaw)) {
+    return {
+      rowNumber,
+      summary,
+      error: `Capacité invalide (« ${capacityRaw} ») : indiquez un entier positif.`,
+    }
+  }
 
   return {
     rowNumber,
@@ -100,6 +117,7 @@ export function parseClassroomImportRow(
       name,
       level: matchedLevel.id,
       academic_year: matchedYear.id,
+      ...(capacityRaw ? { capacity: Number(capacityRaw) } : {}),
     },
   }
 }

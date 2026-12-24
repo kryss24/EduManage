@@ -513,6 +513,8 @@ export function createInitialMockDb(): MockDatabaseState {
       level_name: level.name,
       name,
       students_count: 15,
+      capacity: 40,
+      subjects_count: 0,
       created_at: now,
       updated_at: now,
     })
@@ -529,6 +531,8 @@ export function createInitialMockDb(): MockDatabaseState {
     level_name: cm2LevelA.name,
     name: 'CM2 B',
     students_count: 0,
+    capacity: 40,
+    subjects_count: 0,
     created_at: now,
     updated_at: now,
   })
@@ -546,6 +550,8 @@ export function createInitialMockDb(): MockDatabaseState {
       level_name: level.name,
       name,
       students_count: 15,
+      capacity: 40,
+      subjects_count: 0,
       created_at: now,
       updated_at: now,
     })

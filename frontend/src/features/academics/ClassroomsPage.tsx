@@ -4,6 +4,7 @@ import { extractFieldErrors, getHumanErrorMessage } from '../../api/errors'
 import type { ClassroomDto } from '../../api/generated/schema'
 import { hasFeatureAccess, useAuth } from '../../auth'
 import {
+  ActionIcon,
   Alert,
   Button,
   Card,
@@ -22,9 +23,7 @@ import {
   useLevelsQuery,
   useYearsQuery,
 } from './hooks'
-
-// Couvertures des cahiers, attribuées dans l'ordre des niveaux de l'établissement.
-const NOTEBOOK_COLORS = ['#c2412d', '#1f6b48', '#0b4a9a', '#c97a16', '#5a4b94', '#0f6e7c']
+import { useNotebookColor } from './useNotebookColor'
 
 export function ClassroomsPage() {
   const { user, permissions, effectiveSchoolId } = useAuth()
@@ -40,6 +39,7 @@ export function ClassroomsPage() {
   const [editing, setEditing] = useState<ClassroomDto | null>(null)
   const [name, setName] = useState('')
   const [levelId, setLevelId] = useState('')
+  const [capacity, setCapacity] = useState('')
   const [academicYearId, setAcademicYearId] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
@@ -50,6 +50,7 @@ export function ClassroomsPage() {
   const [importOpen, setImportOpen] = useState(false)
 
   const yearsQuery = useYearsQuery({ page_size: 50, ordering: '-start_date' })
+  const getNotebookColor = useNotebookColor()
   const levelsQuery = useLevelsQuery({ page_size: 50, ordering: 'order' })
   const classroomsQuery = useClassroomsQuery({
     page,
@@ -72,8 +73,6 @@ export function ClassroomsPage() {
 
   const years = yearsQuery.data?.results ?? []
   const levels = levelsQuery.data?.results ?? []
-  const getNotebookColor = (id: string) =>
-    NOTEBOOK_COLORS[Math.max(0, levels.findIndex((l) => l.id === id)) % NOTEBOOK_COLORS.length]
   const classrooms = classroomsQuery.data?.results ?? []
   const totalCount = classroomsQuery.data?.count ?? 0
   const totalPages = Math.max(1, Math.ceil(totalCount / 12))
@@ -81,6 +80,7 @@ export function ClassroomsPage() {
   const openCreateModal = () => {
     setEditing(null)
     setName('')
+    setCapacity('')
     setLevelId(levels[0]?.id ?? '')
     setAcademicYearId(activeYear?.id ?? years.find((y) => !y.is_archived)?.id ?? '')
     setFormError(null)
@@ -91,6 +91,7 @@ export function ClassroomsPage() {
   const openEditModal = (classroom: ClassroomDto) => {
     setEditing(classroom)
     setName(classroom.name)
+    setCapacity(classroom.capacity?.toString() ?? '')
     setLevelId(classroom.level)
     setAcademicYearId(classroom.academic_year)
     setFormError(null)
@@ -102,18 +103,20 @@ export function ClassroomsPage() {
     event.preventDefault()
     setFormError(null)
     setFieldErrors({})
+    const capacityValue = capacity.trim() ? Number(capacity) : null
 
     try {
       if (editing) {
         await updateClassroom.mutateAsync({
           id: editing.id,
-          payload: { name: name.trim(), level: levelId },
+          payload: { name: name.trim(), level: levelId, capacity: capacityValue },
         })
       } else {
         await createClassroom.mutateAsync({
           name: name.trim(),
           level: levelId,
           academic_year: academicYearId,
+          capacity: capacityValue,
         })
       }
       setFormOpen(false)
@@ -146,9 +149,13 @@ export function ClassroomsPage() {
         {canManage && (
           <div className="flex flex-wrap items-center gap-2">
             <Button type="button" variant="secondary" onClick={() => setImportOpen(true)}>
+              <ActionIcon name="import" />
               Importer (Excel)
             </Button>
-            <Button onClick={openCreateModal}>Ajouter une classe</Button>
+            <Button onClick={openCreateModal}>
+              <ActionIcon name="add" />
+              Ajouter une classe
+            </Button>
           </div>
         )}
       </div>
@@ -161,11 +168,12 @@ export function ClassroomsPage() {
 
       <Card>
         <CardContent className="p-4">
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-            <div className="sm:col-span-2">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="flex-1">
               <Input
-                label="Rechercher une classe"
-                placeholder="Ex. CP1, CM2 B..."
+                aria-label="Rechercher une classe"
+                placeholder="Rechercher une classe"
+                leftIcon={<ActionIcon name="search" className="w-5 h-5" />}
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value)
@@ -173,60 +181,39 @@ export function ClassroomsPage() {
                 }}
               />
             </div>
-
-            <div>
-              <label
-                htmlFor="filter-year"
-                className="block text-sm font-medium text-[var(--color-text)] mb-1"
-              >
-                Année scolaire
-              </label>
-              <select
-                id="filter-year"
-                value={yearFilter}
-                onChange={(e) => {
-                  setYearFilter(e.target.value)
-                  setPage(1)
-                }}
-                className="w-full py-2.5 px-3 text-sm bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg"
-              >
-                <option value="">Toutes les années</option>
-                {years.map((year) => (
-                  <option key={year.id} value={year.id}>
-                    {year.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="filter-level"
-                className="block text-sm font-medium text-[var(--color-text)] mb-1"
-              >
-                Niveau
-              </label>
-              <select
-                id="filter-level"
-                value={levelFilter}
-                onChange={(e) => {
-                  setLevelFilter(e.target.value)
-                  setPage(1)
-                }}
-                className="w-full py-2.5 px-3 text-sm bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg"
-              >
-                <option value="">Tous les niveaux</option>
-                {levels.map((level) => (
-                  <option key={level.id} value={level.id}>
-                    {level.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <select
+              aria-label="Année scolaire"
+              value={yearFilter}
+              onChange={(e) => {
+                setYearFilter(e.target.value)
+                setPage(1)
+              }}
+              className="sm:w-48 py-2.5 px-3 text-sm bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg"
+            >
+              <option value="">Toutes les années</option>
+              {years.map((year) => (
+                <option key={year.id} value={year.id}>
+                  {year.label}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Niveau"
+              value={levelFilter}
+              onChange={(e) => {
+                setLevelFilter(e.target.value)
+                setPage(1)
+              }}
+              className="sm:w-44 py-2.5 px-3 text-sm bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg"
+            >
+              <option value="">Tous les niveaux</option>
+              {levels.map((level) => (
+                <option key={level.id} value={level.id}>
+                  {level.name}
+                </option>
+              ))}
+            </select>
           </div>
-          <p className="mt-3 text-xs text-[var(--color-text-muted)]">
-            {totalCount} {totalCount > 1 ? 'classes trouvées' : 'classe trouvée'}
-          </p>
         </CardContent>
       </Card>
 
@@ -248,77 +235,72 @@ export function ClassroomsPage() {
         />
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {classrooms.map((classroom) => (
-              <Card key={classroom.id} className="overflow-hidden flex flex-col">
+              <Card
+                key={classroom.id}
+                className="overflow-hidden flex flex-col hover:shadow-md transition-shadow"
+              >
                 <div
-                  className="h-40 pl-10 pr-5 flex items-center justify-center bg-[linear-gradient(to_right,rgb(0_0_0/0.28)_0_20px,transparent_20px)]"
+                  className="h-40 p-5 pl-10 flex items-center justify-center bg-[linear-gradient(to_right,rgb(0_0_0/0.28)_0_20px,transparent_20px)]"
                   style={{ backgroundColor: getNotebookColor(classroom.level) }}
                 >
-                  <div className="w-full max-w-60 min-w-0 bg-white rounded px-4 pt-1 pb-3 text-center">
-                    <h2 className="font-cursive text-2xl leading-[2.1] text-[var(--color-brand-navy)] truncate border-b border-[var(--color-ruling)]">
+                  <div className="w-full max-w-52 min-w-0 bg-white rounded px-4 py-2.5 text-center shadow-sm">
+                    <h2 className="font-cursive text-3xl leading-[1.6] [-webkit-text-stroke:0.6px] text-[var(--color-text)] truncate">
                       {classroom.name}
                     </h2>
-                    <p className="mt-2 text-sm text-[var(--color-text-muted)] truncate">
+                    <p className="text-xs font-medium text-[var(--color-text-muted)] truncate">
                       {classroom.level_name} · {classroom.academic_year_label}
                     </p>
                   </div>
                 </div>
-                <CardContent className="p-4 flex-1 flex flex-col justify-between gap-4">
-                  <dl className="flex justify-around gap-2 text-sm text-center">
-                    <div>
-                      <dt className="text-xs text-[var(--color-text-muted)]">Élèves inscrits</dt>
-                      <dd className="font-semibold text-[var(--color-text)]">
-                        {classroom.students_count}
-                      </dd>
-                    </div>
-                    {classroom.capacity != null && (
-                      <div>
-                        <dt className="text-xs text-[var(--color-text-muted)]">Capacité</dt>
-                        <dd className="font-semibold text-[var(--color-text)]">
-                          {classroom.capacity}
+                <CardContent className="p-4 flex-1 flex flex-col justify-between">
+                  <dl className="grid grid-cols-3 gap-2 py-2 text-center border-b border-[var(--color-border)]">
+                    {[
+                      { label: 'Élèves inscrits', value: classroom.students_count },
+                      { label: 'Capacité', value: classroom.capacity },
+                      { label: 'Matières', value: classroom.subjects_count },
+                    ].map(({ label, value }) => (
+                      <div key={label}>
+                        <dt className="text-xs text-[var(--color-text-muted)]">{label}</dt>
+                        <dd className="mt-0.5 text-sm font-bold text-[var(--color-text)]">
+                          {value ?? '—'}
                         </dd>
                       </div>
-                    )}
-                    {classroom.subjects_count != null && (
-                      <div>
-                        <dt className="text-xs text-[var(--color-text-muted)]">Matières</dt>
-                        <dd className="font-semibold text-[var(--color-text)]">
-                          {classroom.subjects_count}
-                        </dd>
-                      </div>
-                    )}
+                    ))}
                   </dl>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--color-border)]">
+                  <div className="pt-3 flex flex-wrap items-center justify-between gap-x-3">
                     <Link
                       to={`/classrooms/${classroom.id}`}
-                      className="text-sm font-medium text-[var(--color-primary)] hover:underline"
+                      className="text-action text-[var(--color-primary)]"
                     >
+                      <ActionIcon name="view" />
                       Voir le détail
                     </Link>
                     {canManage && (
-                      <div className="flex items-center gap-1.5">
-                        <Button
-                          size="sm"
-                          variant="ghost"
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          className="text-action text-[var(--color-action)]"
                           onClick={() => openEditModal(classroom)}
                           aria-label={`Modifier ${classroom.name}`}
                         >
+                          <ActionIcon name="edit" />
                           Modifier
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="text-[var(--color-danger)]! hover:bg-[var(--color-danger-light)]!"
+                        </button>
+                        <button
+                          type="button"
+                          className="text-action text-[var(--color-danger)]"
                           onClick={() => {
                             setDeleteError(null)
                             setDeleteTarget(classroom)
                           }}
                           aria-label={`Supprimer ${classroom.name}`}
                         >
+                          <ActionIcon name="delete" />
                           Supprimer
-                        </Button>
+                        </button>
                       </div>
                     )}
                   </div>
@@ -431,6 +413,19 @@ export function ClassroomsPage() {
               </p>
             )}
           </div>
+
+          <Input
+            label="Capacité (facultatif)"
+            type="number"
+            min={1}
+            max={32767}
+            step={1}
+            placeholder="Ex. 40"
+            helperText="Nombre de places prévu dans la classe."
+            value={capacity}
+            onChange={(e) => setCapacity(e.target.value)}
+            error={fieldErrors.capacity}
+          />
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--color-border)]">
             <Button variant="secondary" onClick={() => setFormOpen(false)}>
