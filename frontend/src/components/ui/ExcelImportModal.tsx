@@ -10,6 +10,8 @@ import { Alert } from './Alert'
 import { Badge } from './Badge'
 import { Button } from './Button'
 import { Modal } from './Modal'
+import { ExcelImportPreview } from './ExcelImportPreview'
+import { ExcelImportOutcome } from './ExcelImportOutcome'
 
 export type { ImportRowOutcome, ParsedImportRow, ValidImportRow }
 
@@ -150,7 +152,10 @@ function ExcelImportBody<TPayload>({
       </div>
 
       <div className="rounded-lg border border-dashed border-[var(--color-border)] p-4 space-y-2">
-        <label htmlFor={fileInputId} className="block text-sm font-semibold text-[var(--color-text)]">
+        <label
+          htmlFor={fileInputId}
+          className="block text-sm font-semibold text-[var(--color-text)]"
+        >
           2. Importer le fichier complété (.xlsx ou .csv, max 5 Mo)
         </label>
         <div className="flex flex-wrap items-center gap-3">
@@ -163,14 +168,21 @@ function ExcelImportBody<TPayload>({
             className="block w-full sm:w-auto text-sm text-[var(--color-text)] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-[var(--color-border)] file:text-xs file:font-medium file:bg-[var(--color-surface-muted)] file:text-[var(--color-text)] hover:file:bg-[var(--color-border)]"
           />
           {selectedFileName && (
-            <Button type="button" variant="ghost" size="sm" onClick={handleReset} disabled={isImporting}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleReset}
+              disabled={isImporting}
+            >
               Réinitialiser
             </Button>
           )}
         </div>
         {selectedFileName && (
           <p className="text-xs text-[var(--color-text-muted)]">
-            Fichier sélectionné : <span className="font-medium text-[var(--color-text)]">{selectedFileName}</span>
+            Fichier sélectionné :{' '}
+            <span className="font-medium text-[var(--color-text)]">{selectedFileName}</span>
           </p>
         )}
       </div>
@@ -184,83 +196,15 @@ function ExcelImportBody<TPayload>({
       {parseError && <Alert variant="danger">{parseError}</Alert>}
 
       {parsedRows.length > 0 && !outcomes && (
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="success">
-              {validRows.length} ligne{validRows.length > 1 ? 's valides' : ' valide'}
-            </Badge>
-            {invalidRows.length > 0 && (
-              <Badge variant="danger">
-                {invalidRows.length} ligne{invalidRows.length > 1 ? 's en erreur' : ' en erreur'}
-              </Badge>
-            )}
-          </div>
-
-          <div className="max-h-56 overflow-auto border border-[var(--color-border)] rounded-lg">
-            <table className="w-full text-xs text-left">
-              <thead className="bg-[var(--color-bg)] text-[var(--color-text-muted)] border-b border-[var(--color-border)] sticky top-0">
-                <tr>
-                  <th className="py-2 px-3">Ligne</th>
-                  <th className="py-2 px-3">Donnée</th>
-                  <th className="py-2 px-3">Statut</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--color-border)]">
-                {parsedRows.slice(0, 50).map((row) => (
-                  <tr key={row.rowNumber}>
-                    <td className="py-2 px-3 font-mono text-[var(--color-text-muted)]">#{row.rowNumber}</td>
-                    <td className="py-2 px-3 text-[var(--color-text)]">{row.summary}</td>
-                    <td className="py-2 px-3">
-                      {row.error ? (
-                        <span className="text-red-700 font-medium">{row.error}</span>
-                      ) : (
-                        <Badge variant="success">Prêt</Badge>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {parsedRows.length > 50 && (
-            <p className="text-xs text-[var(--color-text-muted)]">
-              Aperçu limité aux 50 premières lignes ({parsedRows.length} détectées au total).
-            </p>
-          )}
-        </div>
+        <ExcelImportPreview
+          validRows={validRows}
+          invalidRows={invalidRows}
+          parsedRows={parsedRows}
+        />
       )}
 
       {outcomes && (
-        <div className="space-y-3" role="status">
-          <Alert variant={failedOutcomes.length === 0 ? 'success' : createdCount > 0 ? 'info' : 'danger'}>
-            {createdCount} élément{createdCount > 1 ? 's importés' : ' importé'} avec succès
-            {failedOutcomes.length > 0
-              ? `, ${failedOutcomes.length} erreur${failedOutcomes.length > 1 ? 's' : ''} détectée${failedOutcomes.length > 1 ? 's' : ''}.`
-              : '.'}
-          </Alert>
-          {failedOutcomes.length > 0 && (
-            <div className="max-h-44 overflow-auto border border-[var(--color-border)] rounded-lg">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-[var(--color-bg)] text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
-                  <tr>
-                    <th className="py-2 px-3">Ligne</th>
-                    <th className="py-2 px-3">Élément</th>
-                    <th className="py-2 px-3">Erreur</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--color-border)]">
-                  {failedOutcomes.map((item) => (
-                    <tr key={item.rowNumber}>
-                      <td className="py-2 px-3 font-mono">#{item.rowNumber}</td>
-                      <td className="py-2 px-3">{item.summary}</td>
-                      <td className="py-2 px-3 text-red-700">{item.message ?? 'Échec'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+        <ExcelImportOutcome failedOutcomes={failedOutcomes} createdCount={createdCount} />
       )}
 
       <div className="flex justify-end gap-2 pt-2 border-t border-[var(--color-border)]">

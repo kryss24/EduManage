@@ -9,6 +9,9 @@ import type {
 } from '../../api/types/students'
 import { Alert, Button, Input, Modal } from '../../components/ui'
 import { useStudentMutations } from './hooks'
+import { EMPTY_GUARDIAN } from './emptyGuardian'
+import { StudentIdentityFields } from './StudentIdentityFields'
+import { StudentGuardiansFields } from './StudentGuardiansFields'
 
 export interface StudentFormModalProps {
   isOpen: boolean
@@ -17,14 +20,6 @@ export interface StudentFormModalProps {
   classrooms: ClassroomDto[]
   defaultClassroomId?: string
   onSaved?: (message: string) => void
-}
-
-const EMPTY_GUARDIAN: GuardianInput = {
-  first_name: '',
-  last_name: '',
-  phone: '',
-  email: '',
-  relationship: 'FATHER',
 }
 
 function StudentFormBody({
@@ -59,9 +54,7 @@ function StudentFormBody({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
   const updateGuardianAt = (index: number, patch: Partial<GuardianInput>) => {
-    setGuardians((prev) =>
-      prev.map((item, idx) => (idx === index ? { ...item, ...patch } : item)),
-    )
+    setGuardians((prev) => prev.map((item, idx) => (idx === index ? { ...item, ...patch } : item)))
   }
 
   const handleSubmit = async (event: FormEvent) => {
@@ -146,63 +139,16 @@ function StudentFormBody({
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <Input
-          label="Date de naissance"
-          type="date"
-          value={birthDate}
-          onChange={(e) => setBirthDate(e.target.value)}
-          error={fieldErrors.birth_date}
-          required
-        />
-
-        <div>
-          <label
-            htmlFor="student-gender"
-            className="block text-sm font-medium text-[var(--color-text)] mb-1"
-          >
-            Sexe
-          </label>
-          <select
-            id="student-gender"
-            value={gender}
-            onChange={(e) => setGender(e.target.value as StudentGender)}
-            className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
-          >
-            <option value="M">Masculin</option>
-            <option value="F">Féminin</option>
-          </select>
-          {fieldErrors.gender && (
-            <p className="text-xs text-[var(--color-danger)] mt-1">{fieldErrors.gender}</p>
-          )}
-        </div>
-
-        <div>
-          <label
-            htmlFor="student-classroom"
-            className="block text-sm font-medium text-[var(--color-text)] mb-1"
-          >
-            Classe
-          </label>
-          <select
-            id="student-classroom"
-            value={classroomId}
-            onChange={(e) => setClassroomId(e.target.value)}
-            required
-            className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
-          >
-            <option value="">Sélectionner une classe...</option>
-            {classrooms.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name} ({c.academic_year_label})
-              </option>
-            ))}
-          </select>
-          {fieldErrors.classroom && (
-            <p className="text-xs text-[var(--color-danger)] mt-1">{fieldErrors.classroom}</p>
-          )}
-        </div>
-      </div>
+      <StudentIdentityFields
+        birthDate={birthDate}
+        setBirthDate={setBirthDate}
+        fieldErrors={fieldErrors}
+        gender={gender}
+        setGender={setGender}
+        classroomId={classroomId}
+        setClassroomId={setClassroomId}
+        classrooms={classrooms}
+      />
 
       {student?.is_active !== undefined && (
         <label className="flex items-center gap-2 text-sm text-[var(--color-text)]">
@@ -216,103 +162,12 @@ function StudentFormBody({
         </label>
       )}
 
-      <div className="space-y-3 pt-2 border-t border-[var(--color-border)]">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-[var(--color-text)]">
-            Tuteurs / Parents
-          </h3>
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            onClick={() =>
-              setGuardians((prev) => [...prev, { ...EMPTY_GUARDIAN, relationship: 'MOTHER' }])
-            }
-          >
-            + Ajouter un tuteur
-          </Button>
-        </div>
-        {fieldErrors.guardians && (
-          <p className="text-xs text-[var(--color-danger)]">{fieldErrors.guardians}</p>
-        )}
-
-        {guardians.map((g, index) => (
-          <div
-            key={index}
-            className="p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] space-y-3"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[var(--color-text-muted)]">
-                Tuteur {index + 1}
-              </span>
-              {guardians.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setGuardians((prev) => prev.filter((_, idx) => idx !== index))
-                  }
-                  className="text-xs text-[var(--color-danger)] hover:underline"
-                >
-                  Retirer
-                </button>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input
-                label="Prénom du tuteur"
-                value={g.first_name ?? ''}
-                onChange={(e) => updateGuardianAt(index, { first_name: e.target.value })}
-              />
-              <Input
-                label="Nom du tuteur"
-                value={g.last_name}
-                onChange={(e) => updateGuardianAt(index, { last_name: e.target.value })}
-                required
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <Input
-                label="Téléphone du tuteur"
-                placeholder="+237 670000000"
-                value={g.phone}
-                onChange={(e) => updateGuardianAt(index, { phone: e.target.value })}
-                required
-              />
-              <Input
-                label="E-mail (optionnel)"
-                type="email"
-                value={g.email ?? ''}
-                onChange={(e) => updateGuardianAt(index, { email: e.target.value })}
-              />
-              <div>
-                <label
-                  htmlFor={`guardian-rel-${index}`}
-                  className="block text-sm font-medium text-[var(--color-text)] mb-1"
-                >
-                  Lien de parenté
-                </label>
-                <select
-                  id={`guardian-rel-${index}`}
-                  value={g.relationship ?? 'TUTOR'}
-                  onChange={(e) =>
-                    updateGuardianAt(index, {
-                      relationship: e.target.value as GuardianRelationship,
-                    })
-                  }
-                  className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
-                >
-                  <option value="FATHER">Père</option>
-                  <option value="MOTHER">Mère</option>
-                  <option value="TUTOR">Tuteur</option>
-                  <option value="OTHER">Autre</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+      <StudentGuardiansFields
+        setGuardians={setGuardians}
+        fieldErrors={fieldErrors}
+        guardians={guardians}
+        updateGuardianAt={updateGuardianAt}
+      />
 
       <div className="flex justify-end gap-2 pt-2">
         <Button type="button" variant="secondary" onClick={onClose}>
@@ -339,9 +194,7 @@ export function StudentFormModal({
       isOpen={isOpen}
       onClose={onClose}
       size="lg"
-      title={
-        student ? `Modifier ${student.first_name} ${student.last_name}` : 'Ajouter un élève'
-      }
+      title={student ? `Modifier ${student.first_name} ${student.last_name}` : 'Ajouter un élève'}
     >
       {isOpen && (
         <StudentFormBody

@@ -1,0 +1,287 @@
+import type {
+  AcademicYearDto,
+  SequenceDto,
+  LevelDto,
+  ClassroomDto,
+} from '../../api/generated/schema'
+import type { GradeWorkflowHistoryAction, GradeWorkflowStatus } from '../../api/types/grades'
+import type { ParentSupportStatus, ParentNotificationCategory } from '../../api/types/parent'
+import type { PaymentMethod, PaymentRecordStatus } from '../../api/types/payments'
+import type { SchoolNoticeStatus } from '../../api/types/schoolNotices'
+import type { SchoolSettingsValues } from '../../api/types/schoolSettings'
+import type { SchoolDto } from '../../api/types/schoolsUsers'
+import type { StudentGender, GuardianRelationship } from '../../api/types/students'
+import type { LanguageSection } from '../../api/types/teachersSubjects'
+import type { AuthUser } from '../../types/auth'
+
+export interface MockUserRecord extends AuthUser {
+  password: string
+  schoolId: string | null
+  isActive: boolean
+  dateJoined: string
+  assignedClassroomIds: string[]
+}
+
+export interface MockTeacherRecord {
+  id: string
+  school: string
+  user: string | null
+  first_name: string
+  last_name: string
+  email: string
+  phone: string
+  language_section: LanguageSection
+  is_active: boolean
+  monthly_salary: number | null
+  created_at: string
+  updated_at: string
+}
+
+export interface MockClassroomTeacherRecord {
+  id: string
+  school: string
+  classroom: string
+  teacher: string
+  section: LanguageSection
+}
+
+export interface MockSubjectRecord {
+  id: string
+  school: string
+  classroom: string
+  teacher: string
+  name: string
+  coefficient: number
+  created_at: string
+  updated_at: string
+}
+
+export interface MockStudentRecord {
+  id: string
+  school: string
+  matricule: string
+  first_name: string
+  last_name: string
+  birth_date: string
+  gender: StudentGender
+  photo_url: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface MockEnrollmentRecord {
+  id: string
+  school: string
+  student: string
+  classroom: string
+  academic_year: string
+}
+
+export interface MockGuardianRecord {
+  id: string
+  school: string
+  user: string | null
+  first_name: string
+  last_name: string
+  phone: string
+  email: string
+}
+
+export interface MockStudentGuardianRecord {
+  id: string
+  school: string
+  student: string
+  guardian: string
+  relationship: GuardianRelationship
+}
+
+export interface MockFeeInstallmentRecord {
+  id: string
+  order: number
+  label: string
+  amount: number
+  due_date: string
+}
+
+export interface MockFeeConfigRecord {
+  id: string
+  school: string
+  academic_year: string
+  classroom: string
+  total_amount: number
+  installments: MockFeeInstallmentRecord[]
+  created_at: string
+  updated_at: string
+}
+
+export interface MockGradeRecord {
+  id: string
+  school: string
+  student: string
+  subject: string
+  sequence: string
+  value: number
+  entered_by: string
+  updated_at: string
+}
+
+export interface MockPaymentRecord {
+  id: string
+  receipt_number: string
+  school: string
+  academic_year: string
+  classroom: string
+  student: string
+  installment: string
+  amount: number
+  payment_method: PaymentMethod
+  note: string
+  status: PaymentRecordStatus
+  paid_at: string
+  recorded_by_name: string
+  cancelled_at: string | null
+  cancelled_by_name: string | null
+  cancellation_reason: string | null
+}
+
+export interface MockGradeWorkflowHistoryItem {
+  id: string
+  action: GradeWorkflowHistoryAction
+  from_status: GradeWorkflowStatus
+  to_status: GradeWorkflowStatus
+  actor_name: string
+  comment: string | null
+  created_at: string
+}
+
+export interface MockGradeWorkflowRecord {
+  classroom: string
+  sequence: string
+  school: string
+  status: GradeWorkflowStatus
+  last_return_comment: string | null
+  submitted_by_name: string | null
+  submitted_at: string | null
+  validated_by_name: string | null
+  validated_at: string | null
+  published_by_name: string | null
+  published_at: string | null
+  history: MockGradeWorkflowHistoryItem[]
+}
+
+export interface MockPasswordResetToken {
+  userId: string
+  expiresAt: number
+}
+
+export interface MockSalaryPaymentRecord {
+  id: string
+  reference: string
+  school: string
+  teacher: string
+  month: string
+  amount: number
+  payment_method: PaymentMethod
+  note: string
+  status: 'PAID'
+  paid_at: string
+  recorded_by_name: string
+}
+
+export interface MockDocumentExportJob {
+  job_id: string
+  school: string
+  classroom: string
+  classroom_name: string
+  sequence: string
+  sequence_number: number
+  polls: number
+  status: 'PENDING' | 'RUNNING' | 'COMPLETED' | 'FAILED'
+  progress: number
+  total_students: number
+  processed_students: number
+  filename: string | null
+  error: string | null
+}
+
+export interface MockParentSupportRecord {
+  id: string
+  school: string
+  parent_user: string
+  student: string | null
+  subject: string
+  description: string
+  status: ParentSupportStatus
+  school_reply: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface MockParentNotificationRecord {
+  id: string
+  school: string
+  parent_user: string
+  student_id: string | null
+  title: string
+  message: string
+  category: ParentNotificationCategory
+  is_read: boolean
+  created_at: string
+}
+
+export interface MockSchoolNoticeRecord {
+  id: string
+  school: string
+  author: string
+  message: string
+  classroom: string | null
+  student: string | null
+  visible_until: string | null
+  status: SchoolNoticeStatus
+  rejection_reason: string | null
+  created_at: string
+  updated_at: string
+  published_at: string | null
+}
+
+export interface MockDatabaseState {
+  schoolNotices: MockSchoolNoticeRecord[]
+  schools: SchoolDto[]
+  /** Réglages modifiés ; le reste vient des valeurs par défaut */
+  schoolSettings: Map<string, Partial<SchoolSettingsValues> & { updated_at?: string }>
+  users: MockUserRecord[]
+  years: AcademicYearDto[]
+  sequences: SequenceDto[]
+  levels: LevelDto[]
+  classrooms: ClassroomDto[]
+  teachers: MockTeacherRecord[]
+  classroomTeachers: MockClassroomTeacherRecord[]
+  subjects: MockSubjectRecord[]
+  students: MockStudentRecord[]
+  enrollments: MockEnrollmentRecord[]
+  guardians: MockGuardianRecord[]
+  studentGuardians: MockStudentGuardianRecord[]
+  feeConfigs: MockFeeConfigRecord[]
+  grades: MockGradeRecord[]
+  payments: MockPaymentRecord[]
+  paymentReceiptCounterBySchoolYear: Map<string, number>
+  paymentIdempotencyRecords: Map<string, { payloadHash: string; paymentId: string }>
+  salaryPayments: MockSalaryPaymentRecord[]
+  salaryReceiptCounterBySchoolYear: Map<string, number>
+  salaryIdempotencyRecords: Map<string, { payloadHash: string; paymentId: string }>
+  documentExportJobs: Map<string, MockDocumentExportJob>
+  parentSupportMessages: MockParentSupportRecord[]
+  parentNotifications: MockParentNotificationRecord[]
+  gradeWorkflows: MockGradeWorkflowRecord[]
+  feeConfigsWithPayments: Set<string>
+  lockedSubjectSequences: Set<string>
+  gradeIdempotencyKeys: Map<string, string>
+  sequencesWithGrades: Set<string>
+  classroomsWithDependencies: Set<string>
+  subjectsWithGrades: Set<string>
+  studentsWithDependencies: Set<string>
+  studentMatriculeCounterBySchool: Record<string, number>
+  failedAttemptsByEmail: Record<string, number>
+  activeRefreshUserByToken: Map<string, string>
+  passwordResetTokens: Map<string, MockPasswordResetToken>
+}

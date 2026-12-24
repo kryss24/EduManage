@@ -1,30 +1,19 @@
-import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { extractFieldErrors, getHumanErrorMessage } from '../../api/errors'
+import { useState } from 'react'
+import { getHumanErrorMessage } from '../../api/errors'
 import type { ClassroomDto } from '../../api/generated/schema'
 import { hasFeatureAccess, useAuth } from '../../auth'
-import {
-  ActionIcon,
-  Alert,
-  Button,
-  Card,
-  CardContent,
-  EmptyState,
-  ExcelImportModal,
-  Input,
-  Modal,
-  runBatchImport,
-} from '../../components/ui'
+import { Alert, Button, EmptyState, ExcelImportModal, runBatchImport } from '../../components/ui'
 import { useAcademicContext } from './academicContextStore'
 import { useSchoolSettingsQuery } from '../settings/schoolSettingsHooks'
 import { buildClassroomsExcelTemplate, parseClassroomImportRow } from './excelTemplate'
-import {
-  useClassroomMutations,
-  useClassroomsQuery,
-  useLevelsQuery,
-  useYearsQuery,
-} from './hooks'
+import { useClassroomMutations, useClassroomsQuery, useLevelsQuery, useYearsQuery } from './hooks'
 import { useNotebookColor } from './useNotebookColor'
+import { useClassroomForm } from './useClassroomForm'
+import { ClassroomsHeader } from './ClassroomsHeader'
+import { ClassroomsFilters } from './ClassroomsFilters'
+import { ClassroomCard } from './ClassroomCard'
+import { ClassroomFormModal } from './ClassroomFormModal'
+import { DeleteClassroomModal } from './DeleteClassroomModal'
 
 export function ClassroomsPage() {
   const { user, permissions, effectiveSchoolId } = useAuth()
@@ -35,16 +24,7 @@ export function ClassroomsPage() {
   const [yearFilter, setYearFilter] = useState('')
   const [levelFilter, setLevelFilter] = useState('')
   const [page, setPage] = useState(1)
-
-  const [formOpen, setFormOpen] = useState(false)
-  const [editing, setEditing] = useState<ClassroomDto | null>(null)
-  const [name, setName] = useState('')
-  const [levelId, setLevelId] = useState('')
-  const [capacity, setCapacity] = useState('')
   const settings = useSchoolSettingsQuery().data
-  const [academicYearId, setAcademicYearId] = useState('')
-  const [formError, setFormError] = useState<string | null>(null)
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
   const [deleteTarget, setDeleteTarget] = useState<ClassroomDto | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
@@ -64,6 +44,16 @@ export function ClassroomsPage() {
   })
 
   const { createClassroom, updateClassroom, deleteClassroom } = useClassroomMutations()
+  const years = yearsQuery.data?.results ?? []
+  const levels = levelsQuery.data?.results ?? []
+  const form = useClassroomForm({
+    levels,
+    settings,
+    activeYear,
+    years,
+    updateClassroom,
+    createClassroom,
+  })
 
   if (user?.role === 'SUPER_ADMIN' && !effectiveSchoolId) {
     return (
@@ -73,60 +63,9 @@ export function ClassroomsPage() {
     )
   }
 
-  const years = yearsQuery.data?.results ?? []
-  const levels = levelsQuery.data?.results ?? []
   const classrooms = classroomsQuery.data?.results ?? []
   const totalCount = classroomsQuery.data?.count ?? 0
   const totalPages = Math.max(1, Math.ceil(totalCount / 12))
-
-  const openCreateModal = () => {
-    setEditing(null)
-    setName('')
-    setLevelId(levels[0]?.id ?? '')
-    setCapacity(settings?.default_class_capacity?.toString() ?? '')
-    setAcademicYearId(activeYear?.id ?? years.find((y) => !y.is_archived)?.id ?? '')
-    setFormError(null)
-    setFieldErrors({})
-    setFormOpen(true)
-  }
-
-  const openEditModal = (classroom: ClassroomDto) => {
-    setEditing(classroom)
-    setName(classroom.name)
-    setCapacity(classroom.capacity?.toString() ?? '')
-    setLevelId(classroom.level)
-    setAcademicYearId(classroom.academic_year)
-    setFormError(null)
-    setFieldErrors({})
-    setFormOpen(true)
-  }
-
-  const handleFormSubmit = async (event: FormEvent) => {
-    event.preventDefault()
-    setFormError(null)
-    setFieldErrors({})
-    const capacityValue = capacity.trim() ? Number(capacity) : null
-
-    try {
-      if (editing) {
-        await updateClassroom.mutateAsync({
-          id: editing.id,
-          payload: { name: name.trim(), level: levelId, capacity: capacityValue },
-        })
-      } else {
-        await createClassroom.mutateAsync({
-          name: name.trim(),
-          level: levelId,
-          academic_year: academicYearId,
-          capacity: capacityValue,
-        })
-      }
-      setFormOpen(false)
-    } catch (err) {
-      setFieldErrors(extractFieldErrors(err))
-      setFormError(getHumanErrorMessage(err))
-    }
-  }
 
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return
@@ -141,26 +80,7 @@ export function ClassroomsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-[var(--color-text)]">Gestion des classes</h1>
-          <p className="text-sm text-[var(--color-text-muted)]">
-            Consultez, filtrez et administrez les classes de l’établissement.
-          </p>
-        </div>
-        {canManage && (
-          <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" variant="secondary" onClick={() => setImportOpen(true)}>
-              <ActionIcon name="import" />
-              Importer (Excel)
-            </Button>
-            <Button onClick={openCreateModal}>
-              <ActionIcon name="add" />
-              Ajouter une classe
-            </Button>
-          </div>
-        )}
-      </div>
+      <ClassroomsHeader canManage={canManage} setImportOpen={setImportOpen} form={form} />
 
       {feedback && (
         <Alert variant="success" onClose={() => setFeedback(null)}>
@@ -168,56 +88,17 @@ export function ClassroomsPage() {
         </Alert>
       )}
 
-      <Card>
-        <CardContent className="p-4">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="flex-1">
-              <Input
-                aria-label="Rechercher une classe"
-                placeholder="Rechercher une classe"
-                leftIcon={<ActionIcon name="search" className="w-5 h-5" />}
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value)
-                  setPage(1)
-                }}
-              />
-            </div>
-            <select
-              aria-label="Année scolaire"
-              value={yearFilter}
-              onChange={(e) => {
-                setYearFilter(e.target.value)
-                setPage(1)
-              }}
-              className="sm:w-48 py-2.5 px-3 text-sm bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg"
-            >
-              <option value="">Toutes les années</option>
-              {years.map((year) => (
-                <option key={year.id} value={year.id}>
-                  {year.label}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Niveau"
-              value={levelFilter}
-              onChange={(e) => {
-                setLevelFilter(e.target.value)
-                setPage(1)
-              }}
-              className="sm:w-44 py-2.5 px-3 text-sm bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg"
-            >
-              <option value="">Tous les niveaux</option>
-              {levels.map((level) => (
-                <option key={level.id} value={level.id}>
-                  {level.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </CardContent>
-      </Card>
+      <ClassroomsFilters
+        search={search}
+        setSearch={setSearch}
+        setPage={setPage}
+        yearFilter={yearFilter}
+        setYearFilter={setYearFilter}
+        years={years}
+        levelFilter={levelFilter}
+        setLevelFilter={setLevelFilter}
+        levels={levels}
+      />
 
       {classroomsQuery.isError && (
         <Alert variant="danger">{getHumanErrorMessage(classroomsQuery.error)}</Alert>
@@ -232,82 +113,24 @@ export function ClassroomsPage() {
           title="Aucune classe trouvée"
           description="Modifiez vos filtres ou ajoutez une nouvelle classe pour cette année scolaire."
           action={
-            canManage ? <Button onClick={openCreateModal}>Ajouter une classe</Button> : undefined
+            canManage ? (
+              <Button onClick={form.openCreateModal}>Ajouter une classe</Button>
+            ) : undefined
           }
         />
       ) : (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {classrooms.map((classroom) => (
-              <Card
+              <ClassroomCard
                 key={classroom.id}
-                className="overflow-hidden flex flex-col hover:shadow-md transition-shadow"
-              >
-                <div
-                  className="h-40 p-5 pl-10 flex items-center justify-center bg-[linear-gradient(to_right,rgb(0_0_0/0.28)_0_20px,transparent_20px)]"
-                  style={{ backgroundColor: getNotebookColor(classroom.level) }}
-                >
-                  <div className="w-full max-w-52 min-w-0 bg-white rounded px-4 py-2.5 text-center shadow-sm">
-                    <h2 className="font-cursive text-3xl leading-[1.6] [-webkit-text-stroke:0.6px] text-[var(--color-text)] truncate">
-                      {classroom.name}
-                    </h2>
-                    <p className="text-xs font-medium text-[var(--color-text-muted)] truncate">
-                      {classroom.level_name} · {classroom.academic_year_label}
-                    </p>
-                  </div>
-                </div>
-                <CardContent className="p-4 flex-1 flex flex-col justify-between">
-                  <dl className="grid grid-cols-3 gap-2 py-2 text-center border-b border-[var(--color-border)]">
-                    {[
-                      { label: 'Élèves inscrits', value: classroom.students_count },
-                      { label: 'Capacité', value: classroom.capacity },
-                      { label: 'Matières', value: classroom.subjects_count },
-                    ].map(({ label, value }) => (
-                      <div key={label}>
-                        <dt className="text-xs text-[var(--color-text-muted)]">{label}</dt>
-                        <dd className="mt-0.5 text-sm font-bold text-[var(--color-text)]">
-                          {value ?? '—'}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-
-                  <div className="pt-3 flex flex-wrap items-center justify-between gap-x-3">
-                    <Link
-                      to={`/classrooms/${classroom.id}`}
-                      className="text-action text-[var(--color-primary)]"
-                    >
-                      <ActionIcon name="view" />
-                      Voir le détail
-                    </Link>
-                    {canManage && (
-                      <div className="flex items-center gap-3">
-                        <button
-                          type="button"
-                          className="text-action text-[var(--color-action)]"
-                          onClick={() => openEditModal(classroom)}
-                          aria-label={`Modifier ${classroom.name}`}
-                        >
-                          <ActionIcon name="edit" />
-                          Modifier
-                        </button>
-                        <button
-                          type="button"
-                          className="text-action text-[var(--color-danger)]"
-                          onClick={() => {
-                            setDeleteError(null)
-                            setDeleteTarget(classroom)
-                          }}
-                          aria-label={`Supprimer ${classroom.name}`}
-                        >
-                          <ActionIcon name="delete" />
-                          Supprimer
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
+                classroom={classroom}
+                getNotebookColor={getNotebookColor}
+                canManage={canManage}
+                form={form}
+                setDeleteError={setDeleteError}
+                setDeleteTarget={setDeleteTarget}
+              />
             ))}
           </div>
 
@@ -337,111 +160,13 @@ export function ClassroomsPage() {
         </>
       )}
 
-      <Modal
-        isOpen={formOpen}
-        onClose={() => setFormOpen(false)}
-        title={editing ? `Modifier la classe ${editing.name}` : 'Ajouter une classe'}
-      >
-        <form id="classroom-form" onSubmit={handleFormSubmit} className="space-y-4">
-          {formError && <Alert variant="danger">{formError}</Alert>}
-
-          <Input
-            label="Nom de la classe"
-            placeholder="Ex. CM2 A"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            error={fieldErrors.name}
-            required
-          />
-
-          <div>
-            <label
-              htmlFor="classroom-level"
-              className="block text-sm font-medium text-[var(--color-text)] mb-1"
-            >
-              Niveau
-            </label>
-            <select
-              id="classroom-level"
-              value={levelId}
-              onChange={(e) => setLevelId(e.target.value)}
-              required
-              className="w-full py-2.5 px-3 text-sm bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg"
-            >
-              <option value="">Sélectionner un niveau</option>
-              {levels.map((level) => (
-                <option key={level.id} value={level.id}>
-                  {level.name}
-                </option>
-              ))}
-            </select>
-            {fieldErrors.level && (
-              <p className="mt-1 text-xs text-[var(--color-danger)]">{fieldErrors.level}</p>
-            )}
-          </div>
-
-          <div>
-            <label
-              htmlFor="classroom-year"
-              className="block text-sm font-medium text-[var(--color-text)] mb-1"
-            >
-              Année scolaire
-            </label>
-            <select
-              id="classroom-year"
-              value={academicYearId}
-              onChange={(e) => setAcademicYearId(e.target.value)}
-              disabled={Boolean(editing)}
-              required
-              className="w-full py-2.5 px-3 text-sm bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg disabled:bg-gray-100 disabled:text-gray-500"
-            >
-              <option value="">Sélectionner une année</option>
-              {years.map((year) => (
-                <option key={year.id} value={year.id} disabled={year.is_archived && !editing}>
-                  {year.label}
-                  {year.is_active ? ' (Active)' : ''}
-                  {year.is_archived ? ' (Archivée)' : ''}
-                </option>
-              ))}
-            </select>
-            {editing && (
-              <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-                L’année scolaire ne peut pas être modifiée après la création.
-              </p>
-            )}
-            {fieldErrors.academic_year && (
-              <p className="mt-1 text-xs text-[var(--color-danger)]">
-                {fieldErrors.academic_year}
-              </p>
-            )}
-          </div>
-
-          <Input
-            label="Capacité (facultatif)"
-            type="number"
-            min={1}
-            max={32767}
-            step={1}
-            placeholder="Ex. 40"
-            helperText="Nombre de places prévu dans la classe."
-            value={capacity}
-            onChange={(e) => setCapacity(e.target.value)}
-            error={fieldErrors.capacity}
-          />
-
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--color-border)]">
-            <Button variant="secondary" onClick={() => setFormOpen(false)}>
-              Annuler
-            </Button>
-            <Button
-              type="submit"
-              isLoading={createClassroom.isPending || updateClassroom.isPending}
-            >
-              Enregistrer
-            </Button>
-          </div>
-        </form>
-      </Modal>
+      <ClassroomFormModal
+        form={form}
+        levels={levels}
+        years={years}
+        createClassroom={createClassroom}
+        updateClassroom={updateClassroom}
+      />
 
       <ExcelImportModal
         isOpen={importOpen}
@@ -452,40 +177,21 @@ export function ClassroomsPage() {
         parseRow={(values, rowNumber) =>
           parseClassroomImportRow(values, rowNumber, levels, years, activeYear)
         }
-        importRows={(rows) => runBatchImport(rows, (payload) => createClassroom.mutateAsync(payload))}
+        importRows={(rows) =>
+          runBatchImport(rows, (payload) => createClassroom.mutateAsync(payload))
+        }
         onCompleted={(count) =>
           setFeedback(`${count} classe${count > 1 ? 's importées' : ' importée'} avec succès.`)
         }
       />
 
-      <Modal
-        isOpen={Boolean(deleteTarget)}
-        onClose={() => setDeleteTarget(null)}
-        title="Supprimer la classe"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setDeleteTarget(null)}>
-              Annuler
-            </Button>
-            <Button
-              variant="danger"
-              isLoading={deleteClassroom.isPending}
-              onClick={() => void handleConfirmDelete()}
-            >
-              Confirmer la suppression
-            </Button>
-          </>
-        }
-      >
-        <div className="space-y-3">
-          {deleteError && <Alert variant="danger">{deleteError}</Alert>}
-          <p className="text-sm text-[var(--color-text)]">
-            Voulez-vous vraiment supprimer la classe{' '}
-            <strong>{deleteTarget?.name}</strong> ({deleteTarget?.academic_year_label}) ? Cette
-            action est irréversible.
-          </p>
-        </div>
-      </Modal>
+      <DeleteClassroomModal
+        deleteTarget={deleteTarget}
+        setDeleteTarget={setDeleteTarget}
+        deleteClassroom={deleteClassroom}
+        handleConfirmDelete={handleConfirmDelete}
+        deleteError={deleteError}
+      />
     </div>
   )
 }

@@ -56,4 +56,18 @@ export default defineConfig([
       ],
     },
   },
+  // Taille maximale du code : voir docs/regles-de-code.md
+  {
+    files: ['**/*.{ts,tsx}'],
+    ignores: ['src/api/generated/**'],
+    rules: {
+      'max-lines': ['error', { max: 300, skipBlankLines: true, skipComments: true }],
+      'max-lines-per-function': ['error', { max: 200, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    // Un bloc « describe » regroupe des tests indépendants : seul le fichier est limité
+    files: ['**/*.test.{ts,tsx}', 'e2e/**/*.ts'],
+    rules: { 'max-lines-per-function': 'off' },
+  },
 ])
