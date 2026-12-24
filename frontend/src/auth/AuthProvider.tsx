@@ -2,8 +2,20 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ApiError, configureApiClient } from '../api/client'
 import * as authApi from '../api/resources/auth'
+import {
+  loadOfflineSession,
+  purgeOfflineData,
+} from '../features/offline/db'
 import type { AuthSchool, AuthSession, UserRole } from '../types/auth'
 import { AuthContext, type AuthContextValue, type AuthStatus } from './AuthContext'
+
+/** Un autre compte s'est connecté sur cet appareil : l'accès hors connexion du précédent s'arrête. */
+async function forgetOtherOfflineSession(userId: string) {
+  const previous = await loadOfflineSession().catch(() => null)
+  if (previous && previous.user.id !== userId) {
+    await purgeOfflineData(previous.user.id, { keepPending: true }).catch(() => undefined)
+  }
+}
 
 interface AuthProviderProps {
   children: ReactNode
@@ -91,6 +103,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
       } catch (error) {
         if (!active) return
         const unreachable = !(error instanceof ApiError) || error.status >= 500
+        // Sans réseau, l'enseignant qui a préparé une grille retrouve son espace ; toute requête
+        // au serveur exigera de toute façon une session valide
+        const offline = unreachable ? await loadOfflineSession().catch(() => null) : null
+        if (!active) return
+        if (offline) {
+          userIdRef.current = offline.user.id
+          setSession(offline)
+          setStatus('authenticated')
+          return
+        }
         clearAuthState(
           unreachable
             ? 'Serveur injoignable. Vérifiez votre connexion, puis rechargez la page.'
@@ -118,6 +140,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         selectedSchoolRef.current = null
         setSelectedSchoolState(null)
         queryClient.clear()
+        await forgetOtherOfflineSession(response.user.id)
       }
       userIdRef.current = response.user.id
       setSession({
@@ -133,6 +156,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const logout = useCallback(async () => {
     const token = accessTokenRef.current
+    const userId = userIdRef.current
     try {
       if (token) {
         await authApi.logout(token)
@@ -140,6 +164,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     } catch {
       // Déconnexion locale assurée même si le serveur est injoignable
     } finally {
+      if (userId) await purgeOfflineData(userId).catch(() => undefined)
       clearAuthState(null)
     }
   }, [clearAuthState])
@@ -150,6 +175,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
         old_password: oldPassword,
         new_password: newPassword,
       })
+      // Les notes pas encore envoyées attendent la reconnexion de la même personne
+      if (userIdRef.current) {
+        await purgeOfflineData(userIdRef.current, { keepPending: true }).catch(() => undefined)
+      }
       clearAuthState(null)
     },
     [clearAuthState],

@@ -37,6 +37,9 @@ src/
   features/<module>/
     hooks.ts            # Hooks React Query du module
     *Page.tsx           # Écrans du module
+  features/offline/     # Grilles gardées sur l'appareil, file d'attente, conflits
+  pwa/                  # Installation et mise à jour de l'application
+  sw.ts                 # Service worker : fichiers de l'application seulement
   mocks/                # Jamais inclus dans le bundle de production
     seed.ts             # Jeu de données déterministe aligné sur seed_demo_data
     db.ts               # Base relationnelle en mémoire + config de simulation
@@ -62,6 +65,7 @@ src/
 4. **Isolation du cache React Query** :
    - Toutes les clés métier commencent par `['school', schoolId, ...]`.
    - `queryClient.clear()` est appelé à la déconnexion, à l'expiration de session et lors d'un changement d'école par le `SUPER_ADMIN` (`X-School-Id`).
+5. **Données hors connexion** : seules les grilles préparées par l'enseignant sont gardées (IndexedDB, 24 h, effacées à la déconnexion) ; aucune réponse d'API n'entre dans les caches du navigateur. Voir [`hors-ligne.md`](hors-ligne.md).
 
 ---
 

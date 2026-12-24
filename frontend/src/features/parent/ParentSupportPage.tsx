@@ -3,6 +3,8 @@ import { extractFieldErrors, getHumanErrorMessage } from '../../api/errors'
 import type { ParentSupportStatus } from '../../api/types/parent'
 import { Alert, Button, StatusText, type StatusTone } from '../../components/ui'
 import { formatDateFr } from '../../utils/formatters'
+import type { SchoolSettingsDto } from '../../api/types/schoolSettings'
+import { useSchoolSettingsQuery } from '../settings/schoolSettingsHooks'
 import {
   useCreateParentSupportMutation,
   useParentChildrenQuery,
@@ -16,7 +18,40 @@ const SUPPORT_STATUS: Record<ParentSupportStatus, { label: string; tone: StatusT
   RESOLVED: { label: 'Résolue', tone: 'success' },
 }
 
+function SchoolContact({ settings }: { settings?: SchoolSettingsDto }) {
+  if (!settings || !(settings.phone || settings.email || settings.address || settings.head_name)) {
+    return null
+  }
+  return (
+    <address className="mt-3 space-y-0.5 text-sm not-italic">
+      {settings.head_name && (
+        <p>
+          {settings.head_title} : {settings.head_name}
+        </p>
+      )}
+      {settings.address && (
+        <p>
+          {settings.address}, {settings.city}
+        </p>
+      )}
+      <p className="flex flex-wrap gap-x-5">
+        {settings.phone && (
+          <a href={`tel:${settings.phone.replace(/ /g, '')}`} className="text-action py-2 text-[var(--color-action)]">
+            {settings.phone}
+          </a>
+        )}
+        {settings.email && (
+          <a href={`mailto:${settings.email}`} className="text-action py-2 text-[var(--color-action)]">
+            {settings.email}
+          </a>
+        )}
+      </p>
+    </address>
+  )
+}
+
 export function ParentSupportPage() {
+  const { data: settings } = useSchoolSettingsQuery()
   const childrenQuery = useParentChildrenQuery()
   const messagesQuery = useParentSupportMessagesQuery()
   const createMutation = useCreateParentSupportMutation()
@@ -58,6 +93,13 @@ export function ParentSupportPage() {
         Écrire à l’école
       </SheetTitle>
 
+      <SchoolContact settings={settings} />
+
+      {settings?.parents_can_write === false ? (
+        <p className="mt-4 text-sm">
+          L’école ne reçoit pas de messages dans l’application. Contactez-la directement.
+        </p>
+      ) : (
       <form onSubmit={handleSubmit} className="mt-4 space-y-4">
         {feedback && (
           <Alert variant="success" onClose={() => setFeedback(null)}>
@@ -132,6 +174,7 @@ export function ParentSupportPage() {
           Envoyer la demande
         </Button>
       </form>
+      )}
 
       <SheetSection title="Mes demandes">
         {messagesQuery.isError ? (

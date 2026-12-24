@@ -8,6 +8,8 @@ import { parentHandlers } from './parent'
 import { paymentHandlers } from './payments'
 import { reportsHandlers } from './reports'
 import { salariesHandlers } from './salaries'
+import { schoolNoticesHandlers } from './schoolNotices'
+import { schoolSettingsHandlers } from './schoolSettings'
 import { schoolsUsersHandlers } from './schoolsUsers'
 import { studentsHandlers } from './students'
 import { teachersSubjectsHandlers } from './teachersSubjects'
@@ -15,6 +17,8 @@ import { teachersSubjectsHandlers } from './teachersSubjects'
 export const handlers = [
   ...authHandlers,
   ...academicsHandlers,
+  ...schoolSettingsHandlers,
+  ...schoolNoticesHandlers,
   ...schoolsUsersHandlers,
   ...studentsHandlers,
   ...teachersSubjectsHandlers,

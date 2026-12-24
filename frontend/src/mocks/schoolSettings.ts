@@ -1,0 +1,29 @@
+import type { SchoolSettingsValues } from '../api/types/schoolSettings'
+import { DEFAULT_APPRECIATION_BANDS } from '../utils/gradeCalculations'
+import { mockDb } from './db'
+
+const DEFAULTS: SchoolSettingsValues = {
+  address: '',
+  phone: '',
+  email: '',
+  head_name: '',
+  head_title: 'Directeur',
+  default_class_capacity: null,
+  pass_threshold: 10,
+  grade_step: 0.25,
+  appreciation_bands: DEFAULT_APPRECIATION_BANDS,
+  accepted_payment_methods: ['CASH', 'MOBILE_MONEY', 'BANK_TRANSFER', 'CHECK'],
+  overdue_grace_days: 0,
+  receipt_footer: '',
+  parents_see_rank: true,
+  parents_see_class_average: true,
+  parents_can_write: true,
+}
+
+export function getMockSchoolSettings(schoolId: string) {
+  return {
+    ...DEFAULTS,
+    updated_at: '2025-08-15T09:00:00Z',
+    ...mockDb.schoolSettings.get(schoolId),
+  }
+}

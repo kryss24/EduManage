@@ -30,6 +30,24 @@ export function MockControlPanel() {
     setConfig(getSimulationConfig())
   }
 
+  const [networkCut, setNetworkCut] = useState(!navigator.onLine)
+
+  // L'application lit `navigator.onLine` comme dans la réalité : elle ignore tout de la simulation
+  const handleNetworkToggle = (cut: boolean) => {
+    if (cut) {
+      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
+    } else {
+      Reflect.deleteProperty(navigator, 'onLine')
+    }
+    setNetworkCut(cut)
+    window.dispatchEvent(new Event(cut ? 'offline' : 'online'))
+  }
+
+  const handleConflictToggle = (gradeConflict: boolean) => {
+    setSimulationConfig({ gradeConflict })
+    setConfig(getSimulationConfig())
+  }
+
   const handleReset = () => {
     resetMockDb()
     queryClient.clear()
@@ -51,7 +69,10 @@ export function MockControlPanel() {
         <Button
           size="sm"
           variant="secondary"
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            setConfig(getSimulationConfig())
+            setOpen(true)
+          }}
           className="shadow-md border-green-300"
         >
           Panneau simulation
@@ -130,6 +151,23 @@ export function MockControlPanel() {
               </select>
             </div>
           </div>
+
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={networkCut}
+              onChange={(e) => handleNetworkToggle(e.target.checked)}
+            />
+            Couper le réseau
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={config.gradeConflict}
+              onChange={(e) => handleConflictToggle(e.target.checked)}
+            />
+            Créer un conflit à la prochaine synchronisation
+          </label>
 
           <Button variant="danger" size="sm" onClick={handleReset} className="w-full">
             Réinitialiser les données mock

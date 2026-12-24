@@ -11,14 +11,20 @@ import type {
   SubjectGradeStatusDto,
 } from '../../api/types/grades'
 import {
-  PROVISIONAL_PASS_THRESHOLD,
+  formatGradeNumber,
   classifyEntryStatus,
   computeProvisionalSubjectAverage,
   computeProvisionalWeightedAverage,
   getProvisionalAppreciation,
   getProvisionalPassStatus,
 } from '../../utils/gradeCalculations'
-import { applySimulation, mockDb, nextMockUuid } from '../db'
+import {
+  applySimulation,
+  getSimulationConfig,
+  mockDb,
+  nextMockUuid,
+  setSimulationConfig,
+} from '../db'
 import {
   applySort,
   getTeacherAssignedClassroomIds,
@@ -27,6 +33,7 @@ import {
   validateOrdering,
 } from '../helpers'
 import type { MockGradeWorkflowRecord, MockSubjectRecord, MockUserRecord } from '../seed'
+import { getMockSchoolSettings } from '../schoolSettings'
 
 export function resolveCurrentSequenceForSchool(schoolId: string) {
   const activeYear = mockDb.years.find((y) => y.school === schoolId && y.is_active) ?? null
@@ -63,10 +70,10 @@ function canUserEditSubject(
   return false
 }
 
-function isValidQuarterGrade(value: unknown): value is number {
+function isValidGrade(value: unknown, step: number): value is number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return false
   if (value < 0 || value > 20) return false
-  return Math.round(value * 100) % 25 === 0
+  return Math.round(value * 100) % Math.round(step * 100) === 0
 }
 
 function resolveWorkflowRecord(
@@ -157,6 +164,7 @@ function buildWorkflowDetail(
 
   const subjectIds = new Set(classSubjects.map((s) => s.id))
   const subjectCoeff = new Map(classSubjects.map((s) => [s.id, s.coefficient]))
+  const { appreciation_bands } = getMockSchoolSettings(schoolId)
   const rawStudents = enrolledStudents.map((st) => {
     const stGrades = mockDb.grades.filter(
       (g) =>
@@ -174,7 +182,7 @@ function buildWorkflowDetail(
       first_name: st.first_name,
       last_name: st.last_name,
       average: avg,
-      appreciation: getProvisionalAppreciation(avg),
+      appreciation: getProvisionalAppreciation(avg, appreciation_bands),
       graded_subjects_count: stGrades.length,
       total_subjects_count: classSubjects.length,
     }
@@ -338,6 +346,7 @@ function buildGridResponse(subject: MockSubjectRecord, sequenceId: string, schoo
     entry_status: classifyEntryStatus(gradedCount, totalStudents),
     class_average: computeProvisionalSubjectAverage(gradedValues),
     average_is_provisional: true,
+    grade_step: getMockSchoolSettings(schoolId).grade_step,
     rows,
   }
 }
@@ -482,7 +491,8 @@ export const gradesHandlers = [
     const body = (await request.json()) as {
       subject?: string
       sequence?: string
-      grades?: Array<{ student?: string; value?: unknown }>
+      grades?: Array<{ student?: string; value?: unknown; base_updated_at?: string | null }>
+      detect_conflicts?: boolean
     }
 
     if (!body.subject || !body.sequence || !Array.isArray(body.grades)) {
@@ -526,16 +536,24 @@ export const gradesHandlers = [
         { status: 409 },
       )
     }
+    const idempotencyKey = request.headers.get('Idempotency-Key')
+    if (idempotencyKey && mockDb.gradeIdempotencyKeys.has(idempotencyKey)) {
+      const cached = JSON.parse(
+        mockDb.gradeIdempotencyKeys.get(idempotencyKey)!,
+      ) as GradeGridSaveResponseDto
+      return HttpResponse.json(cached)
+    }
+
     const currentWfStatus = getEffectiveWorkflowStatus(
       auth.schoolId,
       classroom.id,
       sequence.id,
       subject.id,
     )
-    if (
+    const isLocked =
       currentWfStatus !== 'OPEN' ||
       mockDb.lockedSubjectSequences.has(`${subject.id}:${sequence.id}`)
-    ) {
+    if (isLocked && !body.detect_conflicts) {
       return HttpResponse.json(
         {
           code: 'sequence_locked',
@@ -543,14 +561,6 @@ export const gradesHandlers = [
         },
         { status: 409 },
       )
-    }
-
-    const idempotencyKey = request.headers.get('Idempotency-Key')
-    if (idempotencyKey && mockDb.gradeIdempotencyKeys.has(idempotencyKey)) {
-      const cached = JSON.parse(
-        mockDb.gradeIdempotencyKeys.get(idempotencyKey)!,
-      ) as GradeGridSaveResponseDto
-      return HttpResponse.json(cached)
     }
 
     const enrolledIds = new Set(
@@ -561,6 +571,7 @@ export const gradesHandlers = [
 
     const now = new Date().toISOString()
     const results: GradeGridSaveRowResultDto[] = []
+    const gradeStep = getMockSchoolSettings(auth.schoolId).grade_step
     let savedCount = 0
     let errorCount = 0
 
@@ -577,6 +588,34 @@ export const gradesHandlers = [
         continue
       }
 
+      const current = mockDb.grades.find(
+        (g) =>
+          g.student === studentId && g.subject === subject.id && g.sequence === sequence.id,
+      )
+      if (body.detect_conflicts) {
+        if (current && getSimulationConfig().gradeConflict) {
+          // Une seule note, comme si quelqu'un l'avait corrigée entre-temps
+          setSimulationConfig({ gradeConflict: false })
+          current.value = current.value >= 10 ? current.value - 2 : current.value + 2
+          current.updated_at = now
+        }
+        const isNewer =
+          (current?.updated_at ?? null) !== (entry.base_updated_at ?? null) &&
+          (current?.value ?? null) !== entry.value
+        if (isLocked || isNewer) {
+          errorCount += 1
+          results.push({
+            student: studentId,
+            status: 'conflict',
+            code: isLocked ? 'sequence_locked' : 'newer_value',
+            value: typeof entry.value === 'number' ? entry.value : null,
+            server_value: current?.value ?? null,
+            server_updated_at: current?.updated_at ?? null,
+          })
+          continue
+        }
+      }
+
       if (entry.value === null) {
         const idx = mockDb.grades.findIndex(
           (g) =>
@@ -589,17 +628,17 @@ export const gradesHandlers = [
           mockDb.grades.splice(idx, 1)
         }
         savedCount += 1
-        results.push({ student: studentId, status: 'saved', value: null })
+        results.push({ student: studentId, status: 'saved', value: null, updated_at: null })
         continue
       }
 
-      if (!isValidQuarterGrade(entry.value)) {
+      if (!isValidGrade(entry.value, gradeStep)) {
         errorCount += 1
         results.push({
           student: studentId,
           status: 'error',
           value: typeof entry.value === 'number' ? entry.value : null,
-          error: 'La note doit être comprise entre 0 et 20 par pas de 0,25.',
+          error: `La note doit être comprise entre 0 et 20 par pas de ${formatGradeNumber(gradeStep)}.`,
         })
         continue
       }
@@ -631,7 +670,12 @@ export const gradesHandlers = [
       mockDb.sequencesWithGrades.add(sequence.id)
       mockDb.studentsWithDependencies.add(studentId)
       savedCount += 1
-      results.push({ student: studentId, status: 'saved', value: entry.value })
+      results.push({
+        student: studentId,
+        status: 'saved',
+        value: entry.value,
+        updated_at: now,
+      })
     }
 
     const updatedGrid = buildGridResponse(subject, sequence.id, auth.schoolId, true)
@@ -648,7 +692,7 @@ export const gradesHandlers = [
       results,
     }
 
-    if (idempotencyKey && errorCount === 0) {
+    if (idempotencyKey) {
       mockDb.gradeIdempotencyKeys.set(idempotencyKey, JSON.stringify(responsePayload))
     }
 
@@ -671,6 +715,7 @@ export const gradesHandlers = [
         ? new Set(getTeacherAssignedClassroomIds(auth.user, auth.schoolId))
         : null
 
+    const { pass_threshold } = getMockSchoolSettings(auth.schoolId)
     let items: GradeRecordDto[] = mockDb.grades
       .filter((g) => g.school === auth.schoolId)
       .map((g) => {
@@ -695,7 +740,7 @@ export const gradesHandlers = [
           sequence: sequence.id,
           sequence_number: sequence.number,
           value: g.value,
-          pass_status: getProvisionalPassStatus(g.value) ?? 'FAIL',
+          pass_status: getProvisionalPassStatus(g.value, pass_threshold) ?? 'FAIL',
           updated_at: g.updated_at,
         }
       })
@@ -728,7 +773,7 @@ export const gradesHandlers = [
     const summaryAvg = computeProvisionalWeightedAverage(
       items.map((r) => ({ value: r.value, coefficient: r.coefficient })),
     )
-    const passCount = items.filter((r) => r.value >= PROVISIONAL_PASS_THRESHOLD).length
+    const passCount = items.filter((r) => r.value >= pass_threshold).length
     const failCount = items.length - passCount
 
     return HttpResponse.json({
@@ -736,7 +781,7 @@ export const gradesHandlers = [
       summary: {
         average: summaryAvg,
         average_is_provisional: true,
-        pass_threshold: PROVISIONAL_PASS_THRESHOLD,
+        pass_threshold,
         pass_count: passCount,
         fail_count: failCount,
       },
@@ -832,8 +877,11 @@ export const gradesHandlers = [
       academic_year_label: academicYear?.label ?? null,
       average,
       average_is_provisional: true,
-      pass_threshold: PROVISIONAL_PASS_THRESHOLD,
-      pass_status: getProvisionalPassStatus(average),
+      pass_threshold: getMockSchoolSettings(auth.schoolId).pass_threshold,
+      pass_status: getProvisionalPassStatus(
+        average,
+        getMockSchoolSettings(auth.schoolId).pass_threshold,
+      ),
       grades: filteredGrades,
       evolution,
     })
@@ -926,7 +974,10 @@ export const gradesHandlers = [
     const students: ClassroomGradeStudentSummaryDto[] = rawRows.map((row) => ({
       ...row,
       rank: rankByStudentId.get(row.student_id) ?? null,
-      appreciation: getProvisionalAppreciation(row.average),
+      appreciation: getProvisionalAppreciation(
+        row.average,
+        getMockSchoolSettings(auth.schoolId).appreciation_bands,
+      ),
     }))
 
     const evolution = classSequences

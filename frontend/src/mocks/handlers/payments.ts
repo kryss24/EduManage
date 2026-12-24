@@ -20,6 +20,7 @@ import {
   validateOrdering,
 } from '../helpers'
 import type { MockPaymentRecord, MockUserRecord } from '../seed'
+import { getMockSchoolSettings } from '../schoolSettings'
 
 const VALID_METHODS: ReadonlySet<PaymentMethod> = new Set([
   'CASH',
@@ -27,6 +28,12 @@ const VALID_METHODS: ReadonlySet<PaymentMethod> = new Set([
   'BANK_TRANSFER',
   'CHECK',
 ])
+
+function addDays(isoDate: string, days: number): string {
+  const date = new Date(`${isoDate}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + days)
+  return date.toISOString().slice(0, 10)
+}
 
 export function getGuardianChildStudentIds(user: MockUserRecord, schoolId: string): Set<string> {
   const guardianIds = new Set(
@@ -111,6 +118,7 @@ export function computeStudentTuition(
   if (!classroom) return null
 
   const referenceDate = getLocalDateInTimezone(school.timezone)
+  const { overdue_grace_days } = getMockSchoolSettings(schoolId)
   const feeConfig = mockDb.feeConfigs.find(
     (fc) =>
       fc.school === schoolId &&
@@ -168,7 +176,12 @@ export function computeStudentTuition(
         amount: inst.amount,
         paid_amount: paidAmount,
         remaining_amount: remainingAmount,
-        status: classifyInstallmentStatus(inst.amount, paidAmount, inst.due_date, referenceDate),
+        status: classifyInstallmentStatus(
+          inst.amount,
+          paidAmount,
+          addDays(inst.due_date, overdue_grace_days),
+          referenceDate,
+        ),
       }
     })
 
@@ -646,10 +659,14 @@ export const paymentHandlers = [
     }
 
     const school = mockDb.schools.find((s) => s.id === auth.schoolId)!
+    const settings = getMockSchoolSettings(auth.schoolId)
     const receipt: PaymentReceiptDetailDto = {
       ...serializePayment(record),
       school_name: school.name,
       school_city: school.city,
+      school_address: settings.address,
+      school_phone: settings.phone,
+      receipt_footer: settings.receipt_footer,
       school_timezone: school.timezone,
     }
     return HttpResponse.json(receipt)
@@ -755,6 +772,13 @@ export const paymentHandlers = [
     if (!paymentMethod || !VALID_METHODS.has(paymentMethod)) {
       return HttpResponse.json(
         { payment_method: ['Mode de paiement invalide.'] },
+        { status: 400 },
+      )
+    }
+
+    if (!getMockSchoolSettings(auth.schoolId).accepted_payment_methods.includes(paymentMethod)) {
+      return HttpResponse.json(
+        { payment_method: ['Ce mode de paiement n’est pas accepté par l’école.'] },
         { status: 400 },
       )
     }

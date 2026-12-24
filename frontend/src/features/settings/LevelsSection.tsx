@@ -4,16 +4,13 @@ import type { LevelDto } from '../../api/generated/schema'
 import {
   Alert,
   Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
   ExcelImportModal,
   Input,
   Modal,
   runBatchImport,
 } from '../../components/ui'
 import { useLevelMutations, useLevelsQuery } from '../academics/hooks'
+import { RowAction } from './RowAction'
 import { LEVELS_EXCEL_TEMPLATE, parseLevelImportRow } from './excelTemplates'
 
 export function LevelsSection() {
@@ -89,11 +86,11 @@ export function LevelsSection() {
 
   return (
     <section aria-label="Niveaux scolaires">
-    <Card>
-      <CardHeader className="flex items-center justify-between gap-2">
+    <div>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <CardTitle>Niveaux scolaires</CardTitle>
-          <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
+          <h2 className="font-cursive text-xl leading-loose text-[var(--color-brand-navy)]">Niveaux scolaires</h2>
+          <p className="text-sm text-[var(--color-text-muted)]">
             Ordre de progression des niveaux (ex. CP1 à CM2).
           </p>
         </div>
@@ -105,8 +102,8 @@ export function LevelsSection() {
             Ajouter un niveau
           </Button>
         </div>
-      </CardHeader>
-      <CardContent>
+      </div>
+      <div>
         {feedback && (
           <Alert variant="success" className="mb-3" onClose={() => setFeedback(null)}>
             {feedback}
@@ -124,35 +121,34 @@ export function LevelsSection() {
         ) : (
           <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Tableau défilant">
             <table className="w-full text-sm text-left">
-              <thead className="text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
+              <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
                 <tr>
                   <th className="py-2 pr-4">Ordre</th>
                   <th className="py-2 pr-4">Nom</th>
                   <th className="py-2 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--color-border)]">
+              <tbody className="divide-y divide-[var(--color-ruling)]">
                 {levels.map((level) => (
                   <tr key={level.id}>
                     <td className="py-2.5 pr-4">{level.order}</td>
                     <td className="py-2.5 pr-4 font-medium text-[var(--color-text)]">
                       {level.name}
                     </td>
-                    <td className="py-2.5 text-right space-x-1.5">
-                      <Button size="sm" variant="secondary" onClick={() => openEdit(level)}>
+                    <td className="py-2.5 text-right space-x-4">
+                      <RowAction aria-label={`Modifier ${level.name}`} onClick={() => openEdit(level)}>
                         Modifier
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="text-[var(--color-danger)] hover:text-[var(--color-danger)]"
+                      </RowAction>
+                      <RowAction
+                        danger
+                        aria-label={`Supprimer ${level.name}`}
                         onClick={() => {
                           setDeleteError(null)
                           setDeleteTarget(level)
                         }}
                       >
                         Supprimer
-                      </Button>
+                      </RowAction>
                     </td>
                   </tr>
                 ))}
@@ -160,7 +156,7 @@ export function LevelsSection() {
             </table>
           </div>
         )}
-      </CardContent>
+      </div>
 
       <Modal
         isOpen={modalOpen}
@@ -239,7 +235,7 @@ export function LevelsSection() {
           </p>
         </div>
       </Modal>
-    </Card>
+    </div>
     </section>
   )
 }

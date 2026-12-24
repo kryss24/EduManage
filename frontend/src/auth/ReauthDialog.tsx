@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { getHumanErrorMessage } from '../api/errors'
 import { Alert, Button, Input, Modal } from '../components/ui'
+import { countPending } from '../features/offline/db'
+import { useOfflineGrids } from '../features/offline/useOfflineGrids'
 import { useAuth } from './AuthContext'
 
 /** Session expirée : on se reconnecte par-dessus la page, sans perdre la saisie en cours. */
@@ -22,6 +24,7 @@ function ReauthForm({
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const pending = useOfflineGrids().reduce((sum, grid) => sum + countPending(grid), 0)
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
@@ -53,6 +56,12 @@ function ReauthForm({
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
+        {pending > 0 && (
+          <Alert variant="warning">
+            Changer de compte efface les notes gardées sur cet appareil et pas encore envoyées (
+            {pending}).
+          </Alert>
+        )}
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="secondary" onClick={() => void logout()}>
             Changer de compte

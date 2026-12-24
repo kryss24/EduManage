@@ -105,12 +105,12 @@ describe('Espace parent mobile-first (360 px), bulletins publiés et cloisonneme
 
       // Onglet Notifications : non lues en gras, marquer comme lu -> mise à jour de la pastille
       await user.click(screen.getByRole('link', { name: /Notifications/i }))
-      await screen.findByRole('heading', { name: 'Mots de l’école' })
+      await screen.findByRole('heading', { name: 'Notifications' })
       const markReadBtns = await screen.findAllByRole('button', { name: 'Marquer comme lu' })
       await user.click(markReadBtns[0]!)
       await screen.findByRole('link', { name: /Notifications \(1 non lue\)/i })
       await user.click(screen.getByRole('button', { name: 'Tout marquer comme lu' }))
-      await screen.findByText('Tous les mots sont lus')
+      await screen.findByText('Toutes les notifications sont lues')
 
       // Onglet Profil : modification du nom et du téléphone via modale
       await user.click(screen.getByRole('link', { name: 'Profil' }))

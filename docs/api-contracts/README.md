@@ -23,10 +23,13 @@ Ce dossier regroupe les spécifications d'API rédigées par le frontend pour le
 
 ## Contrats proposés (en attente d'implémentation backend)
 
+- Réglages de l'établissement : [`school-settings.md`](school-settings.md)
+- Mots aux parents (enseignants et direction) : [`school-notices.md`](school-notices.md)
 - Élèves, inscriptions et tuteurs (`SCRUM-12`) : [`students.md`](students.md)
 - Enseignants, affectations et matières (`SCRUM-12`) : [`teachers-subjects.md`](teachers-subjects.md)
 - Configuration de la pension (`SCRUM-15`) : [`fees.md`](fees.md)
 - Notes, grilles de saisie et évolution (`SCRUM-15`) : [`grades.md`](grades.md)
+- Enregistrement idempotent des notes et conflits (`SCRUM-27`) : [`idempotence.md`](idempotence.md)
 - Paiements de pension, reçus et annulations (`SCRUM-18`) : [`payments.md`](payments.md)
 - Workflow de validation des notes et classements (`SCRUM-18`) : [`grade-workflow.md`](grade-workflow.md)
 - Reçus PDF, bulletins PDF et export asynchrone (`SCRUM-21`) : [`documents.md`](documents.md)

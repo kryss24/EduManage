@@ -6,6 +6,7 @@ import { BrandLogo } from '../components/BrandLogo'
 import { Alert, Button, Card, CardContent, Input } from '../components/ui'
 import { resolveApiMode } from '../config/env'
 import { getDefaultHomeRoute } from '../config/navigation'
+import { InstallAppButton } from '../pwa/InstallAppButton'
 
 const DemoAccountsCard =
   (import.meta.env.DEV || import.meta.env.MODE === 'demo') && resolveApiMode() === 'mock'
@@ -145,6 +146,7 @@ export function LoginPage() {
                 Se connecter
               </Button>
             </form>
+            <InstallAppButton className="mt-4 block w-full py-2 text-center text-sm font-medium text-[var(--color-primary)] hover:underline" />
           </CardContent>
         </Card>
 

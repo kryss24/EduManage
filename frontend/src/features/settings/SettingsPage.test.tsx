@@ -37,9 +37,10 @@ describe('Paramètres : Profil, Sécurité, Années scolaires et Niveaux', () =>
     renderApp(['/settings?tab=general'])
     await screen.findByText('2025-2026', {}, { timeout: 4000 })
 
-    // L'année archivée 2024-2025 doit avoir ses actions désactivées
-    const modifierButtons = screen.getAllByRole('button', { name: 'Modifier' })
-    expect(modifierButtons.some((btn) => btn.hasAttribute('disabled'))).toBe(true)
+    // L'année archivée 2024-2025 ne propose que la consultation de ses séquences
+    expect(screen.getByText('Archivée')).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Séquences' })).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: 'Modifier' })).toHaveLength(1)
 
     // Créer 2026-2027
     await user.click(screen.getByRole('button', { name: 'Nouvelle année scolaire' }))
@@ -121,7 +122,7 @@ describe('Paramètres : Profil, Sécurité, Années scolaires et Niveaux', () =>
 
     // Modifier puis supprimer SIL (sans dépendances)
     const silRow = within(levelsSection).getByText('SIL').closest('tr')!
-    await user.click(within(silRow).getByRole('button', { name: 'Modifier' }))
+    await user.click(within(silRow).getByRole('button', { name: 'Modifier SIL' }))
     const editLevelModal = screen.getByRole('dialog', { name: 'Modifier le niveau SIL' })
     await user.clear(within(editLevelModal).getByLabelText('Nom du niveau'))
     await user.type(within(editLevelModal).getByLabelText('Nom du niveau'), 'SIL A')
@@ -129,7 +130,7 @@ describe('Paramètres : Profil, Sécurité, Années scolaires et Niveaux', () =>
     await screen.findByText('SIL A')
 
     const silARow = within(levelsSection).getByText('SIL A').closest('tr')!
-    await user.click(within(silARow).getByRole('button', { name: 'Supprimer' }))
+    await user.click(within(silARow).getByRole('button', { name: 'Supprimer SIL A' }))
     const confirmSilDel = screen.getByRole('dialog', { name: 'Supprimer le niveau' })
     await user.click(within(confirmSilDel).getByRole('button', { name: 'Confirmer' }))
     await waitFor(() => {
@@ -137,7 +138,7 @@ describe('Paramètres : Profil, Sécurité, Années scolaires et Niveaux', () =>
     })
 
     // Tentative de suppression d'un niveau utilisé (CP1) -> 409
-    const cp1DeleteBtn = within(levelsSection).getAllByRole('button', { name: 'Supprimer' })[0]!
+    const cp1DeleteBtn = within(levelsSection).getByRole('button', { name: 'Supprimer CP1' })
     await user.click(cp1DeleteBtn)
 
     const confirmLevelDel = screen.getByRole('dialog', { name: 'Supprimer le niveau' })

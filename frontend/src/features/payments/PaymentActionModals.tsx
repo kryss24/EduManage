@@ -8,6 +8,7 @@ import type {
 import { Alert, Button, Input, Modal } from '../../components/ui'
 import { formatMoney } from '../../utils/formatters'
 import { PAYMENT_METHOD_LABELS } from '../../utils/paymentStatus'
+import { useSchoolSettingsQuery } from '../settings/schoolSettingsHooks'
 import { usePaymentMutations } from './hooks'
 
 function generatePaymentIdempotencyKey(): string {
@@ -43,7 +44,11 @@ export function RecordPaymentModal({
 
   const [selectedInstallmentId, setSelectedInstallmentId] = useState('')
   const [amountRaw, setAmountRaw] = useState('')
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH')
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null)
+  const { data: settings } = useSchoolSettingsQuery()
+  const acceptedMethods =
+    settings?.accepted_payment_methods ?? (Object.keys(PAYMENT_METHOD_LABELS) as PaymentMethod[])
+  const effectiveMethod = paymentMethod ?? acceptedMethods[0]!
   const [note, setNote] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
@@ -72,7 +77,7 @@ export function RecordPaymentModal({
   const resetAndClose = () => {
     setSelectedInstallmentId('')
     setAmountRaw('')
-    setPaymentMethod('CASH')
+    setPaymentMethod(null)
     setNote('')
     setFormError(null)
     setFieldErrors({})
@@ -114,7 +119,7 @@ export function RecordPaymentModal({
           student: studentId,
           installment: activeInstallment.id,
           amount: parsedAmount,
-          payment_method: paymentMethod,
+          payment_method: effectiveMethod,
           note: note.trim() || undefined,
         },
         idempotencyKey: idempotencyKeyRef.current,
@@ -243,14 +248,14 @@ export function RecordPaymentModal({
             </label>
             <select
               id="payment-method"
-              value={paymentMethod}
+              value={effectiveMethod}
               onChange={(e) => {
                 setPaymentMethod(e.target.value as PaymentMethod)
                 idempotencyKeyRef.current = null
               }}
               className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
             >
-              {(Object.keys(PAYMENT_METHOD_LABELS) as PaymentMethod[]).map((method) => (
+              {acceptedMethods.map((method) => (
                 <option key={method} value={method}>
                   {PAYMENT_METHOD_LABELS[method]}
                 </option>

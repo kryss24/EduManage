@@ -1,0 +1,41 @@
+import type { PaymentMethod } from './payments'
+
+export type GradeStep = 0.25 | 0.5 | 1
+
+export interface AppreciationBand {
+  /** Moyenne ou note minimale, sur 20 */
+  min: number
+  label: string
+}
+
+/** Réglages modifiables par la direction (docs/api-contracts/school-settings.md). */
+export interface SchoolSettingsValues {
+  address: string
+  phone: string
+  email: string
+  head_name: string
+  head_title: string
+  /** Capacité proposée à la création d'une classe */
+  default_class_capacity: number | null
+  pass_threshold: number
+  grade_step: GradeStep
+  appreciation_bands: AppreciationBand[]
+  accepted_payment_methods: PaymentMethod[]
+  /** Jours laissés après l'échéance avant de compter un retard */
+  overdue_grace_days: number
+  receipt_footer: string
+  parents_see_rank: boolean
+  parents_see_class_average: boolean
+  parents_can_write: boolean
+}
+
+export type SchoolSettingsInput = Partial<SchoolSettingsValues>
+
+export interface SchoolSettingsDto extends SchoolSettingsValues {
+  /** Gérés par la plateforme, en lecture seule ici */
+  name: string
+  city: string
+  currency: string
+  timezone: string
+  updated_at: string
+}

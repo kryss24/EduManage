@@ -6,6 +6,7 @@ import { hasFeatureAccess, useAuth } from '../../auth'
 import { Alert, Button, SummaryStrip } from '../../components/ui'
 import { formatMoney } from '../../utils/formatters'
 import { formatGradeNumber } from '../../utils/gradeCalculations'
+import { useSchoolNoticesQuery } from '../notices/hooks'
 import {
   AverageHistogram,
   AverageLine,
@@ -95,7 +96,11 @@ interface Task {
 }
 
 /** Ce qui attend une décision de la direction, déduit des chiffres de la page. */
-function buildTasks(data: AdminDashboardDto, canReadReports: boolean): Task[] {
+function buildTasks(
+  data: AdminDashboardDto,
+  canReadReports: boolean,
+  pendingNotices: number,
+): Task[] {
   const tasks: Task[] = data.grade_progress.flatMap((row) =>
     row.sequences.flatMap((s) => {
       if (s.status !== 'SUBMITTED' && s.status !== 'VALIDATED') return []
@@ -112,6 +117,13 @@ function buildTasks(data: AdminDashboardDto, canReadReports: boolean): Task[] {
       ]
     }),
   )
+  if (pendingNotices > 0) {
+    tasks.push({
+      id: 'notices',
+      label: `${plural(pendingNotices, 'mot', 'mots')} aux parents à valider`,
+      link: { to: '/notices', label: 'Relire' },
+    })
+  }
   const overdue = data.tuition.overdue_students_count
   if (overdue > 0) {
     tasks.push({
@@ -125,7 +137,12 @@ function buildTasks(data: AdminDashboardDto, canReadReports: boolean): Task[] {
 
 function AdminSheet({ data }: { data: AdminDashboardDto }) {
   const { permissions } = useAuth()
-  const tasks = buildTasks(data, hasFeatureAccess(permissions, 'financial_reports', 'L'))
+  const notices = useSchoolNoticesQuery().data?.results ?? []
+  const tasks = buildTasks(
+    data,
+    hasFeatureAccess(permissions, 'financial_reports', 'L'),
+    notices.filter((n) => n.status === 'PENDING').length,
+  )
 
   return (
     <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">

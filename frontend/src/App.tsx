@@ -4,6 +4,8 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider, ProtectedRoute } from './auth'
 import { ReauthDialog } from './auth/ReauthDialog'
 import { RouteErrorBoundary } from './components/RouteErrorBoundary'
+import { OfflineSync } from './features/offline/OfflineSync'
+import { UpdatePrompt } from './pwa/UpdatePrompt'
 import { AcademicContextProvider } from './features/academics/AcademicContext'
 import { AppLayout } from './layouts/AppLayout'
 import { ParentLayout } from './layouts/ParentLayout'
@@ -101,6 +103,11 @@ const GradeEntryPage = lazy(() =>
     default: m.GradeEntryPage,
   })),
 )
+const NoticesPage = lazy(() =>
+  import('./features/notices/NoticesPage').then((m) => ({
+    default: m.NoticesPage,
+  })),
+)
 const ParentHomePage = lazy(() =>
   import('./features/parent/ParentHomePage').then((m) => ({
     default: m.ParentHomePage,
@@ -124,6 +131,12 @@ const ParentNotificationsPage = lazy(() =>
 const ParentProfilePage = lazy(() =>
   import('./features/parent/ParentProfilePage').then((m) => ({
     default: m.ParentProfilePage,
+  })),
+)
+
+const OfflineGridsPage = lazy(() =>
+  import('./features/offline/OfflineGridsPage').then((m) => ({
+    default: m.OfflineGridsPage,
   })),
 )
 
@@ -273,6 +286,22 @@ export function AppRoutes() {
                 }
               />
               <Route
+                path="/grades/offline"
+                element={
+                  <ProtectedRoute feature="grades" minLevel="E">
+                    <OfflineGridsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/notices"
+                element={
+                  <ProtectedRoute feature="communications" minLevel="E">
+                    <NoticesPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/finance"
                 element={
                   <ProtectedRoute feature="tuition_payments" minLevel="E">
@@ -299,6 +328,8 @@ export function AppRoutes() {
         </Routes>
       </Suspense>
       <ReauthDialog />
+      <OfflineSync />
+      <UpdatePrompt />
     </RouteErrorBoundary>
   )
 }
