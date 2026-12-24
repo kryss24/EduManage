@@ -1,10 +1,14 @@
 import '@testing-library/jest-dom/vitest'
+import { configure } from '@testing-library/react'
 import * as axeMatchers from 'vitest-axe/matchers'
 import { afterAll, afterEach, beforeAll, expect } from 'vitest'
 import { resetMockDb } from '../mocks/db'
 import { server } from '../mocks/node'
 
 expect.extend(axeMatchers)
+
+// Les pages sont chargées à la demande : 1 s (défaut) ne suffit pas toujours en CI
+configure({ asyncUtilTimeout: 5000 })
 
 beforeAll(async () => {
   server.listen({ onUnhandledFrame: 'error' })
