@@ -1,5 +1,10 @@
 from django.urls import path
 
+from apps.accounts.api.views import (
+    InvitationAcceptView,
+    PasswordResetConfirmView,
+    PasswordResetRequestView,
+)
 from apps.accounts.views import (
     ChangePasswordView,
     LoginView,
@@ -16,4 +21,11 @@ urlpatterns = [
     path("logout/", LogoutView.as_view(), name="logout"),
     path("me/", MeView.as_view(), name="me"),
     path("change-password/", ChangePasswordView.as_view(), name="change-password"),
+    path("password-reset/", PasswordResetRequestView.as_view(), name="password-reset"),
+    path(
+        "password-reset/confirm/",
+        PasswordResetConfirmView.as_view(),
+        name="password-reset-confirm",
+    ),
+    path("invitation/accept/", InvitationAcceptView.as_view(), name="invitation-accept"),
 ]

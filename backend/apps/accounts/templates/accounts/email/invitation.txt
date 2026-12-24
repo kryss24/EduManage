@@ -1,0 +1,12 @@
+{% autoescape off %}Bonjour {{ user.first_name }},
+
+Un compte EduManage a été créé pour vous{% if school %} par l'établissement « {{ school.name }} »{% endif %}.
+
+Pour l'activer, choisissez votre mot de passe :
+{{ url }}
+
+Ce lien est valable {{ hours }} heures et ne peut servir qu'une fois. Ne le transmettez à personne.
+
+Si vous n'attendiez pas ce message, ignorez-le.
+
+L'équipe EduManage{% endautoescape %}
