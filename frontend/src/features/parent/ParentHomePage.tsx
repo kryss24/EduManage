@@ -227,7 +227,7 @@ export function ParentHomePage() {
                     {
                       label: 'Moyenne (/20)',
                       data: overview.evolution.map((pt) => pt.average),
-                      color: '#16a34a',
+                      color: '#0b4a9a',
                     },
                   ]}
                   yMin={0}

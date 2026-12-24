@@ -10,7 +10,7 @@ export interface BadgeProps {
 
 const BADGE_CLASSES: Record<BadgeVariant, string> = {
   neutral: 'bg-gray-100 text-gray-700',
-  success: 'bg-[var(--color-primary-light)] text-[var(--color-primary-hover)]',
+  success: 'bg-[var(--color-success-light)] text-[var(--color-success)]',
   warning: 'bg-[var(--color-warning-light)] text-amber-800',
   danger: 'bg-[var(--color-danger-light)] text-red-800',
   info: 'bg-[var(--color-info-light)] text-blue-800',

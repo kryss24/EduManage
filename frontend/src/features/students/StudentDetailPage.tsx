@@ -453,7 +453,7 @@ export function StudentDetailPage() {
             {
               label: gradeSubjectId ? 'Note matière (/20)' : 'Moyenne élève (/20)',
               data: (studentGradesQuery.data?.evolution ?? []).map((pt) => pt.average),
-              color: '#15803d',
+              color: '#0b4a9a',
             },
           ]}
           yMin={0}

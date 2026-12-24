@@ -341,7 +341,7 @@ export function FeesPage() {
                         aria-current={isSelected ? 'true' : undefined}
                         className={`w-full text-left px-3 py-3 rounded-lg transition-colors flex items-center justify-between gap-2 ${
                           isSelected
-                            ? 'bg-emerald-50 border border-[var(--color-primary)]'
+                            ? 'bg-[var(--color-primary-light)] border border-[var(--color-primary)]'
                             : 'hover:bg-[var(--color-bg)]'
                         }`}
                       >

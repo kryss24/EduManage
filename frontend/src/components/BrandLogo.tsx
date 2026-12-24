@@ -1,3 +1,5 @@
+import monogramUrl from '../assets/monogram.webp'
+
 interface BrandLogoProps {
   compact?: boolean
 }
@@ -5,22 +7,16 @@ interface BrandLogoProps {
 export function BrandLogo({ compact = false }: BrandLogoProps) {
   return (
     <div className="flex items-center gap-2.5">
-      <div className="w-9 h-9 bg-[var(--color-primary)] rounded-full flex items-center justify-center shrink-0">
-        <svg
-          className="w-5 h-5 text-white"
-          fill="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-        </svg>
-      </div>
+      <span className="h-9 w-12 bg-white rounded-lg flex items-center justify-center shrink-0 p-1">
+        <img src={monogramUrl} alt="" width={192} height={107} className="w-full h-auto" />
+      </span>
       <span
-        className={`text-[var(--color-primary)] font-bold tracking-tight ${
+        className={`font-bold tracking-tight text-[var(--color-brand-navy)] ${
           compact ? 'text-lg' : 'text-xl'
         }`}
       >
-        EduManage
+        Edu
+        <span className="text-[var(--color-accent)]">Manage</span>
       </span>
     </div>
   )

@@ -133,7 +133,7 @@ export function ReportsPanel() {
                 {
                   label: 'Recouvrement (%)',
                   data: configuredClassrooms.map((c) => c.recovery_rate),
-                  color: '#16a34a',
+                  color: '#0b4a9a',
                 },
               ]}
               yMin={0}

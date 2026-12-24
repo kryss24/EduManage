@@ -5,7 +5,6 @@ import type { ClassroomDto } from '../../api/generated/schema'
 import { hasFeatureAccess, useAuth } from '../../auth'
 import {
   Alert,
-  Badge,
   Button,
   Card,
   CardContent,
@@ -23,6 +22,9 @@ import {
   useLevelsQuery,
   useYearsQuery,
 } from './hooks'
+
+// Couvertures des cahiers, attribuées dans l'ordre des niveaux de l'établissement.
+const NOTEBOOK_COLORS = ['#c2412d', '#1f6b48', '#0b4a9a', '#c97a16', '#5a4b94', '#0f6e7c']
 
 export function ClassroomsPage() {
   const { user, permissions, effectiveSchoolId } = useAuth()
@@ -70,6 +72,8 @@ export function ClassroomsPage() {
 
   const years = yearsQuery.data?.results ?? []
   const levels = levelsQuery.data?.results ?? []
+  const getNotebookColor = (id: string) =>
+    NOTEBOOK_COLORS[Math.max(0, levels.findIndex((l) => l.id === id)) % NOTEBOOK_COLORS.length]
   const classrooms = classroomsQuery.data?.results ?? []
   const totalCount = classroomsQuery.data?.count ?? 0
   const totalPages = Math.max(1, Math.ceil(totalCount / 12))
@@ -247,17 +251,21 @@ export function ClassroomsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {classrooms.map((classroom) => (
               <Card key={classroom.id} className="overflow-hidden flex flex-col">
-                <div className="min-h-24 py-3 bg-sky-100 border-b border-[var(--color-border)] px-5 flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <Badge variant="info">{classroom.level_name}</Badge>
-                    <h2 className="mt-1.5 text-lg font-bold text-[var(--color-text)] truncate">
+                <div
+                  className="h-40 pl-10 pr-5 flex items-center justify-center bg-[linear-gradient(to_right,rgb(0_0_0/0.28)_0_20px,transparent_20px)]"
+                  style={{ backgroundColor: getNotebookColor(classroom.level) }}
+                >
+                  <div className="w-full max-w-60 min-w-0 bg-white rounded px-4 pt-1 pb-3 text-center">
+                    <h2 className="font-cursive text-2xl leading-[2.1] text-[var(--color-brand-navy)] truncate border-b border-[var(--color-ruling)]">
                       {classroom.name}
                     </h2>
+                    <p className="mt-2 text-sm text-[var(--color-text-muted)] truncate">
+                      {classroom.level_name} · {classroom.academic_year_label}
+                    </p>
                   </div>
-                  <Badge variant="neutral">{classroom.academic_year_label}</Badge>
                 </div>
                 <CardContent className="p-4 flex-1 flex flex-col justify-between gap-4">
-                  <dl className="grid grid-cols-2 gap-2 text-sm">
+                  <dl className="flex justify-around gap-2 text-sm text-center">
                     <div>
                       <dt className="text-xs text-[var(--color-text-muted)]">Élèves inscrits</dt>
                       <dd className="font-semibold text-[var(--color-text)]">
@@ -293,7 +301,7 @@ export function ClassroomsPage() {
                       <div className="flex items-center gap-1.5">
                         <Button
                           size="sm"
-                          variant="secondary"
+                          variant="ghost"
                           onClick={() => openEditModal(classroom)}
                           aria-label={`Modifier ${classroom.name}`}
                         >
@@ -301,7 +309,8 @@ export function ClassroomsPage() {
                         </Button>
                         <Button
                           size="sm"
-                          variant="danger"
+                          variant="ghost"
+                          className="text-[var(--color-danger)]! hover:bg-[var(--color-danger-light)]!"
                           onClick={() => {
                             setDeleteError(null)
                             setDeleteTarget(classroom)

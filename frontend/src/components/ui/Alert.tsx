@@ -12,7 +12,7 @@ export interface AlertProps {
 
 const ALERT_CLASSES: Record<AlertVariant, string> = {
   info: 'bg-[var(--color-info-light)] border-blue-200 text-blue-900',
-  success: 'bg-[var(--color-primary-light)] border-green-200 text-green-900',
+  success: 'bg-[var(--color-success-light)] border-green-200 text-green-900',
   warning: 'bg-[var(--color-warning-light)] border-amber-200 text-amber-900',
   danger: 'bg-[var(--color-danger-light)] border-red-200 text-red-900',
 }
