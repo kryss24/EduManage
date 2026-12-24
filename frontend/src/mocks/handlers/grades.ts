@@ -28,7 +28,7 @@ import {
 } from '../helpers'
 import type { MockGradeWorkflowRecord, MockSubjectRecord, MockUserRecord } from '../seed'
 
-function resolveCurrentSequenceForSchool(schoolId: string) {
+export function resolveCurrentSequenceForSchool(schoolId: string) {
   const activeYear = mockDb.years.find((y) => y.school === schoolId && y.is_active) ?? null
   if (!activeYear) return null
   const seqs = mockDb.sequences
