@@ -114,6 +114,25 @@ body {
   outline-offset: 2px;
 }
 
+/* Valeur à remplir à la main : une ligne d'écriture plutôt qu'un cadre. */
+.handwriting-input {
+  width: 3.25rem;
+  padding: 2px 4px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--color-text);
+  background-color: transparent;
+  border: 0;
+  border-bottom: 1.5px solid #8296b3;
+  border-radius: 0;
+}
+
+.handwriting-input:hover,
+.handwriting-input:focus {
+  background-color: var(--color-primary-light);
+  border-bottom-color: var(--color-primary);
+}
+
 .highlighter {
   position: relative;
   isolation: isolate;
