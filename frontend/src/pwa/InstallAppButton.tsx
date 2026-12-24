@@ -8,6 +8,7 @@ import {
   subscribeInstall,
   type InstallDevice,
 } from './installPrompt'
+import { UpdateAppButton } from './UpdateAppButton'
 
 const STEPS: Record<InstallDevice, { intro: string; steps: string[] }> = {
   ios: {
@@ -36,11 +37,11 @@ const STEPS: Record<InstallDevice, { intro: string; steps: string[] }> = {
   },
 }
 
-/** Toujours proposé, sauf si l'application est déjà installée. */
+/** Une fois l'application installée, laisse la place à la recherche de mise à jour. */
 export function InstallAppButton({ className = '' }: { className?: string }) {
   const installed = useSyncExternalStore(subscribeInstall, isInstalled)
   const [helpOpen, setHelpOpen] = useState(false)
-  if (installed) return null
+  if (installed) return <UpdateAppButton className={className} />
 
   const { intro, steps } = STEPS[getInstallDevice()]
   const handleClick = async () => {
