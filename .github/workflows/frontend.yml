@@ -143,6 +143,8 @@ jobs:
     steps:
       - name: Check Vercel secrets
         id: vercel_secrets
+        # Avant le checkout, le dossier frontend n'existe pas encore
+        working-directory: .
         run: |
           if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
             echo "Secrets Vercel (VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID) manquants — déploiement CD ignoré."
@@ -181,18 +183,7 @@ jobs:
           mkdir -p .vercel/output
           rm -rf .vercel/output/static
           cp -r dist .vercel/output/static
-          cat > .vercel/output/config.json <<'EOF'
-          {
-            "version": 3,
-            "routes": [
-              { "handle": "filesystem" },
-              {
-                "src": "^/((?!assets/|mockServiceWorker\\.js|sw\\.js|manifest\\.webmanifest|favicon\\.ico).*)$",
-                "dest": "/index.html"
-              }
-            ]
-          }
-          EOF
+          cp vercel-output.json .vercel/output/config.json
 
       - name: Deploy to Vercel
         if: steps.vercel_secrets.outputs.configured == 'true'
