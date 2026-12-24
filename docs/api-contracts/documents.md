@@ -28,6 +28,7 @@
 ### 3.1 `GET /api/payments/{payment_id}/receipt.pdf`
 Télécharge le reçu officiel au format PDF pour un paiement donné.
 - **Réponse `200 OK`** : flux `application/pdf`, `Content-Disposition: attachment; filename="recu-EDU-2026-000001.pdf"`.
+- **Mise en page** : reprendre celle de l'écran (`frontend/src/features/payments/ReceiptSheet.tsx`), une feuille de carnet à souche avec les champs de `PaymentReceiptDetailDTO`. Un paiement annulé porte la mention « ANNULÉ », la date, l'auteur et le motif.
 - **Erreurs** : `403`, `404`.
 
 ### 3.2 `GET /api/students/{student_id}/report-card.pdf`

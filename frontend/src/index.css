@@ -133,6 +133,18 @@ body {
   border-bottom-color: var(--color-primary);
 }
 
+/* Reçu : copie imprimable et bord perforé de la souche. */
+.receipt-print {
+  display: none;
+}
+
+.receipt-stub {
+  background-image: radial-gradient(circle, #9fb0c8 0 2px, transparent 2.5px);
+  background-position: right -4px top 4px;
+  background-repeat: repeat-y;
+  background-size: 8px 11px;
+}
+
 .highlighter {
   position: relative;
   isolation: isolate;
@@ -165,11 +177,23 @@ body {
     background-color: #ffffff;
   }
 
-  .print-receipt {
-    border: 2px solid var(--color-primary);
-    padding: 0;
-    box-shadow: none !important;
+  /* Reçu ouvert : on n'imprime que lui, pas la page ni la fenêtre. */
+  body:has(> .receipt-print) > :not(.receipt-print) {
+    display: none !important;
+  }
+
+  .receipt-print {
+    display: block;
+    padding: 2mm;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+
+  .receipt-sheet {
+    break-inside: avoid;
+  }
+
+  @page {
+    margin: 10mm;
   }
 }

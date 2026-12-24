@@ -6,13 +6,14 @@ export interface ModalProps {
   title: string
   children: ReactNode
   footer?: ReactNode
-  size?: 'md' | 'lg' | 'xl'
+  size?: 'md' | 'lg' | 'xl' | '2xl'
 }
 
-const SIZE_CLASSES: Record<'md' | 'lg' | 'xl', string> = {
+const SIZE_CLASSES: Record<'md' | 'lg' | 'xl' | '2xl', string> = {
   md: 'max-w-lg',
   lg: 'max-w-2xl',
   xl: 'max-w-3xl',
+  '2xl': 'max-w-4xl',
 }
 
 export function Modal({ isOpen, onClose, title, children, footer, size = 'md' }: ModalProps) {

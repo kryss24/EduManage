@@ -118,7 +118,7 @@ describe('PDF, Salaires et Rapports financiers (F5)', () => {
     expect(
       within(receiptDialog).getByText(/Arrêté le présent reçu à la somme de/i),
     ).toBeInTheDocument()
-    expect(within(receiptDialog).getByText(/Visa & Cachet de l’Économat/i)).toBeInTheDocument()
+    expect(within(receiptDialog).getByText('Le caissier')).toBeInTheDocument()
     expect(formatFcfaInWords(50000)).toBe('Cinquante mille francs CFA')
     expect(formatFcfaInWords(80000)).toBe('Quatre-vingt mille francs CFA')
     expect(formatFcfaInWords(200)).toBe('Deux cents francs CFA')
