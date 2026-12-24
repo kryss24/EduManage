@@ -1,7 +1,7 @@
 """Réglages de développement local."""
 
 from .base import *  # noqa: F401,F403
-from .base import env
+from .base import build_mailers, env
 
 DEBUG = env.bool("DEBUG", default=True)
 
@@ -17,3 +17,8 @@ CORS_ALLOWED_ORIGINS = env.list(
 AUTH_COOKIE_SECURE = env.bool("AUTH_COOKIE_SECURE", default=False)
 
 ADMIN_ENABLED = True
+
+# Les e-mails s'affichent dans la console, liens compris.
+MAILERS = build_mailers(
+    env("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
+)

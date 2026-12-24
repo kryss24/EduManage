@@ -1,6 +1,6 @@
 # Contrat d'API — Écoles, utilisateurs et réinitialisation de mot de passe (`SCRUM-12`)
 
-- **Statut** : `proposé` (à valider par l'équipe backend avant implémentation Django/DRF)
+- **Statut** : `partiellement implémenté` (SCRUM-11) — voir [les écarts](schools-users-ecarts.md) et [la documentation de l'API](../api-tenants-users.md)
 - **Sprint frontend** : F2 (`SCRUM-12`)
 - **Modules couverts** :
   - Gestion des écoles (`tenants`) — réservé `SUPER_ADMIN`

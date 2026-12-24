@@ -250,6 +250,9 @@ Crée les 6 séquences de l'année scolaire en une transaction atomique.
 - `?search=SIL` (recherche sur `name`)
 - `?ordering=name` ou `?ordering=level__order` (liste blanche : `name`, `level__order`)
 
+### Création (`POST /classrooms/`)
+- `409 Conflict` (`plan_quota_exceeded`) si l'année compte déjà le nombre de classes prévu par l'offre de l'école (voir [`plans.md`](plans.md)).
+
 ### Suppression (`DELETE /classrooms/{id}/`)
 - `409 Conflict` (`classroom_has_dependencies`) si la classe possède des inscriptions, des matières, des affectations d'enseignants ou des notes.
 

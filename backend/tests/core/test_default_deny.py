@@ -9,7 +9,14 @@ from rest_framework.permissions import IsAuthenticated
 
 from apps.accounts.permissions import HasFeatureAccess
 
-WHITELIST = {"api/health/", "api/auth/login/", "api/auth/refresh/"}
+WHITELIST = {
+    "api/health/",
+    "api/auth/login/",
+    "api/auth/refresh/",
+    "api/auth/password-reset/",
+    "api/auth/password-reset/confirm/",
+    "api/auth/invitation/accept/",
+}
 
 
 def _iter_view_classes(resolver, prefix=""):

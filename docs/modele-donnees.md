@@ -171,8 +171,8 @@ erDiagram
 ### `tenants.School`
 
 Le tenant. N'hérite pas de `TenantModel` (c'est la racine). `plan`
-(STARTER/STANDARD/PREMIUM) ne fait qu'étiqueter l'école pour l'instant :
-les quotas associés seront appliqués par un service dédié plus tard.
+(STARTER/STANDARD/PREMIUM) détermine les quotas et fonctionnalités de
+l'école, appliqués par `apps.tenants.plans` (voir [`plans.md`](plans.md)).
 
 ### `accounts.User`
 

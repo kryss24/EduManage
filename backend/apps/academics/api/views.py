@@ -17,10 +17,12 @@ from apps.accounts.features import AccessLevel
 from apps.accounts.permissions import HasFeatureAccess
 from apps.accounts.scoping import classrooms_visible_to
 from apps.core.audit import record_audit
+from apps.core.filters import StrictOrderingFilter
 from apps.core.pagination import StandardPagination
 from apps.core.tenancy import SchoolIsActive, TenantScopedViewSetMixin, get_request_school
+from apps.tenants.plans import ensure_quota
 
-from .filters import AcademicYearFilter, ClassroomFilter, SequenceFilter, StrictOrderingFilter
+from .filters import AcademicYearFilter, ClassroomFilter, SequenceFilter
 from .serializers import (
     AcademicContextSerializer,
     AcademicYearSerializer,
@@ -292,8 +294,14 @@ class ClassroomViewSet(TenantScopedViewSetMixin, ModelViewSet):
         )
 
     def perform_create(self, serializer):
+        school = self.get_scoped_school()
         with transaction.atomic():
-            instance = serializer.save(school=self.get_scoped_school())
+            ensure_quota(
+                school,
+                "classrooms",
+                academic_year=serializer.validated_data["academic_year"],
+            )
+            instance = serializer.save(school=school)
             record_audit(
                 self.request,
                 action="create_classroom",

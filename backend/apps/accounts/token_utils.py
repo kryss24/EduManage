@@ -1,5 +1,6 @@
 """Utilitaires autour des jetons JWT (hors flux de vue standard)."""
 
+from django.utils import timezone
 from rest_framework_simplejwt.settings import api_settings
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 from rest_framework_simplejwt.utils import datetime_from_epoch
@@ -24,6 +25,17 @@ def register_outstanding_token(token, user) -> None:
             "created_at": token.current_time,
             "expires_at": datetime_from_epoch(token["exp"]),
         },
+    )
+
+
+def revoke_refresh_tokens(users) -> None:
+    """Met en liste noire, en deux requêtes, les refresh tokens encore valides
+    de tous les comptes du queryset `users` (compte ou école désactivés)."""
+    tokens = OutstandingToken.objects.filter(
+        user__in=users, expires_at__gt=timezone.now(), blacklistedtoken__isnull=True
+    )
+    BlacklistedToken.objects.bulk_create(
+        [BlacklistedToken(token=token) for token in tokens], ignore_conflicts=True
     )
 
 

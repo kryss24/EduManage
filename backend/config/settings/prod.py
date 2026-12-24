@@ -8,7 +8,7 @@ crash au démarrage qu'un déploiement silencieusement non sécurisé.
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F401,F403
-from .base import JWT_SIGNING_KEY, LOGGING, SECRET_KEY, env
+from .base import EMAIL_BACKEND_PATH, JWT_SIGNING_KEY, LOGGING, SECRET_KEY, env
 
 # Lu depuis l'environnement (pas de simple "False" en dur) : une valeur
 # DEBUG=True mal positionnée doit faire échouer le démarrage ci-dessous
@@ -70,6 +70,19 @@ if not JWT_SIGNING_KEY or len(JWT_SIGNING_KEY) < 32:
 
 if JWT_SIGNING_KEY == SECRET_KEY:
     raise ImproperlyConfigured("JWT_SIGNING_KEY doit être distincte de SECRET_KEY.")
+
+if "console" in EMAIL_BACKEND_PATH or "filebased" in EMAIL_BACKEND_PATH:
+    raise ImproperlyConfigured(
+        "EMAIL_BACKEND ne doit pas écrire les e-mails dans la console ou un fichier en "
+        "production : ils contiennent des liens d'accès aux comptes."
+    )
+
+# À défaut de FRONTEND_BASE_URL, la première origine autorisée est le frontend.
+FRONTEND_BASE_URL = env("FRONTEND_BASE_URL", default=CORS_ALLOWED_ORIGINS[0]).rstrip("/")
+if not FRONTEND_BASE_URL.startswith("https://") and not env.bool(
+    "AUTH_COOKIE_ALLOW_INSECURE", default=False
+):
+    raise ImproperlyConfigured("FRONTEND_BASE_URL doit commencer par https:// en production.")
 
 _cookie_secure = env.bool("AUTH_COOKIE_SECURE", default=True)
 if not _cookie_secure and not env.bool("AUTH_COOKIE_ALLOW_INSECURE", default=False):

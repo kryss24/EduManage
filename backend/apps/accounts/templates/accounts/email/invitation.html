@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="fr">
+<body style="font-family: Arial, sans-serif; color: #1f2937; line-height: 1.5;">
+  <p>Bonjour {{ user.first_name }},</p>
+  <p>Un compte EduManage a été créé pour vous{% if school %} par l'établissement « {{ school.name }} »{% endif %}.</p>
+  <p><a href="{{ url }}" style="color: #0b4a9a; font-weight: bold;">Choisir mon mot de passe</a></p>
+  <p>Ce lien est valable {{ hours }} heures et ne peut servir qu'une fois. Ne le transmettez à personne.</p>
+  <p>Si vous n'attendiez pas ce message, ignorez-le.</p>
+  <p>L'équipe EduManage</p>
+</body>
+</html>
