@@ -8,6 +8,7 @@ import { triggerBlobDownload } from '../../utils/download'
 import { formatDateFr, formatMoney } from '../../utils/formatters'
 import { useStudentTuitionStatusQuery } from '../payments/hooks'
 import { ReceiptModal } from '../payments/ReceiptModal'
+import { useSchoolNoticesQuery } from '../notices/hooks'
 import { useParentChildOverviewQuery, useParentNotificationsQuery } from './hooks'
 import { ParentChildSelector } from './ParentChildSelector'
 import { ParentSheet, SheetLoading, SheetSection, SheetTitle } from './ParentSheet'
@@ -18,6 +19,13 @@ const LINK_CLASS = 'text-action text-sm text-[var(--color-action)]'
 /** L'essentiel du moment. Les notes, la moyenne et le rang sont dans « Résultats ». */
 export function ParentHomePage() {
   const { query, childrenList, activeChild, selectChild } = useActiveChild()
+  const noticesQuery = useSchoolNoticesQuery()
+  const notices = (noticesQuery.data?.results ?? []).filter(
+    (notice) =>
+      notice.student
+        ? notice.student === activeChild?.student_id
+        : notice.classroom === null || notice.classroom === activeChild?.classroom,
+  )
 
   if (query.isError) {
     return (
@@ -54,6 +62,37 @@ export function ParentHomePage() {
         />
       }
     >
+      {notices.length > 0 && (
+        <section
+          aria-labelledby="notices-title"
+          className="mb-5 border-l-4 border-[var(--color-accent)] pl-3"
+        >
+          <h2
+            id="notices-title"
+            className="font-cursive leading-loose text-[var(--color-brand-navy)]"
+          >
+            {notices.length > 1 ? 'Mots de l’école' : 'Mot de l’école'}
+          </h2>
+          <ul className="space-y-3 text-sm">
+            {notices.map((notice) => (
+              <li key={notice.id}>
+                <p className="break-words whitespace-pre-line">{notice.message}</p>
+                <p className="text-xs text-[var(--color-text-muted)]">
+                  {[
+                    formatDateFr(notice.published_at ?? notice.created_at),
+                    notice.author_name,
+                    notice.student_name
+                      ? `Pour les parents de ${notice.student_name}`
+                      : notice.classroom_name && `Classe ${notice.classroom_name}`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <ChildHome key={activeChild.student_id} child={activeChild} />
     </ParentSheet>
   )
@@ -121,7 +160,7 @@ function ChildHome({ child }: { child: ParentChildDto }) {
   )
 }
 
-/** Mots non lus : ceux de l'enfant affiché et ceux adressés à toute la famille. */
+/** Notifications non lues : celles de l'enfant affiché et celles adressées à toute la famille. */
 function SchoolNotes({ childId }: { childId: string }) {
   const query = useParentNotificationsQuery()
   const unread = (query.data?.results ?? []).filter(
@@ -130,17 +169,17 @@ function SchoolNotes({ childId }: { childId: string }) {
 
   return (
     <SheetSection
-      title="Mots de l’école"
+      title="Notifications"
       action={
         <Link to={`/parent/notifications?child=${encodeURIComponent(childId)}`} className={LINK_CLASS}>
-          Tous les mots
+          Toutes les notifications
         </Link>
       }
     >
       {query.isError ? (
         <Alert variant="danger">{getHumanErrorMessage(query.error)}</Alert>
       ) : query.isLoading ? (
-        <SheetLoading>Chargement des mots...</SheetLoading>
+        <SheetLoading>Chargement des notifications...</SheetLoading>
       ) : unread.length === 0 ? (
         <p className="text-sm text-[var(--color-text-muted)]">Rien de nouveau, tout est lu.</p>
       ) : (

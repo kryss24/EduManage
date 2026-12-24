@@ -1,5 +1,7 @@
+import { useEffect } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { Button } from '../components/ui'
+import { subscribeUpdateReady, watchForUpdates } from './updates'
 
 /** Jamais de rechargement automatique : une saisie est peut-être en cours. */
 export function UpdatePrompt() {
@@ -7,6 +9,17 @@ export function UpdatePrompt() {
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
   } = useRegisterSW()
+
+  useEffect(() => watchForUpdates(), [])
+  useEffect(() => subscribeUpdateReady(() => setNeedRefresh(true)), [setNeedRefresh])
+
+  const applyUpdate = () => {
+    // Le module PWA ne recharge pas si l'application est restée ouverte depuis sa première visite
+    navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), {
+      once: true,
+    })
+    void updateServiceWorker(true)
+  }
 
   return (
     <div aria-live="polite">
@@ -17,7 +30,7 @@ export function UpdatePrompt() {
             <Button size="sm" variant="ghost" onClick={() => setNeedRefresh(false)}>
               Plus tard
             </Button>
-            <Button size="sm" onClick={() => void updateServiceWorker(true)}>
+            <Button size="sm" onClick={applyUpdate}>
               Recharger
             </Button>
           </div>

@@ -16,6 +16,7 @@ import {
   runBatchImport,
 } from '../../components/ui'
 import { useAcademicContext } from './academicContextStore'
+import { useSchoolSettingsQuery } from '../settings/schoolSettingsHooks'
 import { buildClassroomsExcelTemplate, parseClassroomImportRow } from './excelTemplate'
 import {
   useClassroomMutations,
@@ -40,6 +41,7 @@ export function ClassroomsPage() {
   const [name, setName] = useState('')
   const [levelId, setLevelId] = useState('')
   const [capacity, setCapacity] = useState('')
+  const settings = useSchoolSettingsQuery().data
   const [academicYearId, setAcademicYearId] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
@@ -80,8 +82,8 @@ export function ClassroomsPage() {
   const openCreateModal = () => {
     setEditing(null)
     setName('')
-    setCapacity('')
     setLevelId(levels[0]?.id ?? '')
+    setCapacity(settings?.default_class_capacity?.toString() ?? '')
     setAcademicYearId(activeYear?.id ?? years.find((y) => !y.is_archived)?.id ?? '')
     setFormError(null)
     setFieldErrors({})

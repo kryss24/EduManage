@@ -6,7 +6,10 @@ import { InstallAppButton } from './InstallAppButton'
 
 const NAME = 'Installer l’application'
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 describe('Bouton d’installation', () => {
   it.each([
@@ -21,7 +24,7 @@ describe('Bouton d’installation', () => {
     expect(await axe(document.body)).toHaveNoViolations()
   })
 
-  it('lance l’installation si le navigateur le permet, puis disparaît', async () => {
+  it('lance l’installation si le navigateur le permet, puis propose les mises à jour', async () => {
     render(<InstallAppButton />)
     const prompt = vi.fn().mockResolvedValue(undefined)
     fireEvent(window, Object.assign(new Event('beforeinstallprompt'), { prompt }))
@@ -30,5 +33,16 @@ describe('Bouton d’installation', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     act(() => void window.dispatchEvent(new Event('appinstalled')))
     expect(screen.queryByRole('button', { name: NAME })).not.toBeInTheDocument()
+
+    const update = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', {
+      ...navigator,
+      serviceWorker: { getRegistration: () => Promise.resolve({ update }) },
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Rechercher une mise à jour' }))
+    await screen.findByRole('button', { name: 'Vous avez la dernière version' })
+    update.mockRejectedValue(new TypeError('Failed to fetch'))
+    await userEvent.click(screen.getByRole('button'))
+    await screen.findByRole('button', { name: /Échec/ })
   })
 })

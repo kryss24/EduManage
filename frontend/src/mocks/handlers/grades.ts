@@ -11,7 +11,7 @@ import type {
   SubjectGradeStatusDto,
 } from '../../api/types/grades'
 import {
-  PROVISIONAL_PASS_THRESHOLD,
+  formatGradeNumber,
   classifyEntryStatus,
   computeProvisionalSubjectAverage,
   computeProvisionalWeightedAverage,
@@ -33,6 +33,7 @@ import {
   validateOrdering,
 } from '../helpers'
 import type { MockGradeWorkflowRecord, MockSubjectRecord, MockUserRecord } from '../seed'
+import { getMockSchoolSettings } from '../schoolSettings'
 
 export function resolveCurrentSequenceForSchool(schoolId: string) {
   const activeYear = mockDb.years.find((y) => y.school === schoolId && y.is_active) ?? null
@@ -69,10 +70,10 @@ function canUserEditSubject(
   return false
 }
 
-function isValidQuarterGrade(value: unknown): value is number {
+function isValidGrade(value: unknown, step: number): value is number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return false
   if (value < 0 || value > 20) return false
-  return Math.round(value * 100) % 25 === 0
+  return Math.round(value * 100) % Math.round(step * 100) === 0
 }
 
 function resolveWorkflowRecord(
@@ -163,6 +164,7 @@ function buildWorkflowDetail(
 
   const subjectIds = new Set(classSubjects.map((s) => s.id))
   const subjectCoeff = new Map(classSubjects.map((s) => [s.id, s.coefficient]))
+  const { appreciation_bands } = getMockSchoolSettings(schoolId)
   const rawStudents = enrolledStudents.map((st) => {
     const stGrades = mockDb.grades.filter(
       (g) =>
@@ -180,7 +182,7 @@ function buildWorkflowDetail(
       first_name: st.first_name,
       last_name: st.last_name,
       average: avg,
-      appreciation: getProvisionalAppreciation(avg),
+      appreciation: getProvisionalAppreciation(avg, appreciation_bands),
       graded_subjects_count: stGrades.length,
       total_subjects_count: classSubjects.length,
     }
@@ -344,6 +346,7 @@ function buildGridResponse(subject: MockSubjectRecord, sequenceId: string, schoo
     entry_status: classifyEntryStatus(gradedCount, totalStudents),
     class_average: computeProvisionalSubjectAverage(gradedValues),
     average_is_provisional: true,
+    grade_step: getMockSchoolSettings(schoolId).grade_step,
     rows,
   }
 }
@@ -568,6 +571,7 @@ export const gradesHandlers = [
 
     const now = new Date().toISOString()
     const results: GradeGridSaveRowResultDto[] = []
+    const gradeStep = getMockSchoolSettings(auth.schoolId).grade_step
     let savedCount = 0
     let errorCount = 0
 
@@ -628,13 +632,13 @@ export const gradesHandlers = [
         continue
       }
 
-      if (!isValidQuarterGrade(entry.value)) {
+      if (!isValidGrade(entry.value, gradeStep)) {
         errorCount += 1
         results.push({
           student: studentId,
           status: 'error',
           value: typeof entry.value === 'number' ? entry.value : null,
-          error: 'La note doit être comprise entre 0 et 20 par pas de 0,25.',
+          error: `La note doit être comprise entre 0 et 20 par pas de ${formatGradeNumber(gradeStep)}.`,
         })
         continue
       }
@@ -711,6 +715,7 @@ export const gradesHandlers = [
         ? new Set(getTeacherAssignedClassroomIds(auth.user, auth.schoolId))
         : null
 
+    const { pass_threshold } = getMockSchoolSettings(auth.schoolId)
     let items: GradeRecordDto[] = mockDb.grades
       .filter((g) => g.school === auth.schoolId)
       .map((g) => {
@@ -735,7 +740,7 @@ export const gradesHandlers = [
           sequence: sequence.id,
           sequence_number: sequence.number,
           value: g.value,
-          pass_status: getProvisionalPassStatus(g.value) ?? 'FAIL',
+          pass_status: getProvisionalPassStatus(g.value, pass_threshold) ?? 'FAIL',
           updated_at: g.updated_at,
         }
       })
@@ -768,7 +773,7 @@ export const gradesHandlers = [
     const summaryAvg = computeProvisionalWeightedAverage(
       items.map((r) => ({ value: r.value, coefficient: r.coefficient })),
     )
-    const passCount = items.filter((r) => r.value >= PROVISIONAL_PASS_THRESHOLD).length
+    const passCount = items.filter((r) => r.value >= pass_threshold).length
     const failCount = items.length - passCount
 
     return HttpResponse.json({
@@ -776,7 +781,7 @@ export const gradesHandlers = [
       summary: {
         average: summaryAvg,
         average_is_provisional: true,
-        pass_threshold: PROVISIONAL_PASS_THRESHOLD,
+        pass_threshold,
         pass_count: passCount,
         fail_count: failCount,
       },
@@ -872,8 +877,11 @@ export const gradesHandlers = [
       academic_year_label: academicYear?.label ?? null,
       average,
       average_is_provisional: true,
-      pass_threshold: PROVISIONAL_PASS_THRESHOLD,
-      pass_status: getProvisionalPassStatus(average),
+      pass_threshold: getMockSchoolSettings(auth.schoolId).pass_threshold,
+      pass_status: getProvisionalPassStatus(
+        average,
+        getMockSchoolSettings(auth.schoolId).pass_threshold,
+      ),
       grades: filteredGrades,
       evolution,
     })
@@ -966,7 +974,10 @@ export const gradesHandlers = [
     const students: ClassroomGradeStudentSummaryDto[] = rawRows.map((row) => ({
       ...row,
       rank: rankByStudentId.get(row.student_id) ?? null,
-      appreciation: getProvisionalAppreciation(row.average),
+      appreciation: getProvisionalAppreciation(
+        row.average,
+        getMockSchoolSettings(auth.schoolId).appreciation_bands,
+      ),
     }))
 
     const evolution = classSequences

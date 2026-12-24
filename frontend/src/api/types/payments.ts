@@ -47,6 +47,10 @@ export interface PaymentReceiptDetailDto extends PaymentTransactionDto {
   school_name: string
   school_city: string
   school_timezone: string
+  /** Coordonnées et mention choisies dans Paramètres */
+  school_address?: string
+  school_phone?: string
+  receipt_footer?: string
 }
 
 export interface PaymentInstallmentStatusDto {

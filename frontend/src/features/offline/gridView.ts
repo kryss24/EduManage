@@ -30,6 +30,7 @@ export function toGridDto(grid: OfflineGrid): GradeGridDto {
     entry_status: 'PARTIAL',
     class_average: null,
     average_is_provisional: true,
+    grade_step: grid.grade_step,
     rows: grid.rows.map((row) => ({
       student: row.student,
       matricule: row.matricule,

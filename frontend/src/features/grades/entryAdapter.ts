@@ -26,8 +26,9 @@ export function updateDraftEntry(
   current: GridDraftEntry,
   nextRawText: string,
   serverValue: number | null,
+  step?: number,
 ): GridDraftEntry {
-  const parsed = parseGradeInput(nextRawText)
+  const parsed = parseGradeInput(nextRawText, step)
   const effectiveValue = parsed.valid ? parsed.value : current.value
   const dirty = !parsed.valid || effectiveValue !== serverValue
   return {

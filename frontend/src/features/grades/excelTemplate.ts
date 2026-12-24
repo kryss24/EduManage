@@ -18,7 +18,7 @@ export const GRADES_IMPORT_TEMPLATE: ExcelTemplateSpec = {
       key: 'note',
       label: 'Note (/20)',
       required: true,
-      description: 'Nombre de 0 à 20 par pas de 0,25 (virgule ou point acceptés, vide pour effacer).',
+      description: 'Nombre de 0 à 20 selon la précision de l’école (virgule ou point acceptés, vide pour effacer).',
       example: '14,5',
     },
   ],
@@ -34,6 +34,7 @@ export function parseGradeExcelRow(
   values: Record<string, string>,
   rowNumber: number,
   gridRows: GradeGridRowDto[],
+  step?: number,
 ): ParsedImportRow<GradeExcelImportPayload> {
   const matricule = (values.matricule ?? '').trim()
   const rawNote = (values.note ?? '').trim()
@@ -41,7 +42,7 @@ export function parseGradeExcelRow(
   const matchedStudent = gridRows.find(
     (r) => r.matricule.toLowerCase() === matricule.toLowerCase(),
   )
-  const parsed = parseGradeInput(rawNote)
+  const parsed = parseGradeInput(rawNote, step)
 
   const errors: string[] = []
   if (!matricule) {

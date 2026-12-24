@@ -118,7 +118,7 @@ describe('Espace enseignant, grille de saisie des notes et fiches notes/graphiqu
     // Consultation des notes enregistrées (p.40) + filtres classe, séquence, matière et recherche
     await user.click(screen.getByRole('tab', { name: 'Notes enregistrées' }))
     await screen.findByText(/Notes enregistrées \(/i)
-    expect(screen.getByText(/Seuil provisoire 10\/20/i)).toBeInTheDocument()
+    expect(screen.getByText(/Note de passage : 10\/20/i)).toBeInTheDocument()
 
     const cp1 = mockDb.classrooms.find((c) => c.name === 'CP1')!
     const seq1 = mockDb.sequences.find((s) => s.school === cp1.school && s.number === 1)!

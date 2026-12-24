@@ -14,7 +14,6 @@ import {
   Modal,
 } from '../../components/ui'
 import {
-  PROVISIONAL_PASS_THRESHOLD,
   formatGradeNumber,
 } from '../../utils/gradeCalculations'
 import {
@@ -33,8 +32,10 @@ import {
 } from '../teachers/hooks'
 import { useAcademicContext } from './academicContextStore'
 import { useClassroomQuery } from './hooks'
+import { usePassThreshold } from '../settings/schoolSettingsHooks'
 
 export function ClassroomDetailPage() {
+  const passThreshold = usePassThreshold()
   const { id } = useParams<{ id: string }>()
   const { user, permissions } = useAuth()
   const canAdminClass = hasFeatureAccess(permissions, 'classrooms', 'A')
@@ -452,7 +453,7 @@ export function ClassroomDetailPage() {
                   (s) => s.average !== undefined && s.average !== null,
                 )
                 const passCount = rankedWithAvg.filter(
-                  (s) => (s.average ?? 0) >= PROVISIONAL_PASS_THRESHOLD,
+                  (s) => (s.average ?? 0) >= passThreshold,
                 ).length
                 const passRate =
                   rankedWithAvg.length > 0
@@ -463,8 +464,7 @@ export function ClassroomDetailPage() {
                     {passRate !== null && (
                       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-xs">
                         <span className="text-[var(--color-text-muted)]">
-                          Taux de réussite (seuil {PROVISIONAL_PASS_THRESHOLD}/20 · provisoire à
-                          valider)
+                          Taux de réussite (seuil {passThreshold}/20)
                         </span>
                         <span className="font-bold text-[var(--color-primary)]">
                           {passRate.toLocaleString('fr-FR')} % ({passCount}/{rankedWithAvg.length})
@@ -529,7 +529,7 @@ export function ClassroomDetailPage() {
                             {showAppreciation && (
                               <td className="py-2 pr-3">
                                 {st.appreciation ? (
-                                  <Badge variant={(st.average ?? 0) >= 10 ? 'success' : 'warning'}>
+                                  <Badge variant={(st.average ?? 0) >= passThreshold ? 'success' : 'warning'}>
                                     {st.appreciation}
                                   </Badge>
                                 ) : (

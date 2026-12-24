@@ -103,6 +103,11 @@ const GradeEntryPage = lazy(() =>
     default: m.GradeEntryPage,
   })),
 )
+const NoticesPage = lazy(() =>
+  import('./features/notices/NoticesPage').then((m) => ({
+    default: m.NoticesPage,
+  })),
+)
 const ParentHomePage = lazy(() =>
   import('./features/parent/ParentHomePage').then((m) => ({
     default: m.ParentHomePage,
@@ -285,6 +290,14 @@ export function AppRoutes() {
                 element={
                   <ProtectedRoute feature="grades" minLevel="E">
                     <OfflineGridsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/notices"
+                element={
+                  <ProtectedRoute feature="communications" minLevel="E">
+                    <NoticesPage />
                   </ProtectedRoute>
                 }
               />

@@ -17,7 +17,6 @@ import {
 } from '../../components/ui'
 import { formatDateFr, GENDER_LABELS, RELATIONSHIP_LABELS } from '../../utils/formatters'
 import {
-  PROVISIONAL_PASS_THRESHOLD,
   formatGradeNumber,
 } from '../../utils/gradeCalculations'
 import { useAcademicContext } from '../academics/academicContextStore'
@@ -29,8 +28,10 @@ import { useGuardiansQuery, useStudentMutations, useStudentQuery } from './hooks
 import { StudentFormModal } from './StudentFormModal'
 import { StudentPhotoModal } from './StudentPhotoModal'
 import { ChartCard } from '../../components/ui'
+import { usePassThreshold } from '../settings/schoolSettingsHooks'
 
 export function StudentDetailPage() {
+  const passThreshold = usePassThreshold()
   const { id } = useParams<{ id: string }>()
   const { permissions } = useAuth()
   const canWrite = hasFeatureAccess(permissions, 'students', 'A')
@@ -298,7 +299,7 @@ export function StudentDetailPage() {
             <div>
               <CardTitle>Relevé de notes</CardTitle>
               <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
-                Moyenne pondérée provisoire · seuil {PROVISIONAL_PASS_THRESHOLD}/20 à valider
+                Moyenne pondérée provisoire · note de passage {passThreshold}/20
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">

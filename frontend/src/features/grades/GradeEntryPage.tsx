@@ -27,6 +27,7 @@ import {
   classifyEntryStatus,
   computeProvisionalSubjectAverage,
   formatGradeNumber,
+  GRADE_STEP,
   toGradeInputText,
 } from '../../utils/gradeCalculations'
 import { formatDateTimeFr } from '../../utils/formatters'
@@ -203,7 +204,7 @@ export function GradeEntryPage() {
         ...prev,
         [gridKey]: {
           ...gridOverrides,
-          [studentId]: updateDraftEntry(current, nextRawText, serverValue),
+          [studentId]: updateDraftEntry(current, nextRawText, serverValue, grid?.grade_step),
         },
       }
     })
@@ -490,8 +491,8 @@ export function GradeEntryPage() {
               <div>
                 <CardTitle>Liste des élèves</CardTitle>
                 <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
-                  Navigation clavier rapide : Tab, Entrée ou flèches ↑ / ↓ (notes de 0 à 20, pas de
-                  0,25).
+                  Navigation clavier rapide : Tab, Entrée ou flèches ↑ / ↓ (notes de 0 à 20, pas de{' '}
+                  {formatGradeNumber(grid.grade_step ?? GRADE_STEP)}).
                 </p>
               </div>
               <div className="w-full sm:w-72">
@@ -660,9 +661,9 @@ export function GradeEntryPage() {
           isOpen={importOpen}
           onClose={() => setImportOpen(false)}
           title={`Importer des notes — ${grid.subject.name}`}
-          description="Téléchargez le modèle, saisissez les matricules et notes sur 20 (pas de 0,25)."
+          description={`Téléchargez le modèle, saisissez les matricules et notes sur 20 (pas de ${formatGradeNumber(grid.grade_step ?? GRADE_STEP)}).`}
           template={GRADES_IMPORT_TEMPLATE}
-          parseRow={(values, rowNumber) => parseGradeExcelRow(values, rowNumber, rows)}
+          parseRow={(values, rowNumber) => parseGradeExcelRow(values, rowNumber, rows, grid.grade_step)}
           importRows={async (validRows) => {
             const response = await saveMutation.mutateAsync({
               payload: {

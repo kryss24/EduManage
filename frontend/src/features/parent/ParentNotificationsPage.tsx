@@ -32,11 +32,11 @@ export function ParentNotificationsPage() {
         note={
           query.data &&
           (unreadCount > 0
-            ? `${unreadCount} mot${unreadCount > 1 ? 's' : ''} non lu${unreadCount > 1 ? 's' : ''}`
-            : 'Tous les mots sont lus')
+            ? `${unreadCount} notification${unreadCount > 1 ? 's' : ''} non lue${unreadCount > 1 ? 's' : ''}`
+            : 'Toutes les notifications sont lues')
         }
       >
-        Mots de l’école
+        Notifications
       </SheetTitle>
       {unreadCount > 0 && (
         <button
@@ -53,11 +53,11 @@ export function ParentNotificationsPage() {
       {query.isError ? (
         <Alert variant="danger">{getHumanErrorMessage(query.error)}</Alert>
       ) : query.isLoading ? (
-        <SheetLoading>Chargement des mots...</SheetLoading>
+        <SheetLoading>Chargement des notifications...</SheetLoading>
       ) : notifications.length === 0 ? (
         <div className="mt-4">
           <EmptyState
-            title="Aucun mot pour le moment"
+            title="Aucune notification pour le moment"
             description="L’école vous écrira ici pour les résultats, la pension et la vie de classe."
           />
         </div>
@@ -85,7 +85,7 @@ export function ParentNotificationsPage() {
                 <div className="py-4 pl-3">
                   <h2 className={`text-base ${notif.is_read ? 'font-medium' : 'font-bold'}`}>
                     {notif.title}
-                    {!notif.is_read && <span className="sr-only"> (non lu)</span>}
+                    {!notif.is_read && <span className="sr-only"> (non lue)</span>}
                   </h2>
                   <p
                     className={`mt-0.5 text-sm ${

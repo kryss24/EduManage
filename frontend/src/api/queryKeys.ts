@@ -16,6 +16,10 @@ export const queryKeys = {
     all: (params?: Record<string, unknown>) => ['schools', params ?? {}] as const,
     detail: (schoolId: string) => ['schools', schoolId] as const,
   },
+  schoolSettings: (schoolId: string | null | undefined) =>
+    ['school', tenantScope(schoolId), 'settings'] as const,
+  schoolNotices: (schoolId: string | null | undefined) =>
+    ['school', tenantScope(schoolId), 'notices'] as const,
   users: {
     all: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
       ['school', tenantScope(schoolId), 'users', params ?? {}] as const,

@@ -23,6 +23,8 @@ Ce dossier regroupe les spécifications d'API rédigées par le frontend pour le
 ## Contrats proposés (en attente d'implémentation backend)
 
 - Écoles, utilisateurs et réinitialisation de mot de passe (`SCRUM-12`) : [`schools-users.md`](schools-users.md)
+- Réglages de l'établissement : [`school-settings.md`](school-settings.md)
+- Mots aux parents (enseignants et direction) : [`school-notices.md`](school-notices.md)
 - Élèves, inscriptions et tuteurs (`SCRUM-12`) : [`students.md`](students.md)
 - Enseignants, affectations et matières (`SCRUM-12`) : [`teachers-subjects.md`](teachers-subjects.md)
 - Configuration de la pension (`SCRUM-15`) : [`fees.md`](fees.md)

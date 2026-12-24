@@ -19,7 +19,6 @@ import {
   SummaryStrip,
 } from '../../components/ui'
 import {
-  PROVISIONAL_PASS_THRESHOLD,
   formatGradeNumber,
 } from '../../utils/gradeCalculations'
 import { useAcademicContext } from '../academics/academicContextStore'
@@ -36,8 +35,10 @@ import {
 import { useOfflineGrids } from '../offline/useOfflineGrids'
 import { SubjectCardsGrid } from './SubjectCardsGrid'
 import { WorkflowStatusBadge } from './WorkflowStatusBadge'
+import { usePassThreshold } from '../settings/schoolSettingsHooks'
 
 export function GradesHubPage() {
+  const passThreshold = usePassThreshold()
   const { user, permissions } = useAuth()
   const [searchParams] = useSearchParams()
   const offlineGrids = useOfflineGrids()
@@ -440,11 +441,11 @@ export function GradesHubPage() {
                       : '—',
                 },
                 {
-                  label: `Notes ≥ ${PROVISIONAL_PASS_THRESHOLD}/20 (seuil provisoire à valider)`,
+                  label: `Notes ≥ ${passThreshold}/20`,
                   value: `${recordsSummary.pass_count} réussie${recordsSummary.pass_count > 1 ? 's' : ''}`,
                 },
                 {
-                  label: `Notes < ${PROVISIONAL_PASS_THRESHOLD}/20 (à valider)`,
+                  label: `Notes < ${passThreshold}/20`,
                   value: `${recordsSummary.fail_count} en difficulté`,
                 },
               ]}
@@ -455,7 +456,7 @@ export function GradesHubPage() {
             <CardHeader className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle>Notes enregistrées ({totalRecords})</CardTitle>
               <p className="text-xs text-[var(--color-text-muted)]">
-                Seuil provisoire {PROVISIONAL_PASS_THRESHOLD}/20 (à valider)
+                Note de passage : {passThreshold}/20
               </p>
             </CardHeader>
             <CardContent>
