@@ -38,6 +38,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+.overflow-x-auto > table > thead th,
+.overflow-auto > table > thead th {
+  white-space: nowrap;
+}
+
 @media print {
   aside,
   header,

@@ -47,7 +47,7 @@ export function AppLayout() {
 
   return (
     <div className="h-screen supports-[height:100dvh]:h-dvh bg-[var(--color-bg)] flex flex-col overflow-hidden">
-      <header className="bg-[var(--color-surface)] border-b border-[var(--color-border)] h-16 shrink-0 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-40 gap-3">
+      <header className="bg-[var(--color-surface)] border-b border-[var(--color-border)] h-16 shrink-0 flex items-center justify-between px-3 sm:px-6 sticky top-0 z-40 gap-2 sm:gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -80,7 +80,7 @@ export function AppLayout() {
           )}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
           <SuperAdminSchoolSelector />
 
           <div className="relative">
@@ -91,8 +91,8 @@ export function AppLayout() {
               aria-expanded={userMenuOpen}
               aria-label="Menu utilisateur"
             >
-              <div className="text-right hidden sm:block">
-                <p className="text-sm font-medium text-[var(--color-text)]">
+              <div className="text-right hidden sm:block min-w-0">
+                <p className="text-sm font-medium text-[var(--color-text)] truncate max-w-36">
                   {user ? `${user.first_name} ${user.last_name}` : 'Utilisateur'}
                 </p>
                 <p className="text-xs text-[var(--color-text-muted)]">
@@ -190,7 +190,7 @@ export function AppLayout() {
           </div>
         </aside>
 
-        <main className="flex-1 min-w-0 overflow-y-auto p-4 sm:p-6 space-y-4">
+        <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden p-3 sm:p-6 space-y-4">
           {academicEnabled && !academicLoading && !activeYear && (
             <Alert variant="warning" title="Aucune année scolaire active">
               Aucune année scolaire n’est activée pour cet établissement.{' '}

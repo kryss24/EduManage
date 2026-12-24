@@ -225,7 +225,7 @@ export function SettingsPage() {
 
           {activeTab === 'notifications' && (
             <Card>
-              <CardHeader className="flex items-center justify-between">
+              <CardHeader className="flex flex-wrap items-center justify-between gap-2">
                 <CardTitle>Notifications</CardTitle>
                 <Badge variant="info">Disponible prochainement</Badge>
               </CardHeader>

@@ -180,7 +180,7 @@ export function ParentResultsPage() {
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--color-border)] text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--color-border)] text-xs">
                         <span className="text-[var(--color-text-muted)]">
                           Moyenne classe :{' '}
                           <strong className="text-[var(--color-text)]">

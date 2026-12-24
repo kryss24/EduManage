@@ -35,13 +35,13 @@ export function SubjectCardsGrid({
 
         return (
           <Card key={item.subject} className="overflow-hidden flex flex-col">
-            <div className="px-4 py-3 bg-sky-50 border-b border-[var(--color-border)] flex items-start justify-between gap-2">
-              <div>
+            <div className="px-4 py-3 bg-sky-50 border-b border-[var(--color-border)] flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge variant="info">{item.classroom_name}</Badge>
                   <Badge variant="neutral">Coef. {item.coefficient}</Badge>
                 </div>
-                <HeadingTag className="mt-1.5 text-base font-bold text-[var(--color-text)]">
+                <HeadingTag className="mt-1.5 text-base font-bold text-[var(--color-text)] break-words">
                   {item.subject_name}
                 </HeadingTag>
               </div>
@@ -50,13 +50,15 @@ export function SubjectCardsGrid({
 
             <CardContent className="p-4 flex-1 flex flex-col justify-between gap-3">
               <div className="space-y-2 text-xs text-[var(--color-text-muted)]">
-                <div className="flex justify-between">
-                  <span>Enseignant ({item.teacher_section})</span>
-                  <span className="font-medium text-[var(--color-text)]">{item.teacher_name}</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="shrink-0">Enseignant ({item.teacher_section})</span>
+                  <span className="font-medium text-[var(--color-text)] truncate text-right">
+                    {item.teacher_name}
+                  </span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Saisie</span>
-                  <span className="font-medium text-[var(--color-text)]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="shrink-0">Saisie</span>
+                  <span className="font-medium text-[var(--color-text)] text-right">
                     {item.graded_count} / {item.total_students} notes ({progressPercent} %)
                   </span>
                 </div>

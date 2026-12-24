@@ -159,7 +159,7 @@ export function ClassroomDetailPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card>
-          <CardHeader className="flex items-center justify-between gap-2">
+          <CardHeader className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle>Élèves</CardTitle>
             {canReadStudents && (
               <Link
@@ -188,11 +188,13 @@ export function ClassroomDetailPage() {
                   <li key={s.id} className="py-2 flex items-center justify-between gap-2">
                     <Link
                       to={`/students/${s.id}`}
-                      className="font-medium text-[var(--color-text)] hover:text-[var(--color-primary)] hover:underline"
+                      className="min-w-0 truncate font-medium text-[var(--color-text)] hover:text-[var(--color-primary)] hover:underline"
                     >
                       {s.last_name} {s.first_name}
                     </Link>
-                    <span className="text-xs text-[var(--color-text-muted)]">{s.matricule}</span>
+                    <span className="shrink-0 text-xs font-mono text-[var(--color-text-muted)]">
+                      {s.matricule}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -271,7 +273,7 @@ export function ClassroomDetailPage() {
         </Card>
 
         <Card>
-          <CardHeader className="flex items-center justify-between gap-2">
+          <CardHeader className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle>Matières</CardTitle>
             {canAdminClass && (
               <Link

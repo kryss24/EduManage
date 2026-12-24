@@ -247,10 +247,10 @@ export function ClassroomsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {classrooms.map((classroom) => (
               <Card key={classroom.id} className="overflow-hidden flex flex-col">
-                <div className="h-24 bg-sky-100 border-b border-[var(--color-border)] px-5 flex items-center justify-between">
-                  <div>
+                <div className="min-h-24 py-3 bg-sky-100 border-b border-[var(--color-border)] px-5 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
                     <Badge variant="info">{classroom.level_name}</Badge>
-                    <h2 className="mt-1.5 text-lg font-bold text-[var(--color-text)]">
+                    <h2 className="mt-1.5 text-lg font-bold text-[var(--color-text)] truncate">
                       {classroom.name}
                     </h2>
                   </div>
@@ -282,7 +282,7 @@ export function ClassroomsPage() {
                     )}
                   </dl>
 
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--color-border)]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--color-border)]">
                     <Link
                       to={`/classrooms/${classroom.id}`}
                       className="text-sm font-medium text-[var(--color-primary)] hover:underline"

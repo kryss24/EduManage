@@ -237,7 +237,7 @@ export function StudentDetailPage() {
         </Card>
 
         <Card>
-          <CardHeader className="flex items-center justify-between gap-2">
+          <CardHeader className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle>Parents / Tuteurs</CardTitle>
             {canWrite && (
               <Button
