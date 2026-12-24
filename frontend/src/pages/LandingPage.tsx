@@ -196,7 +196,7 @@ const FAQS = [
   {
     question: 'Comment tester immédiatement la plateforme ?',
     answer:
-      'Cliquez sur « Tester la démo » ou « Connexion » : des comptes de démonstration préremplis (Super Admin, Direction, Caissier, Enseignant, Parent) sont disponibles sur la page de connexion.',
+      'Cliquez sur « Tester la démo » ou « Connexion » : des comptes de démonstration préremplis (Direction, Caissier, Enseignant, Parent) sont disponibles sur la page de connexion.',
   },
 ] as const
 

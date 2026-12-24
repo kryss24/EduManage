@@ -374,12 +374,6 @@ export const DEMO_ACCOUNT_PRESETS: ReadonlyArray<{
     email: 'parent@ecole-demo-a.test',
     schoolName: '[DEMO] École Les Palmiers',
   },
-  {
-    role: 'SUPER_ADMIN',
-    label: 'Super administrateur',
-    email: 'superadmin@edumanage.test',
-    schoolName: 'Multi-écoles',
-  },
 ]
 
 export function createInitialMockDb(): MockDatabaseState {
