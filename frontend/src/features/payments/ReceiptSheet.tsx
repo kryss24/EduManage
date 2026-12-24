@@ -1,41 +1,39 @@
-import { useId, type ReactNode } from "react";
-import type { PaymentReceiptDetailDto } from "../../api/types/payments";
+import { useId, type ReactNode } from 'react'
+import type { PaymentReceiptDetailDto } from '../../api/types/payments'
 import {
   formatDateFr,
   formatDateTimeFr,
   formatFcfaInWords,
   formatMoney,
-} from "../../utils/formatters";
-import { PAYMENT_METHOD_LABELS } from "../../utils/paymentStatus";
+} from '../../utils/formatters'
+import { PAYMENT_METHOD_LABELS } from '../../utils/paymentStatus'
 
 /** Mention du formulaire, complétée sur une ligne d'écriture. */
 function FilledLine({
   label,
   children,
   handwritten = false,
-  className = "sm:col-span-6",
+  className = 'sm:col-span-6',
 }: {
-  label: string;
-  children: ReactNode;
-  handwritten?: boolean;
-  className?: string;
+  label: string
+  children: ReactNode
+  handwritten?: boolean
+  className?: string
 }) {
   return (
     <div
       className={`flex min-w-0 flex-wrap items-baseline gap-x-2 border-b border-[#a9b8cf] pb-0.5 ${className}`}
     >
-      <dt className="text-xs leading-7 text-[var(--color-text-muted)]">
-        {label}
-      </dt>
+      <dt className="text-xs leading-7 text-[var(--color-text-muted)]">{label}</dt>
       <dd
         className={`leading-7 text-[var(--color-brand-navy)] ${
-          handwritten ? "font-cursive text-base" : "text-sm font-semibold"
+          handwritten ? 'font-cursive text-base' : 'text-sm font-semibold'
         }`}
       >
         {children}
       </dd>
     </div>
-  );
+  )
 }
 
 function StubLine({ label, children }: { label: string; children: ReactNode }) {
@@ -46,7 +44,7 @@ function StubLine({ label, children }: { label: string; children: ReactNode }) {
         {children}
       </dd>
     </div>
-  );
+  )
 }
 
 /** Coup de tampon encreur, légèrement de travers. */
@@ -55,13 +53,13 @@ function InkStamp({
   city,
   cancelled,
 }: {
-  schoolName: string;
-  city: string;
-  cancelled: boolean;
+  schoolName: string
+  city: string
+  cancelled: boolean
 }) {
-  const id = useId();
-  const ink = cancelled ? "#b91c1c" : "#27469b";
-  const name = schoolName.replace(/^\[DEMO\]\s*/i, "").toUpperCase();
+  const id = useId()
+  const ink = cancelled ? '#b91c1c' : '#27469b'
+  const name = schoolName.replace(/^\[DEMO\]\s*/i, '').toUpperCase()
 
   return (
     <svg
@@ -75,14 +73,7 @@ function InkStamp({
         <path id={`${id}-top`} d="M18 60a42 42 0 0 1 84 0" />
         <path id={`${id}-bottom`} d="M11 60a49 49 0 0 0 98 0" />
       </defs>
-      <circle
-        cx="60"
-        cy="60"
-        r="57"
-        fill="none"
-        stroke={ink}
-        strokeWidth="2.5"
-      />
+      <circle cx="60" cy="60" r="57" fill="none" stroke={ink} strokeWidth="2.5" />
       <circle cx="60" cy="60" r="37" fill="none" stroke={ink} strokeWidth="1" />
       {/* La taille s'adapte pour que les noms longs tiennent sur le demi-cercle. */}
       <text fontSize={Math.min(10, 190 / name.length)} fontWeight="700">
@@ -95,46 +86,28 @@ function InkStamp({
           · {city.toUpperCase()} ·
         </textPath>
       </text>
-      <rect
-        x="22"
-        y="47"
-        width="76"
-        height="26"
-        fill="#ffffff"
-        stroke={ink}
-        strokeWidth="2"
-      />
+      <rect x="22" y="47" width="76" height="26" fill="#ffffff" stroke={ink} strokeWidth="2" />
       <text x="60" y="66" fontSize="17" fontWeight="800">
-        {cancelled ? "ANNULÉ" : "PAYÉ"}
+        {cancelled ? 'ANNULÉ' : 'PAYÉ'}
       </text>
     </svg>
-  );
+  )
 }
 
 /** Feuille d'un carnet de reçus à souche : la souche reste à l'école. */
-export function ReceiptSheet({
-  receipt,
-}: {
-  receipt: PaymentReceiptDetailDto;
-}) {
-  const isCancelled = receipt.status === "CANCELLED";
-  const paidAt = formatDateTimeFr(receipt.paid_at);
-  const paidOn = paidAt.slice(0, 10);
+export function ReceiptSheet({ receipt }: { receipt: PaymentReceiptDetailDto }) {
+  const isCancelled = receipt.status === 'CANCELLED'
+  const paidAt = formatDateTimeFr(receipt.paid_at)
+  const paidOn = paidAt.slice(0, 10)
   const amount = (
-    <span
-      className={
-        isCancelled
-          ? "line-through decoration-2 text-[var(--color-danger)]"
-          : ""
-      }
-    >
+    <span className={isCancelled ? 'line-through decoration-2 text-[var(--color-danger)]' : ''}>
       {formatMoney(receipt.amount)}
     </span>
-  );
+  )
 
   return (
     <article className="receipt-sheet relative grid border border-[#b9c6d8] bg-white sm:grid-cols-[12.5rem_1fr] print:grid-cols-[10rem_1fr]">
-      {["top-0", "top-1/2", "top-full"].map((position) => (
+      {['top-0', 'top-1/2', 'top-full'].map((position) => (
         <span
           key={position}
           aria-hidden="true"
@@ -145,9 +118,7 @@ export function ReceiptSheet({
         aria-label="Souche conservée par l’école"
         className="receipt-stub hidden flex-col gap-4 px-5 py-6 sm:flex"
       >
-        <p className="text-sm font-bold text-[var(--color-brand-navy)]">
-          Souche
-        </p>
+        <p className="text-sm font-bold text-[var(--color-brand-navy)]">Souche</p>
         <dl className="space-y-3">
           <StubLine label="N°">{receipt.receipt_number}</StubLine>
           <StubLine label="Date">{paidOn}</StubLine>
@@ -159,10 +130,7 @@ export function ReceiptSheet({
         </dl>
       </section>
 
-      <section
-        aria-label="Reçu remis à la famille"
-        className="min-w-0 px-4 py-5 sm:px-7 sm:py-6"
-      >
+      <section aria-label="Reçu remis à la famille" className="min-w-0 px-4 py-5 sm:px-7 sm:py-6">
         {/* Pas de <header> : la feuille de style d'impression les masque. */}
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 print:flex-nowrap">
           <div className="min-w-0">
@@ -170,8 +138,7 @@ export function ReceiptSheet({
               {receipt.school_name}
             </h3>
             <p className="text-xs text-[var(--color-text-muted)]">
-              {receipt.school_city} · Année scolaire{" "}
-              {receipt.academic_year_label}
+              {receipt.school_city} · Année scolaire {receipt.academic_year_label}
             </p>
           </div>
           <div className="shrink-0 sm:text-right">
@@ -191,12 +158,10 @@ export function ReceiptSheet({
         {isCancelled && (
           <div className="mt-4 border-l-4 border-[var(--color-danger)] pl-3 text-sm text-[var(--color-danger)]">
             <p className="font-bold">
-              Paiement annulé le {formatDateFr(receipt.cancelled_at)} par{" "}
-              {receipt.cancelled_by_name ?? "—"}
+              Paiement annulé le {formatDateFr(receipt.cancelled_at)} par{' '}
+              {receipt.cancelled_by_name ?? '—'}
             </p>
-            {receipt.cancellation_reason && (
-              <p>Motif : {receipt.cancellation_reason}</p>
-            )}
+            {receipt.cancellation_reason && <p>Motif : {receipt.cancellation_reason}</p>}
           </div>
         )}
 
@@ -222,9 +187,7 @@ export function ReceiptSheet({
           <FilledLine label="Le" className="sm:col-span-3">
             {paidOn} à {paidAt.slice(-5)}
           </FilledLine>
-          {receipt.note && (
-            <FilledLine label="Observations">{receipt.note}</FilledLine>
-          )}
+          {receipt.note && <FilledLine label="Observations">{receipt.note}</FilledLine>}
         </dl>
 
         <footer className="mt-5">
@@ -244,24 +207,19 @@ export function ReceiptSheet({
               cancelled={isCancelled}
             />
             <div className="min-w-32 flex-1">
-              <p className="text-[var(--color-text-muted)]">
-                Signature du parent
-              </p>
-              <p
-                aria-hidden="true"
-                className="mt-6 border-b border-[#8296b3] pb-0.5 text-sm"
-              >
+              <p className="text-[var(--color-text-muted)]">Signature du parent</p>
+              <p aria-hidden="true" className="mt-6 border-b border-[#8296b3] pb-0.5 text-sm">
                 &nbsp;
               </p>
             </div>
           </div>
           <p className="mt-4 text-[11px] text-[var(--color-text-muted)]">
             {isCancelled
-              ? "Ce reçu est annulé : il ne fait plus foi du versement indiqué ci-dessus."
-              : "Reçu à conserver. Il fait foi du versement indiqué ci-dessus."}
+              ? 'Ce reçu est annulé : il ne fait plus foi du versement indiqué ci-dessus.'
+              : 'Reçu à conserver. Il fait foi du versement indiqué ci-dessus.'}
           </p>
         </footer>
       </section>
     </article>
-  );
+  )
 }
