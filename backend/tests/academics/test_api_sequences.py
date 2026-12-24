@@ -21,12 +21,11 @@ from tests.factories import (
 pytestmark = pytest.mark.django_db
 
 
-def test_SEQUENCES_crud_and_validations(auth_client):
-    """CRUD des séquences et validations métier (numéro, ordre, bornes, trimestre)."""
+@pytest.fixture
+def create_sequence(auth_client):
+    """Crée une séquence par l'API dans l'année 2025-2026 d'une école."""
     school = SchoolFactory()
-    admin = UserFactory(role=User.Role.SCHOOL_ADMIN, school=school)
-    client = auth_client(admin)
-
+    client = auth_client(UserFactory(role=User.Role.SCHOOL_ADMIN, school=school))
     year = AcademicYearFactory(
         school=school,
         label="2025-2026",
@@ -34,141 +33,56 @@ def test_SEQUENCES_crud_and_validations(auth_client):
         end_date=datetime.date(2026, 6, 30),
     )
 
-    # 1. Création séquence 1 valide
-    res1 = client.post(
-        "/api/academics/sequences/",
-        {
+    def _create(number, start_date, end_date):
+        payload = {
             "academic_year": str(year.id),
-            "number": 1,
-            "start_date": "2025-09-01",
-            "end_date": "2025-10-15",
-        },
-        format="json",
-    )
-    assert res1.status_code == 201
-    d1 = res1.json()
-    assert d1["number"] == 1
-    assert d1["trimester"] == 1  # (1+1)//2 = 1
+            "number": number,
+            "start_date": start_date,
+            "end_date": end_date,
+        }
+        return client.post("/api/academics/sequences/", payload, format="json")
 
-    # 2. Création séquence 2 valide
-    res2 = client.post(
-        "/api/academics/sequences/",
-        {
-            "academic_year": str(year.id),
-            "number": 2,
-            "start_date": "2025-10-16",
-            "end_date": "2025-11-30",
-        },
-        format="json",
-    )
-    assert res2.status_code == 201
-    assert res2.json()["trimester"] == 1
+    return _create
 
-    # 3. Création séquence 3 valide (trimestre 2)
-    res3 = client.post(
-        "/api/academics/sequences/",
-        {
-            "academic_year": str(year.id),
-            "number": 3,
-            "start_date": "2025-12-01",
-            "end_date": "2026-01-31",
-        },
-        format="json",
-    )
-    assert res3.status_code == 201
-    assert res3.json()["trimester"] == 2  # (3+1)//2 = 2
 
-    # 4. Numéro dupliqué -> 400
-    res_dup = client.post(
-        "/api/academics/sequences/",
-        {
-            "academic_year": str(year.id),
-            "number": 1,
-            "start_date": "2026-02-01",
-            "end_date": "2026-03-15",
-        },
-        format="json",
-    )
-    assert res_dup.status_code == 400
-    assert "number" in res_dup.json()
+@pytest.mark.parametrize(
+    ("number", "start_date", "end_date", "trimester"),
+    [
+        (1, "2025-09-01", "2025-10-15", 1),
+        (2, "2025-10-16", "2025-11-30", 1),
+        (3, "2025-12-01", "2026-01-31", 2),
+    ],
+)
+def test_SEQUENCES_create_computes_trimester(
+    create_sequence, number, start_date, end_date, trimester
+):
+    response = create_sequence(number, start_date, end_date)
+    assert response.status_code == 201
+    assert response.json()["number"] == number
+    assert response.json()["trimester"] == trimester
 
-    # 5. Numéro hors bornes 1-6 -> 400
-    res_0 = client.post(
-        "/api/academics/sequences/",
-        {
-            "academic_year": str(year.id),
-            "number": 0,
-            "start_date": "2026-02-01",
-            "end_date": "2026-03-15",
-        },
-        format="json",
-    )
-    assert res_0.status_code == 400
 
-    res_7 = client.post(
-        "/api/academics/sequences/",
-        {
-            "academic_year": str(year.id),
-            "number": 7,
-            "start_date": "2026-02-01",
-            "end_date": "2026-03-15",
-        },
-        format="json",
-    )
-    assert res_7.status_code == 400
+@pytest.mark.parametrize(
+    ("number", "start_date", "end_date", "error_field"),
+    [
+        pytest.param(1, "2026-02-01", "2026-03-15", "number", id="numero-duplique"),
+        pytest.param(0, "2026-02-01", "2026-03-15", "number", id="numero-trop-petit"),
+        pytest.param(7, "2026-02-01", "2026-03-15", "number", id="numero-trop-grand"),
+        pytest.param(4, "2025-08-15", "2025-08-30", "start_date", id="avant-l-annee"),
+        pytest.param(4, "2026-07-01", "2026-07-15", "end_date", id="apres-l-annee"),
+        # Sans chevauchement, mais la séquence 4 viendrait après la 5.
+        pytest.param(4, "2026-05-01", "2026-05-31", "end_date", id="ordre-incoherent"),
+        pytest.param(4, "2025-10-01", "2025-10-31", "non_field_errors", id="chevauchement"),
+        pytest.param(4, "2026-03-15", "2026-03-01", "end_date", id="dates-inversees"),
+    ],
+)
+def test_SEQUENCES_create_validations(create_sequence, number, start_date, end_date, error_field):
+    assert create_sequence(1, "2025-09-01", "2025-10-15").status_code == 201
+    assert create_sequence(5, "2026-04-01", "2026-04-30").status_code == 201
 
-    # 6. Dates hors de l'année scolaire -> 400
-    res_before = client.post(
-        "/api/academics/sequences/",
-        {
-            "academic_year": str(year.id),
-            "number": 4,
-            "start_date": "2025-08-15",
-            "end_date": "2025-08-30",
-        },
-        format="json",
-    )
-    assert res_before.status_code == 400
-
-    res_after = client.post(
-        "/api/academics/sequences/",
-        {
-            "academic_year": str(year.id),
-            "number": 4,
-            "start_date": "2026-07-01",
-            "end_date": "2026-07-15",
-        },
-        format="json",
-    )
-    assert res_after.status_code == 400
-
-    # 7. Ordre chronologique incohérent (sans chevauchement) :
-    # On crée d'abord la séquence 5 (avril), puis on tente de créer la séquence 4
-    # en mai (après séquence 5) -> 400 sur end_date
-    res_s5 = client.post(
-        "/api/academics/sequences/",
-        {
-            "academic_year": str(year.id),
-            "number": 5,
-            "start_date": "2026-04-01",
-            "end_date": "2026-04-30",
-        },
-        format="json",
-    )
-    assert res_s5.status_code == 201
-
-    res_incoherent = client.post(
-        "/api/academics/sequences/",
-        {
-            "academic_year": str(year.id),
-            "number": 4,
-            "start_date": "2026-05-01",
-            "end_date": "2026-05-31",
-        },
-        format="json",
-    )
-    assert res_incoherent.status_code == 400
-    assert "end_date" in res_incoherent.json()
+    response = create_sequence(number, start_date, end_date)
+    assert response.status_code == 400
+    assert list(response.json()) == [error_field]
 
 
 def test_SEQUENCES_immutable_academic_year(auth_client):

@@ -121,6 +121,9 @@ class TestGrade:
         with pytest.raises(ValidationError):
             grade.full_clean()
 
+
+@pytest.mark.django_db
+class TestGradeTenantIsolation:
     def test_entered_by_from_another_school_is_rejected(self):
         subject = SubjectFactory()
         year = subject.classroom.academic_year

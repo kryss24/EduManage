@@ -80,153 +80,131 @@ for role in ["ANONYMOUS", "CASHIER", "PARENT", "TEACHER", "SCHOOL_ADMIN", "SUPER
             MATRIX_CASES.append((role, resource, action, expected))
 
 
-@pytest.mark.parametrize("role,resource,action,expected_status", MATRIX_CASES)
-def test_AUTH_02_permissions_matrix(role, resource, action, expected_status, api_client, login_as):
-    school = SchoolFactory()
-
-    # Utilisateur de la requête
+def _client_for(role, school, api_client, login_as):
+    """Client connecté avec `role`, son utilisateur et ses en-têtes."""
     if role == "ANONYMOUS":
-        client = api_client
-        headers = {}
-    elif role == "SUPER_ADMIN":
-        user = SuperAdminFactory()
-        access = login_as(api_client, user)
-        api_client.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")
-        client = api_client
-        headers = {"X-School-Id": str(school.id)}
+        return api_client, None, {}
+    if role == "SUPER_ADMIN":
+        user, headers = SuperAdminFactory(), {"X-School-Id": str(school.id)}
     else:
-        user_role = getattr(User.Role, role)
-        user = UserFactory(role=user_role, school=school)
-        access = login_as(api_client, user)
-        api_client.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")
-        client = api_client
-        headers = {}
+        user, headers = UserFactory(role=getattr(User.Role, role), school=school), {}
+    api_client.credentials(HTTP_AUTHORIZATION=f"Bearer {login_as(api_client, user)}")
+    return api_client, user, headers
 
-    # Données de test
+
+def _year(school, year):
+    return AcademicYearFactory(
+        school=school,
+        start_date=datetime.date(year, 1, 1),
+        end_date=datetime.date(year, 12, 31),
+    )
+
+
+def _school_data(school):
+    """Un objet de chaque ressource, reliés entre eux."""
     year = AcademicYearFactory(
         school=school, start_date=datetime.date(2025, 9, 1), end_date=datetime.date(2026, 6, 30)
     )
-    sequence = SequenceFactory(
-        academic_year=year,
-        school=school,
-        number=1,
-        start_date=datetime.date(2025, 9, 1),
-        end_date=datetime.date(2025, 10, 15),
-    )
     level = LevelFactory(school=school)
-    classroom = ClassroomFactory(academic_year=year, level=level, school=school)
-
-    # Si enseignant, s'assurer qu'il est affecté à la classe pour qu'il puisse la voir au détail
-    if role == "TEACHER":
-        teacher_profile = TeacherFactory(user=user, school=school)
-        ClassroomTeacherFactory(classroom=classroom, teacher=teacher_profile)
-
-    # Identifier l'URL et la méthode
-    url = f"/api/academics/{resource}/"
-    detail_map = {
-        "years": year.id,
-        "sequences": sequence.id,
-        "levels": level.id,
-        "classrooms": classroom.id,
+    return {
+        "years": year,
+        "sequences": SequenceFactory(
+            academic_year=year,
+            school=school,
+            number=1,
+            start_date=datetime.date(2025, 9, 1),
+            end_date=datetime.date(2025, 10, 15),
+        ),
+        "levels": level,
+        "classrooms": ClassroomFactory(academic_year=year, level=level, school=school),
     }
-    detail_url = f"{url}{detail_map[resource]}/"
 
+
+def _create_payload(resource, data):
+    return {
+        "years": {"label": "2030-2031", "start_date": "2030-09-01", "end_date": "2031-06-30"},
+        "sequences": {
+            "academic_year": str(data["years"].id),
+            "number": 2,
+            "start_date": "2025-10-16",
+            "end_date": "2025-11-30",
+        },
+        "levels": {"name": "SIL", "order": 99},
+        "classrooms": {
+            "academic_year": str(data["years"].id),
+            "level": str(data["levels"].id),
+            "name": "SIL A",
+        },
+    }[resource]
+
+
+UPDATE_PAYLOADS = {
+    "years": {"label": "2025-2026 Bis"},
+    "sequences": {"end_date": "2025-10-14"},
+    "levels": {"name": "Niveau Modifié"},
+    "classrooms": {"name": "Classe Modifiée"},
+}
+
+SEQUENCE_PERIODS = [
+    {"start_date": "2040-01-01", "end_date": "2040-02-15"},
+    {"start_date": "2040-02-16", "end_date": "2040-03-31"},
+    {"start_date": "2040-04-01", "end_date": "2040-05-15"},
+    {"start_date": "2040-05-16", "end_date": "2040-06-30"},
+    {"start_date": "2040-07-01", "end_date": "2040-08-15"},
+    {"start_date": "2040-08-16", "end_date": "2040-09-30"},
+]
+
+
+def _deletable(resource, data, school, teacher):
+    """Objet sans dépendance, donc supprimable par un administrateur."""
+    if resource == "years":
+        return _year(school, 2035)
+    if resource == "sequences":
+        return SequenceFactory(
+            academic_year=data["years"],
+            school=school,
+            number=2,
+            start_date=datetime.date(2025, 10, 16),
+            end_date=datetime.date(2025, 11, 30),
+        )
+    if resource == "levels":
+        return LevelFactory(school=school)
+    classroom = ClassroomFactory(academic_year=data["years"], level=data["levels"], school=school)
+    if teacher:
+        ClassroomTeacherFactory(classroom=classroom, teacher=teacher)
+    return classroom
+
+
+def _prepare_request(resource, action, data, school, teacher):
+    """Méthode, URL et corps de la requête correspondant à `action`."""
+    url = f"/api/academics/{resource}/"
     if action == "list":
-        resp = client.get(url, headers=headers)
-    elif action == "detail":
-        resp = client.get(detail_url, headers=headers)
-    elif action == "create":
-        payloads = {
-            "years": {
-                "label": "2030-2031",
-                "start_date": "2030-09-01",
-                "end_date": "2031-06-30",
-            },
-            "sequences": {
-                "academic_year": str(year.id),
-                "number": 2,
-                "start_date": "2025-10-16",
-                "end_date": "2025-11-30",
-            },
-            "levels": {"name": "SIL", "order": 99},
-            "classrooms": {
-                "academic_year": str(year.id),
-                "level": str(level.id),
-                "name": "SIL A",
-            },
-        }
-        resp = client.post(url, payloads[resource], format="json", headers=headers)
-    elif action == "update":
-        payloads = {
-            "years": {"label": "2025-2026 Bis"},
-            "sequences": {"end_date": "2025-10-14"},
-            "levels": {"name": "Niveau Modifié"},
-            "classrooms": {"name": "Classe Modifiée"},
-        }
-        resp = client.patch(detail_url, payloads[resource], format="json", headers=headers)
-    elif action == "delete":
-        # Pour delete sur years/sequences/levels/classrooms, créer objets sans dépendances
-        if resource == "years":
-            del_year = AcademicYearFactory(
-                school=school,
-                start_date=datetime.date(2035, 1, 1),
-                end_date=datetime.date(2035, 12, 31),
-            )
-            del_url = f"{url}{del_year.id}/"
-        elif resource == "sequences":
-            del_seq = SequenceFactory(
-                academic_year=year,
-                school=school,
-                number=2,
-                start_date=datetime.date(2025, 10, 16),
-                end_date=datetime.date(2025, 11, 30),
-            )
-            del_url = f"{url}{del_seq.id}/"
-        elif resource == "levels":
-            del_lvl = LevelFactory(school=school)
-            del_url = f"{url}{del_lvl.id}/"
-        else:
-            del_cls = ClassroomFactory(academic_year=year, level=level, school=school)
-            if role == "TEACHER":
-                ClassroomTeacherFactory(classroom=del_cls, teacher=teacher_profile)
-            del_url = f"{url}{del_cls.id}/"
-        resp = client.delete(del_url, headers=headers)
-    elif action == "activate":
-        target_year = AcademicYearFactory(
-            school=school,
-            start_date=datetime.date(2038, 1, 1),
-            end_date=datetime.date(2038, 12, 31),
-        )
-        resp = client.post(f"/api/academics/years/{target_year.id}/activate/", headers=headers)
-    elif action == "archive":
-        target_year = AcademicYearFactory(
-            school=school,
-            start_date=datetime.date(2039, 1, 1),
-            end_date=datetime.date(2039, 12, 31),
-        )
-        resp = client.post(f"/api/academics/years/{target_year.id}/archive/", headers=headers)
-    elif action == "generate_sequences":
-        gen_year = AcademicYearFactory(
-            school=school,
-            start_date=datetime.date(2040, 1, 1),
-            end_date=datetime.date(2040, 12, 31),
-        )
-        periods = [
-            {"start_date": "2040-01-01", "end_date": "2040-02-15"},
-            {"start_date": "2040-02-16", "end_date": "2040-03-31"},
-            {"start_date": "2040-04-01", "end_date": "2040-05-15"},
-            {"start_date": "2040-05-16", "end_date": "2040-06-30"},
-            {"start_date": "2040-07-01", "end_date": "2040-08-15"},
-            {"start_date": "2040-08-16", "end_date": "2040-09-30"},
-        ]
-        resp = client.post(
-            f"/api/academics/years/{gen_year.id}/generate-sequences/",
-            periods,
-            format="json",
-            headers=headers,
-        )
+        return "get", url, None
+    if action == "detail":
+        return "get", f"{url}{data[resource].id}/", None
+    if action == "create":
+        return "post", url, _create_payload(resource, data)
+    if action == "update":
+        return "patch", f"{url}{data[resource].id}/", UPDATE_PAYLOADS[resource]
+    if action == "delete":
+        return "delete", f"{url}{_deletable(resource, data, school, teacher).id}/", None
+    target = _year(school, 2040)
+    body = SEQUENCE_PERIODS if action == "generate_sequences" else None
+    return "post", f"{url}{target.id}/{action.replace('_', '-')}/", body
 
-    assert resp.status_code == expected_status, (
-        f"Échec pour {role} {resource} {action} : "
-        f"{resp.status_code} != {expected_status} ({resp.content})"
-    )
+
+@pytest.mark.parametrize("role,resource,action,expected_status", MATRIX_CASES)
+def test_AUTH_02_permissions_matrix(role, resource, action, expected_status, api_client, login_as):
+    school = SchoolFactory()
+    client, user, headers = _client_for(role, school, api_client, login_as)
+    data = _school_data(school)
+
+    # Un enseignant ne voit que ses classes : l'affecter pour tester le détail.
+    teacher = None
+    if role == "TEACHER":
+        teacher = TeacherFactory(user=user, school=school)
+        ClassroomTeacherFactory(classroom=data["classrooms"], teacher=teacher)
+
+    method, url, body = _prepare_request(resource, action, data, school, teacher)
+    response = getattr(client, method)(url, body, format="json", headers=headers)
+    assert response.status_code == expected_status, response.content
