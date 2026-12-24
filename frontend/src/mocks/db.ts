@@ -7,6 +7,8 @@ export type ErrorSimulationMode = 'none' | 'server-500' | 'forbidden-403' | 'net
 export interface SimulationConfig {
   latencyMs: number
   errorMode: ErrorSimulationMode
+  /** La prochaine synchronisation trouve une note modifiée entre-temps. */
+  gradeConflict: boolean
 }
 
 export const FEATURE_MATRIX: Record<UserRole, PermissionsMap> = {
@@ -93,6 +95,7 @@ export let mockDb: MockDatabaseState = createInitialMockDb()
 let simulationConfig: SimulationConfig = {
   latencyMs: 120,
   errorMode: 'none',
+  gradeConflict: false,
 }
 
 // Au-delà de tous les identifiants des données initiales
@@ -121,6 +124,8 @@ export async function applySimulation(skipErrorSimulation = false): Promise<Resp
   if (simulationConfig.latencyMs > 0) {
     await delay(simulationConfig.latencyMs)
   }
+  // Les réponses simulées naissent dans la page : sans réseau, elles échouent comme les vraies
+  if (!navigator.onLine) return HttpResponse.error()
   if (skipErrorSimulation || simulationConfig.errorMode === 'none') {
     return null
   }

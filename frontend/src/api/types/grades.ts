@@ -87,14 +87,23 @@ export interface GradeGridSaveInput {
   grades: Array<{
     student: string
     value: number | null
+    /** Version connue du client ; prise en compte si `detect_conflicts`. */
+    base_updated_at?: string | null
   }>
+  /** Refus note par note au lieu d'un écrasement ou d'un 409 global (saisie hors connexion). */
+  detect_conflicts?: boolean
 }
 
 export interface GradeGridSaveRowResultDto {
   student: string
-  status: 'saved' | 'error'
+  status: 'saved' | 'error' | 'conflict'
   value: number | null
   error?: string
+  updated_at?: string | null
+  /** Présents si `status` vaut `conflict`. */
+  code?: 'newer_value' | 'sequence_locked'
+  server_value?: number | null
+  server_updated_at?: string | null
 }
 
 export interface GradeGridSaveResponseDto {
