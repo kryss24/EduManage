@@ -119,7 +119,7 @@ States: success `#15803d` on `#dcfce7`, warning `#d97706` on `#fef3c7`, danger
 Do not put white text on orange.
 
 Exercise-book covers follow the school's level order: `#c2412d`, `#1f6b48`,
-`#0b4a9a`, `#c97a16`, `#5a4b94`, `#0f6e7c`, then repeat.
+`#0b4a9a`, `#a8620c`, `#5a4b94`, `#0f6e7c`, then repeat.
 
 ## 3. Typography Rules
 

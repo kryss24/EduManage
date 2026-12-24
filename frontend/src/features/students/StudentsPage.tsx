@@ -18,6 +18,7 @@ import {
   runBatchImport,
 } from '../../components/ui'
 import { useAcademicContext } from '../academics/academicContextStore'
+import { ClassroomLabel } from '../academics/ClassroomLabel'
 import { useClassroomsQuery, useYearsQuery } from '../academics/hooks'
 import { useNotebookColor } from '../academics/useNotebookColor'
 import { buildStudentsExcelTemplate, parseStudentImportRow } from './excelTemplate'
@@ -259,17 +260,13 @@ export function StudentsPage() {
                     </th>
                     <td className="px-4 py-3">
                       {student.current_enrollment ? (
-                        <span
-                          className="inline-block align-middle whitespace-nowrap rounded pl-3 pr-2 py-0.5 text-xs font-semibold text-white bg-[linear-gradient(to_right,rgb(0_0_0/0.28)_0_4px,transparent_4px)]"
-                          style={{
-                            backgroundColor: getNotebookColor(
-                              classrooms.find((c) => c.id === student.current_enrollment?.classroom)
-                                ?.level,
-                            ),
-                          }}
-                        >
-                          {student.current_enrollment.classroom_name}
-                        </span>
+                        <ClassroomLabel
+                          name={student.current_enrollment.classroom_name}
+                          color={getNotebookColor(
+                            classrooms.find((c) => c.id === student.current_enrollment?.classroom)
+                              ?.level,
+                          )}
+                        />
                       ) : (
                         <span className="text-xs text-[var(--color-text-muted)]">Non inscrit</span>
                       )}
