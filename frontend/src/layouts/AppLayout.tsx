@@ -28,7 +28,6 @@ export function AppLayout() {
     useAcademicContext()
   const navigate = useNavigate()
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [userMenuOpen, setUserMenuOpen] = useState(false)
 
   const navItems = getVisibleNavItems(user?.role, permissions)
   const navSections = NAV_SECTIONS.map((section) => ({
@@ -38,7 +37,6 @@ export function AppLayout() {
   const isAdmin = hasFeatureAccess(permissions, 'classrooms', 'A')
 
   const handleLogout = async () => {
-    setUserMenuOpen(false)
     await logout()
     navigate('/login', { replace: true })
   }
@@ -145,51 +143,23 @@ export function AppLayout() {
           <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
             <SuperAdminSchoolSelector />
 
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setUserMenuOpen((open) => !open)}
-                className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg hover:bg-[var(--color-surface-muted)] transition-colors"
-                aria-expanded={userMenuOpen}
-                aria-label="Menu utilisateur"
-              >
-                <div className="text-right hidden sm:block min-w-0">
-                  <p className="text-sm font-medium text-[var(--color-text)] truncate max-w-36">
-                    {user ? `${user.first_name} ${user.last_name}` : 'Utilisateur'}
-                  </p>
-                  <p className="text-xs text-[var(--color-text-muted)]">
-                    {user ? ROLE_LABELS[user.role] : ''}
-                  </p>
-                </div>
-                <div className="w-9 h-9 bg-[var(--color-primary)] text-[var(--color-primary-foreground)] rounded-full flex items-center justify-center font-bold text-xs">
-                  {initials}
-                </div>
-              </button>
-
-              {userMenuOpen && (
-                <div className="absolute right-0 mt-1.5 w-52 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl shadow-lg py-1 z-50">
-                  <div className="px-4 py-2 border-b border-[var(--color-border)]">
-                    <p className="text-xs font-medium text-[var(--color-text)] truncate">
-                      {user?.email}
-                    </p>
-                  </div>
-                  <Link
-                    to="/settings"
-                    onClick={() => setUserMenuOpen(false)}
-                    className="block px-4 py-2 text-sm text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]"
-                  >
-                    Profil et sécurité
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => void handleLogout()}
-                    className="w-full text-left px-4 py-2 text-sm text-[var(--color-danger)] hover:bg-[var(--color-surface-muted)]"
-                  >
-                    Se déconnecter
-                  </button>
-                </div>
-              )}
-            </div>
+            <Link
+              to="/account"
+              aria-label={`Mon compte${user ? ` : ${user.first_name} ${user.last_name}` : ''}`}
+              className="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 transition-colors hover:bg-[var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
+            >
+              <span className="hidden min-w-0 text-right sm:block">
+                <span className="block max-w-36 truncate text-sm font-medium text-[var(--color-text)]">
+                  {user ? `${user.first_name} ${user.last_name}` : 'Utilisateur'}
+                </span>
+                <span className="block text-xs text-[var(--color-text-muted)]">
+                  {user ? ROLE_LABELS[user.role] : ''}
+                </span>
+              </span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-primary)] text-xs font-bold text-[var(--color-primary-foreground)]">
+                {initials}
+              </span>
+            </Link>
           </div>
         </header>
 

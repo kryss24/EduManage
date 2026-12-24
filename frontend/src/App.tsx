@@ -6,6 +6,7 @@ import { AcademicContextProvider } from './features/academics/AcademicContext'
 import { ClassroomDetailPage } from './features/academics/ClassroomDetailPage'
 import { ClassroomsPage } from './features/academics/ClassroomsPage'
 import { MyClassesPage } from './features/academics/MyClassesPage'
+import { AccountPage } from './features/settings/AccountPage'
 import { SettingsPage } from './features/settings/SettingsPage'
 import { AppLayout } from './layouts/AppLayout'
 import { ParentLayout } from './layouts/ParentLayout'
@@ -253,6 +254,7 @@ export function AppRoutes() {
               </ProtectedRoute>
             }
           />
+          <Route path="/account" element={<AccountPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Route>
       </Route>

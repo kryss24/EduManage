@@ -9,8 +9,8 @@ describe('Paramètres : Profil, Sécurité, Années scolaires et Niveaux', () =>
     const user = userEvent.setup()
     seedMockSessionCookie('admin@ecole-demo-a.test')
 
-    const { container } = renderApp(['/settings'])
-    await screen.findByRole('heading', { name: 'Paramètres' })
+    const { container } = renderApp(['/account'])
+    await screen.findByRole('heading', { name: 'Mon compte' })
     expect(screen.getByLabelText('Adresse e-mail')).toHaveAttribute('readonly')
     expect(await axe(container)).toHaveNoViolations()
 

@@ -150,11 +150,11 @@ describe('Écoles (SUPER_ADMIN), Utilisateurs et Mot de passe oublié', () => {
 
     unmount()
 
-    // Enseignant ne voit pas l'onglet Utilisateurs
+    // Sans droit sur l'école, /settings renvoie l'enseignant à son compte
     seedMockSessionCookie('enseignant.cp1.fr@ecole-demo-a.test')
     renderApp(['/settings'])
-    await screen.findByRole('heading', { name: 'Paramètres' }, { timeout: 4000 })
-    expect(screen.queryByRole('button', { name: 'Utilisateurs' })).not.toBeInTheDocument()
+    await screen.findByRole('heading', { name: 'Mon compte' }, { timeout: 4000 })
+    expect(screen.queryByRole('tab', { name: 'Utilisateurs' })).not.toBeInTheDocument()
   })
 
   it('renvoie exactement le même message sur mot de passe oublié et confirme la réinitialisation', { timeout: 30000 }, async () => {
