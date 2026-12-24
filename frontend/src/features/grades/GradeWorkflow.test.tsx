@@ -17,7 +17,7 @@ describe('Workflow de validation des notes et classements (p.17 et p.36)', () =>
     const teacherView = renderApp(['/grades'])
     await screen.findByRole('heading', { name: 'Gestion des notes' })
     expect(
-      screen.queryByRole('button', { name: 'Validation & Publication' }),
+      screen.queryByRole('tab', { name: 'Validation & Publication' }),
     ).not.toBeInTheDocument()
 
     // Séquence 3 (incomplète sur CP1) : soumission refusée 409 avec liste des manques
@@ -44,7 +44,7 @@ describe('Workflow de validation des notes et classements (p.17 et p.36)', () =>
     seedMockSessionCookie('admin@ecole-demo-a.test')
     const { container } = renderApp(['/grades'])
     await screen.findByRole('heading', { name: 'Gestion des notes' })
-    await user.click(screen.getByRole('button', { name: 'Validation & Publication' }))
+    await user.click(screen.getByRole('tab', { name: 'Validation & Publication' }))
 
     const adminSeqSelect = screen.getByLabelText(/Séquence/i)
     await within(adminSeqSelect).findByRole('option', { name: /Séquence 2/i })

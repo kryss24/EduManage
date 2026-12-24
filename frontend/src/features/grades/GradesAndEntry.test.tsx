@@ -116,7 +116,7 @@ describe('Espace enseignant, grille de saisie des notes et fiches notes/graphiqu
     await screen.findByRole('heading', { name: 'Gestion des notes' })
 
     // Consultation des notes enregistrées (p.40) + filtres classe, séquence, matière et recherche
-    await user.click(screen.getByRole('button', { name: 'Notes enregistrées' }))
+    await user.click(screen.getByRole('tab', { name: 'Notes enregistrées' }))
     await screen.findByText(/Notes enregistrées \(/i)
     expect(screen.getByText(/Seuil provisoire 10\/20/i)).toBeInTheDocument()
 
