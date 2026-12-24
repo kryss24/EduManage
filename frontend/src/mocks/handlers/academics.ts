@@ -40,11 +40,11 @@ export const academicsHandlers = [
           .sort((a, b) => a.number - b.number)
       : []
 
-    // Choisit la séquence contenant la date simulée ou la séquence 3 par défaut pour la démo
+    // Choisit la séquence contenant la date simulée ou, hors année scolaire, la dernière
     const today = new Date().toISOString().slice(0, 10)
     const currentSequence =
       sequences.find((s) => s.start_date <= today && today <= s.end_date) ??
-      sequences.find((s) => s.number === 3) ??
+      sequences.at(-1) ??
       null
 
     const levels = mockDb.levels

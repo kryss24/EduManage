@@ -10,7 +10,7 @@ describe('Contexte scolaire, Classes, Mes classes et Super Admin', () => {
     seedMockSessionCookie('admin@ecole-demo-a.test')
     const firstRender = renderApp(['/classrooms'])
 
-    await screen.findByText(/Année 2025-2026 · Séquence 3/, {}, { timeout: 4000 })
+    await screen.findByText(/Année 2025-2026 · Séquence 6/, {}, { timeout: 4000 })
     expect(await screen.findByText('CM2 B')).toBeInTheDocument()
     firstRender.unmount()
 

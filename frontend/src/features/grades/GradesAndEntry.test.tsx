@@ -22,7 +22,7 @@ describe('Espace enseignant, grille de saisie des notes et fiches notes/graphiqu
     expect(screen.queryByText('English')).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
 
-    // Ouvre la grille de saisie pour CP1 Mathématiques (Séquence 3 partielle : 8/15 notes)
+    // Ouvre la grille de saisie pour CP1 Mathématiques (Séquence 6 partielle : 8/15 notes)
     const entryLinks = screen.getAllByRole('link', { name: /Saisir les notes/i })
     await user.click(entryLinks[0]!)
 
@@ -138,7 +138,7 @@ describe('Espace enseignant, grille de saisie des notes et fiches notes/graphiqu
     const user = userEvent.setup()
     seedMockSessionCookie('enseignant.cp1.fr@ecole-demo-a.test')
     const cp1 = mockDb.classrooms.find((c) => c.name === 'CP1')!
-    const seq3 = mockDb.sequences.find((s) => s.school === cp1.school && s.number === 3)!
+    const seq6 = mockDb.sequences.find((s) => s.school === cp1.school && s.number === 6)!
     const seq1 = mockDb.sequences.find((s) => s.school === cp1.school && s.number === 1)!
     const mathSubj = mockDb.subjects.find(
       (s) => s.classroom === cp1.id && s.name === 'Mathématiques',
@@ -146,7 +146,7 @@ describe('Espace enseignant, grille de saisie des notes et fiches notes/graphiqu
     const cp1Enrollment = mockDb.enrollments.find((e) => e.classroom === cp1.id)!
     const firstStudent = mockDb.students.find((s) => s.id === cp1Enrollment.student)!
 
-    renderApp([`/grades/entry?subject=${mathSubj.id}&sequence=${seq3.id}`])
+    renderApp([`/grades/entry?subject=${mathSubj.id}&sequence=${seq6.id}`])
     await screen.findByRole('heading', { name: /Saisie des notes — Mathématiques/i })
 
     // Import Excel de notes sur la grille via ExcelImportModal partagé

@@ -10,8 +10,8 @@ describe('Workflow de validation des notes et classements (p.17 et p.36)', () =>
     const user = userEvent.setup()
     seedMockSessionCookie('enseignant.cp1.fr@ecole-demo-a.test')
 
-    const cp1 = mockDb.classrooms.find((c) => c.name === 'CP1')!
-    const seq2 = mockDb.sequences.find((s) => s.school === cp1.school && s.number === 2)!
+    const cp2 = mockDb.classrooms.find((c) => c.name === 'CP2')!
+    const seq5 = mockDb.sequences.find((s) => s.school === cp2.school && s.number === 5)!
 
     // L'enseignant ne voit pas l'onglet d'administration Validation & Publication
     const teacherView = renderApp(['/grades'])
@@ -20,21 +20,21 @@ describe('Workflow de validation des notes et classements (p.17 et p.36)', () =>
       screen.queryByRole('tab', { name: 'Validation & Publication' }),
     ).not.toBeInTheDocument()
 
-    // Séquence 3 (incomplète sur CP1) : soumission refusée 409 avec liste des manques
-    const submitButtonsSeq3 = await screen.findAllByRole('button', {
+    // Séquence 6 (incomplète) : soumission refusée 409 avec liste des manques
+    const submitButtonsSeq6 = await screen.findAllByRole('button', {
       name: 'Soumettre pour validation',
     })
-    await user.click(submitButtonsSeq3[0]!)
+    await user.click(submitButtonsSeq6[0]!)
     await screen.findByText(/Toutes les notes de la classe doivent être saisies/i)
     expect(screen.getAllByText(/note\(s\) manquante\(s\) sur 15/i).length).toBeGreaterThan(0)
 
-    // Séquence 2 sur CP1 (complète) : soumission réussie -> passe à Soumise
-    await user.selectOptions(screen.getByLabelText(/Séquence/i), seq2.id)
-    await user.selectOptions(screen.getByLabelText('Classe'), cp1.id)
-    const submitBtnSeq2 = await screen.findByRole('button', {
+    // Séquence 5 sur CP2 (complète) : soumission réussie -> passe à Soumise
+    await user.selectOptions(screen.getByLabelText(/Séquence/i), seq5.id)
+    await user.selectOptions(screen.getByLabelText('Classe'), cp2.id)
+    const submitBtnSeq5 = await screen.findByRole('button', {
       name: 'Soumettre pour validation',
     })
-    await user.click(submitBtnSeq2)
+    await user.click(submitBtnSeq5)
 
     await screen.findByText(/soumises pour validation/i)
     await screen.findByText('Soumise')
@@ -47,10 +47,10 @@ describe('Workflow de validation des notes et classements (p.17 et p.36)', () =>
     await user.click(screen.getByRole('tab', { name: 'Validation & Publication' }))
 
     const adminSeqSelect = screen.getByLabelText(/Séquence/i)
-    await within(adminSeqSelect).findByRole('option', { name: /Séquence 2/i })
-    await user.selectOptions(adminSeqSelect, seq2.id)
-    await user.click(await screen.findByRole('button', { name: /CP1 — Séq\. 2/i }))
-    await screen.findByRole('heading', { name: /Revue — CP1 \(Séquence 2\)/i })
+    await within(adminSeqSelect).findByRole('option', { name: /Séquence 5/i })
+    await user.selectOptions(adminSeqSelect, seq5.id)
+    await user.click(await screen.findByRole('button', { name: /CP2 — Séq\. 5/i }))
+    await screen.findByRole('heading', { name: /Revue — CP2 \(Séquence 5\)/i })
     expect(screen.getByText('#1')).toBeInTheDocument()
     expect(screen.getByText('Soumission pour validation')).toBeInTheDocument()
 
@@ -58,7 +58,7 @@ describe('Workflow de validation des notes et classements (p.17 et p.36)', () =>
 
     // Renvoi avec commentaire obligatoire
     await user.click(screen.getByRole('button', { name: 'Renvoyer avec commentaire' }))
-    const returnDialog = await screen.findByRole('dialog', { name: /Renvoyer les notes — CP1/i })
+    const returnDialog = await screen.findByRole('dialog', { name: /Renvoyer les notes — CP2/i })
     await user.type(
       within(returnDialog).getByLabelText(/Commentaire pour l’enseignant/i),
       'Vérifier les notes de Dictée',
@@ -72,7 +72,7 @@ describe('Workflow de validation des notes et classements (p.17 et p.36)', () =>
 
     // Re-soumission enseignant -> admin valide -> admin publie (confirmation irréversible)
     const wfEntry = mockDb.gradeWorkflows.find(
-      (w) => w.classroom === cp1.id && w.sequence === seq2.id,
+      (w) => w.classroom === cp2.id && w.sequence === seq5.id,
     )!
     expect(wfEntry.status).toBe('OPEN')
 
@@ -99,7 +99,7 @@ describe('Workflow de validation des notes et classements (p.17 et p.36)', () =>
         'Content-Type': 'application/json',
         Authorization: `Bearer ${teacherJson.access}`,
       },
-      body: JSON.stringify({ classroom: cp1.id, sequence: seq2.id }),
+      body: JSON.stringify({ classroom: cp2.id, sequence: seq5.id }),
     })
     const validateByTeacher = await fetch('/api/grades/workflow/validate/', {
       method: 'POST',
@@ -107,18 +107,18 @@ describe('Workflow de validation des notes et classements (p.17 et p.36)', () =>
         'Content-Type': 'application/json',
         Authorization: `Bearer ${teacherJson.access}`,
       },
-      body: JSON.stringify({ classroom: cp1.id, sequence: seq2.id }),
+      body: JSON.stringify({ classroom: cp2.id, sequence: seq5.id }),
     })
     expect(validateByTeacher.status).toBe(403)
 
     // Rafraîchit la vue admin puis Valide et Publie
-    await user.selectOptions(screen.getByLabelText('Classe'), cp1.id)
+    await user.selectOptions(screen.getByLabelText('Classe'), cp2.id)
     const validateBtn = await screen.findByRole('button', { name: 'Valider' })
     await user.click(validateBtn)
     await screen.findByText(/ont été validées/i)
 
     await user.click(await screen.findByRole('button', { name: 'Publier les résultats' }))
-    const publishDialog = await screen.findByRole('dialog', { name: /Publier les résultats — CP1/i })
+    const publishDialog = await screen.findByRole('dialog', { name: /Publier les résultats — CP2/i })
     const publishConfirmBtn = within(publishDialog).getByRole('button', {
       name: 'Publier définitivement',
     })
@@ -141,8 +141,8 @@ describe('Workflow de validation des notes et classements (p.17 et p.36)', () =>
         Authorization: `Bearer ${adminJson.access}`,
       },
       body: JSON.stringify({
-        classroom: cp1.id,
-        sequence: seq2.id,
+        classroom: cp2.id,
+        sequence: seq5.id,
         comment: 'Tentative après publication',
       }),
     })
