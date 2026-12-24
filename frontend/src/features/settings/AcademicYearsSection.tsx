@@ -1,3 +1,4 @@
+import { formatDateFr } from '../../utils/formatters'
 import { useState, type FormEvent } from 'react'
 import {
   extractFieldErrors,
@@ -226,7 +227,7 @@ export function AcademicYearsSection() {
                         {year.is_archived && <Badge variant="neutral">Archivée</Badge>}
                       </div>
                       <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
-                        Du {year.start_date} au {year.end_date}
+                        Du {formatDateFr(year.start_date)} au {formatDateFr(year.end_date)}
                       </p>
                       {readOnly && (
                         <p className="text-xs text-[var(--color-text-muted)] mt-1">
@@ -303,7 +304,8 @@ export function AcademicYearsSection() {
 
                       <Button
                         size="sm"
-                        variant="danger"
+                        variant="ghost"
+                        className="text-[var(--color-danger)] hover:text-[var(--color-danger)]"
                         disabled={readOnly}
                         title={readOnly ? 'Année archivée en lecture seule' : undefined}
                         onClick={() => {
@@ -343,7 +345,7 @@ export function AcademicYearsSection() {
                 )}
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Tableau défilant">
                 <table className="w-full text-sm text-left">
                   <thead className="text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
                     <tr>
@@ -361,12 +363,13 @@ export function AcademicYearsSection() {
                         <td className="py-2.5 pr-4">
                           <Badge variant="info">Trimestre {seq.trimester}</Badge>
                         </td>
-                        <td className="py-2.5 pr-4">{seq.start_date}</td>
-                        <td className="py-2.5 pr-4">{seq.end_date}</td>
+                        <td className="py-2.5 pr-4">{formatDateFr(seq.start_date)}</td>
+                        <td className="py-2.5 pr-4">{formatDateFr(seq.end_date)}</td>
                         <td className="py-2.5 text-right">
                           <Button
                             size="sm"
-                            variant="danger"
+                            variant="ghost"
+                            className="text-[var(--color-danger)] hover:text-[var(--color-danger)]"
                             disabled={selectedYearForSeqs.is_archived}
                             onClick={() => {
                               setActionError(null)
@@ -441,8 +444,8 @@ export function AcademicYearsSection() {
         <form id="generate-sequences-form" onSubmit={handleWizardSubmit} className="space-y-3">
           {wizardError && <Alert variant="danger">{wizardError}</Alert>}
           <p className="text-xs text-[var(--color-text-muted)]">
-            Saisissez les 6 plages chronologiques comprises entre {wizardYear?.start_date} et{' '}
-            {wizardYear?.end_date}.
+            Saisissez les 6 plages chronologiques comprises entre {formatDateFr(wizardYear?.start_date)} et{' '}
+            {formatDateFr(wizardYear?.end_date)}.
           </p>
           <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
             {periods.map((period, index) => {

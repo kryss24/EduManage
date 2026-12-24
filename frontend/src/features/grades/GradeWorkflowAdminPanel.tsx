@@ -323,7 +323,7 @@ export function GradeWorkflowAdminPanel({
                         Aucun élève inscrit dans cette classe.
                       </p>
                     ) : (
-                      <div className="overflow-x-auto">
+                      <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Tableau défilant">
                         <table className="w-full text-sm text-left">
                           <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
                             <tr>
@@ -379,7 +379,7 @@ export function GradeWorkflowAdminPanel({
                     <h3 className="text-sm font-semibold text-[var(--color-text)] mb-2">
                       Avancement par matière
                     </h3>
-                    <div className="overflow-x-auto">
+                    <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Tableau défilant">
                       <table className="w-full text-sm text-left">
                         <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
                           <tr>

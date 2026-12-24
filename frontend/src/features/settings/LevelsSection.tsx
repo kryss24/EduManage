@@ -122,7 +122,7 @@ export function LevelsSection() {
         ) : levels.length === 0 ? (
           <p className="text-sm text-[var(--color-text-muted)]">Aucun niveau configuré.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Tableau défilant">
             <table className="w-full text-sm text-left">
               <thead className="text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
                 <tr>
@@ -144,7 +144,8 @@ export function LevelsSection() {
                       </Button>
                       <Button
                         size="sm"
-                        variant="danger"
+                        variant="ghost"
+                        className="text-[var(--color-danger)] hover:text-[var(--color-danger)]"
                         onClick={() => {
                           setDeleteError(null)
                           setDeleteTarget(level)
