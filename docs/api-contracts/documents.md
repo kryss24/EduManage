@@ -17,7 +17,8 @@
 ## 2. Droits et isolation multi-tenant
 
 - **Reçu PDF** : `SCHOOL_ADMIN` (`A`), `SUPER_ADMIN` (`A` + `X-School-Id`), `CASHIER` (`E`), `PARENT` (`L` pour **ses enfants uniquement**, `404` sinon). `TEACHER` → `403`.
-- **Bulletin PDF individuel** : `SCHOOL_ADMIN` (`A`), `SUPER_ADMIN` (`A`), `TEACHER` (`L` pour ses classes affectées, `403` sinon), `PARENT` (`L` pour **ses enfants uniquement**, `404` sinon). `CASHIER` → `403`.
+- **Bulletin PDF individuel** : `SCHOOL_ADMIN` (`A`), `SUPER_ADMIN` (`A`), `TEACHER` (`L` pour ses classes affectées, `403` sinon). `CASHIER` et `PARENT` → `403`.
+  - **Règle produit** : un parent consulte les résultats publiés (`GET /api/parent/children/{id}/results/`) mais ne télécharge jamais le bulletin, même celui de son enfant. **À aligner côté backend** : `FEATURE_MATRIX["report_cards"][PARENT]` vaut encore `READ` et doit passer à `NONE` (ainsi que `docs/securite.md` et le test de matrice).
 - **Export groupé de classe** : `SCHOOL_ADMIN` (`A`), `SUPER_ADMIN` (`A`), `TEACHER` (`E`/`L` pour ses classes affectées — **à valider**). `CASHIER` et `PARENT` → `403`.
 - Toute ressource d'une autre école renvoie **`404 Not Found`**.
 

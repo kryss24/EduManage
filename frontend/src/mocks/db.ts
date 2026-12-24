@@ -56,7 +56,7 @@ export const FEATURE_MATRIX: Record<UserRole, PermissionsMap> = {
     students: 'L',
     teachers: '-',
     grades: '-',
-    report_cards: 'L',
+    report_cards: '-',
     tuition_payments: 'L',
     teacher_salaries: '-',
     financial_reports: '-',

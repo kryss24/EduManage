@@ -1,7 +1,22 @@
 import { getHumanErrorMessage } from '../../api/errors'
-import { Alert, Badge, Button, Card, CardContent, EmptyState } from '../../components/ui'
-import { formatDateTimeFr } from '../../utils/formatters'
+import type { ParentNotificationCategory } from '../../api/types/parent'
+import { Alert, EmptyState } from '../../components/ui'
 import { useParentNotificationMutations, useParentNotificationsQuery } from './hooks'
+import { ParentSheet, SheetLoading, SheetTitle } from './ParentSheet'
+
+const CATEGORY_LABELS: Record<ParentNotificationCategory, string> = {
+  GRADES: 'Notes',
+  PAYMENT: 'Pension',
+  GENERAL: 'Vie de l’école',
+}
+
+function formatDay(iso: string): { day: string; month: string } {
+  const date = new Date(iso)
+  return {
+    day: date.toLocaleDateString('fr-FR', { day: 'numeric' }),
+    month: date.toLocaleDateString('fr-FR', { month: 'short' }),
+  }
+}
 
 export function ParentNotificationsPage() {
   const query = useParentNotificationsQuery()
@@ -9,97 +24,99 @@ export function ParentNotificationsPage() {
 
   const notifications = query.data?.results ?? []
   const unreadCount = query.data?.unread_count ?? 0
+  const mutationError = markRead.error ?? markAllRead.error
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-xl font-bold text-[var(--color-text)]">Notifications</h1>
-          <p className="text-xs text-[var(--color-text-muted)]">
-            {unreadCount > 0
-              ? `${unreadCount} notification${unreadCount > 1 ? 's' : ''} non lue${unreadCount > 1 ? 's' : ''}`
-              : 'Toutes les notifications sont lues'}
-          </p>
-        </div>
-        {unreadCount > 0 && (
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            isLoading={markAllRead.isPending}
-            onClick={() => void markAllRead.mutateAsync()}
-          >
-            Tout marquer comme lu
-          </Button>
-        )}
-      </div>
+    <ParentSheet>
+      <SheetTitle
+        note={
+          query.data &&
+          (unreadCount > 0
+            ? `${unreadCount} mot${unreadCount > 1 ? 's' : ''} non lu${unreadCount > 1 ? 's' : ''}`
+            : 'Tous les mots sont lus')
+        }
+      >
+        Mots de l’école
+      </SheetTitle>
+      {unreadCount > 0 && (
+        <button
+          type="button"
+          disabled={markAllRead.isPending}
+          onClick={() => markAllRead.mutate()}
+          className="text-action min-h-10 text-sm text-[var(--color-action)]"
+        >
+          Tout marquer comme lu
+        </button>
+      )}
+      {mutationError && <Alert variant="danger">{getHumanErrorMessage(mutationError)}</Alert>}
 
       {query.isError ? (
         <Alert variant="danger">{getHumanErrorMessage(query.error)}</Alert>
       ) : query.isLoading ? (
-        <p className="text-sm text-[var(--color-text-muted)]" role="status">
-          Chargement des notifications...
-        </p>
+        <SheetLoading>Chargement des mots...</SheetLoading>
       ) : notifications.length === 0 ? (
-        <EmptyState
-          title="Aucune notification"
-          description="Vous serez averti ici lors de la publication de résultats ou d’échéances de pension."
-        />
+        <div className="mt-4">
+          <EmptyState
+            title="Aucun mot pour le moment"
+            description="L’école vous écrira ici pour les résultats, la pension et la vie de classe."
+          />
+        </div>
       ) : (
-        <ul className="space-y-2.5">
-          {notifications.map((notif) => (
-            <li key={notif.id}>
-              <Card
-                className={
-                  notif.is_read
-                    ? ''
-                    : 'border-[var(--color-primary)] bg-[var(--color-primary-light)]/25'
-                }
-              >
-                <CardContent className="p-3.5 space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <h2
-                      className={`text-sm ${
-                        notif.is_read
-                          ? 'font-medium text-[var(--color-text)]'
-                          : 'font-bold text-[var(--color-text)]'
-                      }`}
-                    >
-                      {notif.title}
-                    </h2>
-                    {!notif.is_read && <Badge variant="success">Nouveau</Badge>}
-                  </div>
+        <ul className="mt-3 divide-y divide-[var(--color-ruling)] border-y border-[var(--color-ruling)]">
+          {notifications.map((notif) => {
+            const { day, month } = formatDay(notif.created_at)
+            return (
+              <li key={notif.id} className="grid grid-cols-[3.25rem_1fr]">
+                <time
+                  dateTime={notif.created_at}
+                  className="border-r border-[var(--color-accent)]/50 py-4 pr-2 text-center text-xs text-[var(--color-text-muted)]"
+                >
+                  <span className="block text-lg leading-tight font-bold text-[var(--color-brand-navy)]">
+                    {day}
+                  </span>
+                  {month}
+                  {!notif.is_read && (
+                    <span
+                      aria-hidden="true"
+                      className="mx-auto mt-2 block h-2 w-2 rounded-full bg-[var(--color-accent)]"
+                    />
+                  )}
+                </time>
+                <div className="py-4 pl-3">
+                  <h2 className={`text-base ${notif.is_read ? 'font-medium' : 'font-bold'}`}>
+                    {notif.title}
+                    {!notif.is_read && <span className="sr-only"> (non lu)</span>}
+                  </h2>
                   <p
-                    className={`text-xs ${
-                      notif.is_read
-                        ? 'text-[var(--color-text-muted)]'
-                        : 'font-semibold text-[var(--color-text)]'
+                    className={`mt-0.5 text-sm ${
+                      notif.is_read ? 'text-[var(--color-text-muted)]' : ''
                     }`}
                   >
                     {notif.message}
                   </p>
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <span className="text-[11px] text-[var(--color-text-muted)]">
-                      {formatDateTimeFr(notif.created_at)}
+                  <div className="mt-1 flex min-h-10 items-center justify-between gap-3">
+                    <span className="text-xs text-[var(--color-text-muted)]">
+                      {CATEGORY_LABELS[notif.category]}
                     </span>
-                    {!notif.is_read && (
-                      <Button
+                    {notif.is_read ? (
+                      <span className="font-cursive text-base text-[var(--color-primary)]">Vu</span>
+                    ) : (
+                      <button
                         type="button"
-                        size="sm"
-                        variant="ghost"
                         disabled={markRead.isPending}
-                        onClick={() => void markRead.mutateAsync(notif.id)}
+                        onClick={() => markRead.mutate(notif.id)}
+                        className="text-action min-h-10 text-sm text-[var(--color-action)]"
                       >
                         Marquer comme lu
-                      </Button>
+                      </button>
                     )}
                   </div>
-                </CardContent>
-              </Card>
-            </li>
-          ))}
+                </div>
+              </li>
+            )
+          })}
         </ul>
       )}
-    </div>
+    </ParentSheet>
   )
 }

@@ -9,7 +9,7 @@
 ## 1. Sécurité et cloisonnement strict
 
 1. **Isolation par parent** : chaque requête `/api/parent/*` filtre impérativement sur les élèves rattachés à `request.user` via `Guardian` / `StudentGuardian`.
-2. Toute tentative d'accès aux résultats, à la pension ou au bulletin d'un enfant non rattaché renvoie **`404 Not Found`** (jamais `403`, afin de ne pas divulguer l'existence d'un élève).
+2. Toute tentative d'accès aux résultats ou à la pension d'un enfant non rattaché renvoie **`404 Not Found`** (jamais `403`, afin de ne pas divulguer l'existence d'un élève).
 3. **Publication des notes** : le parent ne voit **jamais** les notes d'une séquence dont `workflow_status !== "PUBLISHED"`. Si la séquence n'est pas publiée, `is_published` vaut `false` et `overall_average`, `rank`, `grades` restent masqués.
 4. **Notifications in-app** : aucune dépendance push/SMS en F5 ; les notifications sont une liste consultée et rafraîchie dans l'application (interrogation toutes les 60 s tant que l'onglet est actif).
 
@@ -66,7 +66,7 @@ Vue d'accueil mobile d'un enfant (moyenne générale et rang si publiés, notes 
 Résultats détaillés par matière pour une séquence donnée.
 - **Query params** : `sequence` (UUID, optionnel).
 - **Réponse `200 OK`** :
-  `{ child, sequences, selected_sequence, is_published, overall_average, rank, class_size, appreciation, can_download_report_card, subjects: [{ subject_id, subject_name, coefficient, teacher_name, value, class_average, appreciation }] }`
+  `{ child, sequences, selected_sequence, is_published, overall_average, rank, class_size, appreciation, subjects: [{ subject_id, subject_name, coefficient, teacher_name, value, class_average, appreciation }] }`
 
 ### 2.4 `GET /api/parent/support-messages/` & `POST /api/parent/support-messages/`
 Messagerie d'assistance du parent vers l'école.

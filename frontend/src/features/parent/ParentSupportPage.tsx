@@ -1,31 +1,19 @@
 import { useState, type FormEvent } from 'react'
 import { extractFieldErrors, getHumanErrorMessage } from '../../api/errors'
 import type { ParentSupportStatus } from '../../api/types/parent'
-import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  EmptyState,
-  Input,
-} from '../../components/ui'
-import { formatDateTimeFr } from '../../utils/formatters'
+import { Alert, Button, StatusText, type StatusTone } from '../../components/ui'
+import { formatDateFr } from '../../utils/formatters'
 import {
   useCreateParentSupportMutation,
   useParentChildrenQuery,
   useParentSupportMessagesQuery,
 } from './hooks'
+import { ParentSheet, SheetLoading, SheetSection, SheetTitle } from './ParentSheet'
 
-const SUPPORT_STATUS_META: Record<
-  ParentSupportStatus,
-  { label: string; variant: 'warning' | 'info' | 'success' }
-> = {
-  OPEN: { label: 'Ouverte', variant: 'warning' },
-  IN_PROGRESS: { label: 'En cours', variant: 'info' },
-  RESOLVED: { label: 'Résolue', variant: 'success' },
+const SUPPORT_STATUS: Record<ParentSupportStatus, { label: string; tone: StatusTone }> = {
+  OPEN: { label: 'Envoyée', tone: 'warning' },
+  IN_PROGRESS: { label: 'En cours', tone: 'info' },
+  RESOLVED: { label: 'Résolue', tone: 'success' },
 }
 
 export function ParentSupportPage() {
@@ -65,138 +53,122 @@ export function ParentSupportPage() {
   const messages = messagesQuery.data?.results ?? []
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-bold text-[var(--color-text)]">Assistance</h1>
-        <p className="text-xs text-[var(--color-text-muted)]">
-          Adressez une question ou signalement à l’administration de l’école.
-        </p>
-      </div>
+    <ParentSheet margin>
+      <SheetTitle note="Une question, une absence à signaler ? L’administration vous répond ici.">
+        Écrire à l’école
+      </SheetTitle>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Nouvelle demande</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-3">
-            {feedback && (
-              <Alert variant="success" onClose={() => setFeedback(null)}>
-                {feedback}
-              </Alert>
-            )}
-            {formError && <Alert variant="danger">{formError}</Alert>}
+      <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+        {feedback && (
+          <Alert variant="success" onClose={() => setFeedback(null)}>
+            {feedback}
+          </Alert>
+        )}
+        {formError && <Alert variant="danger">{formError}</Alert>}
 
-            {childrenList.length > 0 && (
-              <div>
-                <label
-                  htmlFor="support-student"
-                  className="block text-xs font-medium text-[var(--color-text)] mb-1"
-                >
-                  Enfant concerné (facultatif)
-                </label>
-                <select
-                  id="support-student"
-                  value={studentId}
-                  onChange={(e) => setStudentId(e.target.value)}
-                  className="w-full min-h-10 border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
-                >
-                  <option value="">Demande générale</option>
-                  {childrenList.map((c) => (
-                    <option key={c.student_id} value={c.student_id}>
-                      {c.first_name} {c.last_name} ({c.classroom_name})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
+        {childrenList.length > 0 && (
+          <div>
+            <label htmlFor="support-student" className="block text-sm font-medium">
+              Au sujet de
+            </label>
+            <select
+              id="support-student"
+              value={studentId}
+              onChange={(e) => setStudentId(e.target.value)}
+              className="writing-line min-h-11 w-full text-base"
+            >
+              <option value="">Demande générale</option>
+              {childrenList.map((c) => (
+                <option key={c.student_id} value={c.student_id}>
+                  {c.first_name} {c.last_name} ({c.classroom_name})
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
-            <Input
-              label="Sujet / Matière"
-              placeholder="Ex. Question sur une note ou une tranche..."
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              error={fieldErrors.subject}
-              required
-            />
-
-            <div>
-              <label
-                htmlFor="support-description"
-                className="block text-xs font-medium text-[var(--color-text)] mb-1"
-              >
-                Description
-              </label>
-              <textarea
-                id="support-description"
-                rows={4}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Décrivez votre demande..."
-                required
-                className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
-              />
-              {fieldErrors.description && (
-                <p className="text-xs text-[var(--color-danger)] mt-1">{fieldErrors.description}</p>
-              )}
-            </div>
-
-            <Button type="submit" className="w-full" isLoading={createMutation.isPending}>
-              Envoyer la demande
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Mes demandes ({messages.length})</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {messagesQuery.isError ? (
-            <Alert variant="danger">{getHumanErrorMessage(messagesQuery.error)}</Alert>
-          ) : messagesQuery.isLoading ? (
-            <p className="text-xs text-[var(--color-text-muted)]" role="status">
-              Chargement de vos demandes...
+        <div>
+          <label htmlFor="support-subject" className="block text-sm font-medium">
+            Objet
+          </label>
+          <input
+            id="support-subject"
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            aria-invalid={fieldErrors.subject ? true : undefined}
+            aria-describedby={fieldErrors.subject ? 'support-subject-error' : undefined}
+            required
+            className="writing-line min-h-11 w-full text-base"
+          />
+          {fieldErrors.subject && (
+            <p id="support-subject-error" className="mt-1 text-sm text-[var(--color-danger)]">
+              {fieldErrors.subject}
             </p>
-          ) : messages.length === 0 ? (
-            <EmptyState
-              title="Aucune demande envoyée"
-              description="Vos échanges avec l'administration apparaîtront ici."
-            />
-          ) : (
-            <ul className="space-y-3">
-              {messages.map((msg) => {
-                const statusMeta = SUPPORT_STATUS_META[msg.status]
-                return (
-                  <li
-                    key={msg.id}
-                    className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3 space-y-1.5 text-sm"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold text-[var(--color-text)]">{msg.subject}</span>
-                      <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
-                    </div>
-                    {msg.student_name && (
-                      <p className="text-xs text-[var(--color-text-muted)]">
-                        Élève : {msg.student_name}
-                      </p>
-                    )}
-                    <p className="text-xs text-[var(--color-text)]">{msg.description}</p>
-                    {msg.school_reply && (
-                      <div className="rounded bg-[var(--color-surface)] border border-[var(--color-border)] p-2 text-xs text-[var(--color-text)]">
-                        <strong>Réponse de l’école :</strong> {msg.school_reply}
-                      </div>
-                    )}
-                    <p className="text-[11px] text-[var(--color-text-muted)]">
-                      Envoyé le {formatDateTimeFr(msg.created_at)}
-                    </p>
-                  </li>
-                )
-              })}
-            </ul>
           )}
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+
+        <div>
+          <label htmlFor="support-description" className="block text-sm font-medium">
+            Votre message
+          </label>
+          <textarea
+            id="support-description"
+            rows={5}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            aria-invalid={fieldErrors.description ? true : undefined}
+            aria-describedby={fieldErrors.description ? 'support-description-error' : undefined}
+            required
+            className="writing-lines w-full text-base"
+          />
+          {fieldErrors.description && (
+            <p id="support-description-error" className="mt-1 text-sm text-[var(--color-danger)]">
+              {fieldErrors.description}
+            </p>
+          )}
+        </div>
+
+        <Button type="submit" className="w-full" isLoading={createMutation.isPending}>
+          Envoyer la demande
+        </Button>
+      </form>
+
+      <SheetSection title="Mes demandes">
+        {messagesQuery.isError ? (
+          <Alert variant="danger">{getHumanErrorMessage(messagesQuery.error)}</Alert>
+        ) : messagesQuery.isLoading ? (
+          <SheetLoading>Chargement de vos demandes...</SheetLoading>
+        ) : messages.length === 0 ? (
+          <p className="text-sm text-[var(--color-text-muted)]">
+            Vous n’avez encore rien écrit à l’école.
+          </p>
+        ) : (
+          <ul className="divide-y divide-[var(--color-ruling)]">
+            {messages.map((msg) => {
+              const status = SUPPORT_STATUS[msg.status]
+              return (
+                <li key={msg.id} className="py-4 first:pt-1">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs text-[var(--color-text-muted)]">
+                      {formatDateFr(msg.created_at)}
+                      {msg.student_name && ` · ${msg.student_name}`}
+                    </p>
+                    <StatusText tone={status.tone}>{status.label}</StatusText>
+                  </div>
+                  <h3 className="mt-1 text-base font-bold">{msg.subject}</h3>
+                  <p className="text-sm whitespace-pre-line">{msg.description}</p>
+                  {msg.school_reply && (
+                    <div className="mt-3 ml-4 text-sm text-[var(--color-primary)]">
+                      <p className="font-cursive text-base leading-relaxed">Réponse de l’école</p>
+                      <p className="whitespace-pre-line">{msg.school_reply}</p>
+                    </div>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </SheetSection>
+    </ParentSheet>
   )
 }

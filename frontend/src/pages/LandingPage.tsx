@@ -64,10 +64,10 @@ const ROLE_TABS: ReadonlyArray<RoleTabContent> = [
     label: 'Parent & Tuteur',
     headline: 'Suivez la scolarité et les paiements de vos enfants depuis votre téléphone.',
     summary:
-      'Un espace mobile-first (360 px) pensé pour consulter les notes publiées, télécharger les bulletins et reçus PDF, et contacter l’école.',
+      'Un espace mobile-first (360 px) pensé pour consulter les notes publiées, télécharger les reçus PDF et contacter l’école.',
     highlights: [
       'Sélecteur multi-enfants clair et cloisonnement strict sur les résultats publiés',
-      'Téléchargement immédiat des bulletins et reçus de scolarité en PDF',
+      'Notes, moyenne et rang en ligne, reçus de scolarité en PDF',
       'Notifications d’établissement et messagerie d’assistance intégrée',
     ],
     metricLabel: 'Expérience mobile',
@@ -131,7 +131,7 @@ const FEATURES = [
   {
     title: 'Portail Parent Mobile',
     description:
-      'Interface fluide sur smartphone (360 px) : bulletins publiés, reçus PDF, notifications et assistance directe.',
+      'Interface fluide sur smartphone (360 px) : notes publiées, reçus PDF, notifications et assistance directe.',
     icon: (
       <path
         strokeLinecap="round"
@@ -186,7 +186,7 @@ const FAQS = [
   {
     question: 'Les parents voient-ils les notes avant leur validation officielle ?',
     answer:
-      'Non. Tant qu’une séquence n’est pas passée au statut Publié par la direction, les notes restent invisibles côté parent et le téléchargement du bulletin PDF est bloqué.',
+      'Non. Tant qu’une séquence n’est pas passée au statut Publié par la direction, les notes restent invisibles côté parent. Après publication, les parents consultent les résultats en ligne ; le bulletin PDF est remis par l’école.',
   },
   {
     question: 'Peut-on gérer plusieurs établissements ou sections (francophone / anglophone) ?',

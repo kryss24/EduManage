@@ -349,7 +349,6 @@ export const parentHandlers = [
       rank: publishedStats?.rank ?? null,
       class_size: publishedStats?.class_size ?? 0,
       appreciation: publishedStats?.appreciation ?? null,
-      can_download_report_card: Boolean(publishedStats),
       subjects: publishedStats?.subjects ?? [],
     })
   }),
