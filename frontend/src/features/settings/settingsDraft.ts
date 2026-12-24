@@ -1,0 +1,121 @@
+import type {
+  SchoolSettingsDto,
+  SchoolSettingsInput,
+  SchoolSettingsValues,
+} from '../../api/types/schoolSettings'
+import { formatGradeNumber } from '../../utils/gradeCalculations'
+
+type NumericKey = 'default_class_capacity' | 'pass_threshold' | 'overdue_grace_days'
+
+/** Copie en cours de modification : les nombres restent du texte jusqu'à l'enregistrement. */
+export type SettingsDraft = Omit<SchoolSettingsValues, NumericKey | 'appreciation_bands'> &
+  Record<NumericKey, string> & { appreciation_bands: { min: string; label: string }[] }
+
+export type SettingsKey = keyof SettingsDraft
+
+export type RulesTab = 'school' | 'grades' | 'payments' | 'parents'
+
+/** Onglet où se trouve chaque réglage, pour y conduire en cas d'erreur. */
+export const TAB_OF_SETTING: Record<SettingsKey, RulesTab> = {
+  address: 'school',
+  phone: 'school',
+  email: 'school',
+  head_name: 'school',
+  head_title: 'school',
+  default_class_capacity: 'school',
+  pass_threshold: 'grades',
+  grade_step: 'grades',
+  appreciation_bands: 'grades',
+  accepted_payment_methods: 'payments',
+  overdue_grace_days: 'payments',
+  receipt_footer: 'payments',
+  parents_see_rank: 'parents',
+  parents_see_class_average: 'parents',
+  parents_can_write: 'parents',
+}
+
+const toNumber = (text: string) =>
+  text.trim() === '' ? Number.NaN : Number(text.trim().replace(',', '.'))
+
+export function toDraft(settings: SchoolSettingsDto): SettingsDraft {
+  return {
+    address: settings.address,
+    phone: settings.phone,
+    email: settings.email,
+    head_name: settings.head_name,
+    head_title: settings.head_title,
+    default_class_capacity: settings.default_class_capacity?.toString() ?? '',
+    pass_threshold: formatGradeNumber(settings.pass_threshold),
+    grade_step: settings.grade_step,
+    appreciation_bands: settings.appreciation_bands.map(({ min, label }) => ({
+      min: formatGradeNumber(min),
+      label,
+    })),
+    accepted_payment_methods: settings.accepted_payment_methods,
+    overdue_grace_days: settings.overdue_grace_days.toString(),
+    receipt_footer: settings.receipt_footer,
+    parents_see_rank: settings.parents_see_rank,
+    parents_see_class_average: settings.parents_see_class_average,
+    parents_can_write: settings.parents_can_write,
+  }
+}
+
+export function changedKeys(initial: SettingsDraft, draft: SettingsDraft): SettingsKey[] {
+  return (Object.keys(initial) as SettingsKey[]).filter(
+    (key) => JSON.stringify(initial[key]) !== JSON.stringify(draft[key]),
+  )
+}
+
+export function validateDraft(draft: SettingsDraft): Partial<Record<SettingsKey, string>> {
+  const errors: Partial<Record<SettingsKey, string>> = {}
+  const isGrade = (value: number) => value >= 0 && value <= 20
+
+  if (!isGrade(toNumber(draft.pass_threshold))) {
+    errors.pass_threshold = 'Indiquez une note entre 0 et 20.'
+  }
+  const days = toNumber(draft.overdue_grace_days)
+  if (!Number.isInteger(days) || days < 0 || days > 60) {
+    errors.overdue_grace_days = 'Indiquez un nombre de jours entre 0 et 60.'
+  }
+  const capacity = draft.default_class_capacity
+  if (capacity.trim() && !(Number.isInteger(toNumber(capacity)) && toNumber(capacity) > 0)) {
+    errors.default_class_capacity = 'Indiquez un nombre entier supérieur à 0.'
+  }
+  if (draft.accepted_payment_methods.length === 0) {
+    errors.accepted_payment_methods = 'Gardez au moins un mode de paiement.'
+  }
+
+  const minimums = draft.appreciation_bands.map((band) => toNumber(band.min))
+  if (!minimums.every(isGrade)) {
+    errors.appreciation_bands = 'Chaque ligne commence à une note entre 0 et 20.'
+  } else if (draft.appreciation_bands.some((band) => !band.label.trim())) {
+    errors.appreciation_bands = 'Chaque ligne doit avoir une appréciation.'
+  } else if (new Set(minimums).size !== minimums.length) {
+    errors.appreciation_bands = 'Deux lignes commencent à la même note.'
+  } else if (!minimums.includes(0)) {
+    errors.appreciation_bands = 'Une ligne doit commencer à 0, pour couvrir toutes les notes.'
+  }
+  return errors
+}
+
+export function toPayload(draft: SettingsDraft, keys: SettingsKey[]): SchoolSettingsInput {
+  const values: SchoolSettingsValues = {
+    ...draft,
+    address: draft.address.trim(),
+    phone: draft.phone.trim(),
+    email: draft.email.trim(),
+    head_name: draft.head_name.trim(),
+    head_title: draft.head_title.trim(),
+    receipt_footer: draft.receipt_footer.trim(),
+    default_class_capacity: draft.default_class_capacity.trim()
+      ? toNumber(draft.default_class_capacity)
+      : null,
+    pass_threshold: toNumber(draft.pass_threshold),
+    overdue_grace_days: toNumber(draft.overdue_grace_days),
+    appreciation_bands: draft.appreciation_bands.map((band) => ({
+      min: toNumber(band.min),
+      label: band.label.trim(),
+    })),
+  }
+  return Object.fromEntries(keys.map((key) => [key, values[key]]))
+}

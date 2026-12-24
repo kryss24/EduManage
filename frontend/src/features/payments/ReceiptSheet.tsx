@@ -140,6 +140,11 @@ export function ReceiptSheet({ receipt }: { receipt: PaymentReceiptDetailDto }) 
             <p className="text-xs text-[var(--color-text-muted)]">
               {receipt.school_city} · Année scolaire {receipt.academic_year_label}
             </p>
+            {(receipt.school_address || receipt.school_phone) && (
+              <p className="text-xs text-[var(--color-text-muted)]">
+                {[receipt.school_address, receipt.school_phone].filter(Boolean).join(' · ')}
+              </p>
+            )}
           </div>
           <div className="shrink-0 sm:text-right">
             <p className="text-sm font-semibold text-[var(--color-brand-navy)]">
@@ -217,6 +222,7 @@ export function ReceiptSheet({ receipt }: { receipt: PaymentReceiptDetailDto }) 
             {isCancelled
               ? 'Ce reçu est annulé : il ne fait plus foi du versement indiqué ci-dessus.'
               : 'Reçu à conserver. Il fait foi du versement indiqué ci-dessus.'}
+            {receipt.receipt_footer && ` ${receipt.receipt_footer}`}
           </p>
         </footer>
       </section>

@@ -49,6 +49,7 @@ export async function prepareGrid(grid: GradeGridDto, session: AuthSession): Pro
     },
     classroom_name: grid.subject.classroom_name,
     sequence: { id: grid.sequence.id, number: grid.sequence.number },
+    grade_step: grid.grade_step,
     rows: toRows(grid),
     edits: existing?.edits ?? {},
     conflicts: existing?.conflicts ?? [],
@@ -59,7 +60,11 @@ export async function prepareGrid(grid: GradeGridDto, session: AuthSession): Pro
 
 /** Aligne une grille préparée sur la dernière version reçue du serveur. */
 export async function refreshPreparedRows(key: string, grid: GradeGridDto): Promise<void> {
-  await updateGrid(key, (current) => ({ ...current, rows: toRows(grid) }))
+  await updateGrid(key, (current) => ({
+    ...current,
+    rows: toRows(grid),
+    grade_step: grid.grade_step,
+  }))
 }
 
 export async function addEdits(

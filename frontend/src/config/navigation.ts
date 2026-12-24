@@ -9,6 +9,7 @@ export type NavIconName =
   | 'teachers'
   | 'subjects'
   | 'grades'
+  | 'notices'
   | 'finance'
   | 'settings'
   | 'home'
@@ -105,6 +106,15 @@ export const APP_NAV_ITEMS: NavItem[] = [
     icon: 'grades',
     feature: 'grades',
     minLevel: 'L',
+  },
+  {
+    id: 'notices',
+    section: 'Scolarité',
+    to: '/notices',
+    label: 'Mots aux parents',
+    icon: 'notices',
+    feature: 'communications',
+    minLevel: 'E',
   },
   {
     id: 'finance',

@@ -1,3 +1,4 @@
+import type { GradeStep } from '../../api/types/schoolSettings'
 import type { AuthSession } from '../../types/auth'
 
 /** Durée de vie des données d'élèves sur l'appareil. */
@@ -40,6 +41,7 @@ export interface OfflineGrid {
   subject: { id: string; name: string; coefficient: number }
   classroom_name: string
   sequence: { id: string; number: number }
+  grade_step?: GradeStep
   rows: OfflineRow[]
   edits: Record<string, OfflineEdit>
   conflicts: OfflineConflict[]

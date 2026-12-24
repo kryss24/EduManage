@@ -13,6 +13,8 @@ Fichiers relatifs à `frontend/src/`, sauf `e2e/` (dans `frontend/`).
 | | Authentification | Session restaurée, expirée, coupée | `auth/SessionRecovery.test.tsx`, `api/client.test.ts` | Couvert |
 | | Authentification | Mot de passe oublié, réponse identique que le compte existe ou non | `features/schools/SchoolsAndUsers.test.tsx` | Partiel : envoi réel de l'e-mail non vérifiable ici |
 | | Écoles et comptes | Création, activation, invitation, désactivation | `features/schools/SchoolsAndUsers.test.tsx` | Couvert |
+| | Paramètres | Réglages de l'école et effet de chacun | `features/settings/SchoolRules.test.tsx` | Couvert ; contrat backend à implémenter |
+| | Mots aux parents | Proposition par l'enseignant, validation par la direction, lecture par le parent | `features/notices/Notices.test.tsx` | Couvert ; contrat backend à implémenter |
 | | Année scolaire | Années, séquences, niveaux, classes | `features/settings/SettingsPage.test.tsx`, `features/academics/ClassroomsPage.test.tsx` | Couvert |
 | | Élèves | Création, filtres, tuteurs, photo | `features/students/StudentsPage.test.tsx` | Couvert |
 | | Enseignants, matières | Affectations, coefficients, salaire masqué | `features/teachers/TeachersAndSubjects.test.tsx` | Couvert |

@@ -91,6 +91,7 @@ describe('Authentification réelle, navigation par rôle et accessibilité conne
       'teachers',
       'subjects',
       'grades',
+      'notices',
       'finance',
       'settings',
     ])
@@ -101,6 +102,7 @@ describe('Authentification réelle, navigation par rôle et accessibilité conne
       'students',
       'teachers',
       'grades',
+      'notices',
     ])
 
     expect(getVisibleNavItems('CASHIER', FEATURE_MATRIX.CASHIER).map((i) => i.id)).toEqual([
@@ -117,6 +119,7 @@ describe('Authentification réelle, navigation par rôle et accessibilité conne
       'teachers',
       'subjects',
       'grades',
+      'notices',
       'finance',
       'settings',
     ])

@@ -850,6 +850,7 @@ export const academicsHandlers = [
     }
 
     mockDb.classrooms = mockDb.classrooms.filter((c) => c.id !== classroom.id)
+    mockDb.schoolNotices = mockDb.schoolNotices.filter((n) => n.classroom !== classroom.id)
     return new HttpResponse(null, { status: 204 })
   }),
 ]

@@ -1,3 +1,4 @@
+import type { GradeStep } from './schoolSettings'
 import type { LanguageSection } from './teachersSubjects'
 
 export type EntryStatus = 'NOT_STARTED' | 'PARTIAL' | 'COMPLETE'
@@ -78,6 +79,8 @@ export interface GradeGridDto {
   entry_status: EntryStatus
   class_average: number | null
   average_is_provisional: boolean
+  /** Précision choisie par l'école ; 0,25 si absente */
+  grade_step?: GradeStep
   rows: GradeGridRowDto[]
 }
 

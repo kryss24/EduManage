@@ -17,8 +17,10 @@ import { useClassroomGradesSummaryQuery } from '../grades/hooks'
 import { WorkflowStatusBadge } from '../grades/WorkflowStatusBadge'
 import { useAcademicContext } from './academicContextStore'
 import { useClassroomsQuery } from './hooks'
+import { usePassThreshold } from '../settings/schoolSettingsHooks'
 
 export function MyClassesPage() {
+  const passThreshold = usePassThreshold()
   const { sequences, currentSequence } = useAcademicContext()
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
@@ -285,7 +287,7 @@ export function MyClassesPage() {
                               <td className="py-2 pr-3">
                                 {st.appreciation ? (
                                   <Badge
-                                    variant={(st.average ?? 0) >= 10 ? 'success' : 'warning'}
+                                    variant={(st.average ?? 0) >= passThreshold ? 'success' : 'warning'}
                                   >
                                     {st.appreciation}
                                   </Badge>

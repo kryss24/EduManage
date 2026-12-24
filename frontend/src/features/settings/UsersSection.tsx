@@ -7,19 +7,16 @@ import type { ManageableUserRole, SchoolUserDto } from '../../api/types/schoolsU
 import { ROLE_LABELS, useAuth } from '../../auth'
 import {
   Alert,
-  Badge,
   Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
   EmptyState,
   ExcelImportModal,
   Input,
   Modal,
   PaginationBar,
   runBatchImport,
+  StatusText,
 } from '../../components/ui'
+import { RowAction } from './RowAction'
 import { buildUsersExcelTemplate, parseUserImportRow } from './excelTemplates'
 
 const PAGE_SIZE = 10
@@ -193,11 +190,11 @@ export function UsersSection() {
   const toggling = activateMutation.isPending || deactivateMutation.isPending
 
   return (
-    <Card>
-      <CardHeader className="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <CardTitle>Utilisateurs de l’école</CardTitle>
-          <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
+          <h2 className="font-cursive text-xl leading-loose text-[var(--color-brand-navy)]">Utilisateurs de l’école</h2>
+          <p className="text-sm text-[var(--color-text-muted)]">
             Les nouveaux utilisateurs reçoivent un lien d’invitation sécurisé par e-mail.
           </p>
         </div>
@@ -209,8 +206,8 @@ export function UsersSection() {
             Ajouter un utilisateur
           </Button>
         </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
+      </div>
+      <div className="space-y-4">
         {feedback && (
           <Alert variant="success" onClose={() => setFeedback(null)}>
             {feedback}
@@ -278,31 +275,31 @@ export function UsersSection() {
             description="Aucun compte ne correspond aux filtres sélectionnés."
           />
         ) : (
-          <div className="border border-[var(--color-border)] rounded-xl overflow-hidden">
+          <div>
             <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Liste des utilisateurs">
               <table className="w-full text-sm text-left">
-                <thead className="bg-[var(--color-surface-muted)] text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
+                <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
                   <tr>
-                    <th scope="col" className="px-4 py-3 font-semibold">
+                    <th scope="col" className="py-2 pr-4 font-medium">
                       Nom
                     </th>
-                    <th scope="col" className="px-4 py-3 font-semibold">
+                    <th scope="col" className="py-2 pr-4 font-medium">
                       Rôle
                     </th>
-                    <th scope="col" className="px-4 py-3 font-semibold">
+                    <th scope="col" className="py-2 pr-4 font-medium">
                       État
                     </th>
-                    <th scope="col" className="px-4 py-3 font-semibold text-right">
+                    <th scope="col" className="py-2 pr-4 font-medium text-right">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--color-border)]">
+                <tbody className="divide-y divide-[var(--color-ruling)]">
                   {users.map((item) => {
                     const editable = canManageTarget(item)
                     return (
                       <tr key={item.id} className="hover:bg-[var(--color-bg)]">
-                        <th scope="row" className="px-4 py-3">
+                        <th scope="row" className="py-3 pr-4">
                           <div className="font-medium text-[var(--color-text)]">
                             {item.first_name} {item.last_name}
                           </div>
@@ -310,48 +307,40 @@ export function UsersSection() {
                             {item.email}
                           </div>
                         </th>
-                        <td className="px-4 py-3">
-                          <Badge variant="info">{ROLE_LABELS[item.role]}</Badge>
+                        <td className="py-3 pr-4">
+                          {ROLE_LABELS[item.role]}
                         </td>
-                        <td className="px-4 py-3">
-                          <Badge variant={item.is_active ? 'success' : 'neutral'}>
+                        <td className="py-3 pr-4">
+                          <StatusText tone={item.is_active ? 'success' : 'neutral'}>
                             {item.is_active ? 'Actif' : 'Désactivé'}
-                          </Badge>
+                          </StatusText>
                         </td>
-                        <td className="px-4 py-3">
-                          <div className="flex flex-wrap items-center justify-end gap-2">
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
+                        <td className="py-3 pr-4">
+                          <div className="flex flex-wrap items-center justify-end gap-x-4">
+                            <RowAction
                               disabled={!editable || resetPwdMutation.isPending}
                               onClick={() => void handleResetPassword(item)}
                             >
                               Réinitialiser mot de passe
-                            </Button>
+                            </RowAction>
                             {editable && (
                               <>
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="secondary"
+                                <RowAction
                                   aria-label={`Modifier ${item.first_name} ${item.last_name}`}
                                   onClick={() => openEdit(item)}
                                 >
                                   Modifier
-                                </Button>
+                                </RowAction>
                                 {item.id !== currentUser?.id && (
-                                  <Button
-                                    type="button"
-                                    size="sm"
-                                    variant={item.is_active ? 'danger' : 'primary'}
+                                  <RowAction
+                                    danger={item.is_active}
                                     onClick={() => {
                                       setToggleError(null)
                                       setToggleTarget(item)
                                     }}
                                   >
                                     {item.is_active ? 'Désactiver' : 'Activer'}
-                                  </Button>
+                                  </RowAction>
                                 )}
                               </>
                             )}
@@ -373,7 +362,7 @@ export function UsersSection() {
             />
           </div>
         )}
-      </CardContent>
+      </div>
 
       <Modal
         isOpen={formOpen}
@@ -449,7 +438,7 @@ export function UsersSection() {
             )}
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-x-4 pt-2">
             <Button type="button" variant="secondary" onClick={() => setFormOpen(false)}>
               Annuler
             </Button>
@@ -504,6 +493,6 @@ export function UsersSection() {
           </p>
         </div>
       </Modal>
-    </Card>
+    </div>
   )
 }

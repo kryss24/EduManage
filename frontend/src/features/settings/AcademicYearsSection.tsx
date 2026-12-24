@@ -8,18 +8,15 @@ import {
 import type { AcademicYearDto, SequenceDto, SequencePeriodInput } from '../../api/generated/schema'
 import {
   Alert,
-  Badge,
   Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
   ExcelImportModal,
   Input,
   Modal,
   runBatchImport,
+  StatusText,
 } from '../../components/ui'
 import { useYearMutations, useYearSequencesQuery, useYearsQuery } from '../academics/hooks'
+import { RowAction } from './RowAction'
 import { parseAcademicYearImportRow, YEARS_EXCEL_TEMPLATE } from './excelTemplates'
 
 const EMPTY_PERIODS: SequencePeriodInput[] = Array.from({ length: 6 }, () => ({
@@ -176,12 +173,13 @@ export function AcademicYearsSection() {
 
   return (
     <div className="space-y-4">
-      <Card>
-        <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <CardTitle>Années scolaires</CardTitle>
-            <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
-              Une année archivée est strictement en lecture seule.
+            <h2 className="font-cursive text-xl leading-loose text-[var(--color-brand-navy)]">Années scolaires</h2>
+            <p className="text-sm text-[var(--color-text-muted)]">
+              Pour archiver une année, activez d’abord la suivante. Une année archivée ne peut plus être
+              modifiée.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -192,8 +190,8 @@ export function AcademicYearsSection() {
               Nouvelle année scolaire
             </Button>
           </div>
-        </CardHeader>
-        <CardContent className="space-y-3">
+        </div>
+        <div className="space-y-3">
           {feedback && (
             <Alert variant="success" onClose={() => setFeedback(null)}>
               {feedback}
@@ -210,36 +208,29 @@ export function AcademicYearsSection() {
               Aucune année scolaire enregistrée.
             </p>
           ) : (
-            <div className="divide-y divide-[var(--color-border)] border border-[var(--color-border)] rounded-lg">
+            <div className="divide-y divide-[var(--color-ruling)] border-y border-[var(--color-ruling)]">
               {years.map((year) => {
                 const readOnly = year.is_archived
                 return (
                   <div
                     key={year.id}
-                    className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+                    className="py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
                   >
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold text-[var(--color-text)]">
                           {year.label}
                         </span>
-                        {year.is_active && <Badge variant="success">Active</Badge>}
-                        {year.is_archived && <Badge variant="neutral">Archivée</Badge>}
+                        {year.is_active && <StatusText tone="success">Active</StatusText>}
+                        {year.is_archived && <StatusText tone="neutral">Archivée</StatusText>}
                       </div>
                       <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
                         Du {formatDateFr(year.start_date)} au {formatDateFr(year.end_date)}
                       </p>
-                      {readOnly && (
-                        <p className="text-xs text-[var(--color-text-muted)] mt-1">
-                          Lecture seule : une année archivée ne peut plus être modifiée ni activée.
-                        </p>
-                      )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Button
-                        size="sm"
-                        variant="secondary"
+                    <div className="flex flex-wrap items-center gap-x-4">
+                      <RowAction
                         onClick={() =>
                           setSelectedYearForSeqs(
                             selectedYearForSeqs?.id === year.id ? null : year,
@@ -249,88 +240,73 @@ export function AcademicYearsSection() {
                         {selectedYearForSeqs?.id === year.id
                           ? 'Masquer séquences'
                           : 'Séquences'}
-                      </Button>
+                      </RowAction>
 
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        disabled={readOnly}
-                        title={readOnly ? 'Année archivée en lecture seule' : undefined}
-                        onClick={() => openWizard(year)}
-                      >
-                        Générer les 6 séquences
-                      </Button>
+                      {!readOnly && (
+                        <RowAction
+                          onClick={() => openWizard(year)}
+                        >
+                          Générer les 6 séquences
+                        </RowAction>
+                      )}
 
-                      {!year.is_active && (
+                      {!readOnly && !year.is_active && (
                         <Button
                           size="sm"
                           variant="primary"
-                          disabled={readOnly || activateYear.isPending}
-                          title={readOnly ? 'Année archivée en lecture seule' : undefined}
+                          disabled={activateYear.isPending}
                           onClick={() => void handleActivate(year)}
                         >
                           Activer
                         </Button>
                       )}
 
-                      {!year.is_archived && (
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          disabled={year.is_active}
-                          title={
-                            year.is_active
-                              ? "Activez d'abord une autre année avant d'archiver celle-ci"
-                              : undefined
-                          }
+                      {!readOnly && !year.is_active && (
+                        <RowAction
                           onClick={() => {
                             setActionError(null)
                             setConfirmAction({ type: 'archive-year', year })
                           }}
                         >
                           Archiver
-                        </Button>
+                        </RowAction>
                       )}
 
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        disabled={readOnly}
-                        title={readOnly ? 'Année archivée en lecture seule' : undefined}
-                        onClick={() => openEditYear(year)}
-                      >
-                        Modifier
-                      </Button>
+                      {!readOnly && (
+                        <RowAction
+                          onClick={() => openEditYear(year)}
+                        >
+                          Modifier
+                        </RowAction>
+                      )}
 
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="text-[var(--color-danger)] hover:text-[var(--color-danger)]"
-                        disabled={readOnly}
-                        title={readOnly ? 'Année archivée en lecture seule' : undefined}
-                        onClick={() => {
-                          setActionError(null)
-                          setConfirmAction({ type: 'delete-year', year })
-                        }}
-                      >
-                        Supprimer
-                      </Button>
+                      {!readOnly && (
+                        <RowAction
+                          danger
+                          onClick={() => {
+                            setActionError(null)
+                            setConfirmAction({ type: 'delete-year', year })
+                          }}
+                        >
+                          Supprimer
+                        </RowAction>
+                      )}
                     </div>
                   </div>
                 )
               })}
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {selectedYearForSeqs && (
-        <Card>
-          <CardHeader className="flex items-center justify-between">
-            <CardTitle>Séquences — {selectedYearForSeqs.label}</CardTitle>
-            {selectedYearForSeqs.is_archived && <Badge variant="neutral">Lecture seule</Badge>}
-          </CardHeader>
-          <CardContent>
+        <div>
+          <div className="mb-3 flex flex-wrap items-center justify-between">
+            <h2 className="font-cursive text-xl leading-loose text-[var(--color-brand-navy)]">Séquences — {selectedYearForSeqs.label}</h2>
+            {selectedYearForSeqs.is_archived && <StatusText tone="neutral">Lecture seule</StatusText>}
+          </div>
+          <div>
             {sequencesQuery.isLoading ? (
               <p className="text-sm text-[var(--color-text-muted)]">Chargement des séquences...</p>
             ) : sequences.length === 0 ? (
@@ -347,7 +323,7 @@ export function AcademicYearsSection() {
             ) : (
               <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Tableau défilant">
                 <table className="w-full text-sm text-left">
-                  <thead className="text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
+                  <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
                     <tr>
                       <th className="py-2 pr-4">Séquence</th>
                       <th className="py-2 pr-4">Trimestre</th>
@@ -356,20 +332,18 @@ export function AcademicYearsSection() {
                       <th className="py-2 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--color-border)]">
+                  <tbody className="divide-y divide-[var(--color-ruling)]">
                     {sequences.map((seq) => (
                       <tr key={seq.id}>
                         <td className="py-2.5 pr-4 font-medium">Séquence {seq.number}</td>
                         <td className="py-2.5 pr-4">
-                          <Badge variant="info">Trimestre {seq.trimester}</Badge>
+                          {seq.trimester}
                         </td>
                         <td className="py-2.5 pr-4">{formatDateFr(seq.start_date)}</td>
                         <td className="py-2.5 pr-4">{formatDateFr(seq.end_date)}</td>
                         <td className="py-2.5 text-right">
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="text-[var(--color-danger)] hover:text-[var(--color-danger)]"
+                          <RowAction
+                            danger
                             disabled={selectedYearForSeqs.is_archived}
                             onClick={() => {
                               setActionError(null)
@@ -377,7 +351,7 @@ export function AcademicYearsSection() {
                             }}
                           >
                             Supprimer
-                          </Button>
+                          </RowAction>
                         </td>
                       </tr>
                     ))}
@@ -385,8 +359,8 @@ export function AcademicYearsSection() {
                 </table>
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
 
       <Modal

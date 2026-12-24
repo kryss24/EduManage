@@ -1,4 +1,5 @@
 import type { EntryStatus, GradeWorkflowStatus, PassStatus } from '../api/types/grades'
+import type { AppreciationBand } from '../api/types/schoolSettings'
 
 export const GRADE_WORKFLOW_LABELS: Record<GradeWorkflowStatus, string> = {
   OPEN: 'Ouverte',
@@ -7,10 +8,7 @@ export const GRADE_WORKFLOW_LABELS: Record<GradeWorkflowStatus, string> = {
   PUBLISHED: 'Publiée',
 }
 
-/**
- * Seuil provisoire de réussite sur 20 (constante unique, étiquetée « à valider »
- * conformément à docs/modele-donnees.md et docs/api-contracts/grades.md).
- */
+/** Valeur par défaut tant que l'école n'a pas réglé sa note de passage (Paramètres). */
 export const PROVISIONAL_PASS_THRESHOLD = 10
 
 export const GRADE_MIN = 0
@@ -25,9 +23,9 @@ export interface ParsedGradeResult {
 
 /**
  * Parse une note saisie par l'utilisateur (accepte la virgule ou le point comme séparateur
- * décimal). Valide que la note est comprise entre 0 et 20 par pas de 0,25.
+ * décimal). Valide que la note est comprise entre 0 et 20 selon la précision choisie par l'école.
  */
-export function parseGradeInput(raw: string): ParsedGradeResult {
+export function parseGradeInput(raw: string, step: number = GRADE_STEP): ParsedGradeResult {
   const trimmed = raw.trim()
   if (trimmed === '') {
     return { valid: true, value: null }
@@ -49,11 +47,14 @@ export function parseGradeInput(raw: string): ParsedGradeResult {
     }
   }
   const scaled = Math.round(numeric * 100)
-  if (scaled % Math.round(GRADE_STEP * 100) !== 0) {
+  if (scaled % Math.round(step * 100) !== 0) {
     return {
       valid: false,
       value: null,
-      error: 'La note doit respecter un pas de 0,25 (ex. 12 ; 12,25 ; 12,5 ; 12,75).',
+      error:
+        step === 1
+          ? 'La note doit être un nombre entier (ex. 12).'
+          : `La note doit respecter un pas de ${formatGradeNumber(step)} (ex. 12 ; ${formatGradeNumber(12 + step)}).`,
     }
   }
   return { valid: true, value: scaled / 100 }
@@ -109,11 +110,14 @@ export function computeProvisionalWeightedAverage(
   return Math.round((weightedSum / coeffSum) * 100) / 100
 }
 
-export function getProvisionalPassStatus(average: number | null | undefined): PassStatus | null {
+export function getProvisionalPassStatus(
+  average: number | null | undefined,
+  threshold = PROVISIONAL_PASS_THRESHOLD,
+): PassStatus | null {
   if (average === null || average === undefined || !Number.isFinite(average)) {
     return null
   }
-  return average >= PROVISIONAL_PASS_THRESHOLD ? 'PASS' : 'FAIL'
+  return average >= threshold ? 'PASS' : 'FAIL'
 }
 
 export function classifyEntryStatus(gradedCount: number, totalCount: number): EntryStatus {
@@ -126,18 +130,22 @@ export function classifyEntryStatus(gradedCount: number, totalCount: number): En
   return 'PARTIAL'
 }
 
-/**
- * Seuils provisoires d'appréciation (à valider avec l'équipe pédagogique
- * conformément à docs/modele-donnees.md et docs/api-contracts/grade-workflow.md).
- */
-export function getProvisionalAppreciation(average: number | null | undefined): string | null {
+/** Barème par défaut, modifiable par l'école (Paramètres). Du plus haut au plus bas. */
+export const DEFAULT_APPRECIATION_BANDS: AppreciationBand[] = [
+  { min: 16, label: 'Excellent' },
+  { min: 14, label: 'Très bien' },
+  { min: 12, label: 'Bien' },
+  { min: 10, label: 'Assez bien' },
+  { min: 8, label: 'Passable' },
+  { min: 0, label: 'Insuffisant' },
+]
+
+export function getProvisionalAppreciation(
+  average: number | null | undefined,
+  bands: AppreciationBand[] = DEFAULT_APPRECIATION_BANDS,
+): string | null {
   if (average === null || average === undefined || !Number.isFinite(average)) {
     return null
   }
-  if (average >= 16) return 'Excellent'
-  if (average >= 14) return 'Très bien'
-  if (average >= 12) return 'Bien'
-  if (average >= 10) return 'Assez bien'
-  if (average >= 8) return 'Passable'
-  return 'Insuffisant'
+  return bands.find((band) => average >= band.min)?.label ?? null
 }

@@ -9,6 +9,7 @@ import { applySimulation, authenticateBearer, mockDb, nextMockUuid } from '../db
 import { isValidPhone } from '../helpers'
 import type { MockUserRecord } from '../seed'
 import { computeStudentTuition, getGuardianChildStudentIds } from './payments'
+import { getMockSchoolSettings } from '../schoolSettings'
 
 function requireParentUser(
   request: Request,
@@ -139,6 +140,7 @@ function computePublishedSequenceStats(
     }
   })
 
+  const settings = getMockSchoolSettings(schoolId)
   const targetAvg = studentAverages.find((s) => s.student_id === studentId)?.average ?? null
   const targetRank = rankMap.get(studentId) ?? null
 
@@ -154,16 +156,21 @@ function computePublishedSequenceStats(
       coefficient: subj.coefficient,
       teacher_name: teacher ? `${teacher.first_name} ${teacher.last_name}`.trim() : '',
       value: stGrade?.value ?? null,
-      class_average: computeProvisionalSubjectAverage(subjGrades.map((g) => g.value)),
-      appreciation: getProvisionalAppreciation(stGrade?.value ?? null),
+      class_average: settings.parents_see_class_average
+        ? computeProvisionalSubjectAverage(subjGrades.map((g) => g.value))
+        : null,
+      appreciation: getProvisionalAppreciation(
+        stGrade?.value ?? null,
+        settings.appreciation_bands,
+      ),
     }
   })
 
   return {
     overall_average: targetAvg,
-    rank: targetRank,
+    rank: settings.parents_see_rank ? targetRank : null,
     class_size: enrolledIds.length,
-    appreciation: getProvisionalAppreciation(targetAvg),
+    appreciation: getProvisionalAppreciation(targetAvg, settings.appreciation_bands),
     subjects,
   }
 }
@@ -388,6 +395,13 @@ export const parentHandlers = [
 
     const auth = requireParentUser(request)
     if ('error' in auth) return auth.error
+
+    if (!getMockSchoolSettings(auth.schoolId).parents_can_write) {
+      return HttpResponse.json(
+        { detail: 'L’école ne reçoit pas de messages dans l’application.' },
+        { status: 403 },
+      )
+    }
 
     const body = (await request.json()) as {
       student?: string | null
