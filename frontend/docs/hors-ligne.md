@@ -17,7 +17,7 @@ Un paiement n'est jamais mis en attente : un reçu exige la réponse du serveur.
 - **En cache** : HTML, JS, CSS, polices et images de l'application, avec empreinte.
 - **Jamais en cache** : tout ce qui passe par `/api/` (données, authentification, téléchargements). Aucune règle de cache à l'exécution n'existe ; ne pas en ajouter. `e2e/hors-ligne.e2e.ts` le vérifie.
 - **Mise à jour** : le message « Nouvelle version disponible » propose Recharger. Rien ne se recharge seul, une saisie est peut-être en cours.
-- **Installation** : lien « Installer l'application » dans le menu, et dans le profil côté parent, quand le navigateur le permet. Sur iPhone, aucun navigateur ne l'annonce : Partager, puis « Sur l'écran d'accueil ».
+- **Installation** : lien « Installer l'application » sur la page de connexion, dans le menu et dans le profil côté parent, tant que l'application n'est pas installée. Il lance l'installation si le navigateur le permet (Chrome, Edge) ; sinon il affiche les étapes pour l'appareil. Un navigateur ne signale pas toujours qu'elle est déjà installée.
 - **Démo** : le même service worker charge aussi MSW. Ce code est absent du build de production (`npm run verify:prod`).
 - **Développement** : pas de service worker d'application ; utiliser le build de démo.
 
