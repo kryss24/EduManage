@@ -134,6 +134,16 @@ describe('Enseignants, affectations, matières et confidentialité salaire', () 
     await screen.findByRole('heading', { name: 'Gestion des matières' }, { timeout: 8000 })
     expect(await axe(subjectsRender.container)).toHaveNoViolations()
 
+    // Toutes classes confondues : chaque matière n'apparaît qu'une fois, détail à l'ouverture
+    expect(await screen.findAllByRole('rowheader', { name: 'English' })).toHaveLength(1)
+    expect(screen.queryByLabelText('Modifier English (CP1)')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Voir par classe : English' }))
+    expect(screen.getByLabelText('Modifier English (CP1)')).toBeInTheDocument()
+    expect(screen.getByLabelText('Coefficient de English (CM2)')).toBeInTheDocument()
+    expect(await axe(subjectsRender.container)).toHaveNoViolations()
+    await user.click(screen.getByRole('button', { name: 'Refermer : English' }))
+    expect(screen.queryByLabelText('Modifier English (CP1)')).not.toBeInTheDocument()
+
     await user.selectOptions(screen.getByLabelText('Filtrer par classe'), cm2b.id)
     await screen.findByText('Aucune matière trouvée')
 

@@ -21,6 +21,18 @@ export function listSubjects(
   return apiFetch<PaginatedResponse<SubjectDto>>(`/subjects/${buildQueryString({ ...params })}`)
 }
 
+/** Charge toutes les pages (100 lignes maximum par page côté API). */
+export async function listAllSubjects(
+  params: Omit<ListSubjectsParams, 'page' | 'page_size'> = {},
+): Promise<SubjectDto[]> {
+  const subjects: SubjectDto[] = []
+  for (let page = 1; ; page += 1) {
+    const response = await listSubjects({ ...params, page, page_size: 100 })
+    subjects.push(...response.results)
+    if (!response.next) return subjects
+  }
+}
+
 export function createSubject(payload: SubjectInput): Promise<SubjectDto> {
   return apiFetch<SubjectDto>('/subjects/', {
     method: 'POST',

@@ -1,10 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { Fragment, useState, type FormEvent } from 'react'
 import { extractFieldErrors, getHumanErrorMessage } from '../../api/errors'
 import type { SubjectDto } from '../../api/types/teachersSubjects'
 import { useAuth } from '../../auth'
 import {
+  ActionIcon,
   Alert,
-  Badge,
   Button,
   Card,
   CardContent,
@@ -12,17 +12,18 @@ import {
   ExcelImportModal,
   Input,
   Modal,
-  PaginationBar,
   runBatchImport,
+  SectionStamp,
 } from '../../components/ui'
 import { useAcademicContext } from '../academics/academicContextStore'
+import { ClassroomLabel } from '../academics/ClassroomLabel'
 import { useClassroomsQuery } from '../academics/hooks'
+import { useNotebookColor } from '../academics/useNotebookColor'
 import { useClassroomTeachersQuery, useTeachersQuery } from '../teachers/hooks'
 import { BulkSubjectsModal } from './BulkSubjectsModal'
 import { buildSubjectsExcelTemplate, parseSubjectImportRow } from './excelTemplate'
-import { useSubjectMutations, useSubjectsQuery } from './hooks'
-
-const PAGE_SIZE = 20
+import { formatCoefficientRange, groupSubjectsByName } from './groupSubjects'
+import { useAllSubjectsQuery, useSubjectMutations } from './hooks'
 
 export function SubjectsPage() {
   const { user, effectiveSchoolId } = useAuth()
@@ -30,7 +31,7 @@ export function SubjectsPage() {
 
   const [classroomFilter, setClassroomFilter] = useState('')
   const [search, setSearch] = useState('')
-  const [page, setPage] = useState(1)
+  const [openGroups, setOpenGroups] = useState<string[]>([])
 
   const [feedback, setFeedback] = useState<string | null>(null)
   const [inlineError, setInlineError] = useState<string | null>(null)
@@ -50,13 +51,13 @@ export function SubjectsPage() {
   const [deleteTarget, setDeleteTarget] = useState<SubjectDto | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
 
+  const getNotebookColor = useNotebookColor()
   const classroomsQuery = useClassroomsQuery({
     academic_year: activeYear?.id,
     page_size: 100,
+    ordering: 'level__order',
   })
-  const subjectsQuery = useSubjectsQuery({
-    page,
-    page_size: PAGE_SIZE,
+  const subjectsQuery = useAllSubjectsQuery({
     classroom: classroomFilter || undefined,
     academic_year: activeYear?.id,
     search: search.trim() || undefined,
@@ -82,8 +83,20 @@ export function SubjectsPage() {
 
   const classrooms = classroomsQuery.data?.results ?? []
   const schoolTeachers = schoolTeachersQuery.data?.results ?? []
-  const subjects = subjectsQuery.data?.results ?? []
-  const totalCount = subjectsQuery.data?.count ?? 0
+  const subjects = subjectsQuery.data ?? []
+  const groups = groupSubjectsByName(
+    subjects,
+    classrooms.map((c) => c.id),
+  )
+  // Une classe filtrée n'a chaque matière qu'une fois : pas besoin de regrouper.
+  const isGrouped = !classroomFilter
+  const subjectsLabel = `${groups.length} matière${groups.length > 1 ? 's' : ''}`
+  const classroomsCount = new Set(subjects.map((subject) => subject.classroom)).size
+
+  const toggleGroup = (key: string) =>
+    setOpenGroups((prev) =>
+      prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key],
+    )
 
   const assignedFormTeachers = [
     formTeachersQuery.data?.fr_teacher,
@@ -192,6 +205,77 @@ export function SubjectsPage() {
 
   const saving = createSubject.isPending || updateSubject.isPending
 
+  /** Cellules enseignant, coefficient et actions, communes aux deux affichages. */
+  const renderSubjectCells = (subject: SubjectDto) => {
+    const draftCoef = editingCoefs[subject.id]
+    const currentCoefValue = draftCoef ?? String(subject.coefficient)
+    const isDirty = draftCoef !== undefined && draftCoef !== String(subject.coefficient)
+
+    return (
+      <>
+        <td className="px-4 py-2.5">
+          <div className="flex items-center gap-2">
+            <SectionStamp section={subject.teacher_section} />
+            <span className="whitespace-nowrap text-[var(--color-text)]">
+              {subject.teacher_name}
+            </span>
+          </div>
+        </td>
+        <td className="px-4 py-2.5">
+          <div className="flex items-center gap-2">
+            <input
+              type="number"
+              min={1}
+              max={20}
+              aria-label={`Coefficient de ${subject.name} (${subject.classroom_name})`}
+              value={currentCoefValue}
+              onChange={(e) =>
+                setEditingCoefs((prev) => ({
+                  ...prev,
+                  [subject.id]: e.target.value,
+                }))
+              }
+              className="handwriting-input"
+            />
+            {isDirty && (
+              <Button
+                type="button"
+                size="sm"
+                isLoading={updateSubject.isPending}
+                onClick={() => void handleSaveInlineCoefficient(subject)}
+              >
+                Valider
+              </Button>
+            )}
+          </div>
+        </td>
+        <td className="px-4 py-2.5">
+          <div className="flex items-center justify-end gap-3">
+            <button
+              type="button"
+              className="text-action text-[var(--color-action)]"
+              aria-label={`Modifier ${subject.name} (${subject.classroom_name})`}
+              onClick={() => openEditModal(subject)}
+            >
+              Modifier
+            </button>
+            <button
+              type="button"
+              className="text-action text-[var(--color-danger)]"
+              aria-label={`Supprimer ${subject.name} (${subject.classroom_name})`}
+              onClick={() => {
+                setDeleteError(null)
+                setDeleteTarget(subject)
+              }}
+            >
+              Supprimer
+            </button>
+          </div>
+        </td>
+      </>
+    )
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -203,12 +287,15 @@ export function SubjectsPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button type="button" variant="secondary" onClick={() => setImportOpen(true)}>
+            <ActionIcon name="import" />
             Importer (Excel)
           </Button>
           <Button type="button" variant="secondary" onClick={() => setBulkOpen(true)}>
+            <ActionIcon name="bulk" />
             Ajout groupé
           </Button>
           <Button type="button" onClick={openCreateModal}>
+            <ActionIcon name="add" />
             Ajouter une matière
           </Button>
         </div>
@@ -231,11 +318,11 @@ export function SubjectsPage() {
             <div className="flex-1 min-w-52">
               <Input
                 aria-label="Rechercher une matière"
+                leftIcon={<ActionIcon name="search" className="w-5 h-5" />}
                 placeholder="Nom de la matière..."
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value)
-                  setPage(1)
                 }}
               />
             </div>
@@ -245,7 +332,6 @@ export function SubjectsPage() {
               value={classroomFilter}
               onChange={(e) => {
                 setClassroomFilter(e.target.value)
-                setPage(1)
               }}
               className="border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
             >
@@ -257,9 +343,9 @@ export function SubjectsPage() {
               ))}
             </select>
 
-            <Badge variant="neutral">
-              {totalCount} résultat{totalCount > 1 ? 's' : ''}
-            </Badge>
+            <p className="text-sm text-[var(--color-text-muted)]">
+              {subjectsLabel}
+            </p>
           </div>
         </CardContent>
       </Card>
@@ -284,16 +370,16 @@ export function SubjectsPage() {
         <Card className="overflow-hidden">
           <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Liste des matières">
             <table className="w-full text-sm text-left">
-              <thead className="bg-[var(--color-surface-muted)] text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
+              <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
                 <tr>
+                  <th scope="col" className="w-12 px-2 py-3 text-right font-normal border-r-2 border-[var(--color-accent)]/55">
+                    N°
+                  </th>
                   <th scope="col" className="px-4 py-3 font-semibold">
                     Matière
                   </th>
                   <th scope="col" className="px-4 py-3 font-semibold">
-                    Classe
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
-                    Enseignant
+                    {isGrouped ? 'Classes' : 'Enseignant'}
                   </th>
                   <th scope="col" className="px-4 py-3 font-semibold">
                     Coefficient
@@ -303,95 +389,90 @@ export function SubjectsPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--color-border)]">
-                {subjects.map((subject) => {
-                  const draftCoef = editingCoefs[subject.id]
-                  const currentCoefValue = draftCoef ?? String(subject.coefficient)
-                  const isDirty = draftCoef !== undefined && draftCoef !== String(subject.coefficient)
-
-                  return (
+              <tbody className="divide-y divide-[var(--color-ruling)]">
+                {!isGrouped &&
+                  subjects.map((subject, index) => (
                     <tr key={subject.id} className="hover:bg-[var(--color-bg)]">
-                      <th scope="row" className="px-4 py-3 font-semibold text-[var(--color-text)]">
+                      <td className="w-12 px-2 text-right tabular-nums text-[var(--color-text-muted)] border-r-2 border-[var(--color-accent)]/55">
+                        {index + 1}
+                      </td>
+                      <th scope="row" className="px-4 py-2.5 font-semibold text-[var(--color-text)]">
                         {subject.name}
                       </th>
-                      <td className="px-4 py-3">
-                        <Badge variant="neutral">{subject.classroom_name}</Badge>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <span className="text-[var(--color-text)]">{subject.teacher_name}</span>
-                          <Badge variant={subject.teacher_section === 'FR' ? 'info' : 'success'}>
-                            {subject.teacher_section}
-                          </Badge>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="number"
-                            min={1}
-                            max={20}
-                            aria-label={`Coefficient de ${subject.name} (${subject.classroom_name})`}
-                            value={currentCoefValue}
-                            onChange={(e) =>
-                              setEditingCoefs((prev) => ({
-                                ...prev,
-                                [subject.id]: e.target.value,
-                              }))
-                            }
-                            className="w-16 border border-[var(--color-border)] rounded-lg px-2 py-1 text-sm text-center bg-[var(--color-surface)]"
-                          />
-                          {isDirty && (
-                            <Button
-                              type="button"
-                              size="sm"
-                              isLoading={updateSubject.isPending}
-                              onClick={() => void handleSaveInlineCoefficient(subject)}
-                            >
-                              Valider
-                            </Button>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center justify-end gap-2">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="secondary"
-                            aria-label={`Modifier ${subject.name} (${subject.classroom_name})`}
-                            onClick={() => openEditModal(subject)}
-                          >
-                            Modifier
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="danger"
-                            aria-label={`Supprimer ${subject.name} (${subject.classroom_name})`}
-                            onClick={() => {
-                              setDeleteError(null)
-                              setDeleteTarget(subject)
-                            }}
-                          >
-                            Supprimer
-                          </Button>
-                        </div>
-                      </td>
+                      {renderSubjectCells(subject)}
                     </tr>
-                  )
-                })}
+                  ))}
+                {isGrouped &&
+                  groups.map((group, index) => {
+                    const isOpen = groups.length === 1 || openGroups.includes(group.key)
+                    return (
+                      <Fragment key={group.key}>
+                        <tr className="hover:bg-[var(--color-bg)]">
+                          <td className="w-12 px-2 text-right tabular-nums text-[var(--color-text-muted)] border-r-2 border-[var(--color-accent)]/55">
+                            {index + 1}
+                          </td>
+                          <th scope="row" className="px-4 py-3 font-semibold text-[var(--color-text)]">
+                            {group.name}
+                          </th>
+                          <td className="px-4 py-3">
+                            <div className="flex flex-wrap gap-1.5">
+                              {group.subjects.map((subject) => (
+                                <ClassroomLabel
+                                  key={subject.id}
+                                  name={subject.classroom_name}
+                                  color={getNotebookColor(
+                                    classrooms.find((c) => c.id === subject.classroom)?.level,
+                                  )}
+                                />
+                              ))}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 font-semibold tabular-nums whitespace-nowrap">
+                            {formatCoefficientRange(group.subjects)}
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            {groups.length > 1 && (
+                              <button
+                                type="button"
+                                className="text-action text-[var(--color-primary)]"
+                                aria-expanded={isOpen}
+                                aria-label={`${isOpen ? 'Refermer' : 'Voir par classe'} : ${group.name}`}
+                                onClick={() => toggleGroup(group.key)}
+                              >
+                                {isOpen ? 'Refermer' : 'Voir par classe'}
+                                <ActionIcon
+                                  name="chevron"
+                                  className={`w-3.5 h-3.5 ${isOpen ? 'rotate-180' : ''}`}
+                                />
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                        {isOpen &&
+                          group.subjects.map((subject) => (
+                            <tr key={subject.id} className="bg-[var(--color-bg)]">
+                              <td className="w-12 border-r-2 border-[var(--color-accent)]/55" />
+                              <th scope="row" className="py-2.5 pl-8 pr-4">
+                                <ClassroomLabel
+                                  name={subject.classroom_name}
+                                  color={getNotebookColor(
+                                    classrooms.find((c) => c.id === subject.classroom)?.level,
+                                  )}
+                                />
+                              </th>
+                              {renderSubjectCells(subject)}
+                            </tr>
+                          ))}
+                      </Fragment>
+                    )
+                  })}
               </tbody>
             </table>
           </div>
-          <PaginationBar
-            page={page}
-            pageSize={PAGE_SIZE}
-            totalCount={totalCount}
-            hasNext={Boolean(subjectsQuery.data?.next)}
-            hasPrevious={Boolean(subjectsQuery.data?.previous)}
-            onPageChange={setPage}
-          />
+          <p className="border-t border-[var(--color-ruling)] px-4 py-3 text-xs text-[var(--color-text-muted)]">
+            {subjectsLabel}
+            {isGrouped && ` dans ${classroomsCount} classe${classroomsCount > 1 ? 's' : ''}`}
+          </p>
         </Card>
       )}
 

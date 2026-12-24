@@ -16,6 +16,17 @@ export function useSubjectsQuery(
   })
 }
 
+export function useAllSubjectsQuery(
+  params: Omit<subjectsApi.ListSubjectsParams, 'page' | 'page_size'> = {},
+) {
+  const { effectiveSchoolId } = useAuth()
+  return useQuery({
+    queryKey: queryKeys.subjects.all(effectiveSchoolId, { ...params, scope: 'all-pages' }),
+    queryFn: () => subjectsApi.listAllSubjects(params),
+    enabled: Boolean(effectiveSchoolId),
+  })
+}
+
 export function useSubjectMutations() {
   const queryClient = useQueryClient()
   const { effectiveSchoolId } = useAuth()

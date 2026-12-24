@@ -16,6 +16,7 @@ import {
   PaginationBar,
   PersonAvatar,
   runBatchImport,
+  SectionStamp,
 } from '../../components/ui'
 import { formatMoney, SECTION_LABELS } from '../../utils/formatters'
 import { useAcademicContext } from '../academics/academicContextStore'
@@ -278,11 +279,8 @@ export function TeachersPage() {
                       )}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-[var(--color-text-muted)]">
-                      <span
-                        aria-hidden="true"
-                        className="mr-2 inline-block rounded border border-[var(--color-border)] px-1.5 py-0.5 text-xs font-semibold text-[var(--color-brand-navy)]"
-                      >
-                        {teacher.language_section}
+                      <span aria-hidden="true" className="mr-2">
+                        <SectionStamp section={teacher.language_section} />
                       </span>
                       {SECTION_LABELS[teacher.language_section]}
                     </td>
