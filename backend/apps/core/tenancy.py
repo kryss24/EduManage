@@ -8,6 +8,7 @@ ViewSet et serializers filtrant systématiquement par école.
 import uuid
 
 from rest_framework import permissions, serializers
+from rest_framework.exceptions import APIException
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from apps.accounts.models import User
@@ -16,8 +17,10 @@ from apps.core.audit import record_audit
 SCHOOL_HEADER = "X-School-Id"
 
 
-class SchoolScopeError(Exception):
+class SchoolScopeError(APIException):
     """L'école de la requête ne peut pas être déterminée (→ 400)."""
+
+    status_code = 400
 
 
 def get_request_school(request):

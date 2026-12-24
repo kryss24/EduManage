@@ -185,6 +185,9 @@ REST_FRAMEWORK = {
         "user": "120/min",
         "login": "5/min",
         "refresh": "30/min",
+        "password_reset": "5/min",
+        "password_reset_email": "5/hour",
+        "password_reset_confirm": "10/min",
     },
     # Nombre de proxys en amont de l'application (load balancer...) : utilisé
     # pour déterminer la vraie IP cliente depuis X-Forwarded-For.
@@ -298,6 +301,41 @@ SUPERADMIN_EMAIL = env("SUPERADMIN_EMAIL", default="")
 SUPERADMIN_PASSWORD = env("SUPERADMIN_PASSWORD", default="")
 SUPERADMIN_NOM = env("SUPERADMIN_NOM", default="Administrateur")
 SUPERADMIN_PRENOM = env("SUPERADMIN_PRENOM", default="Super")
+
+# ---------------------------------------------------------------------------
+# E-mails : invitations et mot de passe oublié (voir docs/api-tenants-users.md)
+# ---------------------------------------------------------------------------
+EMAIL_SMTP_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+
+
+def build_mailers(backend):
+    """`MAILERS` de Django 6.1 ; les options SMTP n'ont de sens que pour SMTP."""
+    options = {}
+    if backend == EMAIL_SMTP_BACKEND:
+        options = {
+            "host": env("EMAIL_HOST", default="localhost"),
+            "port": env.int("EMAIL_PORT", default=587),
+            "username": env("EMAIL_HOST_USER", default=""),
+            "password": env("EMAIL_HOST_PASSWORD", default=""),
+            "use_tls": env.bool("EMAIL_USE_TLS", default=True),
+            "use_ssl": env.bool("EMAIL_USE_SSL", default=False),
+            "timeout": 10,
+        }
+    return {"default": {"BACKEND": backend, "OPTIONS": options}}
+
+
+EMAIL_BACKEND_PATH = env("EMAIL_BACKEND", default=EMAIL_SMTP_BACKEND)
+MAILERS = build_mailers(EMAIL_BACKEND_PATH)
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="EduManage <ne-pas-repondre@localhost>")
+
+# Adresse du frontend placée dans les liens envoyés (sans « / » final).
+FRONTEND_BASE_URL = env("FRONTEND_BASE_URL", default="http://localhost:3000").rstrip("/")
+
+INVITATION_TIMEOUT = env.int("INVITATION_TIMEOUT_HOURS", default=72) * 60 * 60
+PASSWORD_RESET_TIMEOUT = env.int("PASSWORD_RESET_TIMEOUT_HOURS", default=1) * 60 * 60
+
+# `True` : exécute immédiatement les travaux d'arrière-plan (tests seulement).
+BACKGROUND_TASKS_EAGER = False
 
 # ---------------------------------------------------------------------------
 # Journalisation

@@ -6,10 +6,25 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError
 from django.db.models import ProtectedError
 from rest_framework import serializers
+from rest_framework.exceptions import APIException
 from rest_framework.response import Response
 from rest_framework.views import exception_handler as drf_exception_handler
 
 logger = logging.getLogger("security")
+
+
+class BusinessError(APIException):
+    """Refus métier dont le corps est `{"detail": "...", "code": "..."}`.
+
+    409 par défaut ; `status_code=403` pour un refus lié aux droits ou à l'offre.
+    """
+
+    status_code = 409
+
+    def __init__(self, detail: str, code: str, status_code: int = 409):
+        super().__init__(detail=detail, code=code)
+        self.status_code = status_code
+        self.detail = {"detail": detail, "code": code}
 
 
 def exception_handler(exc, context):

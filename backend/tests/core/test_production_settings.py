@@ -81,3 +81,15 @@ def test_production_settings_fail_if_insecure_cookie_without_explicit_override()
 def test_production_settings_allow_insecure_cookie_with_explicit_override():
     result = _run({"AUTH_COOKIE_SECURE": "False", "AUTH_COOKIE_ALLOW_INSECURE": "True"})
     assert result.returncode == 0, result.stderr
+
+
+def test_production_settings_refuse_console_emails():
+    result = _run({"EMAIL_BACKEND": "django.core.mail.backends.console.EmailBackend"})
+    assert result.returncode != 0
+    assert "EMAIL_BACKEND" in result.stderr
+
+
+def test_production_settings_refuse_insecure_frontend_url():
+    result = _run({"FRONTEND_BASE_URL": "http://example.test"})
+    assert result.returncode != 0
+    assert "FRONTEND_BASE_URL" in result.stderr
