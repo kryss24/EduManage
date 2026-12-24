@@ -71,13 +71,6 @@ export const documentsHandlers = [
       return HttpResponse.json({ detail: 'Élève introuvable.' }, { status: 404 })
     }
 
-    if (auth.user.role === 'PARENT') {
-      const children = getGuardianChildStudentIds(auth.user, auth.schoolId)
-      if (!children.has(student.id)) {
-        return HttpResponse.json({ detail: 'Élève introuvable.' }, { status: 404 })
-      }
-    }
-
     const url = new URL(request.url)
     const sequenceId = url.searchParams.get('sequence')
     if (!sequenceId) {

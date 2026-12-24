@@ -64,10 +64,10 @@ const ROLE_TABS: ReadonlyArray<RoleTabContent> = [
     label: 'Parent & Tuteur',
     headline: 'Suivez la scolarité et les paiements de vos enfants depuis votre téléphone.',
     summary:
-      'Un espace mobile-first (360 px) pensé pour consulter les notes publiées, télécharger les bulletins et reçus PDF, et contacter l’école.',
+      'Un espace mobile-first (360 px) pensé pour consulter les notes publiées, télécharger les reçus PDF et contacter l’école.',
     highlights: [
       'Sélecteur multi-enfants clair et cloisonnement strict sur les résultats publiés',
-      'Téléchargement immédiat des bulletins et reçus de scolarité en PDF',
+      'Notes, moyenne et rang en ligne, reçus de scolarité en PDF',
       'Notifications d’établissement et messagerie d’assistance intégrée',
     ],
     metricLabel: 'Expérience mobile',
@@ -131,7 +131,7 @@ const FEATURES = [
   {
     title: 'Portail Parent Mobile',
     description:
-      'Interface fluide sur smartphone (360 px) : bulletins publiés, reçus PDF, notifications et assistance directe.',
+      'Interface fluide sur smartphone (360 px) : notes publiées, reçus PDF, notifications et assistance directe.',
     icon: (
       <path
         strokeLinecap="round"
@@ -186,7 +186,7 @@ const FAQS = [
   {
     question: 'Les parents voient-ils les notes avant leur validation officielle ?',
     answer:
-      'Non. Tant qu’une séquence n’est pas passée au statut Publié par la direction, les notes restent invisibles côté parent et le téléchargement du bulletin PDF est bloqué.',
+      'Non. Tant qu’une séquence n’est pas passée au statut Publié par la direction, les notes restent invisibles côté parent. Après publication, les parents consultent les résultats en ligne ; le bulletin PDF est remis par l’école.',
   },
   {
     question: 'Peut-on gérer plusieurs établissements ou sections (francophone / anglophone) ?',
@@ -196,7 +196,7 @@ const FAQS = [
   {
     question: 'Comment tester immédiatement la plateforme ?',
     answer:
-      'Cliquez sur « Tester la démo » ou « Connexion » : des comptes de démonstration préremplis (Super Admin, Direction, Caissier, Enseignant, Parent) sont disponibles sur la page de connexion.',
+      'Cliquez sur « Tester la démo » ou « Connexion » : des comptes de démonstration préremplis (Direction, Caissier, Enseignant, Parent) sont disponibles sur la page de connexion.',
   },
 ] as const
 
@@ -246,7 +246,7 @@ export function LandingPage() {
             )}
             <Link
               to={primaryDestination}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-[var(--color-primary-hover)] text-white hover:bg-[#166534] transition-colors shadow-xs"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-[var(--color-primary-hover)] text-white hover:bg-[#021d42] transition-colors shadow-xs"
             >
               <span>{primaryLabel}</span>
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -262,7 +262,7 @@ export function LandingPage() {
         <section className="relative overflow-hidden border-b border-[var(--color-border)] bg-gradient-to-b from-[var(--color-surface)] to-[var(--color-bg)]">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--color-primary-light)] text-[#14532d] text-xs font-semibold">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--color-primary-light)] text-[#032b61] text-xs font-semibold">
                 <span className="w-2 h-2 rounded-full bg-[var(--color-primary)]" aria-hidden="true" />
                 <span>Gestion scolaire tout-en-un · Établissements primaires &amp; secondaires</span>
               </div>
@@ -281,7 +281,7 @@ export function LandingPage() {
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   to={primaryDestination}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm sm:text-base font-semibold bg-[var(--color-primary-hover)] text-white hover:bg-[#166534] transition-all shadow-sm"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm sm:text-base font-semibold bg-[var(--color-primary-hover)] text-white hover:bg-[#021d42] transition-all shadow-sm"
                 >
                   <span>{isAuthenticated ? 'Ouvrir mon tableau de bord' : 'Lancer la démo interactive'}</span>
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -361,7 +361,7 @@ export function LandingPage() {
                       <span className="text-xs font-semibold text-[var(--color-text)]">
                         Dernière quittance scolaire
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--color-primary-light)] text-[#14532d]">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--color-primary-light)] text-[#032b61]">
                         VALIDE
                       </span>
                     </div>
@@ -376,10 +376,10 @@ export function LandingPage() {
 
                   <div className="rounded-xl bg-[var(--color-primary-light)]/70 border border-[var(--color-primary)]/20 p-3 flex items-center justify-between gap-3">
                     <div className="text-xs">
-                      <p className="font-semibold text-[#14532d]">Espace Parent synchronisé</p>
-                      <p className="text-[#166534]">Notes publiées et reçus PDF accessibles</p>
+                      <p className="font-semibold text-[#032b61]">Espace Parent synchronisé</p>
+                      <p className="text-[#032b61]">Notes publiées et reçus PDF accessibles</p>
                     </div>
-                    <span className="text-xs font-bold text-[#14532d] shrink-0">360 px ✓</span>
+                    <span className="text-xs font-bold text-[#032b61] shrink-0">360 px ✓</span>
                   </div>
                 </div>
               </div>
@@ -506,7 +506,7 @@ export function LandingPage() {
                 </div>
                 <Link
                   to={primaryDestination}
-                  className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-sm font-semibold bg-[var(--color-primary-hover)] text-white hover:bg-[#166534] transition-colors"
+                  className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-sm font-semibold bg-[var(--color-primary-hover)] text-white hover:bg-[#021d42] transition-colors"
                 >
                   Essayer l’espace {selectedTab.label}
                 </Link>
@@ -533,7 +533,7 @@ export function LandingPage() {
                   key={step.number}
                   className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-6 space-y-3"
                 >
-                  <span className="inline-block font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-[var(--color-primary-light)] text-[#14532d]">
+                  <span className="inline-block font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-[var(--color-primary-light)] text-[#032b61]">
                     Étape {step.number}
                   </span>
                   <h3 className="text-base font-bold text-[var(--color-text)]">{step.title}</h3>
@@ -585,19 +585,19 @@ export function LandingPage() {
         {/* Bannière CTA finale */}
         <section className="py-14 bg-[var(--color-surface)]">
           <div className="max-w-5xl mx-auto px-4 sm:px-6">
-            <div className="rounded-2xl bg-[#14532d] text-white p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="rounded-2xl bg-[#032b61] text-white p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
               <div className="space-y-2 max-w-xl">
                 <h2 className="text-2xl sm:text-3xl font-bold">
                   Prêt à moderniser la gestion de votre école ?
                 </h2>
-                <p className="text-sm sm:text-base text-emerald-100">
+                <p className="text-sm sm:text-base text-blue-100">
                   Accédez dès maintenant à l’environnement de démonstration complet avec données
                   réalistes et tous les profils utilisateurs.
                 </p>
               </div>
               <Link
                 to={primaryDestination}
-                className="shrink-0 inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold bg-white text-[#14532d] hover:bg-emerald-50 transition-colors"
+                className="shrink-0 inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold bg-white text-[#032b61] hover:bg-blue-50 transition-colors"
               >
                 <span>{primaryLabel}</span>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

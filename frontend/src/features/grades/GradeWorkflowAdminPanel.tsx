@@ -325,7 +325,7 @@ export function GradeWorkflowAdminPanel({
                     ) : (
                       <div className="overflow-x-auto">
                         <table className="w-full text-sm text-left">
-                          <thead className="text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
+                          <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
                             <tr>
                               <th scope="col" className="py-2 pr-3">Rang</th>
                               <th scope="col" className="py-2 pr-3">Élève</th>
@@ -334,7 +334,7 @@ export function GradeWorkflowAdminPanel({
                               <th scope="col" className="py-2">Appréciation</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[var(--color-border)]">
+                          <tbody className="divide-y divide-[var(--color-ruling)]">
                             {detail.students.map((st) => (
                               <tr key={st.student_id}>
                                 <td className="py-2 pr-3 font-semibold text-[var(--color-text)]">
@@ -381,7 +381,7 @@ export function GradeWorkflowAdminPanel({
                     </h3>
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm text-left">
-                        <thead className="text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
+                        <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
                           <tr>
                             <th scope="col" className="py-2 pr-3">Matière</th>
                             <th scope="col" className="py-2 pr-3">Enseignant</th>
@@ -389,7 +389,7 @@ export function GradeWorkflowAdminPanel({
                             <th scope="col" className="py-2 text-right">Moyenne</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[var(--color-border)]">
+                        <tbody className="divide-y divide-[var(--color-ruling)]">
                           {detail.subjects.map((subj) => (
                             <tr key={subj.subject}>
                               <th scope="row" className="py-2 pr-3 font-medium">

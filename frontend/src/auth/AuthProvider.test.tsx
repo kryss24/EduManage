@@ -59,7 +59,9 @@ describe('Authentification réelle, navigation par rôle et accessibilité conne
       expect(queryClient.getQueryCache().getAll().length).toBeGreaterThan(0)
     })
 
-    await user.click(screen.getByRole('button', { name: 'Déconnexion' }))
+    // Une seule déconnexion, et un accès direct au compte
+    expect(screen.getByRole('link', { name: /^Mon compte/ })).toHaveAttribute('href', '/account')
+    await user.click(screen.getByRole('button', { name: /connexion|déconnecter/i }))
 
     await screen.findByRole('heading', { name: 'Connexion' })
     expect(

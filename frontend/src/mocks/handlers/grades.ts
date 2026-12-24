@@ -37,8 +37,7 @@ function resolveCurrentSequenceForSchool(schoolId: string) {
   const today = new Date().toISOString().slice(0, 10)
   return (
     seqs.find((s) => s.start_date <= today && today <= s.end_date) ??
-    seqs.find((s) => s.number === 3) ??
-    seqs[0] ??
+    seqs.at(-1) ??
     null
   )
 }

@@ -17,5 +17,5 @@ export function computePasswordStrength(password: string): PasswordStrength {
   if (score <= 1) return { score: 25, label: 'Faible', colorClass: 'bg-red-500' }
   if (score <= 2) return { score: 55, label: 'Moyen', colorClass: 'bg-amber-500' }
   if (score === 3) return { score: 80, label: 'Bon', colorClass: 'bg-emerald-500' }
-  return { score: 100, label: 'Fort', colorClass: 'bg-[var(--color-primary)]' }
+  return { score: 100, label: 'Fort', colorClass: 'bg-[var(--color-success)]' }
 }

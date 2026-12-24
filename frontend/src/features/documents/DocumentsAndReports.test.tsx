@@ -23,9 +23,9 @@ describe('PDF, Salaires et Rapports financiers (F5)', () => {
     const cp1 = mockDb.classrooms.find((c) => c.name === 'CP1')!
     const cp1Enrollment = mockDb.enrollments.find((e) => e.classroom === cp1.id)!
     const seq1 = mockDb.sequences.find((s) => s.school === cp1.school && s.number === 1)!
-    const seq3 = mockDb.sequences.find((s) => s.school === cp1.school && s.number === 3)!
+    const seq6 = mockDb.sequences.find((s) => s.school === cp1.school && s.number === 6)!
 
-    // Fiche élève : téléchargement bulletin publié (seq1 -> OK) puis non publié (seq3 -> 409)
+    // Fiche élève : téléchargement bulletin publié (seq1 -> OK) puis non publié (seq6 -> 409)
     const studentView = renderApp([`/students/${cp1Enrollment.student}`])
     await screen.findByRole('heading', { name: 'Relevé de notes' })
     const seqSelect = screen.getByLabelText('Séquence')
@@ -39,7 +39,7 @@ describe('PDF, Salaires et Rapports financiers (F5)', () => {
       expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob:mock-f5-url')
     })
 
-    await user.selectOptions(seqSelect, seq3.id)
+    await user.selectOptions(seqSelect, seq6.id)
     await user.click(screen.getByRole('button', { name: 'Télécharger le bulletin (PDF)' }))
     await screen.findByText(/publication définitive des notes/i)
 
@@ -118,7 +118,7 @@ describe('PDF, Salaires et Rapports financiers (F5)', () => {
     expect(
       within(receiptDialog).getByText(/Arrêté le présent reçu à la somme de/i),
     ).toBeInTheDocument()
-    expect(within(receiptDialog).getByText(/Visa & Cachet de l’Économat/i)).toBeInTheDocument()
+    expect(within(receiptDialog).getByText('Le caissier')).toBeInTheDocument()
     expect(formatFcfaInWords(50000)).toBe('Cinquante mille francs CFA')
     expect(formatFcfaInWords(80000)).toBe('Quatre-vingt mille francs CFA')
     expect(formatFcfaInWords(200)).toBe('Deux cents francs CFA')
@@ -168,6 +168,28 @@ describe('PDF, Salaires et Rapports financiers (F5)', () => {
     await user.type(within(payModal).getByLabelText('Note (facultative)'), 'Virement mensuel')
     await user.click(within(payModal).getByRole('button', { name: 'Confirmer le paiement' }))
     await screen.findByText(/Salaire payé pour/i)
+
+    // Historique d'un enseignant : tous ses mois, et uniquement ses versements
+    const paidTeacher = mockDb.salaryPayments[0]!
+    const teacher = mockDb.teachers.find((t) => t.id === paidTeacher.teacher)!
+    mockDb.salaryPayments.push({
+      ...paidTeacher,
+      id: 'b1000000-0000-4000-8000-000000000099',
+      reference: 'SAL-2025-000099',
+      month: '2025-10',
+    })
+    await user.selectOptions(screen.getByLabelText('Statut'), '')
+    await user.click(
+      await screen.findByRole('button', {
+        name: `Historique de ${teacher.first_name} ${teacher.last_name}`,
+      }),
+    )
+    const historyModal = await screen.findByRole('dialog', { name: /Historique des salaires/i })
+    await within(historyModal).findByText('2025-10')
+    expect(within(historyModal).getByText(paidTeacher.month)).toBeInTheDocument()
+    expect(within(historyModal).getAllByRole('row')).toHaveLength(3)
+    expect(await axe(historyModal)).toHaveNoViolations()
+    await user.click(within(historyModal).getByRole('button', { name: 'Fermer la fenêtre' }))
 
     // Vérifie que la sortie apparaît dans le Centre financier avec filtre Flux = Sorties
     await user.click(screen.getByRole('tab', { name: 'Centre financier' }))

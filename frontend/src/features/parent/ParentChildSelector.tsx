@@ -1,5 +1,6 @@
 import type { ParentChildDto } from '../../api/types/parent'
 
+/** Intercalaires du carnet : un par enfant. */
 export function ParentChildSelector({
   childrenList,
   selectedStudentId,
@@ -9,27 +10,29 @@ export function ParentChildSelector({
   selectedStudentId: string
   onSelect: (studentId: string) => void
 }) {
-  if (childrenList.length === 0) return null
+  if (childrenList.length < 2) return null
 
   return (
-    <div className="space-y-1.5">
-      <p className="text-xs font-medium text-[var(--color-text-muted)]">Enfant sélectionné</p>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Sélecteur d’enfant">
+    <div className="overflow-x-auto">
+      <div role="group" aria-label="Sélecteur d’enfant" className="flex w-max gap-1.5 px-3">
         {childrenList.map((child) => {
           const isSelected = child.student_id === selectedStudentId
+          const sameFirstName = childrenList.some(
+            (c) => c !== child && c.first_name === child.first_name,
+          )
           return (
             <button
               key={child.student_id}
               type="button"
               aria-pressed={isSelected}
               onClick={() => onSelect(child.student_id)}
-              className={`min-h-10 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
+              className={`relative min-h-11 rounded-t-lg border border-b-0 px-5 text-sm whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[var(--color-primary)] ${
                 isSelected
-                  ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
-                  : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]'
+                  ? 'top-px z-10 border-[var(--color-border)] bg-[var(--color-surface)] font-bold text-[var(--color-brand-navy)]'
+                  : 'border-[var(--color-ruling)] bg-[var(--color-primary-light)]/60 font-medium text-[#4b5563]'
               }`}
             >
-              {child.first_name} {child.last_name} ({child.classroom_name})
+              {sameFirstName ? `${child.first_name} ${child.last_name}` : child.first_name}
             </button>
           )
         })}

@@ -84,6 +84,7 @@ erDiagram
         uuid academic_year_id
         uuid level_id
         string name
+        int capacity "nullable"
     }
     TEACHER {
         uuid id
@@ -207,7 +208,8 @@ jamais stockée.
 
 - `Level` : niveau scolaire (CP1…CM2, personnalisable), unique par école
   (nom et ordre).
-- `Classroom` : une classe pour une année scolaire et un niveau donnés.
+- `Classroom` : une classe pour une année scolaire et un niveau donnés, avec
+  une capacité facultative (indicative, au moins 1).
 - `Teacher` : profil enseignant, avec un compte `User` optionnel
   (`role=TEACHER`, même école) et une section linguistique (FR/EN).
 - `ClassroomTeacher` : affectation d'un enseignant à une classe pour une

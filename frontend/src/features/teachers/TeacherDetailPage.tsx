@@ -69,9 +69,9 @@ export function TeacherDetailPage() {
             <CardTitle>Coordonnées et informations</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
-            <div className="flex justify-between gap-2 py-1 border-b border-[var(--color-border)]">
-              <span className="text-[var(--color-text-muted)]">E-mail</span>
-              <span className="font-medium text-[var(--color-text)]">{teacher.email}</span>
+            <div className="flex items-center justify-between gap-2 py-1 border-b border-[var(--color-border)]">
+              <span className="text-[var(--color-text-muted)] shrink-0">E-mail</span>
+              <span className="font-medium text-[var(--color-text)] truncate text-right">{teacher.email}</span>
             </div>
             <div className="flex justify-between gap-2 py-1 border-b border-[var(--color-border)]">
               <span className="text-[var(--color-text-muted)]">Téléphone</span>
@@ -110,7 +110,7 @@ export function TeacherDetailPage() {
                 {teacher.assignments.map((a) => (
                   <li
                     key={a.id}
-                    className="flex items-center justify-between p-2.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] text-sm"
+                    className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] text-sm"
                   >
                     <div>
                       <span className="font-medium text-[var(--color-text)]">

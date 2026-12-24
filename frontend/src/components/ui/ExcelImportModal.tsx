@@ -196,7 +196,7 @@ function ExcelImportBody<TPayload>({
             )}
           </div>
 
-          <div className="max-h-56 overflow-y-auto border border-[var(--color-border)] rounded-lg">
+          <div className="max-h-56 overflow-auto border border-[var(--color-border)] rounded-lg">
             <table className="w-full text-xs text-left">
               <thead className="bg-[var(--color-bg)] text-[var(--color-text-muted)] border-b border-[var(--color-border)] sticky top-0">
                 <tr>
@@ -239,7 +239,7 @@ function ExcelImportBody<TPayload>({
               : '.'}
           </Alert>
           {failedOutcomes.length > 0 && (
-            <div className="max-h-44 overflow-y-auto border border-[var(--color-border)] rounded-lg">
+            <div className="max-h-44 overflow-auto border border-[var(--color-border)] rounded-lg">
               <table className="w-full text-xs text-left">
                 <thead className="bg-[var(--color-bg)] text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
                   <tr>

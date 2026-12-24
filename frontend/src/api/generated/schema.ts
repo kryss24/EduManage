@@ -92,9 +92,8 @@ export interface ClassroomDto {
   level_name: string
   name: string
   students_count: number
-  /** Champs prévus ultérieurement par le contrat : affichés uniquement si fournis par l'API. */
-  capacity?: number | null
-  subjects_count?: number | null
+  capacity: number | null
+  subjects_count: number
   created_at: string
   updated_at: string
 }
@@ -103,11 +102,13 @@ export interface ClassroomCreateInput {
   academic_year: string
   level: string
   name: string
+  capacity?: number | null
 }
 
 export interface ClassroomUpdateInput {
   level?: string
   name?: string
+  capacity?: number | null
 }
 
 export interface AcademicContextDto {

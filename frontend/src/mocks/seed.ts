@@ -326,6 +326,15 @@ function deterministicUuid(prefix: string, index: number): string {
 
 const LEVEL_NAMES = ['CP1', 'CP2', 'CE1', 'CE2', 'CM1', 'CM2'] as const
 
+/** Évolution de la moyenne, de la séquence 1 à la 5, selon le profil de l'élève. */
+const GRADE_TRENDS: ReadonlyArray<readonly number[]> = [
+  [0, 1, 0.25, 1.75, 3], // progresse malgré un creux
+  [0, -1.25, -0.5, 1, 1.75], // se reprend au deuxième trimestre
+  [0, 0.5, 0.75, 0.5, 1],
+  [0, 0.75, -0.75, -1.5, -0.5],
+  [0, -0.5, 0.5, 0, 0.75],
+]
+
 const SEQUENCE_DATES: ReadonlyArray<readonly [string, string]> = [
   ['2025-09-01', '2025-10-24'],
   ['2025-10-27', '2025-12-19'],
@@ -364,12 +373,6 @@ export const DEMO_ACCOUNT_PRESETS: ReadonlyArray<{
     label: 'Parent',
     email: 'parent@ecole-demo-a.test',
     schoolName: '[DEMO] École Les Palmiers',
-  },
-  {
-    role: 'SUPER_ADMIN',
-    label: 'Super administrateur',
-    email: 'superadmin@edumanage.test',
-    schoolName: 'Multi-écoles',
   },
 ]
 
@@ -471,7 +474,7 @@ export function createInitialMockDb(): MockDatabaseState {
         created_at: now,
         updated_at: now,
       })
-      if (number <= 2) {
+      if (number <= (schoolId === SCHOOL_A_ID ? 6 : 1)) {
         sequencesWithGrades.add(id)
       }
     })
@@ -513,6 +516,8 @@ export function createInitialMockDb(): MockDatabaseState {
       level_name: level.name,
       name,
       students_count: 15,
+      capacity: 40,
+      subjects_count: 0,
       created_at: now,
       updated_at: now,
     })
@@ -529,6 +534,8 @@ export function createInitialMockDb(): MockDatabaseState {
     level_name: cm2LevelA.name,
     name: 'CM2 B',
     students_count: 0,
+    capacity: 40,
+    subjects_count: 0,
     created_at: now,
     updated_at: now,
   })
@@ -546,6 +553,8 @@ export function createInitialMockDb(): MockDatabaseState {
       level_name: level.name,
       name,
       students_count: 15,
+      capacity: 40,
+      subjects_count: 0,
       created_at: now,
       updated_at: now,
     })
@@ -1039,9 +1048,9 @@ export function createInitialMockDb(): MockDatabaseState {
   const seqsA = sequences
     .filter((s) => s.school === SCHOOL_A_ID && s.academic_year === yearAId)
     .sort((a, b) => a.number - b.number)
-  const seqA1 = seqsA.find((s) => s.number === 1)
-  const seqA2 = seqsA.find((s) => s.number === 2)
-  const seqA3 = seqsA.find((s) => s.number === 3)
+  // Séquences 1 à 5 entièrement saisies, séquence 6 en cours
+  const completedSeqsA = seqsA.filter((s) => s.number <= 5)
+  const seqA6 = seqsA.find((s) => s.number === 6)
 
   for (const classroom of schoolAClassrooms) {
     const classEnrollments = enrollments.filter(
@@ -1051,42 +1060,36 @@ export function createInitialMockDb(): MockDatabaseState {
     classSubjects.forEach((subj, subjIdx) => {
       classEnrollments.forEach((enr, stuIdx) => {
         const base = 10 + ((stuIdx * 3 + subjIdx * 2) % 9) * 0.75 + (rng() * 2 - 1)
-        if (seqA1) {
+        const trend = GRADE_TRENDS[stuIdx % GRADE_TRENDS.length]!
+        for (const seq of completedSeqsA) {
+          // Première séquence = niveau de départ, puis tendance propre à l'élève et écart par matière
+          const drift =
+            seq.number === 1
+              ? 0
+              : trend[seq.number - 1]! + (((subjIdx * 5 + stuIdx * 3 + seq.number * 7) % 5) - 2) * 0.25
           grades.push({
             id: deterministicUuid('e0000000', gradeSeq++),
             school: SCHOOL_A_ID,
             student: enr.student,
             subject: subj.id,
-            sequence: seqA1.id,
-            value: roundQuarter(base),
-            entered_by: users[1]!.id,
-            updated_at: '2025-10-20T10:00:00Z',
-          })
-          subjectsWithGrades.add(subj.id)
-        }
-        if (seqA2 && (classroom.name === 'CP1' || subjIdx < 3)) {
-          grades.push({
-            id: deterministicUuid('e0000000', gradeSeq++),
-            school: SCHOOL_A_ID,
-            student: enr.student,
-            subject: subj.id,
-            sequence: seqA2.id,
-            value: roundQuarter(base + 0.5),
+            sequence: seq.id,
+            value: roundQuarter(base + drift),
             entered_by: users[2]!.id,
-            updated_at: '2025-12-12T10:00:00Z',
+            updated_at: `${seq.end_date}T10:00:00Z`,
           })
         }
-        // Séquence 3 : saisie partielle uniquement sur CP1 / Mathématiques pour tester les statuts
-        if (seqA3 && classroom.name === 'CP1' && subj.name === 'Mathématiques' && stuIdx < 8) {
+        subjectsWithGrades.add(subj.id)
+        // Séquence 6 : saisie partielle uniquement sur CP1 / Mathématiques pour tester les statuts
+        if (seqA6 && classroom.name === 'CP1' && subj.name === 'Mathématiques' && stuIdx < 8) {
           grades.push({
             id: deterministicUuid('e0000000', gradeSeq++),
             school: SCHOOL_A_ID,
             student: enr.student,
             subject: subj.id,
-            sequence: seqA3.id,
+            sequence: seqA6.id,
             value: roundQuarter(base + 0.75),
             entered_by: users[2]!.id,
-            updated_at: '2026-01-20T10:00:00Z',
+            updated_at: '2026-06-02T10:00:00Z',
           })
         }
       })
@@ -1351,158 +1354,90 @@ export function createInitialMockDb(): MockDatabaseState {
 
   const adminNameA = `${users[1]!.first_name} ${users[1]!.last_name}`.trim()
   const wfTeacherNameA = `${users[2]!.first_name} ${users[2]!.last_name}`.trim()
-  const cp2SchoolA = schoolAClassrooms.find((c) => c.name === 'CP2')
-  const ce1SchoolA = schoolAClassrooms.find((c) => c.name === 'CE1')
-  const ce2SchoolA = schoolAClassrooms.find((c) => c.name === 'CE2')
 
-  if (seqA1 && cp1SchoolA) {
-    lockClassroomSequence(cp1SchoolA.id, seqA1.id)
-    gradeWorkflows.push({
-      classroom: cp1SchoolA.id,
-      sequence: seqA1.id,
-      school: SCHOOL_A_ID,
-      status: 'PUBLISHED',
-      last_return_comment: null,
-      submitted_by_name: wfTeacherNameA,
-      submitted_at: '2025-10-25T10:00:00Z',
-      validated_by_name: adminNameA,
-      validated_at: '2025-10-26T09:00:00Z',
-      published_by_name: adminNameA,
-      published_at: '2025-10-27T08:30:00Z',
-      history: [
-        {
-          id: deterministicUuid('a1000000', 1),
-          action: 'SUBMITTED',
-          from_status: 'OPEN',
-          to_status: 'SUBMITTED',
-          actor_name: wfTeacherNameA,
-          comment: null,
-          created_at: '2025-10-25T10:00:00Z',
-        },
-        {
-          id: deterministicUuid('a1000000', 2),
-          action: 'VALIDATED',
-          from_status: 'SUBMITTED',
-          to_status: 'VALIDATED',
-          actor_name: adminNameA,
-          comment: null,
-          created_at: '2025-10-26T09:00:00Z',
-        },
-        {
-          id: deterministicUuid('a1000000', 3),
-          action: 'PUBLISHED',
-          from_status: 'VALIDATED',
-          to_status: 'PUBLISHED',
-          actor_name: adminNameA,
-          comment: 'Publication officielle des résultats de Séquence 1',
-          created_at: '2025-10-27T08:30:00Z',
-        },
-      ],
-    })
+  // Séquences 1 à 4 publiées partout ; la 5 est publiée en CP1 et à divers stades ailleurs
+  const SEQ5_STATUS: Record<string, 'OPEN' | 'RETURNED' | 'SUBMITTED' | 'VALIDATED'> = {
+    CP2: 'OPEN',
+    CE1: 'SUBMITTED',
+    CE2: 'RETURNED',
+    CM1: 'VALIDATED',
+  }
+  let wfHistorySeq = 1
+  for (const classroom of schoolAClassrooms) {
+    for (const seq of completedSeqsA) {
+      const stage = (seq.number === 5 && SEQ5_STATUS[classroom.name]) || 'PUBLISHED'
+      if (stage === 'OPEN') continue
+
+      const validated = stage === 'VALIDATED' || stage === 'PUBLISHED'
+      const published = stage === 'PUBLISHED'
+      const returned = stage === 'RETURNED'
+      const teacherName = ['CP1', 'CP2'].includes(classroom.name)
+        ? wfTeacherNameA
+        : `Équipe ${classroom.name}`
+      const dayAfterEnd = (days: number, time: string) => {
+        const day = new Date(`${seq.end_date}T00:00:00Z`)
+        day.setUTCDate(day.getUTCDate() + days)
+        return `${day.toISOString().slice(0, 10)}T${time}Z`
+      }
+      const submittedAt = dayAfterEnd(1, '10:00:00')
+      const reviewedAt = dayAfterEnd(2, '09:00:00')
+      const publishedAt = dayAfterEnd(3, '08:30:00')
+      const returnComment = 'Vérifier les notes de Français avant nouvelle soumission.'
+      const step = (
+        action: GradeWorkflowHistoryAction,
+        from_status: GradeWorkflowStatus,
+        to_status: GradeWorkflowStatus,
+        actor_name: string,
+        created_at: string,
+        comment: string | null = null,
+      ) => ({
+        id: deterministicUuid('a1000000', wfHistorySeq++),
+        action,
+        from_status,
+        to_status,
+        actor_name,
+        comment,
+        created_at,
+      })
+
+      if (!returned) lockClassroomSequence(classroom.id, seq.id)
+      gradeWorkflows.push({
+        classroom: classroom.id,
+        sequence: seq.id,
+        school: SCHOOL_A_ID,
+        status: stage === 'RETURNED' ? 'OPEN' : stage,
+        last_return_comment: returned ? returnComment : null,
+        submitted_by_name: teacherName,
+        submitted_at: submittedAt,
+        validated_by_name: validated ? adminNameA : null,
+        validated_at: validated ? reviewedAt : null,
+        published_by_name: published ? adminNameA : null,
+        published_at: published ? publishedAt : null,
+        history: [
+          step('SUBMITTED', 'OPEN', 'SUBMITTED', teacherName, submittedAt),
+          ...(returned
+            ? [step('RETURNED', 'SUBMITTED', 'OPEN', adminNameA, reviewedAt, returnComment)]
+            : []),
+          ...(validated
+            ? [step('VALIDATED', 'SUBMITTED', 'VALIDATED', adminNameA, reviewedAt)]
+            : []),
+          ...(published
+            ? [
+                step(
+                  'PUBLISHED',
+                  'VALIDATED',
+                  'PUBLISHED',
+                  adminNameA,
+                  publishedAt,
+                  `Publication officielle des résultats de Séquence ${seq.number}`,
+                ),
+              ]
+            : []),
+        ],
+      })
+    }
   }
 
-  if (seqA1 && cp2SchoolA) {
-    lockClassroomSequence(cp2SchoolA.id, seqA1.id)
-    gradeWorkflows.push({
-      classroom: cp2SchoolA.id,
-      sequence: seqA1.id,
-      school: SCHOOL_A_ID,
-      status: 'VALIDATED',
-      last_return_comment: null,
-      submitted_by_name: wfTeacherNameA,
-      submitted_at: '2025-10-25T11:00:00Z',
-      validated_by_name: adminNameA,
-      validated_at: '2025-10-26T10:15:00Z',
-      published_by_name: null,
-      published_at: null,
-      history: [
-        {
-          id: deterministicUuid('a1000000', 4),
-          action: 'SUBMITTED',
-          from_status: 'OPEN',
-          to_status: 'SUBMITTED',
-          actor_name: wfTeacherNameA,
-          comment: null,
-          created_at: '2025-10-25T11:00:00Z',
-        },
-        {
-          id: deterministicUuid('a1000000', 5),
-          action: 'VALIDATED',
-          from_status: 'SUBMITTED',
-          to_status: 'VALIDATED',
-          actor_name: adminNameA,
-          comment: null,
-          created_at: '2025-10-26T10:15:00Z',
-        },
-      ],
-    })
-  }
-
-  if (seqA1 && ce1SchoolA) {
-    lockClassroomSequence(ce1SchoolA.id, seqA1.id)
-    gradeWorkflows.push({
-      classroom: ce1SchoolA.id,
-      sequence: seqA1.id,
-      school: SCHOOL_A_ID,
-      status: 'SUBMITTED',
-      last_return_comment: null,
-      submitted_by_name: 'Équipe CE1',
-      submitted_at: '2025-10-25T14:00:00Z',
-      validated_by_name: null,
-      validated_at: null,
-      published_by_name: null,
-      published_at: null,
-      history: [
-        {
-          id: deterministicUuid('a1000000', 6),
-          action: 'SUBMITTED',
-          from_status: 'OPEN',
-          to_status: 'SUBMITTED',
-          actor_name: 'Équipe CE1',
-          comment: null,
-          created_at: '2025-10-25T14:00:00Z',
-        },
-      ],
-    })
-  }
-
-  if (seqA1 && ce2SchoolA) {
-    gradeWorkflows.push({
-      classroom: ce2SchoolA.id,
-      sequence: seqA1.id,
-      school: SCHOOL_A_ID,
-      status: 'OPEN',
-      last_return_comment: 'Vérifier les notes de Français avant nouvelle soumission.',
-      submitted_by_name: 'Équipe CE2',
-      submitted_at: '2025-10-25T15:00:00Z',
-      validated_by_name: null,
-      validated_at: null,
-      published_by_name: null,
-      published_at: null,
-      history: [
-        {
-          id: deterministicUuid('a1000000', 7),
-          action: 'SUBMITTED',
-          from_status: 'OPEN',
-          to_status: 'SUBMITTED',
-          actor_name: 'Équipe CE2',
-          comment: null,
-          created_at: '2025-10-25T15:00:00Z',
-        },
-        {
-          id: deterministicUuid('a1000000', 8),
-          action: 'RETURNED',
-          from_status: 'SUBMITTED',
-          to_status: 'OPEN',
-          actor_name: adminNameA,
-          comment: 'Vérifier les notes de Français avant nouvelle soumission.',
-          created_at: '2025-10-26T08:00:00Z',
-        },
-      ],
-    })
-  }
-
-  // ---- Salaires initiaux, assistance parent et notifications (F5) ----
   const currentMonth = todayIso.slice(0, 7)
   const salaryReceiptCounterBySchoolYear = new Map<string, number>()
   const salaryIdempotencyRecords = new Map<string, { payloadHash: string; paymentId: string }>()
@@ -1552,11 +1487,11 @@ export function createInitialMockDb(): MockDatabaseState {
       school: SCHOOL_A_ID,
       parent_user: users[4]!.id,
       student_id: cp1ChildrenIds[0] ?? null,
-      title: 'Bulletin Séquence 1 publié',
-      message: 'Les notes et le classement de la Séquence 1 (CP1) sont disponibles en PDF.',
+      title: 'Notes de la Séquence 5 publiées',
+      message: 'Les notes et le classement de la Séquence 5 (CP1) sont disponibles dans Résultats.',
       category: 'GRADES',
       is_read: false,
-      created_at: '2025-10-27T09:00:00Z',
+      created_at: '2026-05-11T09:00:00Z',
     },
     {
       id: deterministicUuid('b3000000', 2),

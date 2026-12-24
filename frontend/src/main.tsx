@@ -1,4 +1,6 @@
 import { StrictMode } from 'react'
+import '@fontsource-variable/atkinson-hyperlegible-next'
+import '@fontsource-variable/playwrite-fr-moderne'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import { resolveApiMode } from './config/env'

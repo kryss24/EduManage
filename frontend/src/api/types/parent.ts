@@ -73,7 +73,6 @@ export interface ParentChildResultsDto {
   rank: number | null
   class_size: number
   appreciation: string | null
-  can_download_report_card: boolean
   subjects: ParentResultSubjectDto[]
 }
 

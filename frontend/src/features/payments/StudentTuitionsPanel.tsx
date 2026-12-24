@@ -12,6 +12,7 @@ import {
   EmptyState,
   Input,
   PaginationBar,
+  SummaryStrip,
 } from '../../components/ui'
 import { formatDateFr, formatDateTimeFr, formatMoney } from '../../utils/formatters'
 import { PAYMENT_METHOD_LABELS } from '../../utils/paymentStatus'
@@ -83,7 +84,7 @@ export function StudentTuitionsPanel({
           <div>
             <label
               htmlFor="tuitions-filter-year"
-              className="block text-xs font-medium text-[var(--color-text)] mb-1"
+              className="block text-sm font-medium text-[var(--color-text)] mb-1"
             >
               Année scolaire
             </label>
@@ -95,7 +96,7 @@ export function StudentTuitionsPanel({
                 setClassroomId('')
                 setPage(1)
               }}
-              className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
+              className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2.5 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
             >
               {(studentsData?.available_years ?? []).map((y) => (
                 <option key={y.id} value={y.id}>
@@ -108,7 +109,7 @@ export function StudentTuitionsPanel({
           <div>
             <label
               htmlFor="tuitions-filter-classroom"
-              className="block text-xs font-medium text-[var(--color-text)] mb-1"
+              className="block text-sm font-medium text-[var(--color-text)] mb-1"
             >
               Classe
             </label>
@@ -120,7 +121,7 @@ export function StudentTuitionsPanel({
                 setSelectedStudentId('')
                 setPage(1)
               }}
-              className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
+              className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2.5 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
             >
               <option value="">Toutes les classes</option>
               {(studentsData?.classrooms ?? []).map((c) => (
@@ -134,7 +135,7 @@ export function StudentTuitionsPanel({
           <div>
             <label
               htmlFor="tuitions-filter-status"
-              className="block text-xs font-medium text-[var(--color-text)] mb-1"
+              className="block text-sm font-medium text-[var(--color-text)] mb-1"
             >
               État de pension
             </label>
@@ -146,7 +147,7 @@ export function StudentTuitionsPanel({
                 setSelectedStudentId('')
                 setPage(1)
               }}
-              className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
+              className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2.5 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
             >
               <option value="">Tous les statuts</option>
               <option value="OVERDUE">En retard</option>
@@ -171,7 +172,7 @@ export function StudentTuitionsPanel({
       </Card>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <Card className="lg:col-span-5">
+        <Card className="lg:col-span-4">
           <CardHeader>
             <CardTitle>Élèves ({studentsData?.count ?? 0})</CardTitle>
           </CardHeader>
@@ -238,7 +239,7 @@ export function StudentTuitionsPanel({
           </CardContent>
         </Card>
 
-        <div className="lg:col-span-7 space-y-4">
+        <div className="lg:col-span-8 space-y-4">
           {detailQuery.isError ? (
             <Alert variant="danger">{getHumanErrorMessage(detailQuery.error)}</Alert>
           ) : detailQuery.isLoading ? (
@@ -294,30 +295,25 @@ export function StudentTuitionsPanel({
                     </Alert>
                   ) : (
                     <>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3">
-                          <p className="text-xs text-[var(--color-text-muted)]">Total dû</p>
-                          <p className="text-lg font-bold text-[var(--color-text)]">
-                            {formatMoney(detail.total_due)}
-                          </p>
-                        </div>
-                        <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3">
-                          <p className="text-xs text-[var(--color-text-muted)]">Total payé</p>
-                          <p className="text-lg font-bold text-emerald-700">
-                            {formatMoney(detail.total_paid)}
-                          </p>
-                        </div>
-                        <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3">
-                          <p className="text-xs text-[var(--color-text-muted)]">Reste à payer</p>
-                          <p className="text-lg font-bold text-[var(--color-danger)]">
-                            {formatMoney(detail.total_remaining)}
-                          </p>
-                        </div>
-                      </div>
+                      <SummaryStrip
+                        framed
+                        items={[
+                          { label: 'Total dû', value: formatMoney(detail.total_due) },
+                          { label: 'Total payé', value: formatMoney(detail.total_paid) },
+                          {
+                            label: 'Reste à payer',
+                            value: (
+                              <span className="text-[var(--color-danger)]">
+                                {formatMoney(detail.total_remaining)}
+                              </span>
+                            ),
+                          },
+                        ]}
+                      />
 
                       <div className="overflow-x-auto">
                         <table className="w-full text-sm text-left">
-                          <thead className="text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
+                          <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
                             <tr>
                               <th scope="col" className="py-2 pr-3">Tranche</th>
                               <th scope="col" className="py-2 pr-3">Échéance</th>
@@ -328,7 +324,7 @@ export function StudentTuitionsPanel({
                               <th scope="col" className="py-2 text-right">Action</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[var(--color-border)]">
+                          <tbody className="divide-y divide-[var(--color-ruling)]">
                             {detail.installments.map((inst) => (
                               <tr key={inst.id}>
                                 <th scope="row" className="py-2.5 pr-3 font-medium text-[var(--color-text)]">
@@ -353,10 +349,9 @@ export function StudentTuitionsPanel({
                                   {canWritePayment &&
                                     !detail.is_year_archived &&
                                     inst.remaining_amount > 0 && (
-                                      <Button
+                                      <button
                                         type="button"
-                                        size="sm"
-                                        variant="secondary"
+                                        className="text-action text-[var(--color-primary)]"
                                         onClick={() =>
                                           setRecordModalState({
                                             open: true,
@@ -365,7 +360,7 @@ export function StudentTuitionsPanel({
                                         }
                                       >
                                         Encaisser
-                                      </Button>
+                                      </button>
                                     )}
                                 </td>
                               </tr>
@@ -390,7 +385,7 @@ export function StudentTuitionsPanel({
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm text-left">
-                        <thead className="text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
+                        <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
                           <tr>
                             <th scope="col" className="py-2 pr-3">Reçu</th>
                             <th scope="col" className="py-2 pr-3">Date</th>
@@ -401,7 +396,7 @@ export function StudentTuitionsPanel({
                             <th scope="col" className="py-2 text-right">Actions</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[var(--color-border)]">
+                        <tbody className="divide-y divide-[var(--color-ruling)]">
                           {detail.payments.map((p) => (
                             <tr key={p.id}>
                               <th scope="row" className="py-2 pr-3 font-mono text-xs font-semibold">
@@ -432,26 +427,24 @@ export function StudentTuitionsPanel({
                                 )}
                               </td>
                               <td className="py-2 text-right whitespace-nowrap">
-                                <div className="inline-flex items-center gap-1">
-                                  <Button
+                                <div className="inline-flex items-center gap-3">
+                                  <button
                                     type="button"
-                                    size="sm"
-                                    variant="ghost"
+                                    className="text-action text-[var(--color-primary)]"
                                     onClick={() => setReceiptPaymentId(p.id)}
                                   >
                                     Voir reçu
-                                  </Button>
+                                  </button>
                                   {canAdminPayments &&
                                     !detail.is_year_archived &&
                                     p.status === 'VALID' && (
-                                      <Button
+                                      <button
                                         type="button"
-                                        size="sm"
-                                        variant="danger"
+                                        className="text-action text-[var(--color-danger)]"
                                         onClick={() => setCancelTarget(p)}
                                       >
                                         Annuler
-                                      </Button>
+                                      </button>
                                     )}
                                 </div>
                               </td>

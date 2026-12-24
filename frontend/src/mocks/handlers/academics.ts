@@ -19,6 +19,7 @@ function hydrateClassroom(c: ClassroomDto): ClassroomDto {
   return {
     ...c,
     students_count: enrolledCount,
+    subjects_count: mockDb.subjects.filter((s) => s.classroom === c.id).length,
   }
 }
 
@@ -39,11 +40,11 @@ export const academicsHandlers = [
           .sort((a, b) => a.number - b.number)
       : []
 
-    // Choisit la séquence contenant la date simulée ou la séquence 3 par défaut pour la démo
+    // Choisit la séquence contenant la date simulée ou, hors année scolaire, la dernière
     const today = new Date().toISOString().slice(0, 10)
     const currentSequence =
       sequences.find((s) => s.start_date <= today && today <= s.end_date) ??
-      sequences.find((s) => s.number === 3) ??
+      sequences.at(-1) ??
       null
 
     const levels = mockDb.levels
@@ -662,6 +663,7 @@ export const academicsHandlers = [
       academic_year?: string
       level?: string
       name?: string
+      capacity?: number | null
     }
     const name = (body.name ?? '').trim()
     const year = mockDb.years.find(
@@ -693,6 +695,13 @@ export const academicsHandlers = [
       return HttpResponse.json({ name: ['Ce champ est obligatoire.'] }, { status: 400 })
     }
 
+    if (body.capacity != null && (!Number.isInteger(body.capacity) || body.capacity < 1)) {
+      return HttpResponse.json(
+        { capacity: ['Assurez-vous que cette valeur est supérieure ou égale à 1.'] },
+        { status: 400 },
+      )
+    }
+
     const duplicate = mockDb.classrooms.some(
       (c) =>
         c.academic_year === year.id &&
@@ -715,11 +724,13 @@ export const academicsHandlers = [
       level_name: level.name,
       name,
       students_count: 0,
+      capacity: body.capacity ?? null,
+      subjects_count: 0,
       created_at: now,
       updated_at: now,
     }
     mockDb.classrooms.push(created)
-    return HttpResponse.json(created, { status: 201 })
+    return HttpResponse.json(hydrateClassroom(created), { status: 201 })
   }),
 
   http.patch('/api/academics/classrooms/:id/', async ({ request, params }) => {
@@ -748,6 +759,7 @@ export const academicsHandlers = [
       academic_year?: string
       level?: string
       name?: string
+      capacity?: number | null
     }
     if (body.academic_year && body.academic_year !== classroom.academic_year) {
       return HttpResponse.json(
@@ -771,6 +783,13 @@ export const academicsHandlers = [
       return HttpResponse.json({ name: ['Ce champ est obligatoire.'] }, { status: 400 })
     }
 
+    if (body.capacity != null && (!Number.isInteger(body.capacity) || body.capacity < 1)) {
+      return HttpResponse.json(
+        { capacity: ['Assurez-vous que cette valeur est supérieure ou égale à 1.'] },
+        { status: 400 },
+      )
+    }
+
     const duplicate = mockDb.classrooms.some(
       (c) =>
         c.id !== classroom.id &&
@@ -787,8 +806,9 @@ export const academicsHandlers = [
     classroom.level = nextLevel.id
     classroom.level_name = nextLevel.name
     classroom.name = nextName
+    if (body.capacity !== undefined) classroom.capacity = body.capacity
     classroom.updated_at = new Date().toISOString()
-    return HttpResponse.json(classroom)
+    return HttpResponse.json(hydrateClassroom(classroom))
   }),
 
   http.delete('/api/academics/classrooms/:id/', async ({ request, params }) => {

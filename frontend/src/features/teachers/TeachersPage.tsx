@@ -4,8 +4,8 @@ import { getHumanErrorMessage } from '../../api/errors'
 import type { LanguageSection, TeacherDto } from '../../api/types/teachersSubjects'
 import { hasFeatureAccess, useAuth } from '../../auth'
 import {
+  ActionIcon,
   Alert,
-  Badge,
   Button,
   Card,
   CardContent,
@@ -16,10 +16,13 @@ import {
   PaginationBar,
   PersonAvatar,
   runBatchImport,
+  SectionStamp,
 } from '../../components/ui'
 import { formatMoney, SECTION_LABELS } from '../../utils/formatters'
 import { useAcademicContext } from '../academics/academicContextStore'
+import { ClassroomLabel } from '../academics/ClassroomLabel'
 import { useClassroomsQuery } from '../academics/hooks'
+import { useNotebookColor } from '../academics/useNotebookColor'
 import { buildTeachersExcelTemplate, parseTeacherImportRow } from './excelTemplate'
 import { useTeacherMutations, useTeachersQuery } from './hooks'
 import { TeacherFormModal } from './TeacherFormModal'
@@ -45,6 +48,7 @@ export function TeachersPage() {
   const [deleteTarget, setDeleteTarget] = useState<TeacherDto | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
 
+  const getNotebookColor = useNotebookColor()
   const classroomsQuery = useClassroomsQuery({
     academic_year: activeYear?.id,
     page_size: 100,
@@ -98,6 +102,7 @@ export function TeachersPage() {
         {canWrite && (
           <div className="flex flex-wrap items-center gap-2">
             <Button type="button" variant="secondary" onClick={() => setImportOpen(true)}>
+              <ActionIcon name="import" />
               Importer (Excel)
             </Button>
             <Button
@@ -107,6 +112,7 @@ export function TeachersPage() {
                 setFormOpen(true)
               }}
             >
+              <ActionIcon name="add" />
               Ajouter un enseignant
             </Button>
           </div>
@@ -125,6 +131,7 @@ export function TeachersPage() {
             <div className="flex-1 min-w-52">
               <Input
                 aria-label="Rechercher un enseignant"
+                leftIcon={<ActionIcon name="search" className="w-5 h-5" />}
                 placeholder="Nom, prénom, e-mail ou téléphone..."
                 value={search}
                 onChange={(e) => {
@@ -165,9 +172,9 @@ export function TeachersPage() {
               <option value="EN">Anglais (EN)</option>
             </select>
 
-            <Badge variant="neutral">
+            <p className="text-sm text-[var(--color-text-muted)]">
               {totalCount} résultat{totalCount > 1 ? 's' : ''}
-            </Badge>
+            </p>
           </div>
         </CardContent>
       </Card>
@@ -200,8 +207,11 @@ export function TeachersPage() {
         <Card className="overflow-hidden">
           <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Liste des enseignants">
             <table className="w-full text-sm text-left">
-              <thead className="bg-[var(--color-surface-muted)] text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
+              <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
                 <tr>
+                  <th scope="col" className="w-12 px-2 py-3 text-right font-normal border-r-2 border-[var(--color-accent)]/55">
+                    N°
+                  </th>
                   <th scope="col" className="px-4 py-3 font-semibold">
                     Enseignant
                   </th>
@@ -211,11 +221,8 @@ export function TeachersPage() {
                   <th scope="col" className="px-4 py-3 font-semibold">
                     Section
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
-                    E-mail
-                  </th>
                   {showSalaryColumn && (
-                    <th scope="col" className="px-4 py-3 font-semibold">
+                    <th scope="col" className="px-4 py-3 font-semibold text-right whitespace-nowrap">
                       Salaire mensuel
                     </th>
                   )}
@@ -224,10 +231,13 @@ export function TeachersPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--color-border)]">
-                {teachers.map((teacher) => (
+              <tbody className="divide-y divide-[var(--color-ruling)]">
+                {teachers.map((teacher, index) => (
                   <tr key={teacher.id} className="hover:bg-[var(--color-bg)]">
-                    <th scope="row" className="px-4 py-3">
+                    <td className="w-12 px-2 text-right tabular-nums text-[var(--color-text-muted)] border-r-2 border-[var(--color-accent)]/55">
+                      {(page - 1) * PAGE_SIZE + index + 1}
+                    </td>
+                    <th scope="row" className="px-4 py-2.5 whitespace-nowrap">
                       <div className="flex items-center gap-3">
                         <PersonAvatar
                           firstName={teacher.first_name}
@@ -241,10 +251,13 @@ export function TeachersPage() {
                             {teacher.last_name} {teacher.first_name}
                           </Link>
                           {!teacher.is_active && (
-                            <Badge variant="neutral" className="ml-2">
+                            <span className="ml-2 text-xs font-normal text-[var(--color-text-muted)]">
                               Inactif
-                            </Badge>
+                            </span>
                           )}
+                          <div className="text-xs font-normal text-[var(--color-text-muted)]">
+                            {teacher.email}
+                          </div>
                         </div>
                       </div>
                     </th>
@@ -252,42 +265,49 @@ export function TeachersPage() {
                       {teacher.assignments.length === 0 ? (
                         <span className="text-xs text-[var(--color-text-muted)]">Aucune classe</span>
                       ) : (
-                        <div className="flex flex-wrap gap-1">
+                        <div className="flex flex-wrap gap-1.5">
                           {teacher.assignments.map((a) => (
-                            <Badge key={a.id} variant="neutral">
-                              {a.classroom_name}
-                            </Badge>
+                            <ClassroomLabel
+                              key={a.id}
+                              name={a.classroom_name}
+                              color={getNotebookColor(
+                                classrooms.find((c) => c.id === a.classroom)?.level,
+                              )}
+                            />
                           ))}
                         </div>
                       )}
                     </td>
-                    <td className="px-4 py-3">
-                      <Badge variant={teacher.language_section === 'FR' ? 'info' : 'success'}>
-                        {SECTION_LABELS[teacher.language_section]}
-                      </Badge>
+                    <td className="px-4 py-3 whitespace-nowrap text-[var(--color-text-muted)]">
+                      <span aria-hidden="true" className="mr-2">
+                        <SectionStamp section={teacher.language_section} />
+                      </span>
+                      {SECTION_LABELS[teacher.language_section]}
                     </td>
-                    <td className="px-4 py-3 text-[var(--color-text-muted)]">{teacher.email}</td>
                     {showSalaryColumn && (
-                      <td className="px-4 py-3 font-medium text-[var(--color-text)]">
-                        {teacher.monthly_salary !== undefined && teacher.monthly_salary !== null
-                          ? formatMoney(teacher.monthly_salary)
-                          : 'Non défini'}
+                      <td className="px-4 py-3 text-right whitespace-nowrap tabular-nums">
+                        {teacher.monthly_salary !== undefined && teacher.monthly_salary !== null ? (
+                          <span className="font-medium text-[var(--color-text)]">
+                            {formatMoney(teacher.monthly_salary)}
+                          </span>
+                        ) : (
+                          <span className="text-[var(--color-text-muted)]">Non défini</span>
+                        )}
                       </td>
                     )}
                     <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-2">
+                      <div className="flex items-center justify-end gap-3">
                         <Link
                           to={`/teachers/${teacher.id}`}
-                          className="text-xs font-medium text-[var(--color-primary)] hover:underline px-2 py-1"
+                          className="text-action text-[var(--color-primary)]"
                         >
                           Voir
                         </Link>
                         {canWrite && (
                           <>
-                            <Button
+                            <button
                               type="button"
-                              size="sm"
-                              variant="secondary"
+                              className="text-action text-[var(--color-action)]"
                               aria-label={`Modifier ${teacher.first_name} ${teacher.last_name}`}
                               onClick={() => {
                                 setEditingTeacher(teacher)
@@ -295,11 +315,10 @@ export function TeachersPage() {
                               }}
                             >
                               Modifier
-                            </Button>
-                            <Button
+                            </button>
+                            <button
                               type="button"
-                              size="sm"
-                              variant="danger"
+                              className="text-action text-[var(--color-danger)]"
                               aria-label={`Supprimer ${teacher.first_name} ${teacher.last_name}`}
                               onClick={() => {
                                 setDeleteError(null)
@@ -307,7 +326,7 @@ export function TeachersPage() {
                               }}
                             >
                               Supprimer
-                            </Button>
+                            </button>
                           </>
                         )}
                       </div>

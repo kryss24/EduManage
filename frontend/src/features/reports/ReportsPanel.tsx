@@ -12,6 +12,7 @@ import {
   EmptyState,
   Input,
   PaginationBar,
+  SummaryStrip,
 } from '../../components/ui'
 import { triggerBlobDownload } from '../../utils/download'
 import { formatDateFr, formatMoney } from '../../utils/formatters'
@@ -76,52 +77,33 @@ export function ReportsPanel() {
 
       {recovery && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Card>
-              <CardContent className="p-5">
-                <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
-                  Taux de recouvrement global
-                </p>
-                <p className="mt-2 text-2xl font-bold text-[var(--color-primary)]">
-                  {recovery.overall_recovery_rate.toLocaleString('fr-FR')} %
-                </p>
-                <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-                  {formatMoney(recovery.total_collected)} encaissés sur{' '}
-                  {formatMoney(recovery.total_expected)}
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-5">
-                <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
-                  Total des impayés
-                </p>
-                <p className="mt-2 text-2xl font-bold text-[var(--color-danger)]">
-                  {formatMoney(recovery.total_remaining)}
-                </p>
-                <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-                  Année {recovery.academic_year_label}
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-5">
-                <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
-                  Élèves concernés
-                </p>
-                <p className="mt-2 text-2xl font-bold text-[var(--color-text)]">
-                  {unpaidData?.summary.students_count ?? '—'}
-                </p>
-                <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-                  {unpaidData
-                    ? `Dont en retard échu : ${formatMoney(unpaidData.summary.total_overdue)}`
-                    : '—'}
-                </p>
-              </CardContent>
-            </Card>
-          </div>
+          <SummaryStrip
+            framed
+            items={[
+              {
+                label: 'Taux de recouvrement global',
+                value: `${recovery.overall_recovery_rate.toLocaleString('fr-FR')} %`,
+                progress: recovery.overall_recovery_rate,
+                note: `${formatMoney(recovery.total_collected)} encaissés sur ${formatMoney(recovery.total_expected)}`,
+              },
+              {
+                label: 'Total des impayés',
+                value: (
+                  <span className="text-[var(--color-danger)]">
+                    {formatMoney(recovery.total_remaining)}
+                  </span>
+                ),
+                note: `Année ${recovery.academic_year_label}`,
+              },
+              {
+                label: 'Élèves concernés',
+                value: unpaidData?.summary.students_count ?? '—',
+                note: unpaidData
+                  ? `Dont en retard échu : ${formatMoney(unpaidData.summary.total_overdue)}`
+                  : '—',
+              },
+            ]}
+          />
 
           {configuredClassrooms.length > 0 && (
             <ChartCard
@@ -133,7 +115,7 @@ export function ReportsPanel() {
                 {
                   label: 'Recouvrement (%)',
                   data: configuredClassrooms.map((c) => c.recovery_rate),
-                  color: '#16a34a',
+                  color: '#0b4a9a',
                 },
               ]}
               yMin={0}
@@ -170,7 +152,7 @@ export function ReportsPanel() {
             <div>
               <label
                 htmlFor="reports-filter-year"
-                className="block text-xs font-medium text-[var(--color-text)] mb-1"
+                className="block text-sm font-medium text-[var(--color-text)] mb-1"
               >
                 Année scolaire
               </label>
@@ -182,7 +164,7 @@ export function ReportsPanel() {
                   setClassroomId('')
                   setPage(1)
                 }}
-                className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
+                className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2.5 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
               >
                 {(recovery?.available_years ?? []).map((y) => (
                   <option key={y.id} value={y.id}>
@@ -195,7 +177,7 @@ export function ReportsPanel() {
             <div>
               <label
                 htmlFor="reports-filter-classroom"
-                className="block text-xs font-medium text-[var(--color-text)] mb-1"
+                className="block text-sm font-medium text-[var(--color-text)] mb-1"
               >
                 Classe
               </label>
@@ -206,7 +188,7 @@ export function ReportsPanel() {
                   setClassroomId(e.target.value)
                   setPage(1)
                 }}
-                className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
+                className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2.5 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
               >
                 <option value="">Toutes les classes</option>
                 {(recovery?.classrooms ?? []).map((c) => (
@@ -220,7 +202,7 @@ export function ReportsPanel() {
             <div>
               <label
                 htmlFor="reports-filter-installment"
-                className="block text-xs font-medium text-[var(--color-text)] mb-1"
+                className="block text-sm font-medium text-[var(--color-text)] mb-1"
               >
                 Tranche non soldée
               </label>
@@ -231,7 +213,7 @@ export function ReportsPanel() {
                   setInstallmentLabel(e.target.value)
                   setPage(1)
                 }}
-                className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
+                className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2.5 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
               >
                 <option value="">Toutes les tranches</option>
                 {(unpaidData?.available_installment_labels ?? []).map((lbl) => (
@@ -280,7 +262,7 @@ export function ReportsPanel() {
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left">
-                  <thead className="text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
+                  <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
                     <tr>
                       <th scope="col" className="py-2 pr-3">Élève</th>
                       <th scope="col" className="py-2 pr-3">Classe</th>
@@ -291,7 +273,7 @@ export function ReportsPanel() {
                       <th scope="col" className="py-2">Statut</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--color-border)]">
+                  <tbody className="divide-y divide-[var(--color-ruling)]">
                     {unpaidRows.map((row) => (
                       <tr key={row.student}>
                         <th scope="row" className="py-2 pr-3 font-medium">

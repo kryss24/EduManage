@@ -2,16 +2,26 @@
 @config '../tailwind.config.js';
 
 :root {
-  --color-bg: #f9fafb;
+  --font-body: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font-cursive: 'Playwrite FR Moderne Variable', 'Atkinson Hyperlegible Next Variable', cursive;
+  --color-bg: #f7f9fc;
+  --color-ruling: #dbe5f2;
+  --color-action: #415e96;
   --color-surface: #ffffff;
   --color-surface-muted: #f3f4f6;
   --color-border: #e5e7eb;
   --color-text: #111827;
   --color-text-muted: #6b7280;
-  --color-primary: #16a34a;
-  --color-primary-hover: #15803d;
-  --color-primary-light: #dcfce7;
+  --color-primary: #0b4a9a;
+  --color-primary-hover: #032b61;
+  --color-primary-light: #e1ebf8;
+  --color-primary-soft: #e1ebf8;
   --color-primary-foreground: #ffffff;
+  --color-brand-navy: #032b61;
+  --color-red-ink: #b3261e;
+  --color-accent: #f96604;
+  --color-success: #15803d;
+  --color-success-light: #dcfce7;
   --color-danger: #dc2626;
   --color-danger-light: #fee2e2;
   --color-warning: #d97706;
@@ -32,10 +42,185 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-body);
   background-color: var(--color-bg);
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Titres de page : cursive des cahiers d'école français. */
+.font-cursive,
+.school-page h1 {
+  font-family: var(--font-cursive);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.school-page h1 {
+  color: var(--color-brand-navy);
+  line-height: 1.7;
+}
+
+/* Navigation : page de gauche d'un cahier à spirale ouvert. */
+.notebook-page {
+  position: relative;
+  background-color: var(--color-surface);
+}
+
+.notebook-page::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 26px;
+  width: 1.5px;
+  background-color: var(--color-accent);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.notebook-lines {
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(100% - 1px),
+    var(--color-ruling) calc(100% - 1px)
+  );
+  background-size: 100% 44px;
+  background-attachment: local;
+}
+
+.notebook-spiral {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='22'%3E%3Cg fill='%23c4cfde'%3E%3Ccircle cx='5' cy='13' r='3'/%3E%3Ccircle cx='23' cy='13' r='3'/%3E%3C/g%3E%3Cpath d='M5 13C6 4 22 4 23 13M5 10.5C7 2 21 2 23 10.5' fill='none' stroke='%23032b61' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E")
+      0 0 / 28px 22px repeat-y,
+    linear-gradient(to right, var(--color-surface) 50%, var(--color-bg) 50%);
+}
+
+.text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-block: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.text-action.text-sm {
+  font-size: 0.875rem;
+}
+
+.text-action:hover {
+  text-decoration: underline;
+}
+
+.text-action:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Valeur à remplir à la main : une ligne d'écriture plutôt qu'un cadre. */
+.handwriting-input {
+  width: 3.25rem;
+  padding: 2px 4px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--color-text);
+  background-color: transparent;
+  border: 0;
+  border-bottom: 1.5px solid #8296b3;
+  border-radius: 0;
+}
+
+.handwriting-input:hover,
+.handwriting-input:focus {
+  background-color: var(--color-primary-light);
+  border-bottom-color: var(--color-primary);
+}
+
+/* Reçu : copie imprimable et bord perforé de la souche. */
+.receipt-print {
+  display: none;
+}
+
+.receipt-stub {
+  background-image: radial-gradient(circle, #9fb0c8 0 2px, transparent 2.5px);
+  background-position: right -4px top 4px;
+  background-repeat: repeat-y;
+  background-size: 8px 11px;
+}
+
+/* Espace parent : carnet de correspondance. */
+.notepad-rings {
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='20'%3E%3Cg fill='%23c4cfde'%3E%3Ccircle cx='12' cy='4' r='2.5'/%3E%3Ccircle cx='12' cy='17' r='2.5'/%3E%3C/g%3E%3Cpath d='M12 4C5 5 5 16 12 17M14 4C7 5 7 16 14 17' fill='none' stroke='%23032b61' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / 24px 20px repeat-x;
+}
+
+.sheet-margin {
+  background-image: linear-gradient(rgb(249 102 4 / 0.55), rgb(249 102 4 / 0.55));
+  background-position: 22px 0;
+  background-repeat: no-repeat;
+  background-size: 1.5px 100%;
+}
+
+/* Note entourée au stylo rouge. */
+.red-ink-circle {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 64' preserveAspectRatio='none'%3E%3Cpath d='M118 7C78-1 14 5 6 30c-6 24 52 31 92 27 34-3 58-14 55-31C150 9 104 4 62 10' fill='none' stroke='%23b3261e' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+
+.squared-paper {
+  background-color: var(--color-surface);
+  background-image:
+    linear-gradient(var(--color-ruling) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-ruling) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.writing-line,
+.writing-lines {
+  padding: 0 4px;
+  color: var(--color-brand-navy);
+  background-color: transparent;
+  border: 0;
+  border-bottom: 1.5px solid #8296b3;
+  border-radius: 0;
+}
+
+.writing-lines {
+  display: block;
+  line-height: 32px;
+  resize: vertical;
+  background-image: linear-gradient(transparent 31px, #b9c6d8 31px);
+  background-size: 100% 32px;
+  background-attachment: local;
+}
+
+.writing-line:focus,
+.writing-lines:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.highlighter {
+  position: relative;
+  isolation: isolate;
+}
+
+.highlighter::before {
+  content: '';
+  position: absolute;
+  inset: 3px -9px 0 -7px;
+  z-index: -1;
+  background-color: rgb(249 102 4 / 0.28);
+  border-radius: 3px 9px 4px 11px / 8px 4px 9px 3px;
+  transform: rotate(-1.2deg);
+}
+
+.overflow-x-auto > table > thead th,
+.overflow-auto > table > thead th {
+  white-space: nowrap;
 }
 
 @media print {
@@ -50,11 +235,23 @@ body {
     background-color: #ffffff;
   }
 
-  .print-receipt {
-    border: 2px solid #15803d;
-    padding: 0;
-    box-shadow: none !important;
+  /* Reçu ouvert : on n'imprime que lui, pas la page ni la fenêtre. */
+  body:has(> .receipt-print) > :not(.receipt-print) {
+    display: none !important;
+  }
+
+  .receipt-print {
+    display: block;
+    padding: 2mm;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+
+  .receipt-sheet {
+    break-inside: avoid;
+  }
+
+  @page {
+    margin: 10mm;
   }
 }

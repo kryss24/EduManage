@@ -17,8 +17,11 @@ export type NavIconName =
   | 'notifications'
   | 'profile'
 
+export type NavSection = 'Pilotage' | 'Scolarité' | 'Administration'
+
 export interface NavItem {
   id: string
+  section?: NavSection
   to: string
   label: string
   icon: NavIconName
@@ -30,6 +33,7 @@ export interface NavItem {
 export const APP_NAV_ITEMS: NavItem[] = [
   {
     id: 'dashboard',
+    section: 'Pilotage',
     to: '/dashboard',
     label: 'Tableau de bord',
     icon: 'dashboard',
@@ -37,6 +41,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
   },
   {
     id: 'schools',
+    section: 'Pilotage',
     to: '/schools',
     label: 'Écoles',
     icon: 'schools',
@@ -46,6 +51,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
   },
   {
     id: 'classrooms',
+    section: 'Scolarité',
     to: '/classrooms',
     label: 'Classes',
     icon: 'classrooms',
@@ -55,6 +61,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
   },
   {
     id: 'my-classes',
+    section: 'Scolarité',
     to: '/my-classes',
     label: 'Mes classes',
     icon: 'classrooms',
@@ -64,6 +71,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
   },
   {
     id: 'students',
+    section: 'Scolarité',
     to: '/students',
     label: 'Élèves',
     icon: 'students',
@@ -72,6 +80,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
   },
   {
     id: 'teachers',
+    section: 'Scolarité',
     to: '/teachers',
     label: 'Enseignants',
     icon: 'teachers',
@@ -80,6 +89,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
   },
   {
     id: 'subjects',
+    section: 'Scolarité',
     to: '/subjects',
     label: 'Matières',
     icon: 'subjects',
@@ -89,6 +99,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
   },
   {
     id: 'grades',
+    section: 'Scolarité',
     to: '/grades',
     label: 'Notes',
     icon: 'grades',
@@ -97,6 +108,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
   },
   {
     id: 'finance',
+    section: 'Administration',
     to: '/finance',
     label: 'Finance',
     icon: 'finance',
@@ -105,6 +117,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
   },
   {
     id: 'settings',
+    section: 'Administration',
     to: '/settings',
     label: 'Paramètres',
     icon: 'settings',

@@ -34,31 +34,31 @@ describe('Espace parent mobile-first (360 px), bulletins publiés et cloisonneme
       const { container } = renderApp(['/parent'])
 
       // Après connexion : en-tête avec nom d'école + pastille notifications non lues + bandeau
-      await screen.findByRole('heading', { name: 'Accueil parent' })
+      await screen.findByRole('heading', { name: 'Grace Kamga' })
       expect(screen.getByText('[DEMO] École Les Palmiers')).toBeInTheDocument()
       await screen.findByRole('link', { name: /Notifications \(2 non lues\)/i })
       expect(await axe(container)).toHaveNoViolations()
 
-      // Sélection d'enfant + séquence publiée (Séq. 1) vs non publiée (Séq. 3)
+      // Sélection d'enfant + séquence publiée (Séq. 1) vs non publiée (Séq. 6)
       const childButtons = within(
         screen.getByRole('group', { name: /Sélecteur d’enfant/i }),
       ).getAllByRole('button')
       expect(childButtons.length).toBeGreaterThanOrEqual(2)
       await user.click(childButtons[1]!)
       expect(childButtons[1]).toHaveAttribute('aria-pressed', 'true')
-      await screen.findByText('Patrick Fotso')
+      await screen.findByRole('heading', { name: 'Patrick Fotso' })
 
-      const seq3 = mockDb.sequences.find((s) => s.school === '11111111-1111-4111-8111-111111111101' && s.number === 3)!
+      const seq6 = mockDb.sequences.find((s) => s.school === '11111111-1111-4111-8111-111111111101' && s.number === 6)!
       const seq1 = mockDb.sequences.find((s) => s.school === '11111111-1111-4111-8111-111111111101' && s.number === 1)!
-      await user.selectOptions(screen.getByLabelText('Séquence'), seq3.id)
-      await screen.findByText(/ne sont pas encore publiées/i)
-      await user.selectOptions(screen.getByLabelText('Séquence'), seq1.id)
-      await screen.findByText('Moyenne générale')
+      // L'accueil ne répète pas les résultats : il y renvoie
+      await screen.findByText(/Les notes de la Séquence \d sont publiées/i)
+      expect(screen.queryByText('Moyenne générale')).not.toBeInTheDocument()
+      expect(screen.queryByLabelText('Séquence des résultats')).not.toBeInTheDocument()
 
       // Carte pension + reçus PDF
       await user.click(screen.getByRole('button', { name: 'Voir les reçus de paiement' }))
       const pdfReceiptBtns = await screen.findAllByRole('button', {
-        name: 'Télécharger le reçu (PDF)',
+        name: /Télécharger le reçu .* \(PDF\)/,
       })
       await user.click(pdfReceiptBtns[0]!)
       await waitFor(() => {
@@ -66,32 +66,37 @@ describe('Espace parent mobile-first (360 px), bulletins publiés et cloisonneme
         expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob:parent-pdf')
       })
 
+      // Le reçu s'ouvre aussi à l'écran
+      await user.click(screen.getAllByRole('button', { name: /^Voir le reçu EDU-/ })[0]!)
+      const receipt = await screen.findByRole('dialog', { name: /Reçu de paiement EDU-/i })
+      await user.click(await within(receipt).findByRole('button', { name: 'Fermer' }))
+
       // Navigation au clavier entre onglets du bas (Résultats)
       const resultsTab = screen.getByRole('link', { name: 'Résultats' })
       resultsTab.focus()
       expect(document.activeElement).toBe(resultsTab)
       await user.keyboard('{Enter}')
 
-      await screen.findByRole('heading', { name: 'Résultats scolaires' })
+      await screen.findByRole('heading', { name: 'Relevé de notes' })
+      // L'enfant choisi à l'accueil reste sélectionné
+      expect(screen.getByRole('button', { name: 'Patrick' })).toHaveAttribute('aria-pressed', 'true')
       const resultsSeqSelect = await screen.findByLabelText('Séquence des résultats')
-      await user.selectOptions(resultsSeqSelect, seq3.id)
+      await user.selectOptions(resultsSeqSelect, seq6.id)
       await screen.findByText('Résultats non publiés')
       await user.selectOptions(await screen.findByLabelText('Séquence des résultats'), seq1.id)
-      const downloadBulletinBtn = await screen.findByRole('button', {
-        name: 'Télécharger le bulletin (PDF)',
-      })
-      await user.click(downloadBulletinBtn)
-      await waitFor(() => {
-        expect(revokeObjectURLSpy).toHaveBeenCalledTimes(2)
-      })
+      await screen.findByText('Moyenne générale')
+      // La courbe couvre les cinq séquences publiées
+      expect(await screen.findByRole('img', { name: /^Moyennes : Séq\. 1 .*Séq\. 5 / })).toBeInTheDocument()
+      // Règle : un parent consulte ses résultats mais ne télécharge pas le bulletin
+      expect(screen.queryByRole('button', { name: /bulletin/i })).not.toBeInTheDocument()
       expect(await axe(container)).toHaveNoViolations()
 
       // Onglet Assistance : envoi d'une demande
       await user.click(screen.getByRole('link', { name: 'Assistance' }))
-      await screen.findByRole('heading', { name: 'Assistance' })
-      await user.type(screen.getByLabelText('Sujet / Matière'), 'Justificatif absence')
+      await screen.findByRole('heading', { name: 'Écrire à l’école' })
+      await user.type(screen.getByLabelText('Objet'), 'Justificatif absence')
       await user.type(
-        screen.getByLabelText('Description'),
+        screen.getByLabelText('Votre message'),
         'Mon enfant était absent pour consultation médicale.',
       )
       await user.click(screen.getByRole('button', { name: 'Envoyer la demande' }))
@@ -100,35 +105,38 @@ describe('Espace parent mobile-first (360 px), bulletins publiés et cloisonneme
 
       // Onglet Notifications : non lues en gras, marquer comme lu -> mise à jour de la pastille
       await user.click(screen.getByRole('link', { name: /Notifications/i }))
-      await screen.findByRole('heading', { name: 'Notifications' })
+      await screen.findByRole('heading', { name: 'Mots de l’école' })
       const markReadBtns = await screen.findAllByRole('button', { name: 'Marquer comme lu' })
       await user.click(markReadBtns[0]!)
       await screen.findByRole('link', { name: /Notifications \(1 non lue\)/i })
       await user.click(screen.getByRole('button', { name: 'Tout marquer comme lu' }))
-      await screen.findByText('Toutes les notifications sont lues')
+      await screen.findByText('Tous les mots sont lus')
 
       // Onglet Profil : modification du nom et du téléphone via modale
       await user.click(screen.getByRole('link', { name: 'Profil' }))
-      await screen.findByRole('heading', { name: 'Profil parent' })
-      const editProfileBtn = await screen.findByRole('button', {
-        name: /Modifier le nom \/ mot de passe/i,
-      })
-      await user.click(editProfileBtn)
-      const profileModal = await screen.findByRole('dialog', {
-        name: /Modifier le profil et le mot de passe/i,
-      })
-      const phoneInput = within(profileModal).getByLabelText('Téléphone')
+      await screen.findByRole('heading', { name: 'Mon profil' })
+      await user.click(await screen.findByRole('button', { name: 'Modifier mes informations' }))
+      const identityModal = await screen.findByRole('dialog', { name: 'Modifier mes informations' })
+      const phoneInput = within(identityModal).getByLabelText('Téléphone')
       await user.clear(phoneInput)
       await user.type(phoneInput, '+237 677889900')
-      await user.type(within(profileModal).getByLabelText('Mot de passe actuel'), 'DemoPassword2026!')
-      await user.type(within(profileModal).getByLabelText('Nouveau mot de passe'), 'V!cto1reSoleil2026#')
+      await user.click(within(identityModal).getByRole('button', { name: 'Enregistrer' }))
+      await screen.findByText('+237 677889900')
+      expect(await axe(container)).toHaveNoViolations()
+
+      // Mot de passe : l'API ferme les sessions, donc retour à la connexion
+      await user.click(screen.getByRole('button', { name: 'Changer le mot de passe' }))
+      const passwordModal = await screen.findByRole('dialog', { name: 'Changer le mot de passe' })
+      await user.type(within(passwordModal).getByLabelText('Mot de passe actuel'), 'DemoPassword2026!')
+      await user.type(within(passwordModal).getByLabelText('Nouveau mot de passe'), 'V!cto1reSoleil2026#')
       await user.type(
-        within(profileModal).getByLabelText('Confirmer le nouveau mot de passe'),
+        within(passwordModal).getByLabelText('Confirmer le nouveau mot de passe'),
         'V!cto1reSoleil2026#',
       )
-      await user.click(within(profileModal).getByRole('button', { name: 'Enregistrer' }))
-      await screen.findByText(/profil et votre mot de passe ont été mis à jour/i)
-      await screen.findByText('+237 677889900')
+      await user.click(
+        within(passwordModal).getByRole('button', { name: 'Changer le mot de passe' }),
+      )
+      await screen.findByRole('heading', { name: 'Connexion' })
     } finally {
       Object.defineProperty(window, 'innerWidth', {
         configurable: true,
@@ -158,7 +166,12 @@ describe('Espace parent mobile-first (360 px), bulletins publiés et cloisonneme
     // Autre élève de la même école -> 404
     expect((await fetch(`/api/parent/children/${nonChildStudentId}/overview/`, { headers: pHeaders })).status).toBe(404)
     expect((await fetch(`/api/parent/children/${nonChildStudentId}/results/`, { headers: pHeaders })).status).toBe(404)
-    expect((await fetch(`/api/students/${nonChildStudentId}/report-card.pdf?sequence=${seq1.id}`, { headers: pHeaders })).status).toBe(404)
+    expect((await fetch(`/api/students/${nonChildStudentId}/report-card.pdf?sequence=${seq1.id}`, { headers: pHeaders })).status).toBe(403)
+
+    // Bulletin PDF interdit au parent, même pour son propre enfant
+    const ownChildId = cp1Enrollments[0]!.student
+    expect((await fetch(`/api/parent/children/${ownChildId}/results/`, { headers: pHeaders })).status).toBe(200)
+    expect((await fetch(`/api/students/${ownChildId}/report-card.pdf?sequence=${seq1.id}`, { headers: pHeaders })).status).toBe(403)
 
     // Élève d'une autre école -> 404
     expect((await fetch(`/api/parent/children/${schoolBStudentId}/overview/`, { headers: pHeaders })).status).toBe(404)

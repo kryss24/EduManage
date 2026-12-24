@@ -8,6 +8,7 @@ from django.conf import settings
 from django.contrib.postgres.constraints import ExclusionConstraint
 from django.contrib.postgres.fields import RangeBoundary, RangeOperators
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import F, Q
 
@@ -167,6 +168,9 @@ class Classroom(TenantModel):
         "Level", verbose_name="niveau", on_delete=models.PROTECT, related_name="classrooms"
     )
     name = models.CharField("nom", max_length=50)
+    capacity = models.PositiveSmallIntegerField(
+        "capacité", null=True, blank=True, validators=[MinValueValidator(1)]
+    )
 
     class Meta:
         verbose_name = "classe"
@@ -175,6 +179,10 @@ class Classroom(TenantModel):
         constraints = [
             models.UniqueConstraint(
                 fields=["academic_year", "name"], name="classroom_academic_year_name_unique"
+            ),
+            models.CheckConstraint(
+                condition=Q(capacity__isnull=True) | Q(capacity__gte=1),
+                name="classroom_capacity_min_1",
             ),
         ]
 

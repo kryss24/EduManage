@@ -3,23 +3,28 @@ import { extractMissingGradeItems, getHumanErrorMessage } from '../../api/errors
 import type { GradeWorkflowMissingSubjectDto } from '../../api/types/grades'
 import { hasFeatureAccess, useAuth } from '../../auth'
 import {
+  ActionIcon,
   Alert,
-  Badge,
-  Button,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
+  DividerTabs,
   EmptyState,
   Input,
   PaginationBar,
+  ProgressLine,
+  StatusText,
+  SummaryStrip,
 } from '../../components/ui'
 import {
   PROVISIONAL_PASS_THRESHOLD,
   formatGradeNumber,
 } from '../../utils/gradeCalculations'
 import { useAcademicContext } from '../academics/academicContextStore'
+import { ClassroomLabel } from '../academics/ClassroomLabel'
 import { useClassroomsQuery } from '../academics/hooks'
+import { useClassroomColor } from '../academics/useClassroomColor'
 import { GradeWorkflowAdminPanel } from './GradeWorkflowAdminPanel'
 import {
   useGradeRecordsQuery,
@@ -33,6 +38,7 @@ import { WorkflowStatusBadge } from './WorkflowStatusBadge'
 export function GradesHubPage() {
   const { user, permissions } = useAuth()
   const { activeYear, sequences, currentSequence } = useAcademicContext()
+  const getClassroomColor = useClassroomColor()
   const isTeacher = user?.role === 'TEACHER'
   const canAdminGrades = hasFeatureAccess(permissions, 'grades', 'A')
   const canSubmitGrades = hasFeatureAccess(permissions, 'grades', 'E')
@@ -100,7 +106,22 @@ export function GradesHubPage() {
 
   const classrooms = classroomsQuery.data?.results ?? []
   const subjectStatuses = statusesQuery.data?.results ?? []
-  const workflowItems = workflowsQuery.data?.results ?? []
+  // Même ordre que la page Classes : du CP1 au CM2 plutôt qu'alphabétique.
+  const classroomRank = new Map(classrooms.map((c, index) => [c.id, index]))
+  const workflowItems = [...(workflowsQuery.data?.results ?? [])].sort(
+    (a, b) =>
+      (classroomRank.get(a.classroom) ?? classrooms.length) -
+      (classroomRank.get(b.classroom) ?? classrooms.length),
+  )
+  const statusGroups = [...new Set(subjectStatuses.map((item) => item.classroom))]
+    .sort(
+      (a, b) =>
+        (classroomRank.get(a) ?? classrooms.length) - (classroomRank.get(b) ?? classrooms.length),
+    )
+    .map((classroom) => {
+      const items = subjectStatuses.filter((item) => item.classroom === classroom)
+      return { classroom, name: items[0]!.classroom_name, items }
+    })
   const records = recordsQuery.data?.results ?? []
   const recordsSummary = recordsQuery.data?.summary
   const totalRecords = recordsQuery.data?.count ?? 0
@@ -116,40 +137,23 @@ export function GradesHubPage() {
               : 'Suivez l’avancement de saisie, validez et publiez les notes par classe et séquence.'}
           </p>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant={activeTab === 'entry' ? 'primary' : 'secondary'}
-            onClick={() => setActiveTab('entry')}
-          >
-            Saisie par matière
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant={activeTab === 'records' ? 'primary' : 'secondary'}
-            onClick={() => setActiveTab('records')}
-          >
-            Notes enregistrées
-          </Button>
-          {canAdminGrades && (
-            <Button
-              type="button"
-              size="sm"
-              variant={activeTab === 'validation' ? 'primary' : 'secondary'}
-              onClick={() => setActiveTab('validation')}
-            >
-              Validation & Publication
-            </Button>
-          )}
-        </div>
       </div>
 
+      <DividerTabs
+        label="Sections des notes"
+        tabs={[
+          { id: 'entry', label: 'Saisie par matière' },
+          { id: 'records', label: 'Notes enregistrées' },
+          ...(canAdminGrades
+            ? [{ id: 'validation' as const, label: 'Validation & Publication' }]
+            : []),
+        ]}
+        active={activeTab}
+        onChange={setActiveTab}
+      >
+      <div className="space-y-6">
       {/* Barre de filtres commune */}
-      <Card>
-        <CardContent className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1.4fr_1fr_1fr] gap-3 items-end border-b border-[var(--color-ruling)] pb-5">
           <div>
             <label
               htmlFor="grades-filter-classroom"
@@ -239,8 +243,7 @@ export function GradesHubPage() {
               />
             </>
           )}
-        </CardContent>
-      </Card>
+      </div>
 
       {activeTab === 'validation' && canAdminGrades ? (
         <GradeWorkflowAdminPanel classroomId={classroomId} sequenceId={effectiveSequenceId} />
@@ -275,52 +278,97 @@ export function GradesHubPage() {
           )}
 
           {workflowItems.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Statut de validation par classe (Séquence sélectionnée)</CardTitle>
-              </CardHeader>
-              <CardContent className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-                {workflowItems.map((wf) => (
-                  <div
-                    key={`${wf.classroom}:${wf.sequence}`}
-                    className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3 space-y-2"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-sm text-[var(--color-text)]">
-                        {wf.classroom_name}
-                      </span>
-                      <WorkflowStatusBadge status={wf.workflow_status} />
-                    </div>
-                    <p className="text-xs text-[var(--color-text-muted)]">
-                      {wf.completed_subjects}/{wf.total_subjects} matières complètes ·{' '}
-                      {wf.entered_grades}/{wf.total_expected_grades} notes
-                    </p>
-                    {wf.last_return_comment && wf.workflow_status === 'OPEN' && (
-                      <p className="text-xs text-[var(--color-warning)]">
-                        Commentaire de renvoi : {wf.last_return_comment}
-                      </p>
-                    )}
-                    {canSubmitGrades &&
-                      wf.workflow_status === 'OPEN' &&
-                      !wf.is_year_archived && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="secondary"
-                          isLoading={submitWorkflow.isPending}
-                          onClick={() =>
-                            void handleSubmitClassGrades(wf.classroom, wf.classroom_name)
-                          }
-                        >
-                          Soumettre pour validation
-                        </Button>
-                      )}
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
+            <section className="space-y-3">
+              <h2 className="text-base font-bold text-[var(--color-brand-navy)]">
+                Avancement par classe
+              </h2>
+              <div
+                className="overflow-x-auto rounded-lg border border-[var(--color-ruling)]"
+                tabIndex={0}
+                role="region"
+                aria-label="Avancement par classe"
+              >
+                <table className="w-full text-sm text-left">
+                  <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
+                    <tr>
+                      <th scope="col" className="w-12 px-2 py-2.5 text-right font-normal border-r-2 border-[var(--color-accent)]/55">
+                        N°
+                      </th>
+                      <th scope="col" className="px-4 py-2.5 font-semibold">Classe</th>
+                      <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
+                        Matières complètes
+                      </th>
+                      <th scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
+                        Notes saisies
+                      </th>
+                      <th scope="col" className="px-4 py-2.5 font-semibold">Statut</th>
+                      <th scope="col" className="px-4 py-2.5 font-semibold text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--color-ruling)]">
+                    {workflowItems.map((wf, index) => {
+                      const color = getClassroomColor(wf.classroom)
+                      return (
+                        <tr key={`${wf.classroom}:${wf.sequence}`} className="hover:bg-[var(--color-bg)]">
+                          <td className="w-12 px-2 text-right tabular-nums text-[var(--color-text-muted)] border-r-2 border-[var(--color-accent)]/55">
+                            {index + 1}
+                          </td>
+                          <th scope="row" className="px-4 py-2.5">
+                            <ClassroomLabel name={wf.classroom_name} color={color} />
+                          </th>
+                          <td className="px-4 py-2.5 tabular-nums">
+                            {wf.completed_subjects} / {wf.total_subjects}
+                          </td>
+                          <td className="px-4 py-2.5 tabular-nums">
+                            {wf.entered_grades} / {wf.total_expected_grades}
+                            <ProgressLine
+                              value={
+                                wf.total_expected_grades > 0
+                                  ? (wf.entered_grades / wf.total_expected_grades) * 100
+                                  : 0
+                              }
+                              color={color}
+                              className="mt-1 min-w-28 max-w-36"
+                            />
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <WorkflowStatusBadge status={wf.workflow_status} />
+                            {wf.last_return_comment && wf.workflow_status === 'OPEN' && (
+                              <p className="mt-1 min-w-40 text-xs text-[var(--color-warning)]">
+                                Commentaire de renvoi : {wf.last_return_comment}
+                              </p>
+                            )}
+                          </td>
+                          <td className="px-4 py-2.5 text-right">
+                            {canSubmitGrades &&
+                            wf.workflow_status === 'OPEN' &&
+                            !wf.is_year_archived ? (
+                              <button
+                                type="button"
+                                className="text-action text-[var(--color-primary)] disabled:opacity-50"
+                                disabled={submitWorkflow.isPending}
+                                onClick={() =>
+                                  void handleSubmitClassGrades(wf.classroom, wf.classroom_name)
+                                }
+                              >
+                                Soumettre pour validation
+                              </button>
+                            ) : (
+                              <span className="text-[var(--color-text-muted)]">—</span>
+                            )}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
           )}
 
+          <h2 className="pt-2 text-base font-bold text-[var(--color-brand-navy)]">
+            Saisie par matière
+          </h2>
           {statusesQuery.isError ? (
             <Alert variant="danger">{getHumanErrorMessage(statusesQuery.error)}</Alert>
           ) : statusesQuery.isLoading ? (
@@ -328,54 +376,75 @@ export function GradesHubPage() {
               Chargement des matières...
             </p>
           ) : (
-            <SubjectCardsGrid items={subjectStatuses} sequenceId={effectiveSequenceId} />
+            statusGroups.length > 1 ? (
+              <div className="divide-y divide-[var(--color-ruling)] border-y border-[var(--color-ruling)]">
+                {statusGroups.map((group, index) => (
+                  <details key={group.classroom} open={index === 0} className="group">
+                    <summary className="flex cursor-pointer list-none items-center gap-3 px-1 py-3 text-sm focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]">
+                      <ClassroomLabel
+                        name={group.name}
+                        color={getClassroomColor(group.classroom)}
+                      />
+                      <span className="text-[var(--color-text-muted)]">
+                        {group.items.length} matière{group.items.length > 1 ? 's' : ''} ·{' '}
+                        {group.items.filter((item) => item.entry_status === 'COMPLETE').length}{' '}
+                        complète(s)
+                      </span>
+                      <ActionIcon
+                        name="chevron"
+                        className="ml-auto w-4 h-4 text-[var(--color-primary)] group-open:rotate-180"
+                      />
+                    </summary>
+                    <div className="pb-5 pt-1">
+                      <SubjectCardsGrid
+                        items={group.items}
+                        sequenceId={effectiveSequenceId}
+                        headingLevel="h3"
+                      />
+                    </div>
+                  </details>
+                ))}
+              </div>
+            ) : (
+              <SubjectCardsGrid
+                items={subjectStatuses}
+                sequenceId={effectiveSequenceId}
+                headingLevel="h3"
+              />
+            )
           )}
         </div>
       ) : (
         <div className="space-y-4">
           {recordsSummary && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <Card>
-                <CardContent className="p-4">
-                  <p className="text-xs text-[var(--color-text-muted)]">
-                    Moyenne pondérée (provisoire · à valider)
-                  </p>
-                  <p className="text-xl font-bold text-[var(--color-text)] mt-1">
-                    {recordsSummary.average !== null
+            <SummaryStrip
+              framed
+              items={[
+                {
+                  label: 'Moyenne pondérée (provisoire · à valider)',
+                  value:
+                    recordsSummary.average !== null
                       ? `${formatGradeNumber(recordsSummary.average)} / 20`
-                      : '—'}
-                  </p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-4">
-                  <p className="text-xs text-[var(--color-text-muted)]">
-                    Notes ≥ {PROVISIONAL_PASS_THRESHOLD}/20 (seuil provisoire à valider)
-                  </p>
-                  <p className="text-xl font-bold text-emerald-700 mt-1">
-                    {recordsSummary.pass_count} réussie{recordsSummary.pass_count > 1 ? 's' : ''}
-                  </p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-4">
-                  <p className="text-xs text-[var(--color-text-muted)]">
-                    Notes &lt; {PROVISIONAL_PASS_THRESHOLD}/20 (à valider)
-                  </p>
-                  <p className="text-xl font-bold text-amber-700 mt-1">
-                    {recordsSummary.fail_count} en difficulté
-                  </p>
-                </CardContent>
-              </Card>
-            </div>
+                      : '—',
+                },
+                {
+                  label: `Notes ≥ ${PROVISIONAL_PASS_THRESHOLD}/20 (seuil provisoire à valider)`,
+                  value: `${recordsSummary.pass_count} réussie${recordsSummary.pass_count > 1 ? 's' : ''}`,
+                },
+                {
+                  label: `Notes < ${PROVISIONAL_PASS_THRESHOLD}/20 (à valider)`,
+                  value: `${recordsSummary.fail_count} en difficulté`,
+                },
+              ]}
+            />
           )}
 
           <Card>
             <CardHeader className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle>Notes enregistrées ({totalRecords})</CardTitle>
-              <Badge variant="warning">
+              <p className="text-xs text-[var(--color-text-muted)]">
                 Seuil provisoire {PROVISIONAL_PASS_THRESHOLD}/20 (à valider)
-              </Badge>
+              </p>
             </CardHeader>
             <CardContent>
               {recordsQuery.isError ? (
@@ -393,7 +462,7 @@ export function GradesHubPage() {
                 <>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm text-left">
-                      <thead className="text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
+                      <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
                         <tr>
                           <th scope="col" className="py-2 pr-3">
                             Élève
@@ -415,7 +484,7 @@ export function GradesHubPage() {
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[var(--color-border)]">
+                      <tbody className="divide-y divide-[var(--color-ruling)]">
                         {records.map((rec) => (
                           <tr key={rec.id}>
                             <th scope="row" className="py-2 pr-3 font-medium text-[var(--color-text)]">
@@ -424,8 +493,11 @@ export function GradesHubPage() {
                                 ({rec.student_matricule})
                               </span>
                             </th>
-                            <td className="py-2 pr-3 text-[var(--color-text-muted)]">
-                              {rec.classroom_name}
+                            <td className="py-2 pr-3">
+                              <ClassroomLabel
+                                name={rec.classroom_name}
+                                color={getClassroomColor(rec.classroom)}
+                              />
                             </td>
                             <td className="py-2 pr-3 text-[var(--color-text)]">
                               {rec.subject_name}{' '}
@@ -440,9 +512,9 @@ export function GradesHubPage() {
                               {formatGradeNumber(rec.value)} / 20
                             </td>
                             <td className="py-2 text-right">
-                              <Badge variant={rec.pass_status === 'PASS' ? 'success' : 'danger'}>
+                              <StatusText tone={rec.pass_status === 'PASS' ? 'success' : 'danger'}>
                                 {rec.pass_status === 'PASS' ? 'Réussi' : 'Échoué'}
-                              </Badge>
+                              </StatusText>
                             </td>
                           </tr>
                         ))}
@@ -463,6 +535,8 @@ export function GradesHubPage() {
           </Card>
         </div>
       )}
+      </div>
+      </DividerTabs>
     </div>
   )
 }

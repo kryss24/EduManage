@@ -4,8 +4,8 @@ import { getHumanErrorMessage } from '../../api/errors'
 import type { StudentListItemDto } from '../../api/types/students'
 import { hasFeatureAccess, useAuth } from '../../auth'
 import {
+  ActionIcon,
   Alert,
-  Badge,
   Button,
   Card,
   CardContent,
@@ -18,7 +18,9 @@ import {
   runBatchImport,
 } from '../../components/ui'
 import { useAcademicContext } from '../academics/academicContextStore'
+import { ClassroomLabel } from '../academics/ClassroomLabel'
 import { useClassroomsQuery, useYearsQuery } from '../academics/hooks'
+import { useNotebookColor } from '../academics/useNotebookColor'
 import { buildStudentsExcelTemplate, parseStudentImportRow } from './excelTemplate'
 import { useStudentMutations, useStudentsQuery } from './hooks'
 import { StudentFormModal } from './StudentFormModal'
@@ -63,6 +65,7 @@ export function StudentsPage() {
   })
 
   const { createStudent, deleteStudent } = useStudentMutations()
+  const getNotebookColor = useNotebookColor()
 
   if (user?.role === 'SUPER_ADMIN' && !effectiveSchoolId) {
     return (
@@ -101,6 +104,7 @@ export function StudentsPage() {
         {canWrite && (
           <div className="flex flex-wrap items-center gap-2">
             <Button type="button" variant="secondary" onClick={() => setImportOpen(true)}>
+              <ActionIcon name="import" />
               Importer (Excel)
             </Button>
             <Button
@@ -110,6 +114,7 @@ export function StudentsPage() {
                 setFormOpen(true)
               }}
             >
+              <ActionIcon name="add" />
               Ajouter un élève
             </Button>
           </div>
@@ -128,6 +133,7 @@ export function StudentsPage() {
             <div className="flex-1 min-w-52">
               <Input
                 aria-label="Rechercher un élève"
+                leftIcon={<ActionIcon name="search" className="w-5 h-5" />}
                 placeholder="Nom, prénom, matricule ou téléphone du tuteur..."
                 value={search}
                 onChange={(e) => {
@@ -172,9 +178,9 @@ export function StudentsPage() {
               ))}
             </select>
 
-            <Badge variant="neutral">
+            <p className="text-sm text-[var(--color-text-muted)]">
               {totalCount} résultat{totalCount > 1 ? 's' : ''}
-            </Badge>
+            </p>
           </div>
         </CardContent>
       </Card>
@@ -207,8 +213,11 @@ export function StudentsPage() {
         <Card className="overflow-hidden">
           <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Liste des élèves">
             <table className="w-full text-sm text-left">
-              <thead className="bg-[var(--color-surface-muted)] text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
+              <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
                 <tr>
+                  <th scope="col" className="w-12 px-2 py-3 text-right font-normal border-r-2 border-[var(--color-accent)]/55">
+                    N°
+                  </th>
                   <th scope="col" className="px-4 py-3 font-semibold">
                     Élève
                   </th>
@@ -223,17 +232,20 @@ export function StudentsPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--color-border)]">
-                {students.map((student) => (
+              <tbody className="divide-y divide-[var(--color-ruling)]">
+                {students.map((student, index) => (
                   <tr key={student.id} className="hover:bg-[var(--color-bg)]">
-                    <th scope="row" className="px-4 py-3">
+                    <td className="w-12 px-2 text-right tabular-nums text-[var(--color-text-muted)] border-r-2 border-[var(--color-accent)]/55">
+                      {(page - 1) * PAGE_SIZE + index + 1}
+                    </td>
+                    <th scope="row" className="px-4 py-2.5 whitespace-nowrap">
                       <div className="flex items-center gap-3">
                         <PersonAvatar
                           firstName={student.first_name}
                           lastName={student.last_name}
                           photoUrl={student.photo_url}
                         />
-                        <div>
+                        <div className="sm:flex sm:items-baseline sm:gap-2">
                           <Link
                             to={`/students/${student.id}`}
                             className="font-semibold text-[var(--color-text)] hover:text-[var(--color-primary)] hover:underline"
@@ -248,37 +260,41 @@ export function StudentsPage() {
                     </th>
                     <td className="px-4 py-3">
                       {student.current_enrollment ? (
-                        <Badge variant="info">{student.current_enrollment.classroom_name}</Badge>
+                        <ClassroomLabel
+                          name={student.current_enrollment.classroom_name}
+                          color={getNotebookColor(
+                            classrooms.find((c) => c.id === student.current_enrollment?.classroom)
+                              ?.level,
+                          )}
+                        />
                       ) : (
                         <span className="text-xs text-[var(--color-text-muted)]">Non inscrit</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-[var(--color-text-muted)]">
+                    <td className="px-4 py-3 whitespace-nowrap text-[var(--color-text-muted)]">
                       {student.current_enrollment?.academic_year_label ?? '—'}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-2">
+                      <div className="flex items-center justify-end gap-3">
                         <Link
                           to={`/students/${student.id}`}
-                          className="text-xs font-medium text-[var(--color-primary)] hover:underline px-2 py-1"
+                          className="text-action text-[var(--color-primary)]"
                         >
                           Voir
                         </Link>
                         {canWrite && (
                           <>
-                            <Button
+                            <button
                               type="button"
-                              size="sm"
-                              variant="ghost"
+                              className="text-action text-[var(--color-action)]"
                               aria-label={`Photo de ${student.first_name} ${student.last_name}`}
                               onClick={() => setPhotoTarget(student)}
                             >
                               Photo
-                            </Button>
-                            <Button
+                            </button>
+                            <button
                               type="button"
-                              size="sm"
-                              variant="secondary"
+                              className="text-action text-[var(--color-action)]"
                               aria-label={`Modifier ${student.first_name} ${student.last_name}`}
                               onClick={() => {
                                 setEditingStudent(student)
@@ -286,11 +302,10 @@ export function StudentsPage() {
                               }}
                             >
                               Modifier
-                            </Button>
-                            <Button
+                            </button>
+                            <button
                               type="button"
-                              size="sm"
-                              variant="danger"
+                              className="text-action text-[var(--color-danger)]"
                               aria-label={`Supprimer ${student.first_name} ${student.last_name}`}
                               onClick={() => {
                                 setDeleteError(null)
@@ -298,7 +313,7 @@ export function StudentsPage() {
                               }}
                             >
                               Supprimer
-                            </Button>
+                            </button>
                           </>
                         )}
                       </div>

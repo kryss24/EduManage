@@ -43,7 +43,7 @@ export interface ChartJsCanvasProps {
   ariaLabel: string
 }
 
-const DEFAULT_PALETTE = ['#15803d', '#0284c7', '#d97706', '#7c3aed']
+const DEFAULT_PALETTE = ['#0b4a9a', '#f96604', '#15803d', '#7c3aed']
 
 export default function ChartJsCanvas({
   type,

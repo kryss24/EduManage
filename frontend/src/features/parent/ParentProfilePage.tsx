@@ -1,242 +1,288 @@
 import { useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { extractFieldErrors, getHumanErrorMessage } from '../../api/errors'
-import { changePassword } from '../../api/resources/auth'
+import type { ParentProfileDto } from '../../api/types/parent'
+import { useAuth } from '../../auth'
+import { Alert, Button, Input, Modal } from '../../components/ui'
 import {
-  Alert,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Input,
-  Modal,
-  PersonAvatar,
-} from '../../components/ui'
-import { useParentProfileQuery, useUpdateParentProfileMutation } from './hooks'
+  useParentChildrenQuery,
+  useParentProfileQuery,
+  useUpdateParentProfileMutation,
+} from './hooks'
+import { ParentSheet, SheetLoading, SheetSection, SheetTitle } from './ParentSheet'
+
+const MIN_PASSWORD_LENGTH = 12
+
+function IdentityLine({
+  label,
+  value,
+  handwritten = false,
+}: {
+  label: string
+  value: string
+  handwritten?: boolean
+}) {
+  return (
+    <div className="border-b border-[#a9b8cf] pb-1">
+      <dt className="text-xs text-[var(--color-text-muted)]">{label}</dt>
+      <dd
+        className={`break-words text-[var(--color-brand-navy)] ${
+          handwritten ? 'font-cursive text-lg leading-relaxed' : 'text-base font-semibold'
+        }`}
+      >
+        {value}
+      </dd>
+    </div>
+  )
+}
 
 export function ParentProfilePage() {
   const profileQuery = useParentProfileQuery()
-  const updateProfile = useUpdateParentProfileMutation()
-
-  const [editOpen, setEditOpen] = useState(false)
-  const [firstName, setFirstName] = useState('')
-  const [lastName, setLastName] = useState('')
-  const [phone, setPhone] = useState('')
-  const [oldPassword, setOldPassword] = useState('')
-  const [newPassword, setNewPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-
-  const [feedback, setFeedback] = useState<string | null>(null)
-  const [modalError, setModalError] = useState<string | null>(null)
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
-  const [submitting, setSubmitting] = useState(false)
+  const childrenQuery = useParentChildrenQuery()
+  const [openForm, setOpenForm] = useState<'identity' | 'password' | null>(null)
+  const [saved, setSaved] = useState(false)
 
   const profile = profileQuery.data
-
-  const openModal = () => {
-    if (!profile) return
-    setFirstName(profile.first_name)
-    setLastName(profile.last_name)
-    setPhone(profile.phone)
-    setOldPassword('')
-    setNewPassword('')
-    setConfirmPassword('')
-    setModalError(null)
-    setFieldErrors({})
-    setEditOpen(true)
-  }
-
-  const handleSave = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!profile) return
-    setModalError(null)
-    setFieldErrors({})
-
-    const wantsPasswordChange =
-      oldPassword.length > 0 || newPassword.length > 0 || confirmPassword.length > 0
-
-    if (wantsPasswordChange) {
-      if (!oldPassword) {
-        setFieldErrors({ old_password: ['Saisissez votre mot de passe actuel.'][0]! })
-        return
-      }
-      if (newPassword.length < 12) {
-        setFieldErrors({
-          new_password: 'Le nouveau mot de passe doit contenir au moins 12 caractères.',
-        })
-        return
-      }
-      if (newPassword !== confirmPassword) {
-        setFieldErrors({
-          confirm_password: 'Les deux nouveaux mots de passe ne correspondent pas.',
-        })
-        return
-      }
-    }
-
-    setSubmitting(true)
-    try {
-      await updateProfile.mutateAsync({
-        first_name: firstName.trim(),
-        last_name: lastName.trim(),
-        phone: phone.trim(),
-      })
-
-      if (wantsPasswordChange) {
-        await changePassword({
-          old_password: oldPassword,
-          new_password: newPassword,
-        })
-      }
-
-      setEditOpen(false)
-      setFeedback(
-        wantsPasswordChange
-          ? 'Votre profil et votre mot de passe ont été mis à jour.'
-          : 'Vos informations personnelles ont été mises à jour.',
-      )
-    } catch (err) {
-      setFieldErrors(extractFieldErrors(err))
-      setModalError(getHumanErrorMessage(err))
-    } finally {
-      setSubmitting(false)
-    }
-  }
+  const childrenList = childrenQuery.data?.results ?? []
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-bold text-[var(--color-text)]">Profil parent</h1>
-        <p className="text-xs text-[var(--color-text-muted)]">
-          Consultez vos coordonnées et sécurisez votre accès.
-        </p>
-      </div>
-
-      {feedback && (
-        <Alert variant="success" onClose={() => setFeedback(null)}>
-          {feedback}
+    <ParentSheet margin>
+      <SheetTitle>Mon profil</SheetTitle>
+      {saved && (
+        <Alert variant="success" onClose={() => setSaved(false)}>
+          Vos informations ont été mises à jour.
         </Alert>
       )}
 
       {profileQuery.isError ? (
         <Alert variant="danger">{getHumanErrorMessage(profileQuery.error)}</Alert>
-      ) : profileQuery.isLoading || !profile ? (
-        <p className="text-sm text-[var(--color-text-muted)]" role="status">
-          Chargement du profil...
-        </p>
+      ) : !profile ? (
+        <SheetLoading>Chargement du profil...</SheetLoading>
       ) : (
-        <Card>
-          <CardHeader className="flex items-center gap-3">
-            <PersonAvatar firstName={profile.first_name} lastName={profile.last_name} size="lg" />
-            <div className="min-w-0">
-              <CardTitle className="truncate">
-                {profile.first_name} {profile.last_name}
-              </CardTitle>
-              <p className="text-xs text-[var(--color-text-muted)]">
-                {profile.children_count} enfant{profile.children_count > 1 ? 's' : ''} rattaché
-                {profile.children_count > 1 ? 's' : ''}
-              </p>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            <div className="flex justify-between gap-2 py-1.5 border-b border-[var(--color-border)]">
-              <span className="text-[var(--color-text-muted)]">Nom complet</span>
-              <span className="font-medium text-[var(--color-text)]">
-                {profile.first_name} {profile.last_name}
-              </span>
-            </div>
-            <div className="flex justify-between gap-2 py-1.5 border-b border-[var(--color-border)]">
-              <span className="text-[var(--color-text-muted)]">E-mail</span>
-              <span className="font-medium text-[var(--color-text)] truncate">{profile.email}</span>
-            </div>
-            <div className="flex justify-between gap-2 py-1.5 border-b border-[var(--color-border)]">
-              <span className="text-[var(--color-text-muted)]">Téléphone</span>
-              <span className="font-medium text-[var(--color-text)]">
-                {profile.phone || 'Non renseigné'}
-              </span>
-            </div>
-            <div className="flex justify-between gap-2 py-1.5">
-              <span className="text-[var(--color-text-muted)]">Nombre d’enfants</span>
-              <span className="font-semibold text-[var(--color-text)]">
-                {profile.children_count}
-              </span>
-            </div>
+        <>
+          <dl className="mt-4 space-y-4">
+            <IdentityLine
+              label="Nom et prénom"
+              value={`${profile.first_name} ${profile.last_name}`}
+              handwritten
+            />
+            <IdentityLine label="E-mail" value={profile.email} />
+            <IdentityLine label="Téléphone" value={profile.phone || 'Non renseigné'} />
+          </dl>
 
-            <Button type="button" className="w-full mt-2" onClick={openModal}>
-              Modifier le nom / mot de passe
+          <SheetSection title={`Mes enfants (${profile.children_count})`}>
+            {childrenQuery.isError ? (
+              <Alert variant="danger">{getHumanErrorMessage(childrenQuery.error)}</Alert>
+            ) : (
+              <ul className="divide-y divide-[var(--color-ruling)]">
+                {childrenList.map((child) => {
+                  const teachers = [
+                    child.fr_teacher_name && `Français : ${child.fr_teacher_name}`,
+                    child.en_teacher_name && `Anglais : ${child.en_teacher_name}`,
+                  ].filter(Boolean)
+                  return (
+                    <li key={child.student_id} className="py-2.5">
+                      <p className="text-base font-semibold">
+                        {child.first_name} {child.last_name}, {child.classroom_name}
+                      </p>
+                      {teachers.length > 0 && (
+                        <p className="text-xs text-[var(--color-text-muted)]">
+                          {teachers.join(' · ')}
+                        </p>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </SheetSection>
+
+          <div className="mt-6 space-y-3">
+            <Button
+              type="button"
+              className="w-full"
+              onClick={() => {
+                setSaved(false)
+                setOpenForm('identity')
+              }}
+            >
+              Modifier mes informations
             </Button>
-          </CardContent>
-        </Card>
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full"
+              onClick={() => setOpenForm('password')}
+            >
+              Changer le mot de passe
+            </Button>
+          </div>
+
+          {openForm === 'identity' && (
+            <IdentityModal
+              profile={profile}
+              onClose={() => setOpenForm(null)}
+              onSaved={() => {
+                setOpenForm(null)
+                setSaved(true)
+              }}
+            />
+          )}
+          {openForm === 'password' && <PasswordModal onClose={() => setOpenForm(null)} />}
+        </>
       )}
+    </ParentSheet>
+  )
+}
 
-      <Modal
-        isOpen={editOpen}
-        onClose={() => setEditOpen(false)}
-        title="Modifier le profil et le mot de passe"
-      >
-        <form onSubmit={handleSave} className="space-y-3">
-          {modalError && <Alert variant="danger">{modalError}</Alert>}
+function IdentityModal({
+  profile,
+  onClose,
+  onSaved,
+}: {
+  profile: ParentProfileDto
+  onClose: () => void
+  onSaved: () => void
+}) {
+  const updateProfile = useUpdateParentProfileMutation()
+  const [firstName, setFirstName] = useState(profile.first_name)
+  const [lastName, setLastName] = useState(profile.last_name)
+  const [phone, setPhone] = useState(profile.phone)
+  const fieldErrors = updateProfile.error ? extractFieldErrors(updateProfile.error) : {}
 
-          <Input
-            label="Prénom"
-            value={firstName}
-            onChange={(e) => setFirstName(e.target.value)}
-            error={fieldErrors.first_name}
-            required
-          />
-          <Input
-            label="Nom"
-            value={lastName}
-            onChange={(e) => setLastName(e.target.value)}
-            error={fieldErrors.last_name}
-            required
-          />
-          <Input
-            label="Téléphone"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            error={fieldErrors.phone}
-            placeholder="+237 6..."
-          />
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault()
+    updateProfile.mutate(
+      { first_name: firstName.trim(), last_name: lastName.trim(), phone: phone.trim() },
+      { onSuccess: onSaved },
+    )
+  }
 
-          <div className="pt-2 border-t border-[var(--color-border)] space-y-3">
-            <p className="text-xs font-semibold text-[var(--color-text-muted)]">
-              Changer le mot de passe (facultatif)
-            </p>
-            <Input
-              label="Mot de passe actuel"
-              type="password"
-              value={oldPassword}
-              onChange={(e) => setOldPassword(e.target.value)}
-              error={fieldErrors.old_password}
-            />
-            <Input
-              label="Nouveau mot de passe"
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              error={fieldErrors.new_password}
-              helperText="12 caractères minimum"
-            />
-            <Input
-              label="Confirmer le nouveau mot de passe"
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              error={fieldErrors.confirm_password}
-            />
-          </div>
+  return (
+    <Modal isOpen onClose={onClose} title="Modifier mes informations">
+      <form onSubmit={handleSubmit} className="space-y-3">
+        {updateProfile.isError && (
+          <Alert variant="danger">{getHumanErrorMessage(updateProfile.error)}</Alert>
+        )}
+        <Input
+          label="Prénom"
+          autoComplete="given-name"
+          value={firstName}
+          onChange={(e) => setFirstName(e.target.value)}
+          error={fieldErrors.first_name}
+          required
+        />
+        <Input
+          label="Nom"
+          autoComplete="family-name"
+          value={lastName}
+          onChange={(e) => setLastName(e.target.value)}
+          error={fieldErrors.last_name}
+          required
+        />
+        <Input
+          label="Téléphone"
+          type="tel"
+          autoComplete="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          error={fieldErrors.phone}
+          placeholder="+237 6..."
+        />
+        <div className="flex justify-end gap-2 pt-2">
+          <Button type="button" variant="secondary" onClick={onClose}>
+            Annuler
+          </Button>
+          <Button type="submit" isLoading={updateProfile.isPending}>
+            Enregistrer
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
 
-          <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="secondary" onClick={() => setEditOpen(false)}>
-              Annuler
-            </Button>
-            <Button type="submit" isLoading={submitting}>
-              Enregistrer
-            </Button>
-          </div>
-        </form>
-      </Modal>
-    </div>
+/** L'API ferme toutes les sessions après un changement : retour à la connexion. */
+function PasswordModal({ onClose }: { onClose: () => void }) {
+  const { changePassword } = useAuth()
+  const navigate = useNavigate()
+  const [oldPassword, setOldPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmation, setConfirmation] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    setFieldErrors({})
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
+      setFieldErrors({
+        new_password: `Le mot de passe doit contenir au moins ${MIN_PASSWORD_LENGTH} caractères.`,
+      })
+      return
+    }
+    if (newPassword !== confirmation) {
+      setFieldErrors({ confirmation: 'Les deux mots de passe ne correspondent pas.' })
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      await changePassword(oldPassword, newPassword)
+      navigate('/login', { replace: true })
+    } catch (err) {
+      setFieldErrors(extractFieldErrors(err))
+      setError(getHumanErrorMessage(err))
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <Modal isOpen onClose={onClose} title="Changer le mot de passe">
+      <form onSubmit={handleSubmit} className="space-y-3">
+        {error && <Alert variant="danger">{error}</Alert>}
+        <p className="text-sm text-[var(--color-text-muted)]">
+          Vous devrez ensuite vous reconnecter avec le nouveau mot de passe.
+        </p>
+        <Input
+          label="Mot de passe actuel"
+          type="password"
+          autoComplete="current-password"
+          value={oldPassword}
+          onChange={(e) => setOldPassword(e.target.value)}
+          error={fieldErrors.old_password}
+          required
+        />
+        <Input
+          label="Nouveau mot de passe"
+          type="password"
+          autoComplete="new-password"
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+          error={fieldErrors.new_password}
+          helperText={`${MIN_PASSWORD_LENGTH} caractères minimum`}
+          required
+        />
+        <Input
+          label="Confirmer le nouveau mot de passe"
+          type="password"
+          autoComplete="new-password"
+          value={confirmation}
+          onChange={(e) => setConfirmation(e.target.value)}
+          error={fieldErrors.confirmation}
+          required
+        />
+        <div className="flex justify-end gap-2 pt-2">
+          <Button type="button" variant="secondary" onClick={onClose}>
+            Annuler
+          </Button>
+          <Button type="submit" isLoading={submitting}>
+            Changer le mot de passe
+          </Button>
+        </div>
+      </form>
+    </Modal>
   )
 }

@@ -5,7 +5,6 @@ import type { SalaryPaymentStatus, TeacherSalarySummaryDto } from '../../api/typ
 import { hasFeatureAccess, useAuth } from '../../auth'
 import {
   Alert,
-  Badge,
   Button,
   Card,
   CardContent,
@@ -15,6 +14,8 @@ import {
   Input,
   Modal,
   PaginationBar,
+  StatusText,
+  SummaryStrip,
 } from '../../components/ui'
 import { formatDateTimeFr, formatMoney, SECTION_LABELS } from '../../utils/formatters'
 import { PAYMENT_METHOD_LABELS } from '../../utils/paymentStatus'
@@ -23,6 +24,7 @@ import {
   useSalaryPaymentsQuery,
   useTeacherSalariesQuery,
 } from './hooks'
+import { TeacherSalaryHistoryModal } from './TeacherSalaryHistoryModal'
 
 function generateSalaryIdempotencyKey(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -42,6 +44,7 @@ export function SalariesPanel() {
   const [historyPage, setHistoryPage] = useState(1)
 
   const [payTarget, setPayTarget] = useState<TeacherSalarySummaryDto | null>(null)
+  const [historyTarget, setHistoryTarget] = useState<TeacherSalarySummaryDto | null>(null)
   const [payMonth, setPayMonth] = useState('')
   const [payAmountRaw, setPayAmountRaw] = useState('')
   const [payMethod, setPayMethod] = useState<PaymentMethod>('BANK_TRANSFER')
@@ -140,47 +143,26 @@ export function SalariesPanel() {
         </Alert>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
-          <CardContent className="p-5">
-            <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
-              Masse salariale configurée
-            </p>
-            <p className="mt-2 text-2xl font-bold text-[var(--color-text)]">
-              {data ? formatMoney(data.total_monthly_payroll) : '—'}
-            </p>
-            <p className="mt-1 text-xs text-[var(--color-text-muted)]">Mois ciblé : {month}</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-5">
-            <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
-              Salaires versés ce mois
-            </p>
-            <p className="mt-2 text-2xl font-bold text-[var(--color-primary)]">
-              {data ? formatMoney(data.paid_total_for_month) : '—'}
-            </p>
-            <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-              {data ? `${data.paid_count} enseignant(s) payé(s)` : '—'}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-5">
-            <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
-              En attente de versement
-            </p>
-            <p className="mt-2 text-2xl font-bold text-[var(--color-warning)]">
-              {data ? data.unpaid_count : '—'}
-            </p>
-            <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-              Enseignants non encore réglés pour {month}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+      <SummaryStrip
+        framed
+        items={[
+          {
+            label: 'Masse salariale configurée',
+            value: data ? formatMoney(data.total_monthly_payroll) : '—',
+            note: `Mois ciblé : ${month}`,
+          },
+          {
+            label: 'Salaires versés ce mois',
+            value: data ? formatMoney(data.paid_total_for_month) : '—',
+            note: data ? `${data.paid_count} enseignant(s) payé(s)` : '—',
+          },
+          {
+            label: 'En attente de versement',
+            value: data ? data.unpaid_count : '—',
+            note: `Enseignants non encore réglés pour ${month}`,
+          },
+        ]}
+      />
 
       <Card>
         <CardContent className="p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
@@ -198,7 +180,7 @@ export function SalariesPanel() {
           <div>
             <label
               htmlFor="salaries-filter-status"
-              className="block text-xs font-medium text-[var(--color-text)] mb-1"
+              className="block text-sm font-medium text-[var(--color-text)] mb-1"
             >
               Statut
             </label>
@@ -209,7 +191,7 @@ export function SalariesPanel() {
                 setStatusFilter(e.target.value as '' | SalaryPaymentStatus)
                 setPage(1)
               }}
-              className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
+              className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2.5 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
             >
               <option value="">Tous les enseignants</option>
               <option value="UNPAID">Non payés</option>
@@ -249,7 +231,7 @@ export function SalariesPanel() {
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left">
-                  <thead className="text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
+                  <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
                     <tr>
                       <th scope="col" className="py-2 pr-3">Enseignant</th>
                       <th scope="col" className="py-2 pr-3">Section</th>
@@ -259,7 +241,7 @@ export function SalariesPanel() {
                       <th scope="col" className="py-2 text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--color-border)]">
+                  <tbody className="divide-y divide-[var(--color-ruling)]">
                     {teachers.map((t) => (
                       <tr key={t.teacher}>
                         <th scope="row" className="py-2.5 pr-3 font-medium text-[var(--color-text)]">
@@ -277,14 +259,22 @@ export function SalariesPanel() {
                           {t.monthly_salary !== null ? formatMoney(t.monthly_salary) : 'Non défini'}
                         </td>
                         <td className="py-2.5 pr-3">
-                          <Badge variant={t.month_status === 'PAID' ? 'success' : 'warning'}>
+                          <StatusText tone={t.month_status === 'PAID' ? 'success' : 'warning'}>
                             {t.month_status === 'PAID' ? 'Payé' : 'Non payé'}
-                          </Badge>
+                          </StatusText>
                         </td>
                         <td className="py-2.5 pr-3 text-xs font-mono text-[var(--color-text-muted)]">
                           {t.latest_payment?.reference ?? '—'}
                         </td>
-                        <td className="py-2.5 text-right">
+                        <td className="py-2.5 text-right whitespace-nowrap">
+                          <button
+                            type="button"
+                            aria-label={`Historique de ${t.first_name} ${t.last_name}`}
+                            className="mr-3 py-1 text-sm font-medium text-[var(--color-action)] hover:underline"
+                            onClick={() => setHistoryTarget(t)}
+                          >
+                            Historique
+                          </button>
                           {canPaySalary && t.month_status === 'UNPAID' && (
                             <Button
                               type="button"
@@ -333,7 +323,7 @@ export function SalariesPanel() {
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left">
-                  <thead className="text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
+                  <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
                     <tr>
                       <th scope="col" className="py-2 pr-3">Référence</th>
                       <th scope="col" className="py-2 pr-3">Enseignant</th>
@@ -344,7 +334,7 @@ export function SalariesPanel() {
                       <th scope="col" className="py-2">Auteur</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--color-border)]">
+                  <tbody className="divide-y divide-[var(--color-ruling)]">
                     {historyRows.map((row) => (
                       <tr key={row.id}>
                         <th scope="row" className="py-2 pr-3 font-mono text-xs font-semibold">
@@ -381,6 +371,13 @@ export function SalariesPanel() {
           )}
         </CardContent>
       </Card>
+
+      {historyTarget && (
+        <TeacherSalaryHistoryModal
+          teacher={historyTarget}
+          onClose={() => setHistoryTarget(null)}
+        />
+      )}
 
       <Modal
         isOpen={Boolean(payTarget)}
@@ -435,7 +432,7 @@ export function SalariesPanel() {
                 id="salary-pay-method"
                 value={payMethod}
                 onChange={(e) => setPayMethod(e.target.value as PaymentMethod)}
-                className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
+                className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2.5 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
               >
                 {(Object.keys(PAYMENT_METHOD_LABELS) as PaymentMethod[]).map((method) => (
                   <option key={method} value={method}>

@@ -231,3 +231,46 @@ def test_CLASSROOMS_delete_protection(auth_client):
     res_del_archived = client.delete(f"/api/academics/classrooms/{c_archived.id}/")
     assert res_del_archived.status_code == 409
     assert res_del_archived.json()["code"] == "year_archived"
+
+
+@pytest.mark.django_db
+def test_CLASSROOMS_capacity_and_subjects_count(auth_client):
+    """Capacité facultative (minimum 1) et nombre de matières calculé."""
+    school = SchoolFactory()
+    client = auth_client(UserFactory(role=User.Role.SCHOOL_ADMIN, school=school))
+    year = AcademicYearFactory(school=school)
+    level = LevelFactory(school=school)
+    url = "/api/academics/classrooms/"
+    payload = {"academic_year": str(year.id), "level": str(level.id)}
+
+    # Sans capacité : null, et aucune matière
+    res = client.post(url, {**payload, "name": "SIL A"}, format="json")
+    assert res.status_code == 201
+    assert res.json()["capacity"] is None
+    assert res.json()["subjects_count"] == 0
+
+    # Valeurs invalides refusées
+    for invalid in (0, -5, "beaucoup"):
+        res = client.post(url, {**payload, "name": "SIL B", "capacity": invalid}, format="json")
+        assert res.status_code == 400
+        assert "capacity" in res.json()
+
+    # Création, modification puis retrait de la capacité
+    res = client.post(url, {**payload, "name": "SIL B", "capacity": 40}, format="json")
+    assert res.status_code == 201
+    assert res.json()["capacity"] == 40
+    detail_url = f"{url}{res.json()['id']}/"
+    assert client.patch(detail_url, {"capacity": 45}, format="json").json()["capacity"] == 45
+    assert client.patch(detail_url, {"capacity": None}, format="json").json()["capacity"] is None
+
+    # Les compteurs ne se multiplient pas entre eux ; subjects_count est en lecture seule
+    classroom = Classroom.objects.get(name="SIL B")
+    teacher = TeacherFactory(school=school)
+    ClassroomTeacherFactory(classroom=classroom, teacher=teacher, school=school)
+    for name in ("Lecture", "Calcul", "Dessin"):
+        SubjectFactory(classroom=classroom, teacher=teacher, school=school, name=name)
+    EnrollmentFactory.create_batch(2, classroom=classroom, academic_year=year, school=school)
+    client.patch(detail_url, {"subjects_count": 99}, format="json")
+    listed = next(c for c in client.get(url).json()["results"] if c["name"] == "SIL B")
+    assert listed["subjects_count"] == 3
+    assert listed["students_count"] == 2
