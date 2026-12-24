@@ -1,13 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react'
-import { configureApiClient } from '../api/client'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { ApiError, configureApiClient } from '../api/client'
 import * as authApi from '../api/resources/auth'
 import type { AuthSchool, AuthSession, UserRole } from '../types/auth'
 import { AuthContext, type AuthContextValue, type AuthStatus } from './AuthContext'
@@ -20,16 +13,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const queryClient = useQueryClient()
   const accessTokenRef = useRef<string | null>(null)
   const selectedSchoolRef = useRef<AuthSchool | null>(null)
+  const userIdRef = useRef<string | null>(null)
 
   const [status, setStatus] = useState<AuthStatus>('loading')
   const [session, setSession] = useState<AuthSession | null>(null)
   const [selectedSchool, setSelectedSchoolState] = useState<AuthSchool | null>(null)
   const [sessionExpiredMessage, setSessionExpiredMessage] = useState<string | null>(null)
+  const [reauthRequired, setReauthRequired] = useState(false)
 
   const clearAuthState = useCallback(
     (expiredMessage: string | null = null) => {
       accessTokenRef.current = null
       selectedSchoolRef.current = null
+      userIdRef.current = null
+      setReauthRequired(false)
       setSelectedSchoolState(null)
       setSession(null)
       setStatus('unauthenticated')
@@ -44,7 +41,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const response = await authApi.refresh()
       accessTokenRef.current = response.access
       return response.access
-    } catch {
+    } catch (error) {
+      // Seul un refus du serveur met fin à la session : une coupure réseau n'y touche pas
+      const refused = error instanceof ApiError && error.status >= 400 && error.status < 500
+      if (!refused || error.status === 429) throw error
       accessTokenRef.current = null
       return null
     }
@@ -56,7 +56,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       getSchoolId: () => selectedSchoolRef.current?.id ?? null,
       refreshAccessToken,
       onSessionExpired: () => {
-        clearAuthState('Session expirée')
+        if (userIdRef.current) {
+          setReauthRequired(true)
+        } else {
+          clearAuthState('Session expirée')
+        }
       },
     })
     return () => {
@@ -68,24 +72,30 @@ export function AuthProvider({ children }: AuthProviderProps) {
     let active = true
 
     async function bootstrapSession() {
-      const token = await refreshAccessToken()
-      if (!active) return
-      if (!token) {
-        setStatus('unauthenticated')
-        return
-      }
       try {
+        const token = await refreshAccessToken()
+        if (!active) return
+        if (!token) {
+          setStatus('unauthenticated')
+          return
+        }
         const me = await authApi.getMe(token)
         if (!active) return
+        userIdRef.current = me.user.id
         setSession({
           user: me.user,
           school: me.school,
           permissions: me.permissions,
         })
         setStatus('authenticated')
-      } catch {
+      } catch (error) {
         if (!active) return
-        clearAuthState(null)
+        const unreachable = !(error instanceof ApiError) || error.status >= 500
+        clearAuthState(
+          unreachable
+            ? 'Serveur injoignable. Vérifiez votre connexion, puis rechargez la page.'
+            : null,
+        )
       }
     }
 
@@ -99,10 +109,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
     async (email: string, password: string): Promise<UserRole> => {
       const response = await authApi.login({ email, password })
       accessTokenRef.current = response.access
-      selectedSchoolRef.current = null
-      setSelectedSchoolState(null)
       setSessionExpiredMessage(null)
-      queryClient.clear()
+      setReauthRequired(false)
+      if (userIdRef.current === response.user.id) {
+        // Même personne après une expiration : la page ouverte et l'école choisie sont gardées
+        void queryClient.invalidateQueries()
+      } else {
+        selectedSchoolRef.current = null
+        setSelectedSchoolState(null)
+        queryClient.clear()
+      }
+      userIdRef.current = response.user.id
       setSession({
         user: response.user,
         school: response.school,
@@ -165,6 +182,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       effectiveSchoolId,
       permissions: session?.permissions ?? null,
       sessionExpiredMessage,
+      reauthRequired,
       clearSessionExpiredMessage,
       setSelectedSchool,
       login,
@@ -178,6 +196,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       selectedSchool?.id,
       effectiveSchoolId,
       sessionExpiredMessage,
+      reauthRequired,
       clearSessionExpiredMessage,
       setSelectedSchool,
       login,

@@ -311,7 +311,7 @@ export function StudentTuitionsPanel({
                         ]}
                       />
 
-                      <div className="overflow-x-auto">
+                      <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Tableau défilant">
                         <table className="w-full text-sm text-left">
                           <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
                             <tr>
@@ -383,7 +383,7 @@ export function StudentTuitionsPanel({
                       Aucun versement enregistré pour cet élève sur cette année scolaire.
                     </p>
                   ) : (
-                    <div className="overflow-x-auto">
+                    <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Tableau défilant">
                       <table className="w-full text-sm text-left">
                         <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
                           <tr>

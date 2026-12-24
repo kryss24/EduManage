@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth'
 import monogramUrl from '../assets/monogram.webp'
+import { OfflineBanner } from '../components/OfflineBanner'
+import { PageOutlet } from '../components/PageOutlet'
 import { NavIcon } from '../components/NavIcon'
 import { PARENT_TABS } from '../config/navigation'
 import { useParentNotificationsQuery } from '../features/parent/hooks'
@@ -57,6 +59,7 @@ export function ParentLayout() {
         </div>
         <div aria-hidden="true" className="notepad-rings" />
       </header>
+      <OfflineBanner />
 
       {showBanner && latestUnread && (
         <div
@@ -81,7 +84,7 @@ export function ParentLayout() {
       )}
 
       <main className="flex-1 min-w-0 pt-3 pb-20">
-        <Outlet />
+        <PageOutlet />
       </main>
 
       <nav

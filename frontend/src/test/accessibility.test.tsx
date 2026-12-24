@@ -1,0 +1,54 @@
+import { screen, waitFor } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { axe } from 'vitest-axe'
+import { mockDb } from '../mocks/db'
+import { renderApp, seedMockSessionCookie } from './renderApp'
+
+const ADMIN = 'admin@ecole-demo-a.test'
+const TEACHER = 'enseignant.cp1.fr@ecole-demo-a.test'
+const PARENT = 'parent@ecole-demo-a.test'
+
+const schoolAId = () => mockDb.users.find((u) => u.email === ADMIN)!.schoolId
+const cp1Id = () =>
+  mockDb.classrooms.find((c) => c.name === 'CP1' && c.school === schoolAId())!.id
+
+const SCREENS: [string, string, () => string][] = [
+  ['Classes', ADMIN, () => '/classrooms'],
+  ['Fiche classe', ADMIN, () => `/classrooms/${cp1Id()}`],
+  ['Élèves', ADMIN, () => '/students'],
+  [
+    'Fiche élève',
+    ADMIN,
+    () => `/students/${mockDb.enrollments.find((e) => e.classroom === cp1Id())!.student}`,
+  ],
+  ['Enseignants', ADMIN, () => '/teachers'],
+  [
+    'Fiche enseignant',
+    ADMIN,
+    () => `/teachers/${mockDb.teachers.find((t) => t.school === schoolAId())!.id}`,
+  ],
+  ['Matières', ADMIN, () => '/subjects'],
+  ['Notes', ADMIN, () => '/grades'],
+  ['Validation des notes', ADMIN, () => '/grades?tab=validation'],
+  ['Finance', ADMIN, () => '/finance'],
+  ['Impayés', ADMIN, () => '/finance?tab=reports'],
+  ['Paramètres', ADMIN, () => '/settings'],
+  ['Mon compte', ADMIN, () => '/account'],
+  ['Mes classes', TEACHER, () => '/my-classes'],
+  ['Notes, enseignant', TEACHER, () => '/grades'],
+  ['Accueil parent', PARENT, () => '/parent'],
+  ['Assistance parent', PARENT, () => '/parent/support'],
+  ['Notifications parent', PARENT, () => '/parent/notifications'],
+  ['Profil parent', PARENT, () => '/parent/profile'],
+]
+
+describe('Accessibilité des écrans principaux (axe)', () => {
+  it.each(SCREENS)('%s : aucune violation', async (_name, email, path) => {
+    seedMockSessionCookie(email)
+    const { container } = renderApp([path()])
+    await screen.findByRole('heading', { level: 1 })
+    await waitFor(() => expect(container.textContent).not.toMatch(/Chargement/))
+    expect(container.textContent).not.toMatch(/introuvable|accès refusé/i)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})

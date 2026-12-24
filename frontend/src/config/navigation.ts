@@ -161,8 +161,9 @@ export function getDefaultHomeRoute(role: UserRole): string {
       return '/parent'
     case 'CASHIER':
       return '/finance'
+    case 'SCHOOL_ADMIN':
     case 'TEACHER':
-      return '/my-classes'
+      return '/dashboard'
     default:
       return '/classrooms'
   }

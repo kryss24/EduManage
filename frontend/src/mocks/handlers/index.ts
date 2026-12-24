@@ -1,5 +1,6 @@
 import { academicsHandlers } from './academics'
 import { authHandlers } from './auth'
+import { dashboardsHandlers } from './dashboards'
 import { documentsHandlers } from './documents'
 import { feesHandlers } from './fees'
 import { gradesHandlers } from './grades'
@@ -24,4 +25,5 @@ export const handlers = [
   ...salariesHandlers,
   ...reportsHandlers,
   ...parentHandlers,
+  ...dashboardsHandlers,
 ]

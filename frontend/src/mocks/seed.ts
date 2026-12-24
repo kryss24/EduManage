@@ -1052,6 +1052,10 @@ export function createInitialMockDb(): MockDatabaseState {
   const completedSeqsA = seqsA.filter((s) => s.number <= 5)
   const seqA6 = seqsA.find((s) => s.number === 6)
 
+  // Niveau propre à chaque élève et à chaque classe, pour des résultats variés
+  const STUDENT_LEVELS = [0, 0, -2.5, 1.5, -4.5, 2.5, -1, 3.5, -3, 0.75, 1, -3.5, 2, 4.5, -1.5]
+  const CLASS_LEVELS: Record<string, number> = { CP2: 0.5, CE1: -1, CE2: 0.75, CM1: -0.5, CM2: 1.25 }
+
   for (const classroom of schoolAClassrooms) {
     const classEnrollments = enrollments.filter(
       (e) => e.classroom === classroom.id && e.academic_year === yearAId,
@@ -1059,7 +1063,10 @@ export function createInitialMockDb(): MockDatabaseState {
     const classSubjects = subjects.filter((s) => s.classroom === classroom.id)
     classSubjects.forEach((subj, subjIdx) => {
       classEnrollments.forEach((enr, stuIdx) => {
-        const base = 10 + ((stuIdx * 3 + subjIdx * 2) % 9) * 0.75 + (rng() * 2 - 1)
+        const level =
+          STUDENT_LEVELS[stuIdx % STUDENT_LEVELS.length]! + (CLASS_LEVELS[classroom.name] ?? 0)
+        const base =
+          level + 10 + ((stuIdx * 3 + subjIdx * 2) % 9) * 0.75 + (rng() * 2 - 1)
         const trend = GRADE_TRENDS[stuIdx % GRADE_TRENDS.length]!
         for (const seq of completedSeqsA) {
           // Première séquence = niveau de départ, puis tendance propre à l'élève et écart par matière
@@ -1317,6 +1324,52 @@ export function createInitialMockDb(): MockDatabaseState {
     }
   }
 
+  // Autres familles : versements étalés sur l'année, du dossier soldé au retard complet
+  const seedYearPayments = (className: string, classIdx: number, skippedStudents: number) => {
+    const classroom = schoolAClassrooms.find((c) => c.name === className)
+    const config = feeConfigs.find((fc) => fc.classroom === classroom?.id)
+    if (!classroom || !config) return
+    feeConfigsWithPayments.add(config.id)
+    const studentIds = enrollments
+      .filter((e) => e.classroom === classroom.id && e.academic_year === yearAId)
+      .map((e) => e.student)
+    // Mois possibles de versement de chaque tranche
+    const MONTHS = [
+      ['2025-09', '2025-09', '2025-10'],
+      ['2025-11', '2025-12', '2026-01'],
+      ['2026-02', '2026-03', '2026-04', '2026-05'],
+    ]
+    studentIds.slice(skippedStudents).forEach((student, i) => {
+      const profile = (i * 7 + classIdx * 3) % 10
+      const paidInstallments = profile < 4 ? 3 : profile < 7 ? 2 : profile < 9 ? 1 : 0
+      config.installments.slice(0, paidInstallments).forEach((installment, order) => {
+        const months = MONTHS[order]!
+        const day = String(3 + ((i * 5 + classIdx) % 24)).padStart(2, '0')
+        const paidAt = `${months[(i + classIdx) % months.length]}-${day}T09:00:00Z`
+        if (paidAt >= todayIso) return
+        payments.push({
+          id: nextPayId(),
+          receipt_number: nextSeedReceipt(SCHOOL_A_ID, Number(paidAt.slice(0, 4))),
+          school: SCHOOL_A_ID,
+          academic_year: yearAId,
+          classroom: classroom.id,
+          student,
+          installment: installment.id,
+          amount: installment.amount,
+          payment_method: 'CASH',
+          note: '',
+          status: 'VALID',
+          paid_at: paidAt,
+          recorded_by_name: `${users[3]!.first_name} ${users[3]!.last_name}`.trim(),
+          cancelled_at: null,
+          cancelled_by_name: null,
+          cancellation_reason: null,
+        })
+      })
+    })
+  }
+  presetFeeClassesA.forEach((name, idx) => seedYearPayments(name, idx, name === 'CP1' ? 3 : 0))
+
   const cp1ConfigB = cp1SchoolB ? feeConfigs.find((fc) => fc.classroom === cp1SchoolB.id) : undefined
   if (cp1SchoolB && cp1ConfigB) {
     feeConfigsWithPayments.add(cp1ConfigB.id)
@@ -1458,6 +1511,32 @@ export function createInitialMockDb(): MockDatabaseState {
       paid_at: todayIso,
       recorded_by_name: `${users[3]!.first_name} ${users[3]!.last_name}`.trim(),
     })
+  }
+
+  // Salaires de l'année pour trois enseignants
+  const paidTeachersA = teachers.filter((t) => t.school === SCHOOL_A_ID).slice(0, 3)
+  const salaryMonths = ['2025-09', '2025-10', '2025-11', '2025-12', '2026-01']
+    .concat(['2026-02', '2026-03', '2026-04', '2026-05', '2026-06'])
+    .filter((month) => month < currentMonth)
+  for (const month of salaryMonths) {
+    for (const teacher of paidTeachersA) {
+      const key = `${SCHOOL_A_ID}:${month.slice(0, 4)}`
+      const number = (salaryReceiptCounterBySchoolYear.get(key) ?? 0) + 1
+      salaryReceiptCounterBySchoolYear.set(key, number)
+      salaryPayments.push({
+        id: deterministicUuid('b1000000', salaryPayments.length + 1),
+        reference: `SAL-${month.slice(0, 4)}-${String(number).padStart(6, '0')}`,
+        school: SCHOOL_A_ID,
+        teacher: teacher.id,
+        month,
+        amount: teacher.monthly_salary ?? 145000,
+        payment_method: 'BANK_TRANSFER',
+        note: `Salaire ${month}`,
+        status: 'PAID',
+        paid_at: `${month}-28T10:00:00Z`,
+        recorded_by_name: `${users[3]!.first_name} ${users[3]!.last_name}`.trim(),
+      })
+    }
   }
 
   const cp1ChildrenIds = cp1SchoolA

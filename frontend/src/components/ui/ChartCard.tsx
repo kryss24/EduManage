@@ -101,7 +101,7 @@ export function ChartCard({
             />
           </Suspense>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Tableau défilant">
             <table className="w-full text-sm text-left">
               <caption className="sr-only">{title}</caption>
               <thead className="text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">

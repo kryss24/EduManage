@@ -12,18 +12,21 @@ export interface SummaryStripProps {
   items: SummaryItem[]
   /** Encadre le bandeau quand il n'est pas collé aux bords d'une feuille. */
   framed?: boolean
+  /** Valeurs courtes : deux par ligne sur téléphone. */
+  compact?: boolean
 }
 
 const COLUMNS: Record<number, string> = {
   3: 'sm:grid-cols-3',
   4: 'sm:grid-cols-2 xl:grid-cols-4',
+  5: 'sm:grid-cols-3 xl:grid-cols-5',
 }
 
 /** Bandeau de totaux d'un registre : une seule bande, séparée par des filets. */
-export function SummaryStrip({ items, framed = false }: SummaryStripProps) {
+export function SummaryStrip({ items, framed = false, compact = false }: SummaryStripProps) {
   return (
     <div
-      className={`grid grid-cols-1 gap-px bg-[var(--color-ruling)] ${COLUMNS[items.length] ?? ''} ${
+      className={`grid ${compact ? 'grid-cols-2 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2' : 'grid-cols-1'} gap-px bg-[var(--color-ruling)] ${COLUMNS[items.length] ?? ''} ${
         framed ? 'overflow-hidden rounded-lg border border-[var(--color-ruling)]' : ''
       }`}
     >

@@ -3,6 +3,12 @@ function tenantScope(schoolId: string | null | undefined): string {
 }
 
 export const queryKeys = {
+  dashboards: {
+    admin: (schoolId: string | null | undefined, yearId?: string) =>
+      ['school', tenantScope(schoolId), 'dashboards', 'admin', yearId ?? 'active'] as const,
+    teacher: (schoolId: string | null | undefined) =>
+      ['school', tenantScope(schoolId), 'dashboards', 'teacher'] as const,
+  },
   auth: {
     me: () => ['auth', 'me'] as const,
   },

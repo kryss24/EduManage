@@ -11,7 +11,9 @@ describe('Écoles (SUPER_ADMIN), Utilisateurs et Mot de passe oublié', () => {
     seedMockSessionCookie('superadmin@edumanage.test')
 
     const { container, unmount } = renderApp(['/schools'])
-    await screen.findByText('[DEMO] École Les Palmiers', {}, { timeout: 8000 })
+    // Le nom de l'école est aussi dans la barre du haut : on attend d'abord la page elle-même
+    await screen.findByLabelText('Filtrer par offre', {}, { timeout: 8000 })
+    await screen.findByRole('region', { name: 'Liste des écoles' })
     expect(await axe(container)).toHaveNoViolations()
 
     // Filtres & sélection d'école

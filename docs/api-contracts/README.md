@@ -33,3 +33,4 @@ Ce dossier regroupe les spécifications d'API rédigées par le frontend pour le
 - Salaires des enseignants (`SCRUM-21`) : [`salaries.md`](salaries.md)
 - Rapports financiers et export CSV impayés (`SCRUM-21`) : [`reports.md`](reports.md)
 - Espace parent mobile (`SCRUM-21`) : [`parent.md`](parent.md)
+- Tableaux de bord administrateur et enseignant (`SCRUM-24`) : [`dashboards.md`](dashboards.md)

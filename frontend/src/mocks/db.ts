@@ -95,7 +95,8 @@ let simulationConfig: SimulationConfig = {
   errorMode: 'none',
 }
 
-let idSeq = 100
+// Au-delà de tous les identifiants des données initiales
+let idSeq = 1_000_000
 export function nextMockUuid(prefix: string): string {
   idSeq += 1
   return `${prefix}-0000-4000-8000-${idSeq.toString(16).padStart(12, '0')}`

@@ -229,6 +229,14 @@ défaut). Le niveau requis dépend par défaut de la méthode HTTP (lecture =
   courte/égale à `SECRET_KEY`, ou cookies non sécurisés sans
   `AUTH_COOKIE_ALLOW_INSECURE=True` explicite.
 
+### Exception temporaire de `pip-audit`
+
+| Faille | Paquet | Motif | À retirer |
+|---|---|---|---|
+| `CVE-2026-137940` (`GHSA-rr9w-vmjp-9cg9`) | `Pillow` 13.0 | Aucune version corrigée au 24/12/2026. La faille est dans `ImageMath` (division et modulo) ; le backend n'utilise Pillow que par les `ImageField` (`Student.photo`, `School.logo`). | Dès qu'une version corrigée est publiée : mettre Pillow à jour dans `requirements/base.txt` et supprimer `--ignore-vuln` de `.github/workflows/backend.yml`. |
+
+Seule cette faille est ignorée : toute autre vulnérabilité continue de bloquer la CI. Tant que l'exception existe, ne pas utiliser `PIL.ImageMath`.
+
 ## 7. Ce qui reste hors périmètre (SCRUM-8)
 
 CRUD métier, gestion des comptes par les admins (création/désactivation

@@ -175,9 +175,10 @@ describe('PDF, Salaires et Rapports financiers (F5)', () => {
     mockDb.salaryPayments.push({
       ...paidTeacher,
       id: 'b1000000-0000-4000-8000-000000000099',
-      reference: 'SAL-2025-000099',
-      month: '2025-10',
+      reference: 'SAL-2024-000099',
+      month: '2024-10',
     })
+    const teacherPayments = mockDb.salaryPayments.filter((p) => p.teacher === teacher.id)
     await user.selectOptions(screen.getByLabelText('Statut'), '')
     await user.click(
       await screen.findByRole('button', {
@@ -185,9 +186,11 @@ describe('PDF, Salaires et Rapports financiers (F5)', () => {
       }),
     )
     const historyModal = await screen.findByRole('dialog', { name: /Historique des salaires/i })
-    await within(historyModal).findByText('2025-10')
+    await within(historyModal).findByText('2024-10')
     expect(within(historyModal).getByText(paidTeacher.month)).toBeInTheDocument()
-    expect(within(historyModal).getAllByRole('row')).toHaveLength(3)
+    expect(within(historyModal).getAllByRole('row')).toHaveLength(
+      teacherPayments.length + 1,
+    )
     expect(await axe(historyModal)).toHaveNoViolations()
     await user.click(within(historyModal).getByRole('button', { name: 'Fermer la fenêtre' }))
 

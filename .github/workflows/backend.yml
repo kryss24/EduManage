@@ -131,7 +131,10 @@ jobs:
         run: pip install -r requirements/security.txt
 
       - name: pip-audit (vulnérabilités connues)
-        run: pip-audit -r requirements/base.txt
+        # Exception temporaire : CVE-2026-137940 (Pillow, ImageMath) n'a aucune version corrigée
+        # et ImageMath n'est pas utilisé ici. À retirer dès qu'un correctif est publié,
+        # voir docs/securite.md, section 6.
+        run: pip-audit -r requirements/base.txt --ignore-vuln CVE-2026-137940
 
       - name: Bandit (analyse statique de sécurité)
         run: bandit -r apps config -ll

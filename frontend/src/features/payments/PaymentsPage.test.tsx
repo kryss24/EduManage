@@ -28,8 +28,8 @@ describe('Centre financier, paiements idempotents, reçus et annulations (/finan
     expect(screen.getByText('Sorties salaires du mois')).toBeInTheDocument()
     expect(screen.getByText('Taux de recouvrement')).toBeInTheDocument()
 
-    // Le paiement annulé initial est visible avec son motif et le caissier n'a pas de bouton Annuler
-    await screen.findByText(/Erreur de saisie caisse corrigée/i, {}, { timeout: 3000 })
+    // Le caissier n'a pas de bouton Annuler
+    await screen.findAllByRole('button', { name: 'Reçu' }, { timeout: 3000 })
     expect(screen.queryByRole('button', { name: /^Annuler$/i })).not.toBeInTheDocument()
 
     expect(await axe(container)).toHaveNoViolations()
@@ -37,8 +37,10 @@ describe('Centre financier, paiements idempotents, reçus et annulations (/finan
     // Filtres du Centre financier + consultation/impression reçu + accès rapide Fiche
     const printSpy = vi.spyOn(window, 'print').mockImplementation(() => {})
     const cp1 = mockDb.classrooms.find((c) => c.name === 'CP1')!
+    // Le paiement annulé initial est visible avec son motif
     await user.selectOptions(screen.getByLabelText('Statut'), 'CANCELLED')
     await screen.findByText(/Erreur de saisie caisse corrigée/i)
+    expect(screen.queryByRole('button', { name: /^Annuler$/i })).not.toBeInTheDocument()
     await user.selectOptions(screen.getByLabelText('Statut'), '')
     await user.selectOptions(screen.getByLabelText('Classe'), cp1.id)
     await user.type(screen.getByLabelText('Rechercher élève / reçu'), 'EDU-')

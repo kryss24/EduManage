@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { extractMissingGradeItems, getHumanErrorMessage } from '../../api/errors'
 import type { GradeWorkflowMissingSubjectDto } from '../../api/types/grades'
 import { hasFeatureAccess, useAuth } from '../../auth'
@@ -37,15 +38,18 @@ import { WorkflowStatusBadge } from './WorkflowStatusBadge'
 
 export function GradesHubPage() {
   const { user, permissions } = useAuth()
+  const [searchParams] = useSearchParams()
   const { activeYear, sequences, currentSequence } = useAcademicContext()
   const getClassroomColor = useClassroomColor()
   const isTeacher = user?.role === 'TEACHER'
   const canAdminGrades = hasFeatureAccess(permissions, 'grades', 'A')
   const canSubmitGrades = hasFeatureAccess(permissions, 'grades', 'E')
 
-  const [activeTab, setActiveTab] = useState<'entry' | 'records' | 'validation'>('entry')
-  const [classroomId, setClassroomId] = useState('')
-  const [sequenceId, setSequenceId] = useState('')
+  const [activeTab, setActiveTab] = useState<'entry' | 'records' | 'validation'>(
+    canAdminGrades && searchParams.get('tab') === 'validation' ? 'validation' : 'entry',
+  )
+  const [classroomId, setClassroomId] = useState(searchParams.get('classroom') ?? '')
+  const [sequenceId, setSequenceId] = useState(searchParams.get('sequence') ?? '')
   const [subjectId, setSubjectId] = useState('')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
@@ -460,7 +464,7 @@ export function GradesHubPage() {
                 />
               ) : (
                 <>
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Tableau défilant">
                     <table className="w-full text-sm text-left">
                       <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
                         <tr>

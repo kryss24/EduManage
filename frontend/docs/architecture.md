@@ -55,7 +55,7 @@ src/
 2. **Exclusion totale des mocks de `dist/`** :
    - Les imports vers `src/mocks/` et `src/components/dev/` sont dynamiques et gardés par `import.meta.env.DEV && resolveApiMode() === 'mock'`.
    - `vite.config.ts` supprime `dist/mockServiceWorker.js` en fin de build.
-   - `npm run verify:prod` (`scripts/check-prod-bundle.mjs`), exécuté en CI, vérifie l'absence de `mockServiceWorker.js` et de toute chaîne caractéristique de mock dans `dist/`, ainsi que le respect du budget JS initial (< 200 Ko gzip).
+   - `npm run verify:prod` (`scripts/check-prod-bundle.mjs`), exécuté en CI, vérifie l'absence de `mockServiceWorker.js` et de toute chaîne caractéristique de mock dans `dist/`, ainsi que le respect des budgets JS (démarrage < 200 Ko gzip, chaque page < 120 Ko gzip ; voir [`qualite.md`](qualite.md)).
 3. **Aucun secret ni jeton dans `localStorage` / `sessionStorage`** :
    - Règle ESLint `no-restricted-globals` + `no-restricted-syntax` active.
    - Le jeton `access` reste strictement en mémoire dans `AuthProvider` ; le `refresh` est porté par un cookie `HttpOnly` (ou un cookie de dev `edumanage_mock_refresh` en simulation).
