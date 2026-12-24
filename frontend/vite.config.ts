@@ -1,6 +1,7 @@
 import { rmSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
 function forbidMocksInProduction() {
@@ -30,7 +31,43 @@ function forbidMocksInProduction() {
 }
 
 export default defineConfig({
-  plugins: [react(), forbidMocksInProduction()],
+  plugins: [
+    react(),
+    VitePWA({
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
+      registerType: 'prompt',
+      injectRegister: false,
+      injectManifest: {
+        globPatterns: ['index.html', 'assets/*.{js,css,woff2,webp}', 'favicon.png'],
+      },
+      includeManifestIcons: false,
+      manifest: {
+        name: 'EduManage',
+        short_name: 'EduManage',
+        description: 'Gestion scolaire : notes, pensions et suivi des élèves.',
+        lang: 'fr',
+        // La connexion renvoie chaque rôle déjà connecté vers son accueil
+        start_url: '/login',
+        scope: '/',
+        display: 'standalone',
+        theme_color: '#032b61',
+        background_color: '#f7f9fc',
+        icons: [
+          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          {
+            src: '/icons/icon-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
+      },
+    }),
+    forbidMocksInProduction(),
+  ],
   server: {
     port: 3000,
     proxy: {

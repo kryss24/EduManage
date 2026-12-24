@@ -4,6 +4,7 @@ import { extractFieldErrors, getHumanErrorMessage } from '../../api/errors'
 import type { ParentProfileDto } from '../../api/types/parent'
 import { useAuth } from '../../auth'
 import { Alert, Button, Input, Modal } from '../../components/ui'
+import { InstallAppButton } from '../../pwa/InstallAppButton'
 import {
   useParentChildrenQuery,
   useParentProfileQuery,
@@ -116,6 +117,7 @@ export function ParentProfilePage() {
             >
               Changer le mot de passe
             </Button>
+            <InstallAppButton className="block w-full text-center text-sm text-[var(--color-action)] underline" />
           </div>
 
           {openForm === 'identity' && (

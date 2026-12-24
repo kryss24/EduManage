@@ -5,10 +5,12 @@ import logoUrl from '../assets/logo.webp'
 import { OfflineBanner } from '../components/OfflineBanner'
 import { PageOutlet } from '../components/PageOutlet'
 import { SuperAdminSchoolSelector } from '../components/SuperAdminSchoolSelector'
-import { Alert } from '../components/ui'
+import { Alert, Button, Modal } from '../components/ui'
 import { resolveApiMode } from '../config/env'
 import { getDefaultHomeRoute, getVisibleNavItems, type NavSection } from '../config/navigation'
 import { useAcademicContext } from '../features/academics/academicContextStore'
+import { countPending, listGrids } from '../features/offline/db'
+import { InstallAppButton } from '../pwa/InstallAppButton'
 
 const MockControlPanel =
   (import.meta.env.DEV || import.meta.env.MODE === 'demo') && resolveApiMode() === 'mock'
@@ -30,6 +32,8 @@ export function AppLayout() {
     useAcademicContext()
   const navigate = useNavigate()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  /** Notes qui seraient perdues ; `null` : pas de confirmation en cours. */
+  const [pendingGrades, setPendingGrades] = useState<number | null>(null)
 
   const navItems = getVisibleNavItems(user?.role, permissions)
   const navSections = NAV_SECTIONS.map((section) => ({
@@ -41,6 +45,14 @@ export function AppLayout() {
   const handleLogout = async () => {
     await logout()
     navigate('/login', { replace: true })
+  }
+
+  // Lu au moment du clic : une note vient peut-être d'être gardée sur l'appareil
+  const requestLogout = async () => {
+    const grids = user ? await listGrids(user.id).catch(() => []) : []
+    const pending = grids.reduce((sum, grid) => sum + countPending(grid), 0)
+    if (pending > 0) setPendingGrades(pending)
+    else await handleLogout()
   }
 
   const initials = user
@@ -102,9 +114,12 @@ export function AppLayout() {
             ))}
           </nav>
 
+          <InstallAppButton
+            className={`shrink-0 h-12 pl-10 text-left text-sm text-[var(--color-action)] hover:underline border-t border-[var(--color-ruling)] ${SIDEBAR_FOCUS}`}
+          />
           <button
             type="button"
-            onClick={() => void handleLogout()}
+            onClick={() => void requestLogout()}
             className={`shrink-0 h-14 pl-10 text-left text-base text-[var(--color-text-muted)] hover:text-[var(--color-danger)] border-t border-[var(--color-ruling)] transition-colors ${SIDEBAR_FOCUS}`}
           >
             Déconnexion
@@ -112,6 +127,27 @@ export function AppLayout() {
         </div>
         <div className="notebook-spiral w-7 shrink-0" aria-hidden="true" />
       </aside>
+
+      <Modal
+        isOpen={pendingGrades !== null}
+        onClose={() => setPendingGrades(null)}
+        title="Notes pas encore envoyées"
+      >
+        <p className="text-sm">
+          {(pendingGrades ?? 0) > 1
+            ? `${pendingGrades} notes sont gardées sur cet appareil et seront effacées si vous vous déconnectez.`
+            : 'Une note est gardée sur cet appareil et sera effacée si vous vous déconnectez.'}{' '}
+          Retrouvez du réseau et synchronisez avant de partir.
+        </p>
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
+          <Button variant="secondary" onClick={() => setPendingGrades(null)}>
+            Rester connecté
+          </Button>
+          <Button variant="danger" onClick={() => void handleLogout()}>
+            Effacer et se déconnecter
+          </Button>
+        </div>
+      </Modal>
 
       <div className="flex flex-1 flex-col min-w-0 min-h-0">
         <header className="bg-[var(--color-bg)] border-b border-[var(--color-ruling)] h-16 shrink-0 flex items-center justify-between pr-3 sm:pr-6 lg:pl-6 sticky top-0 z-40 gap-2 sm:gap-3">

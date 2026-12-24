@@ -1,0 +1,188 @@
+import type { AuthSession } from '../../types/auth'
+
+/** Durée de vie des données d'élèves sur l'appareil. */
+export const OFFLINE_TTL_MS = 24 * 60 * 60 * 1000
+
+export interface OfflineRow {
+  student: string
+  name: string
+  matricule: string
+  value: number | null
+  updated_at: string | null
+}
+
+export interface OfflineEdit {
+  value: number | null
+  /** Version de la note serveur que l'enseignant avait sous les yeux. */
+  base_updated_at: string | null
+}
+
+export interface OfflineConflict {
+  student: string
+  code: 'newer_value' | 'sequence_locked' | 'rejected'
+  message?: string
+  local_value: number | null
+  server_value: number | null
+  server_updated_at: string | null
+}
+
+/** Lot figé au premier envoi : un nouvel essai renvoie exactement la même chose. */
+export interface OfflineBatch {
+  idempotency_key: string
+  edits: Record<string, OfflineEdit>
+  attempts: number
+  next_attempt_at: number
+}
+
+export interface OfflineGrid {
+  key: string
+  owner: string
+  subject: { id: string; name: string; coefficient: number }
+  classroom_name: string
+  sequence: { id: string; number: number }
+  rows: OfflineRow[]
+  edits: Record<string, OfflineEdit>
+  conflicts: OfflineConflict[]
+  batch: OfflineBatch | null
+  expires_at: number
+}
+
+interface OfflineProfile {
+  id: 'current'
+  session: AuthSession
+  expires_at: number
+}
+
+const DB_NAME = 'edumanage-hors-ligne'
+const CHANGED = 'changed'
+
+const listeners = new Set<() => void>()
+const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(DB_NAME)
+channel?.addEventListener('message', () => listeners.forEach((listener) => listener()))
+
+/** Prévient cet onglet et les autres que les données locales ont changé. */
+function notifyChange() {
+  listeners.forEach((listener) => listener())
+  channel?.postMessage(CHANGED)
+}
+
+export function onOfflineChange(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+function request<T>(req: IDBRequest<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result)
+    req.onerror = () => reject(req.error)
+  })
+}
+
+async function withStore<T>(
+  name: 'grids' | 'profile',
+  mode: IDBTransactionMode,
+  run: (store: IDBObjectStore) => Promise<T>,
+): Promise<T> {
+  const opening = indexedDB.open(DB_NAME, 1)
+  opening.onupgradeneeded = () => {
+    opening.result.createObjectStore('grids', { keyPath: 'key' })
+    opening.result.createObjectStore('profile', { keyPath: 'id' })
+  }
+  const db = await request(opening)
+  try {
+    const transaction = db.transaction(name, mode)
+    const done = new Promise<void>((resolve, reject) => {
+      transaction.oncomplete = () => resolve()
+      transaction.onabort = () => reject(transaction.error)
+    })
+    done.catch(() => undefined)
+    const result = await run(transaction.objectStore(name))
+    await done
+    return result
+  } finally {
+    db.close()
+  }
+}
+
+export function gridKey(owner: string, subjectId: string, sequenceId: string): string {
+  return `${owner}:${subjectId}:${sequenceId}`
+}
+
+/** Grilles non expirées ; celles qui ont dépassé leur durée de vie sont effacées au passage. */
+export async function listGrids(owner: string, now = Date.now()): Promise<OfflineGrid[]> {
+  if (typeof indexedDB === 'undefined') return []
+  return withStore('grids', 'readwrite', async (store) => {
+    const all = await request(store.getAll() as IDBRequest<OfflineGrid[]>)
+    all.filter((g) => g.expires_at <= now).forEach((g) => store.delete(g.key))
+    return all.filter((g) => g.expires_at > now && g.owner === owner)
+  })
+}
+
+export async function saveGrid(grid: OfflineGrid): Promise<void> {
+  await withStore('grids', 'readwrite', (store) => request(store.put(grid)))
+  notifyChange()
+}
+
+/** Lecture et écriture dans la même transaction. `null` efface la grille. */
+export async function updateGrid(
+  key: string,
+  change: (grid: OfflineGrid) => OfflineGrid | null,
+): Promise<OfflineGrid | null> {
+  const result = await withStore('grids', 'readwrite', async (store) => {
+    const current = await request(store.get(key) as IDBRequest<OfflineGrid | undefined>)
+    if (!current) return null
+    const next = change(current)
+    if (next) await request(store.put(next))
+    else await request(store.delete(key))
+    return next
+  })
+  notifyChange()
+  return result
+}
+
+export async function deleteGrid(key: string): Promise<void> {
+  await updateGrid(key, () => null)
+}
+
+/** Session de l'enseignant, pour rouvrir l'application sans réseau. Aucun jeton. */
+export async function saveOfflineSession(session: AuthSession, now = Date.now()): Promise<void> {
+  const { user, school, permissions } = session
+  const profile: OfflineProfile = {
+    id: 'current',
+    session: { user, school, permissions },
+    expires_at: now + OFFLINE_TTL_MS,
+  }
+  await withStore('profile', 'readwrite', (store) => request(store.put(profile)))
+}
+
+export async function loadOfflineSession(now = Date.now()): Promise<AuthSession | null> {
+  if (typeof indexedDB === 'undefined') return null
+  return withStore('profile', 'readwrite', async (store) => {
+    const profile = await request(store.get('current') as IDBRequest<OfflineProfile | undefined>)
+    if (!profile) return null
+    if (profile.expires_at > now) return profile.session
+    await request(store.delete('current'))
+    return null
+  })
+}
+
+/** Déconnexion : efface la session locale et les grilles de cette personne. */
+export async function purgeOfflineData(
+  owner: string,
+  { keepPending = false }: { keepPending?: boolean } = {},
+): Promise<void> {
+  if (typeof indexedDB === 'undefined') return
+  await withStore('profile', 'readwrite', (store) => request(store.delete('current')))
+  await withStore('grids', 'readwrite', async (store) => {
+    const all = await request(store.getAll() as IDBRequest<OfflineGrid[]>)
+    all
+      .filter((g) => g.owner === owner && !(keepPending && countPending(g) > 0))
+      .forEach((g) => store.delete(g.key))
+  })
+  notifyChange()
+}
+
+/** Notes saisies ici que l'école n'a pas encore, conflits compris. */
+export function countPending(grid: OfflineGrid): number {
+  return Object.keys(grid.edits).length + grid.conflicts.length
+}
