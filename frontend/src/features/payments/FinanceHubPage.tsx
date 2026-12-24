@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import { hasFeatureAccess, useAuth } from '../../auth'
-import { Button } from '../../components/ui'
+import { DividerTabs } from '../../components/ui'
 import { FeesPage } from '../fees/FeesPage'
 import { ReportsPanel } from '../reports/ReportsPanel'
 import { SalariesPanel } from '../salaries/SalariesPanel'
@@ -47,65 +47,21 @@ export function FinanceHubPage() {
             Encaissements des pensions, salaires, rapports financiers, reçus et configurations.
           </p>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Sections finance">
-          <Button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'center'}
-            size="sm"
-            variant={activeTab === 'center' ? 'primary' : 'secondary'}
-            onClick={() => setTab('center')}
-          >
-            Centre financier
-          </Button>
-          <Button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'pensions'}
-            size="sm"
-            variant={activeTab === 'pensions' ? 'primary' : 'secondary'}
-            onClick={() => setTab('pensions')}
-          >
-            Pensions & Encaissements
-          </Button>
-          {canReadSalaries && (
-            <Button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'salaries'}
-              size="sm"
-              variant={activeTab === 'salaries' ? 'primary' : 'secondary'}
-              onClick={() => setTab('salaries')}
-            >
-              Salaires
-            </Button>
-          )}
-          {canReadReports && (
-            <Button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'reports'}
-              size="sm"
-              variant={activeTab === 'reports' ? 'primary' : 'secondary'}
-              onClick={() => setTab('reports')}
-            >
-              Rapports financiers
-            </Button>
-          )}
-          <Button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'config'}
-            size="sm"
-            variant={activeTab === 'config' ? 'primary' : 'secondary'}
-            onClick={() => setTab('config')}
-          >
-            Configuration des tranches
-          </Button>
-        </div>
       </div>
 
+      <DividerTabs
+        label="Sections finance"
+        tabs={[
+          { id: 'center', label: 'Centre financier' },
+          { id: 'pensions', label: 'Pensions & Encaissements' },
+          ...(canReadSalaries ? [{ id: 'salaries' as const, label: 'Salaires' }] : []),
+          ...(canReadReports ? [{ id: 'reports' as const, label: 'Rapports financiers' }] : []),
+          { id: 'config', label: 'Configuration des tranches' },
+        ]}
+        active={activeTab}
+        onChange={(tab) => setTab(tab)}
+        flush={activeTab === 'center'}
+      >
       {activeTab === 'center' && (
         <FinancialCenterPanel
           onSelectStudent={(studentId) => setTab('pensions', studentId)}
@@ -117,6 +73,7 @@ export function FinanceHubPage() {
       {activeTab === 'salaries' && canReadSalaries && <SalariesPanel />}
       {activeTab === 'reports' && canReadReports && <ReportsPanel />}
       {activeTab === 'config' && <FeesPage />}
+      </DividerTabs>
     </div>
   )
 }

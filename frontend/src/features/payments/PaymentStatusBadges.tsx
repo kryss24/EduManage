@@ -3,7 +3,7 @@ import type {
   PaymentRecordStatus,
   StudentTuitionStatus,
 } from '../../api/types/payments'
-import { Badge } from '../../components/ui'
+import { StatusText } from '../../components/ui'
 import {
   INSTALLMENT_STATUS_LABELS,
   STUDENT_TUITION_STATUS_LABELS,
@@ -21,17 +21,17 @@ const TUITION_VARIANT: Record<
 }
 
 export function StudentTuitionStatusBadge({ status }: { status: StudentTuitionStatus }) {
-  return <Badge variant={TUITION_VARIANT[status]}>{STUDENT_TUITION_STATUS_LABELS[status]}</Badge>
+  return <StatusText tone={TUITION_VARIANT[status]}>{STUDENT_TUITION_STATUS_LABELS[status]}</StatusText>
 }
 
 export function InstallmentStatusBadge({ status }: { status: InstallmentPaymentStatus }) {
-  return <Badge variant={TUITION_VARIANT[status]}>{INSTALLMENT_STATUS_LABELS[status]}</Badge>
+  return <StatusText tone={TUITION_VARIANT[status]}>{INSTALLMENT_STATUS_LABELS[status]}</StatusText>
 }
 
 export function PaymentRecordStatusBadge({ status }: { status: PaymentRecordStatus }) {
   return (
-    <Badge variant={status === 'VALID' ? 'success' : 'danger'}>
+    <StatusText tone={status === 'VALID' ? 'success' : 'danger'}>
       {status === 'VALID' ? 'Valide' : 'Annulé'}
-    </Badge>
+    </StatusText>
   )
 }

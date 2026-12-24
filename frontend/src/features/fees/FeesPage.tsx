@@ -15,6 +15,7 @@ import {
   Input,
   Modal,
   runBatchImport,
+  StatusText,
 } from '../../components/ui'
 import { formatDateFr, formatMoney } from '../../utils/formatters'
 import { FEES_IMPORT_TEMPLATE, parseFeeConfigExcelRow } from './excelTemplate'
@@ -243,9 +244,9 @@ export function FeesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--color-text)]">
+          <h2 className="text-base font-bold text-[var(--color-brand-navy)]">
             Configuration des pensions
-          </h1>
+          </h2>
           <p className="text-sm text-[var(--color-text-muted)]">
             Définissez les montants annuels et les tranches de paiement en FCFA pour chaque classe.
           </p>
@@ -357,9 +358,9 @@ export function FeesPage() {
                           </p>
                         </div>
                         <div className="text-right">
-                          <Badge variant={cls.is_configured ? 'success' : 'warning'}>
+                          <StatusText tone={cls.is_configured ? 'success' : 'warning'}>
                             {cls.is_configured ? 'Configurée' : 'À configurer'}
-                          </Badge>
+                          </StatusText>
                           {cls.config && (
                             <p className="text-xs font-semibold text-[var(--color-text)] mt-1">
                               {formatMoney(cls.config.total_amount)}
@@ -567,7 +568,7 @@ export function FeesPage() {
                 <CardContent>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm text-left">
-                      <thead className="text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
+                      <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
                         <tr>
                           <th scope="col" className="py-2 pr-3">
                             Ordre
@@ -583,7 +584,7 @@ export function FeesPage() {
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[var(--color-border)]">
+                      <tbody className="divide-y divide-[var(--color-ruling)]">
                         {installments.map((inst, idx) => {
                           const amt = installmentAmounts[idx]
                           return (
