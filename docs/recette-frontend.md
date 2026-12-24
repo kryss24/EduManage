@@ -1,0 +1,41 @@
+# Recette du frontend
+
+> **À compléter** : le cahier des charges n'est pas dans le dépôt (`docs/README.md` le signale déjà). Les libellés AUTH-01 à SEC-02 sont donc inconnus ici. Le tableau suit les fonctions livrées ; la colonne « Critère » reste à remplir une fois le document ajouté dans `docs/`, et tout critère sans ligne sera à traiter comme non couvert.
+
+**Portée** : tous les tests utilisent l'API simulée. « Couvert » vaut pour le frontend seul ; chaque ligne est à rejouer avec le backend réel (prompt T).
+
+Fichiers relatifs à `frontend/src/`, sauf `e2e/` (dans `frontend/`).
+
+| Critère | Domaine | Ce qui est vérifié | Test ou procédure | Statut |
+|---|---|---|---|---|
+| | Authentification | Connexion et accueil propre à chaque rôle | `e2e/parcours.e2e.ts`, `auth/AuthProvider.test.tsx` | Couvert, sauf super-administrateur en bout en bout |
+| | Authentification | Message générique, blocage après 5 échecs | `auth/AuthProvider.test.tsx` | Couvert |
+| | Authentification | Session restaurée, expirée, coupée | `auth/SessionRecovery.test.tsx`, `api/client.test.ts` | Couvert |
+| | Authentification | Mot de passe oublié, réponse identique que le compte existe ou non | `features/schools/SchoolsAndUsers.test.tsx` | Partiel : envoi réel de l'e-mail non vérifiable ici |
+| | Écoles et comptes | Création, activation, invitation, désactivation | `features/schools/SchoolsAndUsers.test.tsx` | Couvert |
+| | Année scolaire | Années, séquences, niveaux, classes | `features/settings/SettingsPage.test.tsx`, `features/academics/ClassroomsPage.test.tsx` | Couvert |
+| | Élèves | Création, filtres, tuteurs, photo | `features/students/StudentsPage.test.tsx` | Couvert |
+| | Enseignants, matières | Affectations, coefficients, salaire masqué | `features/teachers/TeachersAndSubjects.test.tsx` | Couvert |
+| | Notes | Saisie, bornes, pas de 0,25, import Excel | `features/grades/GradesAndEntry.test.tsx`, `e2e/parcours.e2e.ts` | Couvert |
+| | Notes | Soumission, renvoi, validation, publication | `features/grades/GradeWorkflow.test.tsx` | Couvert |
+| | Notes hors connexion | Préparation, saisie, réouverture, envoi | `e2e/hors-ligne.e2e.ts`, `features/offline/` | Couvert |
+| | Notes hors connexion | Conflit réglé sans perte | `e2e/hors-ligne.e2e.ts`, `features/offline/sync.test.ts` | Couvert ; contrat backend à implémenter |
+| | Pension | Tranches, échéances, droits du caissier | `features/fees/FeesPage.test.tsx` | Couvert |
+| | Paiements | Encaissement sans doublon, plafond, annulation | `features/payments/PaymentsPage.test.tsx`, `e2e/parcours.e2e.ts` | Couvert |
+| | Documents | Reçus et bulletins PDF, export groupé | `features/documents/DocumentsAndReports.test.tsx` | Partiel : contenu des PDF produit par le backend |
+| | Rapports, salaires | Rapports, export CSV, salaires | `features/documents/DocumentsAndReports.test.tsx` | Couvert |
+| | Tableaux de bord | Synthèse par rôle | `features/dashboard/Dashboards.test.tsx` | Couvert |
+| | Espace parent | Ses enfants seulement, bulletin consultable sans téléchargement, 360 px | `features/parent/ParentPortal.test.tsx`, `e2e/parcours.e2e.ts` | Couvert ; le backend doit aussi refuser le téléchargement |
+| | Installation | Manifeste, icônes, critères de Chromium | `e2e/hors-ligne.e2e.ts` | Partiel : installation sur un vrai téléphone à faire |
+| | Accessibilité | axe, contrastes compris | `test/accessibility.test.tsx`, `e2e/qualite.e2e.ts` | Partiel : aucun essai avec un lecteur d'écran |
+| | Performance | Affichage sur réseau lent, poids des pages | `e2e/qualite.e2e.ts`, `npm run verify:prod` | Couvert |
+| | Sécurité | Cloisonnement par école et par rôle | `features/dashboard/Dashboards.test.tsx`, `features/payments/PaymentsPage.test.tsx` | Partiel : la protection réelle est côté backend |
+| | Sécurité | Ni jeton ni donnée d'élève dans les caches, effacement à la déconnexion et après 24 h | `e2e/hors-ligne.e2e.ts`, `features/offline/sync.test.ts` | Couvert |
+| | Sécurité | Production sans API simulée | `npm run verify:prod`, `config/env.test.ts` | Couvert |
+
+## Essais manuels à faire
+
+1. **Téléphone Android** : ouvrir le site dans Chrome, menu « Installer l'application », lancer depuis l'icône.
+2. **iPhone** : Safari, Partager, « Sur l'écran d'accueil ».
+3. **Mode avion** : préparer une grille, passer en mode avion, fermer puis rouvrir l'application, saisir, enregistrer, rétablir le réseau. En démo, le mot de passe est redemandé.
+4. **Mise à jour** : garder l'application ouverte pendant un déploiement ; « Nouvelle version disponible » doit apparaître à la réouverture.

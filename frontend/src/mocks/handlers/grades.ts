@@ -18,7 +18,13 @@ import {
   getProvisionalAppreciation,
   getProvisionalPassStatus,
 } from '../../utils/gradeCalculations'
-import { applySimulation, mockDb, nextMockUuid } from '../db'
+import {
+  applySimulation,
+  getSimulationConfig,
+  mockDb,
+  nextMockUuid,
+  setSimulationConfig,
+} from '../db'
 import {
   applySort,
   getTeacherAssignedClassroomIds,
@@ -482,7 +488,8 @@ export const gradesHandlers = [
     const body = (await request.json()) as {
       subject?: string
       sequence?: string
-      grades?: Array<{ student?: string; value?: unknown }>
+      grades?: Array<{ student?: string; value?: unknown; base_updated_at?: string | null }>
+      detect_conflicts?: boolean
     }
 
     if (!body.subject || !body.sequence || !Array.isArray(body.grades)) {
@@ -526,16 +533,24 @@ export const gradesHandlers = [
         { status: 409 },
       )
     }
+    const idempotencyKey = request.headers.get('Idempotency-Key')
+    if (idempotencyKey && mockDb.gradeIdempotencyKeys.has(idempotencyKey)) {
+      const cached = JSON.parse(
+        mockDb.gradeIdempotencyKeys.get(idempotencyKey)!,
+      ) as GradeGridSaveResponseDto
+      return HttpResponse.json(cached)
+    }
+
     const currentWfStatus = getEffectiveWorkflowStatus(
       auth.schoolId,
       classroom.id,
       sequence.id,
       subject.id,
     )
-    if (
+    const isLocked =
       currentWfStatus !== 'OPEN' ||
       mockDb.lockedSubjectSequences.has(`${subject.id}:${sequence.id}`)
-    ) {
+    if (isLocked && !body.detect_conflicts) {
       return HttpResponse.json(
         {
           code: 'sequence_locked',
@@ -543,14 +558,6 @@ export const gradesHandlers = [
         },
         { status: 409 },
       )
-    }
-
-    const idempotencyKey = request.headers.get('Idempotency-Key')
-    if (idempotencyKey && mockDb.gradeIdempotencyKeys.has(idempotencyKey)) {
-      const cached = JSON.parse(
-        mockDb.gradeIdempotencyKeys.get(idempotencyKey)!,
-      ) as GradeGridSaveResponseDto
-      return HttpResponse.json(cached)
     }
 
     const enrolledIds = new Set(
@@ -577,6 +584,34 @@ export const gradesHandlers = [
         continue
       }
 
+      const current = mockDb.grades.find(
+        (g) =>
+          g.student === studentId && g.subject === subject.id && g.sequence === sequence.id,
+      )
+      if (body.detect_conflicts) {
+        if (current && getSimulationConfig().gradeConflict) {
+          // Une seule note, comme si quelqu'un l'avait corrigée entre-temps
+          setSimulationConfig({ gradeConflict: false })
+          current.value = current.value >= 10 ? current.value - 2 : current.value + 2
+          current.updated_at = now
+        }
+        const isNewer =
+          (current?.updated_at ?? null) !== (entry.base_updated_at ?? null) &&
+          (current?.value ?? null) !== entry.value
+        if (isLocked || isNewer) {
+          errorCount += 1
+          results.push({
+            student: studentId,
+            status: 'conflict',
+            code: isLocked ? 'sequence_locked' : 'newer_value',
+            value: typeof entry.value === 'number' ? entry.value : null,
+            server_value: current?.value ?? null,
+            server_updated_at: current?.updated_at ?? null,
+          })
+          continue
+        }
+      }
+
       if (entry.value === null) {
         const idx = mockDb.grades.findIndex(
           (g) =>
@@ -589,7 +624,7 @@ export const gradesHandlers = [
           mockDb.grades.splice(idx, 1)
         }
         savedCount += 1
-        results.push({ student: studentId, status: 'saved', value: null })
+        results.push({ student: studentId, status: 'saved', value: null, updated_at: null })
         continue
       }
 
@@ -631,7 +666,12 @@ export const gradesHandlers = [
       mockDb.sequencesWithGrades.add(sequence.id)
       mockDb.studentsWithDependencies.add(studentId)
       savedCount += 1
-      results.push({ student: studentId, status: 'saved', value: entry.value })
+      results.push({
+        student: studentId,
+        status: 'saved',
+        value: entry.value,
+        updated_at: now,
+      })
     }
 
     const updatedGrid = buildGridResponse(subject, sequence.id, auth.schoolId, true)
@@ -648,7 +688,7 @@ export const gradesHandlers = [
       results,
     }
 
-    if (idempotencyKey && errorCount === 0) {
+    if (idempotencyKey) {
       mockDb.gradeIdempotencyKeys.set(idempotencyKey, JSON.stringify(responsePayload))
     }
 

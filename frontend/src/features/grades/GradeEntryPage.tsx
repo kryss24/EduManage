@@ -6,8 +6,10 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { ApiError } from '../../api/client'
 import { getHumanErrorMessage } from '../../api/errors'
+import { useAuth } from '../../auth'
 import {
   Alert,
   Badge,
@@ -27,7 +29,13 @@ import {
   formatGradeNumber,
   toGradeInputText,
 } from '../../utils/gradeCalculations'
+import { formatDateTimeFr } from '../../utils/formatters'
 import { useAcademicContext } from '../academics/academicContextStore'
+import { countPending, gridKey as offlineGridKey, type OfflineGrid } from '../offline/db'
+import { toGridDto, withPendingEdits } from '../offline/gridView'
+import { PrepareOfflineButton } from '../offline/PrepareOfflineButton'
+import { addEdits, refreshPreparedRows, syncPending } from '../offline/sync'
+import { useIsOnline, useOfflineGrids } from '../offline/useOfflineGrids'
 import {
   buildDraftMapFromGridRows,
   updateDraftEntry,
@@ -42,6 +50,20 @@ function generateIdempotencyKey(): string {
     return crypto.randomUUID()
   }
   return `grade-${Date.now()}-${Math.random().toString(16).slice(2)}`
+}
+
+function OfflineGridNotice({ grid }: { grid: OfflineGrid }) {
+  const pending = countPending(grid)
+  return (
+    <p className="text-sm">
+      {pending > 0
+        ? `${pending} note${pending > 1 ? 's' : ''} de cette grille ${pending > 1 ? 'attendent' : 'attend'} sur cet appareil. `
+        : `Grille prête hors connexion jusqu’à ${formatDateTimeFr(new Date(grid.expires_at).toISOString())}. `}
+      <Link to="/grades/offline" className="text-action text-[var(--color-action)]">
+        Voir mes grilles hors connexion
+      </Link>
+    </p>
+  )
 }
 
 export function GradeEntryPage() {
@@ -72,8 +94,22 @@ export function GradeEntryPage() {
   const submitLockRef = useRef(false)
   const idempotencyKeyRef = useRef<string | null>(null)
 
-  const grid = gridQuery.data
-  const rows = useMemo(() => grid?.rows ?? [], [grid?.rows])
+  const { user } = useAuth()
+  const isOnline = useIsOnline()
+  const localKey = offlineGridKey(user?.id ?? '', subjectId, effectiveSequenceId)
+  const localGrid = useOfflineGrids().find((g) => g.key === localKey)
+  const serverGrid = gridQuery.data
+  const isPrepared = Boolean(localGrid)
+
+  const grid = useMemo(
+    () => serverGrid ?? (localGrid ? toGridDto(localGrid) : undefined),
+    [serverGrid, localGrid],
+  )
+  const rows = useMemo(() => withPendingEdits(grid?.rows ?? [], localGrid), [grid?.rows, localGrid])
+
+  useEffect(() => {
+    if (serverGrid && isPrepared) void refreshPreparedRows(localKey, serverGrid)
+  }, [serverGrid, isPrepared, localKey])
 
   const drafts = useMemo(() => {
     const base = buildDraftMapFromGridRows(rows)
@@ -207,9 +243,40 @@ export function GradeEntryPage() {
       return
     }
 
+    const saveOnDevice = async () => {
+      await addEdits(
+        localKey,
+        dirtyValidEntries.map((item) => ({ student: item.row.student, value: item.draft!.value })),
+      )
+      setDraftOverridesByGrid((prev) => {
+        const nextGrid = { ...(prev[gridKey] ?? {}) }
+        dirtyValidEntries.forEach((item) => delete nextGrid[item.row.student])
+        return { ...prev, [gridKey]: nextGrid }
+      })
+      idempotencyKeyRef.current = null
+      const count = dirtyValidEntries.length
+      setFeedback(
+        `${count} note${count > 1 ? 's gardées' : ' gardée'} sur cet appareil. ${
+          count > 1 ? 'Elles partiront' : 'Elle partira'
+        } au retour du réseau.`,
+      )
+      if (user && navigator.onLine) void syncPending(user.id, { force: true })
+    }
+
     submitLockRef.current = true
     setSaveError(null)
     setFeedback(null)
+    // Des notes attendent déjà : on passe par la même file pour garder l'ordre
+    if (localGrid && (!isOnline || countPending(localGrid) > 0)) {
+      try {
+        await saveOnDevice()
+      } catch (err) {
+        setSaveError(getHumanErrorMessage(err))
+      } finally {
+        submitLockRef.current = false
+      }
+      return
+    }
     const key = idempotencyKeyRef.current ?? generateIdempotencyKey()
     idempotencyKeyRef.current = key
 
@@ -259,7 +326,8 @@ export function GradeEntryPage() {
         )
       }
     } catch (err) {
-      setSaveError(getHumanErrorMessage(err))
+      if (localGrid && !(err instanceof ApiError)) await saveOnDevice()
+      else setSaveError(getHumanErrorMessage(err))
     } finally {
       submitLockRef.current = false
     }
@@ -296,13 +364,18 @@ export function GradeEntryPage() {
           {grid && (
             <p className="text-sm text-[var(--color-text-muted)]">
               Classe {grid.subject.classroom_name} · Coefficient {grid.subject.coefficient} ·{' '}
-              {grid.subject.teacher_name} ({grid.subject.teacher_section})
+              {grid.subject.teacher_name
+                ? `${grid.subject.teacher_name} (${grid.subject.teacher_section})`
+                : 'version gardée sur cet appareil'}
             </p>
           )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {grid?.can_edit && (
+          {serverGrid?.can_edit && !localGrid && isOnline && (
+            <PrepareOfflineButton grid={serverGrid} />
+          )}
+          {grid?.can_edit && isOnline && (
             <Button type="button" variant="secondary" onClick={() => setImportOpen(true)}>
               Importer (Excel)
             </Button>
@@ -324,6 +397,8 @@ export function GradeEntryPage() {
         </Alert>
       )}
 
+      {localGrid && <OfflineGridNotice grid={localGrid} />}
+
       {hasUnsavedChanges && (
         <Alert variant="info">
           Vous avez {dirtyCount} modification{dirtyCount > 1 ? 's' : ''} non enregistrée
@@ -342,9 +417,13 @@ export function GradeEntryPage() {
         </Alert>
       )}
 
-      {gridQuery.isError ? (
+      {gridQuery.isError && !grid ? (
         <Alert variant="danger">{getHumanErrorMessage(gridQuery.error)}</Alert>
-      ) : gridQuery.isLoading || !grid ? (
+      ) : !grid && !isOnline ? (
+        <Alert variant="warning">
+          Cette grille n’a pas été préparée sur cet appareil : elle s’ouvrira au retour du réseau.
+        </Alert>
+      ) : !grid ? (
         <p className="text-sm text-[var(--color-text-muted)]" role="status">
           Chargement de la grille de notes...
         </p>
@@ -383,7 +462,8 @@ export function GradeEntryPage() {
                   htmlFor="grid-sequence-select"
                   className="block text-xs font-medium text-[var(--color-text-muted)] mb-1"
                 >
-                  Séquence ({grid.sequence.academic_year_label})
+                  Séquence
+                  {grid.sequence.academic_year_label && ` (${grid.sequence.academic_year_label})`}
                 </label>
                 <select
                   id="grid-sequence-select"
@@ -391,6 +471,9 @@ export function GradeEntryPage() {
                   onChange={(e) => requestSequenceChange(e.target.value)}
                   className="w-full border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
                 >
+                  {!sequences.some((seq) => seq.id === grid.sequence.id) && (
+                    <option value={grid.sequence.id}>Séquence {grid.sequence.number}</option>
+                  )}
                   {sequences.map((seq) => (
                     <option key={seq.id} value={seq.id}>
                       Séquence {seq.number} (Trim. {seq.trimester})

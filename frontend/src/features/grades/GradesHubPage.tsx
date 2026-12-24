@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { extractMissingGradeItems, getHumanErrorMessage } from '../../api/errors'
 import type { GradeWorkflowMissingSubjectDto } from '../../api/types/grades'
 import { hasFeatureAccess, useAuth } from '../../auth'
@@ -33,12 +33,14 @@ import {
   useGradeWorkflowsQuery,
   useSubjectStatusesQuery,
 } from './hooks'
+import { useOfflineGrids } from '../offline/useOfflineGrids'
 import { SubjectCardsGrid } from './SubjectCardsGrid'
 import { WorkflowStatusBadge } from './WorkflowStatusBadge'
 
 export function GradesHubPage() {
   const { user, permissions } = useAuth()
   const [searchParams] = useSearchParams()
+  const offlineGrids = useOfflineGrids()
   const { activeYear, sequences, currentSequence } = useAcademicContext()
   const getClassroomColor = useClassroomColor()
   const isTeacher = user?.role === 'TEACHER'
@@ -142,6 +144,12 @@ export function GradesHubPage() {
           </p>
         </div>
       </div>
+
+      {offlineGrids.length > 0 && (
+        <Link to="/grades/offline" className="text-action text-sm text-[var(--color-action)]">
+          Mes grilles hors connexion ({offlineGrids.length})
+        </Link>
+      )}
 
       <DividerTabs
         label="Sections des notes"

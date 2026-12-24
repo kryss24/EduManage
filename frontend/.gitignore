@@ -79,3 +79,6 @@ Thumbs.db
 .ruff_cache/
 .vercel
 .env*
+dist-e2e
+playwright-report
+test-results
