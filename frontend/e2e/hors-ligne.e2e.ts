@@ -120,3 +120,13 @@ test('application installable, sans donnée d’élève ni jeton en cache', asyn
   // Cookies du serveur simulé, absents en production
   expect(storedNames.filter((name) => name !== '__msw-cookie-store__')).toEqual([])
 })
+
+test('l’application s’affiche chez qui avait ouvert l’ancienne démo', async ({ page }) => {
+  await page.goto('/manifest.webmanifest')
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.register('/mockServiceWorker.js')
+    await navigator.serviceWorker.ready
+  })
+  await login(page, 'admin')
+  await expect(page.getByRole('heading', { name: 'Tableau de bord' })).toBeVisible()
+})

@@ -26,7 +26,13 @@ self.addEventListener('message', (event) => {
 if (import.meta.env.MODE === 'demo') {
   // La démo simule l'API avec MSW, dans ce même service worker. Les écouteurs ci-dessous passent
   // avant ceux de MSW et lui laissent uniquement les requêtes `/api/`.
-  self.addEventListener('install', (event) => event.stopImmediatePropagation())
+  self.addEventListener('install', (event) => {
+    event.stopImmediatePropagation()
+    // Ancienne démo : son service worker (MSW seul) bloquerait celui-ci, et l'application attend
+    // l'activation pour s'afficher. Il ne garde aucun fichier : on le remplace tout de suite.
+    const active = self.registration.active
+    if (active && active.scriptURL !== self.location.href) event.waitUntil(self.skipWaiting())
+  })
   self.addEventListener('fetch', (event) => {
     if (!new URL(event.request.url).pathname.startsWith('/api/')) event.stopImmediatePropagation()
   })
