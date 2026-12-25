@@ -1,0 +1,48 @@
+"""Suppression des données de démonstration."""
+
+from apps.academics.models import (
+    AcademicYear,
+    Classroom,
+    ClassroomTeacher,
+    Enrollment,
+    Guardian,
+    Level,
+    Sequence,
+    Student,
+    StudentGuardian,
+    Subject,
+    Teacher,
+)
+from apps.accounts.models import User
+from apps.grades.models import Grade
+from apps.tenants.models import School
+
+# Ordre imposé par les clés étrangères protégées : les dépendants d'abord.
+_MODELS = {
+    "grades": Grade,
+    "student_guardians": StudentGuardian,
+    "enrollments": Enrollment,
+    "classroom_teachers": ClassroomTeacher,
+    "subjects": Subject,
+    "classrooms": Classroom,
+    "sequences": Sequence,
+    "students": Student,
+    "guardians": Guardian,
+    "teachers": Teacher,
+    "levels": Level,
+    "academic_years": AcademicYear,
+    "users": User,
+}
+
+
+def delete_demo_data() -> dict:
+    schools = School.objects.filter(name__startswith="[DEMO]")
+    school_ids = list(schools.values_list("pk", flat=True))
+    if not school_ids:
+        return {"schools": 0}
+    counts = {
+        label: model.objects.filter(school_id__in=school_ids).delete()[0]
+        for label, model in _MODELS.items()
+    }
+    counts["schools"] = schools.delete()[0]
+    return counts

@@ -1,0 +1,19 @@
+{
+  "version": 3,
+  "routes": [
+    {
+      "src": "^/(sw\\.js|index\\.html|manifest\\.webmanifest)$",
+      "headers": {
+        "cache-control": "no-cache"
+      },
+      "continue": true
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "^/((?!assets/|mockServiceWorker\\.js|sw\\.js|manifest\\.webmanifest|favicon\\.ico).*)$",
+      "dest": "/index.html"
+    }
+  ]
+}

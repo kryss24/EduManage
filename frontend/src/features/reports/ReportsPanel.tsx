@@ -10,37 +10,34 @@ import {
   CardTitle,
   ChartCard,
   EmptyState,
-  Input,
   PaginationBar,
   SummaryStrip,
 } from '../../components/ui'
 import { triggerBlobDownload } from '../../utils/download'
-import { formatDateFr, formatMoney } from '../../utils/formatters'
-import { StudentTuitionStatusBadge } from '../payments/PaymentStatusBadges'
+import { formatMoney } from '../../utils/formatters'
 import { useRecoveryReportQuery, useUnpaidReportQuery } from './hooks'
+import { useUnpaidFilters } from './useUnpaidFilters'
+import { UnpaidFilters } from './UnpaidFilters'
+import { UnpaidTable } from './UnpaidTable'
 
 export function ReportsPanel() {
-  const [yearId, setYearId] = useState('')
-  const [classroomId, setClassroomId] = useState('')
-  const [installmentLabel, setInstallmentLabel] = useState('')
-  const [overdueOnly, setOverdueOnly] = useState(false)
-  const [search, setSearch] = useState('')
-  const [page, setPage] = useState(1)
+  const filters = useUnpaidFilters()
+
   const [isExportingCsv, setIsExportingCsv] = useState(false)
   const [csvError, setCsvError] = useState<string | null>(null)
 
-  const recoveryQuery = useRecoveryReportQuery(yearId || undefined)
+  const recoveryQuery = useRecoveryReportQuery(filters.yearId || undefined)
   const recovery = recoveryQuery.data
-  const effectiveYearId = yearId || recovery?.academic_year || ''
+  const effectiveYearId = filters.yearId || recovery?.academic_year || ''
 
   const unpaidQuery = useUnpaidReportQuery(
     {
       academic_year: effectiveYearId || undefined,
-      classroom: classroomId || undefined,
-      installment_label: installmentLabel || undefined,
-      overdue_only: overdueOnly,
-      search: search.trim() || undefined,
-      page,
+      classroom: filters.classroomId || undefined,
+      installment_label: filters.installmentLabel || undefined,
+      overdue_only: filters.overdueOnly,
+      search: filters.search.trim() || undefined,
+      page: filters.page,
       page_size: 15,
     },
     Boolean(effectiveYearId),
@@ -56,10 +53,10 @@ export function ReportsPanel() {
     try {
       const { blob, filename } = await downloadUnpaidReportCsv({
         academic_year: effectiveYearId || undefined,
-        classroom: classroomId || undefined,
-        installment_label: installmentLabel || undefined,
-        overdue_only: overdueOnly,
-        search: search.trim() || undefined,
+        classroom: filters.classroomId || undefined,
+        installment_label: filters.installmentLabel || undefined,
+        overdue_only: filters.overdueOnly,
+        search: filters.search.trim() || undefined,
       })
       triggerBlobDownload(blob, filename)
     } catch (err) {
@@ -148,104 +145,12 @@ export function ReportsPanel() {
         <CardContent className="space-y-4">
           {csvError && <Alert variant="danger">{csvError}</Alert>}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-            <div>
-              <label
-                htmlFor="reports-filter-year"
-                className="block text-sm font-medium text-[var(--color-text)] mb-1"
-              >
-                Année scolaire
-              </label>
-              <select
-                id="reports-filter-year"
-                value={effectiveYearId}
-                onChange={(e) => {
-                  setYearId(e.target.value)
-                  setClassroomId('')
-                  setPage(1)
-                }}
-                className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2.5 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
-              >
-                {(recovery?.available_years ?? []).map((y) => (
-                  <option key={y.id} value={y.id}>
-                    {y.label} {y.is_archived ? '(archivée)' : y.is_active ? '(active)' : ''}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="reports-filter-classroom"
-                className="block text-sm font-medium text-[var(--color-text)] mb-1"
-              >
-                Classe
-              </label>
-              <select
-                id="reports-filter-classroom"
-                value={classroomId}
-                onChange={(e) => {
-                  setClassroomId(e.target.value)
-                  setPage(1)
-                }}
-                className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2.5 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
-              >
-                <option value="">Toutes les classes</option>
-                {(recovery?.classrooms ?? []).map((c) => (
-                  <option key={c.classroom} value={c.classroom}>
-                    {c.classroom_name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="reports-filter-installment"
-                className="block text-sm font-medium text-[var(--color-text)] mb-1"
-              >
-                Tranche non soldée
-              </label>
-              <select
-                id="reports-filter-installment"
-                value={installmentLabel}
-                onChange={(e) => {
-                  setInstallmentLabel(e.target.value)
-                  setPage(1)
-                }}
-                className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2.5 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
-              >
-                <option value="">Toutes les tranches</option>
-                {(unpaidData?.available_installment_labels ?? []).map((lbl) => (
-                  <option key={lbl} value={lbl}>
-                    {lbl}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <Input
-              label="Rechercher un élève"
-              placeholder="Nom, matricule..."
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value)
-                setPage(1)
-              }}
-            />
-
-            <label className="flex items-center gap-2 text-sm text-[var(--color-text)] pb-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={overdueOnly}
-                onChange={(e) => {
-                  setOverdueOnly(e.target.checked)
-                  setPage(1)
-                }}
-              />
-              <span>En retard uniquement</span>
-            </label>
-          </div>
+          <UnpaidFilters
+            effectiveYearId={effectiveYearId}
+            filters={filters}
+            recovery={recovery}
+            unpaidData={unpaidData}
+          />
 
           {unpaidQuery.isError ? (
             <Alert variant="danger">{getHumanErrorMessage(unpaidQuery.error)}</Alert>
@@ -260,58 +165,14 @@ export function ReportsPanel() {
             />
           ) : (
             <>
-              <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Tableau défilant">
-                <table className="w-full text-sm text-left">
-                  <thead className="text-[var(--color-text-muted)] border-b border-[var(--color-ruling)]">
-                    <tr>
-                      <th scope="col" className="py-2 pr-3">Élève</th>
-                      <th scope="col" className="py-2 pr-3">Classe</th>
-                      <th scope="col" className="py-2 pr-3">Contact tuteur</th>
-                      <th scope="col" className="py-2 pr-3 text-right">Reste total</th>
-                      <th scope="col" className="py-2 pr-3 text-right">Échu en retard</th>
-                      <th scope="col" className="py-2 pr-3">Prochaine échéance</th>
-                      <th scope="col" className="py-2">Statut</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--color-ruling)]">
-                    {unpaidRows.map((row) => (
-                      <tr key={row.student}>
-                        <th scope="row" className="py-2 pr-3 font-medium">
-                          <div>{row.student_name}</div>
-                          <div className="text-xs font-normal text-[var(--color-text-muted)]">
-                            {row.matricule}
-                          </div>
-                        </th>
-                        <td className="py-2 pr-3 text-[var(--color-text-muted)]">
-                          {row.classroom_name}
-                        </td>
-                        <td className="py-2 pr-3 text-xs text-[var(--color-text-muted)]">
-                          {row.guardian_phone ?? '—'}
-                        </td>
-                        <td className="py-2 pr-3 text-right font-semibold">
-                          {formatMoney(row.total_remaining)}
-                        </td>
-                        <td className="py-2 pr-3 text-right font-semibold text-[var(--color-danger)]">
-                          {row.overdue_amount > 0 ? formatMoney(row.overdue_amount) : '0 FCFA'}
-                        </td>
-                        <td className="py-2 pr-3 text-xs text-[var(--color-text-muted)]">
-                          {formatDateFr(row.oldest_due_date)}
-                        </td>
-                        <td className="py-2">
-                          <StudentTuitionStatusBadge status={row.overall_status} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <UnpaidTable unpaidRows={unpaidRows} />
               <PaginationBar
-                page={page}
+                page={filters.page}
                 totalCount={unpaidData?.count ?? 0}
                 pageSize={15}
                 hasNext={Boolean(unpaidData?.next)}
                 hasPrevious={Boolean(unpaidData?.previous)}
-                onPageChange={setPage}
+                onPageChange={filters.setPage}
               />
             </>
           )}

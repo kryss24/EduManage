@@ -1,0 +1,151 @@
+import { lazy } from 'react'
+
+export const ClassroomDetailPage = lazy(() =>
+  import('./features/academics/ClassroomDetailPage').then((m) => ({
+    default: m.ClassroomDetailPage,
+  })),
+)
+
+export const ClassroomsPage = lazy(() =>
+  import('./features/academics/ClassroomsPage').then((m) => ({
+    default: m.ClassroomsPage,
+  })),
+)
+
+export const MyClassesPage = lazy(() =>
+  import('./features/academics/MyClassesPage').then((m) => ({
+    default: m.MyClassesPage,
+  })),
+)
+
+export const AccountPage = lazy(() =>
+  import('./features/settings/AccountPage').then((m) => ({
+    default: m.AccountPage,
+  })),
+)
+
+export const SettingsPage = lazy(() =>
+  import('./features/settings/SettingsPage').then((m) => ({
+    default: m.SettingsPage,
+  })),
+)
+
+export const DashboardPage = lazy(() =>
+  import('./features/dashboard/DashboardPage').then((m) => ({
+    default: m.DashboardPage,
+  })),
+)
+
+export const LandingPage = lazy(() =>
+  import('./pages/LandingPage').then((m) => ({
+    default: m.LandingPage,
+  })),
+)
+
+export const ForgotPasswordPage = lazy(() =>
+  import('./features/auth/ForgotPasswordPage').then((m) => ({
+    default: m.ForgotPasswordPage,
+  })),
+)
+
+export const ResetPasswordPage = lazy(() =>
+  import('./features/auth/ResetPasswordPage').then((m) => ({
+    default: m.ResetPasswordPage,
+  })),
+)
+
+export const SchoolsPage = lazy(() =>
+  import('./features/schools/SchoolsPage').then((m) => ({
+    default: m.SchoolsPage,
+  })),
+)
+
+export const StudentsPage = lazy(() =>
+  import('./features/students/StudentsPage').then((m) => ({
+    default: m.StudentsPage,
+  })),
+)
+
+export const StudentDetailPage = lazy(() =>
+  import('./features/students/StudentDetailPage').then((m) => ({
+    default: m.StudentDetailPage,
+  })),
+)
+
+export const TeachersPage = lazy(() =>
+  import('./features/teachers/TeachersPage').then((m) => ({
+    default: m.TeachersPage,
+  })),
+)
+
+export const TeacherDetailPage = lazy(() =>
+  import('./features/teachers/TeacherDetailPage').then((m) => ({
+    default: m.TeacherDetailPage,
+  })),
+)
+
+export const SubjectsPage = lazy(() =>
+  import('./features/subjects/SubjectsPage').then((m) => ({
+    default: m.SubjectsPage,
+  })),
+)
+
+export const FinanceHubPage = lazy(() =>
+  import('./features/payments/FinanceHubPage').then((m) => ({
+    default: m.FinanceHubPage,
+  })),
+)
+
+export const GradesHubPage = lazy(() =>
+  import('./features/grades/GradesHubPage').then((m) => ({
+    default: m.GradesHubPage,
+  })),
+)
+
+export const GradeEntryPage = lazy(() =>
+  import('./features/grades/GradeEntryPage').then((m) => ({
+    default: m.GradeEntryPage,
+  })),
+)
+
+export const NoticesPage = lazy(() =>
+  import('./features/notices/NoticesPage').then((m) => ({
+    default: m.NoticesPage,
+  })),
+)
+
+export const ParentHomePage = lazy(() =>
+  import('./features/parent/ParentHomePage').then((m) => ({
+    default: m.ParentHomePage,
+  })),
+)
+
+export const ParentResultsPage = lazy(() =>
+  import('./features/parent/ParentResultsPage').then((m) => ({
+    default: m.ParentResultsPage,
+  })),
+)
+
+export const ParentSupportPage = lazy(() =>
+  import('./features/parent/ParentSupportPage').then((m) => ({
+    default: m.ParentSupportPage,
+  })),
+)
+
+export const ParentNotificationsPage = lazy(() =>
+  import('./features/parent/ParentNotificationsPage').then((m) => ({
+    default: m.ParentNotificationsPage,
+  })),
+)
+
+export const ParentProfilePage = lazy(() =>
+  import('./features/parent/ParentProfilePage').then((m) => ({
+    default: m.ParentProfilePage,
+  })),
+)
+
+export const OfflineGridsPage = lazy(() =>
+  import('./features/offline/OfflineGridsPage').then((m) => ({
+    default: m.OfflineGridsPage,
+  })),
+)

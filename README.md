@@ -144,6 +144,9 @@ Voir [`docs/`](docs/) pour la documentation fonctionnelle et technique,
 dont [`docs/modele-donnees.md`](docs/modele-donnees.md) (modèles,
 schéma, décisions).
 
+Taille maximale des fichiers, classes et composants : voir
+[`docs/regles-de-code.md`](docs/regles-de-code.md) (vérifiée en CI).
+
 ## Convention de branches et de commits
 
 - Branches : `feature/SCRUM-12-description-courte`

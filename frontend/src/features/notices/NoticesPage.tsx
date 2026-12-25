@@ -1,23 +1,17 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { getHumanErrorMessage } from '../../api/errors'
 import type { SchoolNoticeDto, SchoolNoticeStatus } from '../../api/types/schoolNotices'
 import { hasFeatureAccess, useAuth } from '../../auth'
-import { Alert, Button, DividerTabs, Modal, StatusText } from '../../components/ui'
-import { formatDateFr } from '../../utils/formatters'
-import { RowAction } from '../settings/RowAction'
-import { FIELD_CLASS } from '../settings/SettingFields'
+import { Alert, Button, DividerTabs } from '../../components/ui'
 import { useSchoolNoticeMutations, useSchoolNoticesQuery } from './hooks'
 import { NoticeForm } from './NoticeForm'
+import { RejectModal, DeleteModal } from './NoticeModals'
+import { NoticeRow } from './NoticeRow'
 
 const EMPTY: Record<SchoolNoticeStatus, string> = {
   PENDING: 'Aucun mot à valider.',
   PUBLISHED: 'Aucun mot publié pour le moment.',
   REJECTED: 'Aucun mot refusé.',
-}
-
-function describeAudience(notice: SchoolNoticeDto) {
-  if (notice.student_name) return `Parents de ${notice.student_name}, ${notice.classroom_name}`
-  return notice.classroom_name ? `Classe ${notice.classroom_name}` : 'Toute l’école'
 }
 
 /** L'enseignant propose ses mots ; la direction les relit, les publie ou les refuse. */
@@ -153,186 +147,5 @@ export function NoticesPage() {
       )}
       {toDelete && <DeleteModal notice={toDelete} onClose={() => setToDelete(null)} />}
     </div>
-  )
-}
-
-interface NoticeRowProps {
-  notice: SchoolNoticeDto
-  isDirection: boolean
-  isPublishing: boolean
-  onPublish: () => void
-  onReject: () => void
-  onEdit: () => void
-  onDelete: () => void
-}
-
-function NoticeRow({
-  notice,
-  isDirection,
-  isPublishing,
-  onPublish,
-  onReject,
-  onEdit,
-  onDelete,
-}: NoticeRowProps) {
-  const isPublished = notice.status === 'PUBLISHED'
-  const details = [
-    isDirection && (notice.author_name ?? 'Direction'),
-    describeAudience(notice),
-    formatDateFr(notice.published_at ?? notice.created_at),
-    notice.visible_until &&
-      (notice.is_expired
-        ? `terminé le ${formatDateFr(notice.visible_until)}`
-        : `affiché jusqu’au ${formatDateFr(notice.visible_until)}`),
-  ].filter(Boolean)
-
-  return (
-    <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4 first:pt-0 last:pb-0">
-      <div className="min-w-0 flex-1 basis-72 space-y-1">
-        <p className="text-sm break-words whitespace-pre-line">{notice.message}</p>
-        <p className="text-xs text-[var(--color-text-muted)]">{details.join(' · ')}</p>
-        {!isDirection && <NoticeStatus status={notice.status} />}
-        {notice.rejection_reason && (
-          <p className="text-sm break-words">
-            <span className="font-medium">Motif du refus :</span> {notice.rejection_reason}
-          </p>
-        )}
-        {notice.recipients_count === 0 && (
-          <p className="text-xs text-[var(--color-danger)]">
-            Aucun parent destinataire n’a de compte : personne ne verra ce mot.
-          </p>
-        )}
-      </div>
-      {(isDirection || !isPublished) && (
-        <div className="flex flex-wrap items-center gap-x-4">
-          {isDirection && !isPublished && (
-            <Button
-              size="sm"
-              isLoading={isPublishing}
-              aria-label={`Publier le mot : ${notice.message}`}
-              onClick={onPublish}
-            >
-              Publier
-            </Button>
-          )}
-          {isDirection && notice.status === 'PENDING' && (
-            <RowAction aria-label={`Refuser le mot : ${notice.message}`} onClick={onReject}>
-              Refuser
-            </RowAction>
-          )}
-          <RowAction aria-label={`Modifier le mot : ${notice.message}`} onClick={onEdit}>
-            Modifier
-          </RowAction>
-          <RowAction danger aria-label={`Supprimer le mot : ${notice.message}`} onClick={onDelete}>
-            Supprimer
-          </RowAction>
-        </div>
-      )}
-    </li>
-  )
-}
-
-function NoticeStatus({ status }: { status: SchoolNoticeStatus }) {
-  if (status === 'PUBLISHED') return <StatusText tone="success">Publié</StatusText>
-  if (status === 'REJECTED') return <StatusText tone="danger">Refusé</StatusText>
-  return <StatusText tone="warning">En attente de validation</StatusText>
-}
-
-function RejectModal({
-  notice,
-  onClose,
-  onDone,
-}: {
-  notice: SchoolNoticeDto
-  onClose: () => void
-  onDone: () => void
-}) {
-  const { rejectNotice } = useSchoolNoticeMutations()
-  const [reason, setReason] = useState('')
-
-  const handleSubmit = async (event: FormEvent) => {
-    event.preventDefault()
-    try {
-      await rejectNotice.mutateAsync({ notice, reason: reason.trim() })
-      onDone()
-    } catch {
-      // L'erreur est affichée dans la fenêtre
-    }
-  }
-
-  return (
-    <Modal isOpen onClose={onClose} title="Refuser ce mot">
-      <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4">
-        {rejectNotice.isError && (
-          <Alert variant="danger">{getHumanErrorMessage(rejectNotice.error)}</Alert>
-        )}
-        <p className="text-sm break-words">« {notice.message} »</p>
-        <div>
-          <label htmlFor="reject-reason" className="mb-1 block text-sm font-medium">
-            Motif pour l’enseignant
-          </label>
-          <textarea
-            id="reject-reason"
-            rows={3}
-            required
-            maxLength={200}
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-            className={FIELD_CLASS}
-          />
-        </div>
-        <div className="flex justify-end gap-2">
-          <Button variant="secondary" onClick={onClose}>
-            Annuler
-          </Button>
-          <Button type="submit" variant="danger" isLoading={rejectNotice.isPending}>
-            Refuser
-          </Button>
-        </div>
-      </form>
-    </Modal>
-  )
-}
-
-function DeleteModal({ notice, onClose }: { notice: SchoolNoticeDto; onClose: () => void }) {
-  const { deleteNotice } = useSchoolNoticeMutations()
-
-  const handleDelete = async () => {
-    try {
-      await deleteNotice.mutateAsync(notice.id)
-      onClose()
-    } catch {
-      // L'erreur est affichée dans la fenêtre
-    }
-  }
-
-  return (
-    <Modal
-      isOpen
-      onClose={onClose}
-      title="Supprimer ce mot"
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            Annuler
-          </Button>
-          <Button
-            variant="danger"
-            isLoading={deleteNotice.isPending}
-            onClick={() => void handleDelete()}
-          >
-            Supprimer
-          </Button>
-        </>
-      }
-    >
-      {deleteNotice.isError && (
-        <Alert variant="danger">{getHumanErrorMessage(deleteNotice.error)}</Alert>
-      )}
-      <p className="text-sm break-words">« {notice.message} »</p>
-      {notice.status === 'PUBLISHED' && (
-        <p className="mt-2 text-sm">Les parents ne le verront plus.</p>
-      )}
-    </Modal>
   )
 }
