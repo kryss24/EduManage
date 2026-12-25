@@ -12,7 +12,7 @@ from django.db import models
 from django.db.models import Q
 
 from apps.accounts.models import phone_validator
-from apps.core.models import TenantModel, TimeStampedModel
+from apps.core.models import MAX_STORED_IMAGE_BYTES, TenantModel, TimeStampedModel
 
 from .validators import MAX_GRADE, validate_appreciation_bands
 
@@ -172,3 +172,35 @@ class SchoolSettings(TenantModel):
 
     def __str__(self):
         return f"Réglages – {self.school}"
+
+
+class SchoolImage(TenantModel):
+    """Logo, cachet ou signature, ré-encodé et stocké en base comme les photos.
+
+    À lire et écrire avec `apps.tenants.identity`.
+    """
+
+    class Kind(models.TextChoices):
+        LOGO = "logo", "Logo"
+        STAMP = "stamp", "Cachet"
+        SIGNATURE = "signature", "Signature du responsable"
+
+    kind = models.CharField("type", max_length=10, choices=Kind.choices)
+    data = models.BinaryField("image")
+    content_type = models.CharField("type de contenu", max_length=20)
+    byte_size = models.PositiveIntegerField("taille en octets")
+    sha256 = models.CharField("empreinte SHA-256", max_length=64)
+
+    class Meta:
+        verbose_name = "image d'une école"
+        verbose_name_plural = "images des écoles"
+        constraints = [
+            models.UniqueConstraint(fields=["school", "kind"], name="schoolimage_kind_unique"),
+            models.CheckConstraint(
+                condition=Q(byte_size__gte=1, byte_size__lte=MAX_STORED_IMAGE_BYTES),
+                name="schoolimage_byte_size_range",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.get_kind_display()} – {self.school}"

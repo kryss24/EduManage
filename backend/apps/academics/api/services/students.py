@@ -5,9 +5,9 @@ from __future__ import annotations
 from django.db import transaction
 
 from apps.academics.models import Student
-from apps.academics.photo_processing import process_photo
 from apps.academics.photo_storage import photo_storage
 from apps.core.audit import record_audit
+from apps.core.uploads import process_image
 from apps.grades.models import Grade
 from apps.tenants.models import School
 
@@ -112,7 +112,7 @@ def delete_student(student: Student, request) -> None:
 
 
 def save_photo(student: Student, upload, request) -> None:
-    photo = process_photo(upload)  # hors transaction : le décodage peut être long
+    photo = process_image(upload, "photo")  # hors transaction : le décodage peut être long
     with transaction.atomic():
         photo_storage.save(student, photo)
         _audit(request, "update_student_photo", student, {"sha256": photo.sha256})

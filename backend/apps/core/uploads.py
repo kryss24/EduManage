@@ -1,4 +1,4 @@
-"""Contrôle et ré-encodage des photos envoyées.
+"""Contrôle et ré-encodage des images envoyées (photos, logo, cachet, signature).
 
 Rien du fichier reçu n'est conservé : l'image est décodée puis redessinée sur
 un fond neuf, ce qui supprime métadonnées (dont la position GPS) et contenus
@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from PIL import Image, ImageOps
 from rest_framework.exceptions import APIException
 
-from apps.academics.models.student_records import MAX_STORED_PHOTO_BYTES
+from apps.core.models import MAX_STORED_IMAGE_BYTES
 
 MAX_UPLOAD_BYTES = 2 * 1024 * 1024
 MAX_SIDE = 8000
@@ -30,31 +30,31 @@ _DECODING_ERRORS = (
 )
 
 
-class PhotoError(APIException):
-    """Refus d'une photo : `{"photo": ["..."], "code": "..."}`."""
+class ImageError(APIException):
+    """Refus d'une image : `{"<champ>": ["..."], "code": "..."}`."""
 
     status_code = 400
 
-    def __init__(self, message: str, code: str = "invalid_image_format"):
+    def __init__(self, message: str, code: str = "invalid_image_format", field: str = "image"):
         super().__init__(detail=message, code=code)
-        self.detail = {"photo": [message], "code": code}
+        self.detail = {field: [message], "code": code}
 
 
 @dataclass(frozen=True)
-class ProcessedPhoto:
+class ProcessedImage:
     data: bytes
     content_type: str
     sha256: str
 
 
-def _decode(raw: bytes) -> Image.Image:
+def _decode(raw: bytes, field: str) -> Image.Image:
     """Image redressée et réduite, décodée d'après son contenu réel."""
     # Seuls les décodeurs PNG et JPEG sont essayés, quel que soit le nom du fichier.
     with Image.open(io.BytesIO(raw), formats=["PNG", "JPEG"]) as image:
         width, height = image.size  # lu dans l'en-tête, avant tout décodage
         if max(width, height) > MAX_SIDE or width * height > MAX_PIXELS:
-            raise PhotoError(
-                "Les dimensions de la photo sont trop grandes.", "image_dimensions_too_large"
+            raise ImageError(
+                "Les dimensions de l'image sont trop grandes.", "image_dimensions_too_large", field
             )
         # JPEG : décode directement à une taille réduite, pour ménager la mémoire.
         image.draft("RGB", (OUTPUT_SIDE * 2, OUTPUT_SIDE * 2))
@@ -74,17 +74,23 @@ def _encode(image: Image.Image) -> bytes:
         output = io.BytesIO()
         resized.save(output, "JPEG", quality=quality, optimize=True)
         data = output.getvalue()
-        if len(data) <= MAX_STORED_PHOTO_BYTES:
+        if len(data) <= MAX_STORED_IMAGE_BYTES:
             break
     return data
 
 
-def process_photo(upload) -> ProcessedPhoto:
-    """Valide le fichier envoyé et renvoie la version à conserver."""
+def process_image(upload, field: str = "image") -> ProcessedImage:
+    """Valide le fichier envoyé dans `field` et renvoie la version à conserver."""
+    if upload is None:
+        raise ImageError("Aucun fichier image fourni.", field=field)
     if upload.size > MAX_UPLOAD_BYTES:
-        raise PhotoError("La photo dépasse la taille maximale autorisée de 2 Mo.", "file_too_large")
+        raise ImageError(
+            "L'image dépasse la taille maximale autorisée de 2 Mo.", "file_too_large", field
+        )
     try:
-        data = _encode(_decode(upload.read()))
+        data = _encode(_decode(upload.read(), field))
     except _DECODING_ERRORS as exc:
-        raise PhotoError("Format non supporté. Utilisez un fichier PNG ou JPG valide.") from exc
-    return ProcessedPhoto(data, CONTENT_TYPE, hashlib.sha256(data).hexdigest())
+        raise ImageError(
+            "Format non supporté. Utilisez un fichier PNG ou JPG valide.", field=field
+        ) from exc
+    return ProcessedImage(data, CONTENT_TYPE, hashlib.sha256(data).hexdigest())
