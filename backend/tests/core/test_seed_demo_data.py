@@ -6,6 +6,9 @@ from django.core.management.base import CommandError
 from django.test import override_settings
 
 from apps.academics.models import Classroom, Student, Teacher
+from apps.accounts.models import User
+from apps.communications.children import children_of
+from apps.communications.models import SchoolNotice
 from apps.finance.models import FeeConfig, Payment, Receipt, SalaryPayment
 from apps.grades.models import ClassroomSequence, Grade, ReportCard
 from apps.tenants.models import School, SchoolImage, SchoolSettings
@@ -65,6 +68,14 @@ class TestSeedDemoData:
         statuses = ClassroomSequence.objects.order_by("status").values_list("status", flat=True)
         assert list(statuses) == ["PUBLISHED", "PUBLISHED", "SUBMITTED", "SUBMITTED"]
         assert ReportCard.objects.count() == 30
+        # Par école : un parent connu, ses deux enfants, une demande avec réponse
+        # et une sans, un mot publié et un à valider.
+        for parent in User.objects.filter(email__startswith="parent@"):
+            assert children_of(parent).count() == 2
+            categories = parent.notifications.values_list("category", flat=True)
+            assert set(categories) == {"GRADES", "PAYMENT", "GENERAL"}
+            assert parent.support_requests.count() == 2
+        assert SchoolNotice.objects.count() == 4
         # Une école réglée, l'autre laissée aux valeurs par défaut.
         assert SchoolSettings.objects.get().school.name == "[DEMO] École Les Palmiers"
         logo = SchoolImage.objects.get()
