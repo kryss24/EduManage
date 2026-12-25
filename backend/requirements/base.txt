@@ -11,4 +11,5 @@ django-environ==0.14.*
 gunicorn==26.2.*
 whitenoise==6.12.*
 Pillow==13.0.*
+reportlab==5.2.*
 django-filter==26.*
