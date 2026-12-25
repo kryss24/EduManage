@@ -1,10 +1,8 @@
 """Vues des paiements, des reçus et de la situation des élèves."""
 
 from django.shortcuts import get_object_or_404
-from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
-from rest_framework import filters
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -16,7 +14,6 @@ from apps.accounts.features import AccessLevel
 from apps.accounts.models import User
 from apps.accounts.permissions import HasFeatureAccess
 from apps.accounts.scoping import students_visible_to
-from apps.core.filters import StrictOrderingFilter
 from apps.core.idempotency import HEADER, get_idempotency_key, run_idempotent
 from apps.core.pagination import StandardPagination
 from apps.core.tenancy import SchoolIsActive, TenantScopedViewSetMixin
@@ -24,7 +21,7 @@ from apps.finance.models import Payment
 from apps.finance.receipts import is_authentic
 from apps.tenants.school_settings import get_school_settings
 
-from .filters import PaymentFilter
+from .ledger import LedgerMixin, load_entries
 from .payment_queries import (
     check_classroom,
     financial_summary,
@@ -73,26 +70,14 @@ class PaymentAccessMixin(TenantScopedViewSetMixin):
         return get_object_or_404(students, pk=student_id)
 
 
-@extend_schema_view(list=extend_schema(summary="Historique des paiements, annulés compris"))
-class PaymentViewSet(PaymentAccessMixin, ReadOnlyModelViewSet):
+@extend_schema_view(list=extend_schema(summary="Historique : pensions et salaires"))
+class PaymentViewSet(LedgerMixin, PaymentAccessMixin, ReadOnlyModelViewSet):
     """Paiements : le caissier encaisse, la direction annule, le parent lit
     ceux de ses enfants. Aucune suppression."""
 
     queryset = Payment.objects.none()
     serializer_class = PaymentSerializer
     feature_required_levels = {"cancel": AccessLevel.ADMIN}
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter, StrictOrderingFilter]
-    filterset_class = PaymentFilter
-    search_fields = [
-        "student__last_name",
-        "student__first_name",
-        "student__matricule",
-        "receipt__number",
-        "installment__label",
-        "note",
-    ]
-    ordering_fields = ["paid_at", "amount"]
-    ordering = ["-paid_at"]
 
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
@@ -100,10 +85,7 @@ class PaymentViewSet(PaymentAccessMixin, ReadOnlyModelViewSet):
         return payments_visible_to(self.request.user, self.get_scoped_school())
 
     def filter_queryset(self, queryset):
-        if self.action != "list":
-            return queryset
-        queryset = super().filter_queryset(queryset)
-        return queryset.order_by(*queryset.query.order_by, "id")
+        return queryset  # les filtres ne concernent que l'historique : `get_ledger`
 
     def _shown(self, payment):
         return PaymentSerializer(self.get_queryset().get(pk=payment.pk)).data
@@ -112,7 +94,8 @@ class PaymentViewSet(PaymentAccessMixin, ReadOnlyModelViewSet):
         child = request.query_params.get("student")
         if child and request.user.role == User.Role.PARENT:
             self._visible_student(UUIDField().run_validation(child))
-        return super().list(request, *args, **kwargs)
+        page = self.paginate_queryset(self.get_ledger())
+        return self.get_paginated_response(load_entries(self.get_scoped_school(), page))
 
     @extend_schema(summary="Reçu d'un paiement", responses=ReceiptDetailSerializer)
     def retrieve(self, request, pk=None):
