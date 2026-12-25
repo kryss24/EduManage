@@ -6,6 +6,7 @@ from collections import Counter
 from apps.accounts.models import User
 from apps.tenants.models import School, SchoolSettings
 
+from .communications import seed_communications
 from .context import DemoContext
 from .data import RNG_SEED, SCHOOLS_CONFIG
 from .finance import seed_fees
@@ -47,6 +48,7 @@ def _seed_school(ctx: DemoContext):
     seed_salaries(ctx)
     seed_grades(ctx, classrooms, sequences[:2])
     seed_grade_workflow(ctx, classrooms, sequences[0])
+    seed_communications(ctx, classrooms, students)
 
 
 def seed_demo_data(password: str) -> Counter:
