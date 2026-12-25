@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 import pytest
 from django.core.management import call_command
 from django.core.management.base import CommandError
@@ -5,6 +7,7 @@ from django.test import override_settings
 
 from apps.academics.models import Classroom, Student, Teacher
 from apps.finance.models import FeeConfig
+from apps.grades.models import Grade
 from apps.tenants.models import School, SchoolSettings
 from tests.factories import SchoolFactory
 
@@ -44,6 +47,11 @@ class TestSeedDemoData:
         for config in FeeConfig.objects.all():
             amounts = [item.amount for item in config.installments.all()]
             assert len(amounts) == 3 and sum(amounts) == config.total_amount
+        # Séquences 1 et 2 notées, dans les bornes et la précision de chaque école.
+        assert set(Grade.objects.values_list("sequence__number", flat=True)) == {1, 2}
+        assert all(
+            value % Decimal("0.5") == 0 for value in Grade.objects.values_list("value", flat=True)
+        )
         # Une école réglée, l'autre laissée aux valeurs par défaut.
         assert SchoolSettings.objects.get().school.name == "[DEMO] École Les Palmiers"
 
