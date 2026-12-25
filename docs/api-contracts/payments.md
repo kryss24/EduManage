@@ -1,6 +1,6 @@
 # Contrats d'API — Paiements de pension et reçus (`SCRUM-18`)
 
-- **Statut** : `proposé` (à valider par l'équipe backend avant implémentation Django/DRF)
+- **Statut** : `partiellement implémenté` par le backend (`SCRUM-17`), voir [`payments-ecarts.md`](payments-ecarts.md) et [`api-finance-payments.md`](../api-finance-payments.md)
 - **Sprint frontend** : F4 (`SCRUM-18`)
 - **Modèles Django prévus** : `TuitionPayment`, `PaymentReceipt`, `FeeConfig`, `FeeInstallment` (`docs/modele-donnees.md`)
 - **Devise** : **FCFA (`XAF`)**, exclusivement en **entiers sans décimale**.

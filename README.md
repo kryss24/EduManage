@@ -64,7 +64,8 @@ docker compose run --rm backend python manage.py bootstrap_superadmin --reset-pa
 Variables à définir dans `.env` (voir `.env.example` pour les valeurs
 d'exemple et [`docs/securite.md`](docs/securite.md) pour le détail) :
 `JWT_SIGNING_KEY` (dédiée, distincte de `SECRET_KEY`, ≥ 32 caractères en
-production), `JWT_ACCESS_MINUTES`, `JWT_REFRESH_HOURS`, `JWT_ISSUER`,
+production), `RECEIPT_SIGNING_KEY` (dédiée aux reçus, ≥ 32 caractères en
+production, à ne jamais changer), `JWT_ACCESS_MINUTES`, `JWT_REFRESH_HOURS`, `JWT_ISSUER`,
 `JWT_AUDIENCE`, `AUTH_COOKIE_SAMESITE`, `AUTH_COOKIE_SECURE`,
 `NUM_PROXIES`, `SUPERADMIN_EMAIL`/`SUPERADMIN_PASSWORD`/
 `SUPERADMIN_NOM`/`SUPERADMIN_PRENOM`.

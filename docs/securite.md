@@ -155,6 +155,12 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
 > pour encaisser, mais fixer une pension exige le niveau « administration ». Un
 > parent ne voit que les classes de ses enfants, sans effectif ni recette.
 >
+> **Paiements** : le caissier encaisse, seule la direction annule. Aucun paiement
+> ne peut être supprimé ni modifié. Chaque opération est auditée avec son
+> auteur, le numéro de reçu et l'élève. Les reçus portent un code d'intégrité
+> signé avec `RECEIPT_SIGNING_KEY`, une clé dédiée à ne jamais changer
+> ([`api-finance-payments.md`](api-finance-payments.md#7-reçu-infalsifiable)).
+>
 > **Notes** : un enseignant n'écrit que dans ses propres matières (403 pour
 > celle d'un collègue, 404 pour une autre classe), mais lit les moyennes de
 > toutes ses classes. Parents et caissiers n'ont accès à aucune de ces routes.
@@ -263,7 +269,7 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
   (`drf-spectacular`) monté uniquement si `DEBUG=True`.
 - `config.settings.prod` **échoue au chargement** (`ImproperlyConfigured`,
   donc au tout premier `manage.py`/démarrage gunicorn) si : `DEBUG=True`,
-  `CORS_ALLOWED_ORIGINS` vide ou `*`, `JWT_SIGNING_KEY` absente/trop
+  `CORS_ALLOWED_ORIGINS` vide ou `*`, `JWT_SIGNING_KEY` ou `RECEIPT_SIGNING_KEY` absente/trop
   courte/égale à `SECRET_KEY`, ou cookies non sécurisés sans
   `AUTH_COOKIE_ALLOW_INSECURE=True` explicite.
 

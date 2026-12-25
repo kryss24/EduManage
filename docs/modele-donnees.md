@@ -306,10 +306,20 @@ jamais stockés.**
 - `FeeInstallment` : tranche numérotée, avec montant et échéance. La base
   garantit des montants positifs et un ordre unique ; la somme des tranches
   et l'ordre des échéances sont garantis par les services.
+- `Payment` : versement d'un élève sur une tranche ; la classe et l'année
+  sont celles de la tranche. Jamais supprimé : il passe à `CANCELLED`, avec
+  auteur, date et motif, ce que la base impose.
+- `Receipt` : reçu d'un paiement, numéro unique dans l'école.
+- `ReceiptCounter` : dernier numéro attribué, par école et année civile.
+
+### `core.IdempotencyRecord`
+
+Réponse déjà donnée à une requête d'écriture, gardée 48 h pour qu'un envoi
+répété soit sans effet. Donnée technique, sans lien avec le métier.
 
 ## Modèles prévus (hors de ce ticket)
 
-- **Finance** : paiements, reçus.
+- **Finance** : salaires des enseignants.
 - **Workflow des notes** : état de saisie/validation par séquence et par
   classe, verrouillage après validation.
 - **Bulletins** : génération PDF, agrégation des moyennes/rangs/

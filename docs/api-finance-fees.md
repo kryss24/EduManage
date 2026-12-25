@@ -37,9 +37,9 @@ Une ressource hors de portée renvoie `404`.
 - **Copie** : `overwrite: true` est nécessaire pour remplacer une pension existante. Vers une autre année, les échéances sont décalées d'autant d'années ; si l'une tombe hors de l'année cible, rien n'est copié et l'erreur nomme la classe.
 - **Remplacement** : les tranches sont reconnues à leur position et gardent leur identifiant.
 
-## 4. Paiements (B4a)
+## 4. Paiements
 
-`apps/finance/locks.py` est le seul fichier à brancher : `paid_amount` y renvoie `0` tant que les paiements n'existent pas. Les règles qui en dépendent sont déjà écrites et testées : une tranche payée ne peut être ni supprimée, ni passer sous le plus gros montant payé par un élève ; sa pension ne peut être ni supprimée ni écrasée par une copie.
+Une tranche qui a un paiement, même annulé, ne peut pas être supprimée, ni passer sous le plus gros montant payé par un élève. Sa pension ne peut être ni supprimée ni écrasée par une copie (`apps/finance/locks.py`). Voir [`api-finance-payments.md`](api-finance-payments.md).
 
 ## 5. Erreurs
 
