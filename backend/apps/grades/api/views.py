@@ -16,6 +16,7 @@ from apps.core.filters import StrictOrderingFilter
 from apps.core.pagination import StandardPagination
 from apps.core.tenancy import SchoolIsActive, TenantScopedViewSetMixin
 from apps.grades.calculations import round_average
+from apps.grades.frozen import with_frozen_rules, with_pass_threshold
 from apps.grades.models import Grade
 
 from .filters import GradeFilter
@@ -137,38 +138,37 @@ class GradeRecordViewSet(TenantScopedViewSetMixin, ListModelMixin, GenericViewSe
         if getattr(self, "swagger_fake_view", False):
             return Grade.objects.none()
         classrooms = classrooms_visible_to(self.request.user, self.get_scoped_school())
-        return Grade.objects.filter(subject__classroom__in=classrooms).select_related(
+        grades = Grade.objects.filter(subject__classroom__in=classrooms).select_related(
             "student", "subject__classroom", "sequence"
         )
+        policy = school_policy(self.get_scoped_school())
+        return with_pass_threshold(with_frozen_rules(grades), policy.pass_threshold)
 
     def filter_queryset(self, queryset):
         queryset = super().filter_queryset(queryset)
         order = queryset.query.order_by
         return queryset.order_by(*order, "student__last_name", "student__first_name", "id")
 
-    def get_policy(self):
-        if not hasattr(self, "_policy"):
-            self._policy = school_policy(self.get_scoped_school())
-        return self._policy
-
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
         page = self.paginate_queryset(queryset)
-        context = {**self.get_serializer_context(), "policy": self.get_policy()}
-        response = self.get_paginated_response(
-            GradeRecordSerializer(page, many=True, context=context).data
-        )
-        response.data["summary"] = self._summary(queryset)
+        response = self.get_paginated_response(GradeRecordSerializer(page, many=True).data)
+        threshold = school_policy(self.get_scoped_school()).pass_threshold
+        response.data["summary"] = self._summary(queryset, threshold)
         return response
 
-    def _summary(self, queryset) -> dict:
-        """Synthèse de toutes les notes filtrées, pas seulement de la page."""
-        threshold = self.get_policy().pass_threshold
+    @staticmethod
+    def _summary(queryset, threshold) -> dict:
+        """Synthèse de toutes les notes filtrées, pas seulement de la page.
+
+        Chaque note publiée garde le coefficient et la note de passage de son
+        bulletin ; `pass_threshold` est la valeur actuelle.
+        """
         totals = queryset.order_by().aggregate(
-            points=Sum(F("value") * F("subject__coefficient")),
-            weight=Sum("subject__coefficient"),
+            points=Sum(F("value") * F("coefficient")),
+            weight=Sum("coefficient"),
             total=Count("id"),
-            passed=Count("id", filter=Q(value__gte=threshold)),
+            passed=Count("id", filter=Q(value__gte=F("pass_threshold"))),
         )
         weight = totals["weight"]
         return {

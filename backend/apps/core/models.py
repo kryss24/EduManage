@@ -85,6 +85,18 @@ class TenantModel(TimeStampedModel):
                 yield field
 
 
+class ImmutableMixin:
+    """Trace officielle : écrite une fois, ni modifiée ni supprimée."""
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise ValidationError("Cet enregistrement ne peut plus être modifié.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Cet enregistrement ne peut pas être supprimé.")
+
+
 class AuditLog(models.Model):
     """Journal d'audit en ajout seulement.
 

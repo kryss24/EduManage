@@ -67,3 +67,18 @@ def default_sequence(school: School, year: AcademicYear) -> Sequence | None:
     today = school_today(school)
     started = [sequence for sequence in sequences if sequence.start_date <= today]
     return started[-1] if started else next(iter(sequences), None)
+
+
+def active_year(school: School) -> AcademicYear | None:
+    return AcademicYear.objects.for_school(school).filter(is_active=True).first()
+
+
+def status_scope(user, school, classroom_id, sequence_id):
+    """Classe, année et séquence demandées, ou celles du moment."""
+    classroom = get_classroom(user, school, classroom_id) if classroom_id else None
+    year = classroom.academic_year if classroom else None
+    if sequence_id:
+        sequence = get_sequence(school, sequence_id, year)
+        return classroom, sequence.academic_year, sequence
+    year = year or active_year(school)
+    return classroom, year, year and default_sequence(school, year)

@@ -6,9 +6,10 @@ from decimal import Decimal
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 
 from apps.core.models import AuditLog
-from apps.grades.models import Grade
+from apps.grades.models import ClassroomSequence, Grade
 from apps.tenants.models import SchoolSettings
 from tests.academics.student_helpers import make_classroom, make_student
 from tests.factories import UserFactory
@@ -233,10 +234,18 @@ def make_other_year(school):
     )
 
 
-def test_locked_sequence_refuses_the_grid(direction, subject, sequence, students, monkeypatch):
-    """B4b n'aura que `workflow_status` à brancher."""
-    monkeypatch.setattr("apps.grades.workflow.workflow_status", lambda *_: "SUBMITTED")
-    assert read(direction, subject, sequence).json()["can_edit"] is False
+@pytest.mark.parametrize("status", ["SUBMITTED", "VALIDATED", "PUBLISHED"])
+def test_locked_sequence_refuses_the_grid(direction, subject, sequence, students, status):
+    """Même la direction doit d'abord renvoyer la séquence."""
+    ClassroomSequence.objects.create(
+        school=subject.school,
+        classroom=subject.classroom,
+        sequence=sequence,
+        status=status,
+        published_at=timezone.now() if status == "PUBLISHED" else None,
+    )
+    shown = read(direction, subject, sequence).json()
+    assert (shown["can_edit"], shown["workflow_status"]) == (False, status)
     refused = save(direction, subject, sequence, [line(students[0], 12)])
     assert (refused.status_code, refused.json()["code"]) == (409, "sequence_locked")
     assert not Grade.objects.exists()

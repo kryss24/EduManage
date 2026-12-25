@@ -38,7 +38,8 @@ def read_grid(user, school: School, subject_id, sequence_id) -> dict:
     classroom = subject.classroom
     sequence = get_sequence(school, sequence_id, classroom.academic_year)
     book = Gradebook.load(classroom, sequence)
-    lock = grading_lock(classroom, sequence)
+    status = workflow_status(classroom, sequence)
+    lock = grading_lock(classroom, sequence, status)
     rows = []
     for student in book.students:
         grade = book.grade(student.id, subject)
@@ -59,7 +60,7 @@ def read_grid(user, school: School, subject_id, sequence_id) -> dict:
         "is_year_archived": classroom.academic_year.is_archived,
         "can_edit": lock is None,
         "lock_reason": lock and lock[1],
-        "workflow_status": workflow_status(classroom, sequence),
+        "workflow_status": status,
         "grade_step": school_policy(school).grade_step,
         **book.progress(subject),
         "rows": rows,

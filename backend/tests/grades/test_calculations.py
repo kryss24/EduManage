@@ -9,6 +9,7 @@ from apps.grades.calculations import (
     GradingPolicy,
     annual_average,
     mean,
+    rank_averages,
     sequence_average,
     trimester_average,
 )
@@ -83,3 +84,19 @@ def test_default_policy():
     policy = make_policy()
     assert (policy.pass_threshold, policy.grade_step) == (10, D("0.25"))
     assert policy.appreciation(D("16")) == "Excellent"
+
+
+@pytest.mark.parametrize(
+    ("averages", "ranks"),
+    [
+        ([], []),
+        (["12"], [1]),
+        (["15", "12", "12", "9"], [1, 2, 2, 4]),
+        (["12", "12", "9"], [1, 1, 3]),
+        ([None, "9", "15"], [None, 2, 1]),
+        ([None, None], [None, None]),
+    ],
+)
+def test_rank_averages(averages, ranks):
+    values = {key: value and D(value) for key, value in enumerate(averages)}
+    assert list(rank_averages(values).values()) == ranks

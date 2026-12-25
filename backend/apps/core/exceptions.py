@@ -16,15 +16,16 @@ logger = logging.getLogger("security")
 class BusinessError(APIException):
     """Refus métier dont le corps est `{"detail": "...", "code": "..."}`.
 
-    409 par défaut ; `status_code=403` pour un refus lié aux droits ou à l'offre.
+    `extra` complète ce corps. 409 par défaut ; `status_code=403` pour un
+    refus lié aux droits ou à l'offre.
     """
 
     status_code = 409
 
-    def __init__(self, detail: str, code: str, status_code: int = 409):
+    def __init__(self, detail: str, code: str, status_code: int = 409, **extra):
         super().__init__(detail=detail, code=code)
         self.status_code = status_code
-        self.detail = {"detail": detail, "code": code}
+        self.detail = {"detail": detail, "code": code, **extra}
 
 
 def exception_handler(exc, context):
