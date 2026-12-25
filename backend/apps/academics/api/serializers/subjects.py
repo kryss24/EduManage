@@ -3,9 +3,8 @@
 from rest_framework import serializers
 
 from apps.academics.models import Classroom, Subject, Teacher
+from apps.core.serializers import SentenceListSerializer
 from apps.core.tenancy import TenantModelSerializer, TenantPrimaryKeyRelatedField
-
-from .base import SentenceListSerializer
 
 MAX_BULK_SUBJECTS = 50
 

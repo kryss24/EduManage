@@ -256,7 +256,7 @@ Crée les 6 séquences de l'année scolaire en une transaction atomique.
 - `409 Conflict` (`plan_quota_exceeded`) si l'année compte déjà le nombre de classes prévu par l'offre de l'école (voir [`plans.md`](plans.md)).
 
 ### Suppression (`DELETE /classrooms/{id}/`)
-- `409 Conflict` (`classroom_has_dependencies`) si la classe possède des inscriptions, des matières, des affectations d'enseignants ou des notes.
+- `409 Conflict` (`classroom_has_dependencies`) si la classe possède des inscriptions, des matières, des affectations d'enseignants, des notes ou une pension.
 
 ---
 
@@ -289,7 +289,7 @@ Crée les 6 séquences de l'année scolaire en une transaction atomique.
 ### Erreur 409 (Suppression protégée avec dépendances)
 ```json
 {
-  "detail": "Impossible de supprimer cette classe car des ressources en dépendent (inscriptions, matières, affectations ou notes).",
+  "detail": "Impossible de supprimer cette classe car des ressources en dépendent (inscriptions, matières, affectations, notes ou pension).",
   "code": "classroom_has_dependencies"
 }
 ```

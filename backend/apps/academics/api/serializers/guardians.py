@@ -3,8 +3,7 @@
 from rest_framework import serializers
 
 from apps.academics.models import Guardian, StudentGuardian
-
-from .base import SentenceListSerializer
+from apps.core.serializers import SentenceListSerializer
 
 
 class StudentGuardianSerializer(serializers.ModelSerializer):

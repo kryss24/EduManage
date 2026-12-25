@@ -5,6 +5,8 @@ from tests.factories import (
     ClassroomFactory,
     ClassroomTeacherFactory,
     EnrollmentFactory,
+    FeeConfigFactory,
+    FeeInstallmentFactory,
     GradeFactory,
     GuardianFactory,
     LevelFactory,
@@ -28,6 +30,8 @@ def test_every_factory_builds_a_valid_instance():
     assert ClassroomFactory().pk
     assert TeacherFactory().pk
     assert ClassroomTeacherFactory().pk
+    assert FeeConfigFactory().pk
+    assert FeeInstallmentFactory().pk
     assert SubjectFactory().pk
     assert StudentFactory().pk
     assert EnrollmentFactory().pk

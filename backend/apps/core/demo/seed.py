@@ -8,6 +8,7 @@ from apps.tenants.models import School, SchoolSettings
 
 from .context import DemoContext
 from .data import RNG_SEED, SCHOOLS_CONFIG
+from .finance import seed_fees
 from .grades import seed_grades
 from .people import seed_guardians, seed_students
 from .structure import seed_calendar, seed_classrooms, seed_teaching
@@ -36,6 +37,7 @@ def _seed_school(ctx: DemoContext):
         seed_teaching(ctx, classroom)
     students = seed_students(ctx, year, classrooms)
     seed_guardians(ctx, students)
+    seed_fees(ctx, classrooms)
     seed_grades(ctx, classrooms, sequences[:2])
 
 

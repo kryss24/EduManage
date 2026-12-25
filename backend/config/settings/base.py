@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.academics",
     "apps.grades",
+    "apps.finance",
     "apps.reports",
     "apps.core",
 ]

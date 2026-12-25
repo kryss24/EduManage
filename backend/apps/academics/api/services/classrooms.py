@@ -18,10 +18,12 @@ def delete_classroom(classroom: Classroom, request=None) -> None:
     has_teachers = classroom.classroom_teachers.exists()
     has_grades = Grade.objects.filter(subject__classroom=classroom).exists()
 
-    if has_enrollments or has_subjects or has_teachers or has_grades:
+    has_fees = hasattr(classroom, "fee_config")
+
+    if has_enrollments or has_subjects or has_teachers or has_grades or has_fees:
         raise AcademicConflictError(
             "Impossible de supprimer cette classe car des ressources en dépendent "
-            "(inscriptions, matières, affectations ou notes).",
+            "(inscriptions, matières, affectations, notes ou pension).",
             code="classroom_has_dependencies",
         )
 

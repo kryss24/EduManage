@@ -4,6 +4,7 @@ from django.core.management.base import CommandError
 from django.test import override_settings
 
 from apps.academics.models import Classroom, Student, Teacher
+from apps.finance.models import FeeConfig
 from apps.tenants.models import School, SchoolSettings
 from tests.factories import SchoolFactory
 
@@ -39,6 +40,10 @@ class TestSeedDemoData:
             }
             assert classroom.subjects.exists()
         assert not Teacher.objects.filter(email="").exists()
+        assert FeeConfig.objects.count() == Classroom.objects.count()
+        for config in FeeConfig.objects.all():
+            amounts = [item.amount for item in config.installments.all()]
+            assert len(amounts) == 3 and sum(amounts) == config.total_amount
         # Une école réglée, l'autre laissée aux valeurs par défaut.
         assert SchoolSettings.objects.get().school.name == "[DEMO] École Les Palmiers"
 

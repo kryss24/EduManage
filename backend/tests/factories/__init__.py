@@ -12,6 +12,7 @@ from .academics import (
     TeacherFactory,
 )
 from .accounts import DEFAULT_TEST_PASSWORD, SuperAdminFactory, UserFactory
+from .finance import FeeConfigFactory, FeeInstallmentFactory
 from .grades import GradeFactory
 from .tenants import SchoolFactory
 
@@ -21,6 +22,8 @@ __all__ = [
     "ClassroomFactory",
     "ClassroomTeacherFactory",
     "EnrollmentFactory",
+    "FeeConfigFactory",
+    "FeeInstallmentFactory",
     "GradeFactory",
     "GuardianFactory",
     "LevelFactory",
