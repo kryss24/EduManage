@@ -6,7 +6,7 @@ from django.core.management.base import CommandError
 from django.test import override_settings
 
 from apps.academics.models import Classroom, Student, Teacher
-from apps.finance.models import FeeConfig, Payment, Receipt
+from apps.finance.models import FeeConfig, Payment, Receipt, SalaryPayment
 from apps.grades.models import ClassroomSequence, Grade, ReportCard
 from apps.tenants.models import School, SchoolImage, SchoolSettings
 from tests.factories import SchoolFactory
@@ -50,6 +50,12 @@ class TestSeedDemoData:
         # Paiements : un annulé par école, aucun créé deux fois.
         assert Payment.objects.count() == Receipt.objects.count() == 13 * 7 + 2
         assert Payment.objects.filter(status="CANCELLED").count() == 2
+        # Salaires sur deux mois ; par école, un oubli et une annulation en février.
+        teachers = Teacher.objects.count()
+        paid = SalaryPayment.objects.filter(status="VALID")
+        assert paid.filter(month="2026-01-01").count() == teachers
+        assert paid.filter(month="2026-02-01").count() == teachers - 2
+        assert SalaryPayment.objects.filter(status="CANCELLED").count() == 2
         # Séquences 1 et 2 notées, dans les bornes et la précision de chaque école.
         assert set(Grade.objects.values_list("sequence__number", flat=True)) == {1, 2}
         assert all(

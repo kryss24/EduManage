@@ -4,9 +4,10 @@ import factory
 from django.utils import timezone
 
 from apps.finance.api.payment_services import create_payment
-from apps.finance.models import FeeConfig, FeeInstallment, Payment
+from apps.finance.api.salary_services import create_salary
+from apps.finance.models import FeeConfig, FeeInstallment, Payment, SalaryPayment
 
-from .academics import ClassroomFactory, EnrollmentFactory
+from .academics import ClassroomFactory, EnrollmentFactory, TeacherFactory
 from .accounts import UserFactory
 
 
@@ -42,7 +43,7 @@ class PaymentFactory(factory.django.DjangoModelFactory):
     class Params:
         cancelled = factory.Trait(
             status=Payment.Status.CANCELLED,
-            cancelled_at=factory.LazyFunction(timezone.now),
+            cancelled_at=factory.LazyFunction(lambda: timezone.now()),
             cancelled_by=factory.SelfAttribute("cashier"),
             cancel_reason="Erreur de saisie",
         )
@@ -54,9 +55,36 @@ class PaymentFactory(factory.django.DjangoModelFactory):
     )
     amount = 10_000
     payment_method = "CASH"
-    paid_at = factory.LazyFunction(timezone.now)
+    paid_at = factory.LazyFunction(lambda: timezone.now())
     cashier = factory.LazyAttribute(lambda o: UserFactory(school=o.school, role="CASHIER"))
 
     @classmethod
     def _create(cls, model_class, *args, **kwargs):
         return create_payment(**kwargs)
+
+
+class SalaryPaymentFactory(factory.django.DjangoModelFactory):
+    """Salaire versé. `cancelled=True` pour un versement annulé."""
+
+    class Meta:
+        model = SalaryPayment
+
+    class Params:
+        cancelled = factory.Trait(
+            status=Payment.Status.CANCELLED,
+            cancelled_at=factory.LazyFunction(lambda: timezone.now()),
+            cancelled_by=factory.SelfAttribute("paid_by"),
+            cancel_reason="Erreur de saisie",
+        )
+
+    school = factory.SelfAttribute("teacher.school")
+    teacher = factory.SubFactory(TeacherFactory)
+    month = datetime.date(2026, 12, 1)
+    amount = 150_000
+    payment_method = "BANK_TRANSFER"
+    paid_at = factory.LazyFunction(lambda: timezone.now())
+    paid_by = factory.LazyAttribute(lambda o: UserFactory(school=o.school, role="CASHIER"))
+
+    @classmethod
+    def _create(cls, model_class, *args, **kwargs):
+        return create_salary(**kwargs)
