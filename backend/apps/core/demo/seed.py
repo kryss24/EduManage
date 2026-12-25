@@ -13,6 +13,7 @@ from .grades import seed_grades
 from .payments import seed_payments
 from .people import seed_guardians, seed_students
 from .structure import seed_calendar, seed_classrooms, seed_teaching
+from .workflow import seed_grade_workflow
 
 STAFF = [
     ("admin", User.Role.SCHOOL_ADMIN, True),
@@ -41,6 +42,7 @@ def _seed_school(ctx: DemoContext):
     seed_fees(ctx, classrooms)
     seed_payments(ctx, classrooms)
     seed_grades(ctx, classrooms, sequences[:2])
+    seed_grade_workflow(ctx, classrooms, sequences[0])
 
 
 def seed_demo_data(password: str) -> Counter:
