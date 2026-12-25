@@ -209,6 +209,8 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "LanguageSectionEnum": "apps.academics.models.LanguageSection",
         "WorkflowStatusEnum": "apps.grades.models.WorkflowStatus",
+        "PaymentStatusEnum": "apps.finance.models.Payment.Status",
+        "ExportStatusEnum": "apps.reports.models.ExportStatus",
         "PaymentMethodEnum": "apps.tenants.models.PaymentMethod",
     },
     "TITLE": "EduManage API",
@@ -278,6 +280,8 @@ AUTH_COOKIE_SECURE = env.bool("AUTH_COOKIE_SECURE", default=True)
 # ---------------------------------------------------------------------------
 CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=[])
 CORS_ALLOW_CREDENTIALS = True
+# Nom des fichiers téléchargés, lisible par l'interface.
+CORS_EXPOSE_HEADERS = ["Content-Disposition"]
 CORS_ALLOW_HEADERS = [
     "accept",
     "accept-encoding",
