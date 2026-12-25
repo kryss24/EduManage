@@ -74,7 +74,7 @@ class TestSeedDemoData:
             assert children_of(parent).count() == 2
             categories = parent.notifications.values_list("category", flat=True)
             assert set(categories) == {"GRADES", "PAYMENT", "GENERAL"}
-            assert parent.support_requests.count() == 2
+            assert parent.support_requests.count() == 3
         assert SchoolNotice.objects.count() == 4
         # Une école réglée, l'autre laissée aux valeurs par défaut.
         assert SchoolSettings.objects.get().school.name == "[DEMO] École Les Palmiers"

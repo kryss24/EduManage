@@ -12,7 +12,7 @@ from apps.communications.models import Notification
 from apps.communications.notifications import notify_grades_published
 from apps.grades.models import ClassroomSequence
 from tests.factories import SchoolFactory, StudentGuardianFactory, UserFactory
-from tests.finance.payment_helpers import make_config, make_parent, pay
+from tests.finance.payment_helpers import cancel, make_config, make_parent, pay
 from tests.grades.workflow_helpers import publish_all, submit, validate
 
 from .helpers import NOTIFICATIONS, UNREAD
@@ -89,6 +89,23 @@ def test_payment_notifies_the_parents_of_the_child(
     row = parent.get(NOTIFICATIONS).json()["results"][0]
     assert (row["category"], row["student_id"]) == ("PAYMENT", str(students[0].id))
     assert "345" not in row["message"]  # le montant n'est pas dans le texte
+
+
+def test_cancellation_notifies_the_parents_of_the_child(
+    commit, direction, classroom, students, parent, parent_user
+):
+    make_parent(students[1])
+    with commit():
+        payment = pay(direction, students[0], make_config(classroom)[0], 12_345).json()
+    for _ in range(2):  # la seconde annulation est refusée et ne notifie pas
+        with commit():
+            cancel(direction, payment["id"], reason="Chèque impayé")
+    assert set(Notification.objects.values_list("user", flat=True)) == {parent_user.id}
+    row = parent.get(NOTIFICATIONS).json()["results"][0]
+    assert (row["title"], row["category"]) == ("Paiement annulé", "PAYMENT")
+    assert row["link"] == f"/parent?child={students[0].id}"
+    # Ni le montant, ni le motif saisi par la direction.
+    assert "345" not in row["message"] and "impayé" not in row["message"]
 
 
 def test_a_failure_does_not_cancel_the_payment(commit, direction, classroom, students, monkeypatch):

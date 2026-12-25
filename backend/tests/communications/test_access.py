@@ -28,6 +28,9 @@ PARENT_ROUTES = [
     ("post", f"{NOTIFICATIONS}read-all/"),
     ("get", MESSAGES),
     ("post", MESSAGES),
+    ("get", f"{MESSAGES}{ID}/"),
+    ("post", f"{MESSAGES}{ID}/messages/"),
+    ("post", f"{MESSAGES}{ID}/resolve/"),
     ("get", PROFILE),
     ("patch", PROFILE),
 ]
@@ -36,8 +39,11 @@ MATRIX = [
     # méthode, route, direction, enseignant, parent, caissier
     ("get", SUPPORT, 200, 403, 403, 403),
     ("get", f"{SUPPORT}{ID}/", 404, 403, 403, 403),
-    ("post", f"{SUPPORT}{ID}/reply/", 404, 403, 403, 403),
-    ("post", f"{SUPPORT}{ID}/close/", 404, 403, 403, 403),
+    ("post", f"{SUPPORT}{ID}/messages/", 404, 403, 403, 403),
+    ("post", f"{SUPPORT}{ID}/resolve/", 404, 403, 403, 403),
+    ("get", f"{MESSAGES}{ID}/", 403, 403, 404, 403),
+    ("post", f"{MESSAGES}{ID}/messages/", 403, 403, 404, 403),
+    ("post", f"{MESSAGES}{ID}/resolve/", 403, 403, 404, 403),
     ("get", NOTICES, 200, 200, 200, 403),
     ("post", NOTICES, 400, 400, 403, 403),
     ("patch", f"{NOTICES}{ID}/", 404, 404, 403, 403),
@@ -153,11 +159,11 @@ def test_isolation_between_schools(auth_client, direction, teacher, parent, clas
     support = far_parent.post(MESSAGES, message, format="json").json()["id"]
     notice = far_direction.post(NOTICES, {"message": "Bonjour"}, format="json").json()
     assert listed(direction, SUPPORT) == listed(direction) == listed(parent) == []
-    version = {"updated_at": notice["updated_at"], "reason": "Non", "reply": "Oui"}
+    version = {"updated_at": notice["updated_at"], "reason": "Non", "body": "Oui"}
     for method, url in [
         ("get", f"{SUPPORT}{support}/"),
-        ("post", f"{SUPPORT}{support}/reply/"),
-        ("post", f"{SUPPORT}{support}/close/"),
+        ("post", f"{SUPPORT}{support}/messages/"),
+        ("post", f"{SUPPORT}{support}/resolve/"),
         ("patch", f"{NOTICES}{notice['id']}/"),
         ("delete", f"{NOTICES}{notice['id']}/"),
         ("post", f"{NOTICES}{notice['id']}/publish/"),

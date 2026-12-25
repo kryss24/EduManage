@@ -5,7 +5,7 @@ from apps.tenants.models import SchoolSettings
 CHILDREN = "/api/parent/children/"
 NOTIFICATIONS = "/api/parent/notifications/"
 UNREAD = f"{NOTIFICATIONS}unread-count/"
-MESSAGES = "/api/parent/support-messages/"
+MESSAGES = "/api/parent/support-requests/"
 PROFILE = "/api/parent/profile/"
 SUPPORT = "/api/support-requests/"
 NOTICES = "/api/school-notices/"
