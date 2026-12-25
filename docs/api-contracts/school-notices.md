@@ -1,6 +1,6 @@
 # Contrat — Mots aux parents
 
-- **Statut** : proposé, à implémenter côté backend.
+- **Statut** : implémenté (`SCRUM-21`), voir [`school-notices-ecarts.md`](school-notices-ecarts.md).
 - **But** : l'enseignant écrit aux parents d'une de ses classes ou d'un seul élève. **Aucun de ses mots n'atteint un parent sans l'accord de la direction.** La direction publie les siens directement.
 
 ## 1. Routes

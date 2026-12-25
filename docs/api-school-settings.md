@@ -41,8 +41,8 @@ if value % settings.grade_step:
 | `overdue_grace_days` | Date à partir de laquelle une tranche est en retard | Paiements (B4a), puis rapports (B5b) et tableaux de bord (B6b) |
 | `address`, `phone`, `receipt_footer` | Imprimés sur les reçus | **Appliqué** (reçus PDF) |
 | `head_name`, `head_title` | Signataire des bulletins | **Appliqué** (bulletins PDF) |
-| `parents_see_rank`, `parents_see_class_average` | Valeur `null` pour les parents, côté serveur | Espace parent (B5c) |
-| `parents_can_write` | `403` à l'envoi d'un message | Espace parent (B5c) |
+| `parents_see_rank`, `parents_see_class_average` | Valeur `null` pour les parents, côté serveur | [Espace parent](api-parent.md#résultats) |
+| `parents_can_write` | `403` à l'envoi d'un message | [Espace parent](api-parent.md#4-demandes-dassistance) |
 | `default_class_capacity` | Aucun : valeur proposée par le formulaire | — |
 
 ## 4. Démonstration

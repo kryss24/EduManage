@@ -1,6 +1,6 @@
 # Contrats d'API — Espace Parent Mobile (`SCRUM-21`)
 
-- **Statut** : `proposé` (à valider par l'équipe backend avant implémentation Django/DRF)
+- **Statut** : implémenté (`SCRUM-21`), voir [`parent-ecarts.md`](parent-ecarts.md)
 - **Sprint frontend** : F5 (`SCRUM-21`)
 - **Rôle autorisé** : **`PARENT` uniquement** (`403 Forbidden` pour tout autre rôle sur `/api/parent/*`).
 

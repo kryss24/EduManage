@@ -340,6 +340,17 @@ la séquence. Un seul export en cours par auteur, classe et séquence.
   par mois. Jamais supprimé, annulé comme un paiement.
 - `SalaryCounter` : dernière référence de salaire, par école et année civile.
 
+### Communication : `communications.Notification` / `SupportRequest` / `SchoolNotice`
+
+- `Notification` : message court pour un utilisateur. `event` désigne ce qui
+  l'a causée ; la base interdit deux notifications du même évènement à la même
+  personne. Supprimée après 180 jours.
+- `SupportRequest` : demande d'un parent, avec une réponse au plus.
+- `SchoolNotice` : mot à toute l'école, à une classe ou aux parents d'un élève.
+  Il est supprimé avec sa classe ou son élève.
+
+Voir [`api-parent.md`](api-parent.md).
+
 ### `core.IdempotencyRecord`
 
 Réponse déjà donnée à une requête d'écriture, gardée 48 h pour qu'un envoi
@@ -349,8 +360,7 @@ répété soit sans effet. Donnée technique, sans lien avec le métier.
 
 - **Bulletins** : résultats par trimestre et par année.
 - **Absences** : présence, justificatifs, notifications aux parents.
-- **Communications** : messages, annonces, notifications (email/SMS) vers
-  le personnel et les parents.
+- **SMS et notifications push** vers les parents.
 
 ## Décisions et écarts par rapport au cahier des charges
 
