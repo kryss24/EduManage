@@ -35,6 +35,11 @@ def create_report_cards(
         )
         for student in book.students
     )
+    marks = {
+        (student.id, subject.id): book.grade(student.id, subject).value
+        for student in book.students
+        for subject in subjects
+    }
     class_averages = {subject.id: book.progress(subject)["class_average"] for subject in subjects}
     ReportCardLine.objects.bulk_create(
         ReportCardLine(
@@ -44,8 +49,9 @@ def create_report_cards(
             subject_name=subject.name,
             teacher_name=str(subject.teacher),
             coefficient=subject.coefficient,
-            value=book.grade(card.student_id, subject).value,
+            value=marks[card.student_id, subject.id],
             class_average=class_averages[subject.id],
+            appreciation=policy.appreciation(marks[card.student_id, subject.id]),
         )
         for card in cards
         for subject in subjects

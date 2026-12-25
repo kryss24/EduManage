@@ -18,6 +18,7 @@ from apps.core.idempotency import key_reused
 from apps.finance.models import FeeConfig, FeeInstallment, Payment
 from apps.finance.money import format_amount
 from apps.finance.receipts import issue_receipt
+from apps.finance.signals import payment_recorded
 from apps.tenants.models import School
 from apps.tenants.school_settings import get_school_settings
 
@@ -120,6 +121,8 @@ def record_payment(school: School, data: dict, key: uuid.UUID, request) -> Payme
         idempotency_key=key,
     )
     _audit(request, "record_payment", payment, {"method": payment.payment_method})
+    # `robust` : un abonné en échec n'annule pas un encaissement déjà enregistré.
+    transaction.on_commit(lambda: payment_recorded.send_robust(Payment, payment=payment))
     return payment
 
 

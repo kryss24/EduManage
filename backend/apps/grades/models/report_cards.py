@@ -84,6 +84,10 @@ class ReportCardLine(ImmutableMixin, TenantModel):
     coefficient = models.PositiveSmallIntegerField("coefficient")
     value = _mark("note")
     class_average = _mark("moyenne de la classe")
+    # Vide pour les bulletins publiés avant l'ajout de ce champ.
+    appreciation = models.CharField(
+        "appréciation", max_length=100, blank=True, default="", db_default=""
+    )
 
     class Meta:
         verbose_name = "matière d'un bulletin"
