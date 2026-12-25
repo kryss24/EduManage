@@ -1,11 +1,8 @@
-"""Protection des tranches déjà payées.
+"""Protection des tranches qui ont des paiements."""
 
-Seul point à brancher quand les paiements existeront (B4a) : `paid_amount`
-lira alors les paiements valides de la tranche. Toutes les règles
-de modification, de copie et de suppression en dépendent déjà.
-"""
+from django.db.models import Sum
 
-from .models import FeeConfig, FeeInstallment
+from .models import FeeConfig, FeeInstallment, Payment
 
 
 def paid_amount(installment: FeeInstallment) -> int:
@@ -14,12 +11,19 @@ def paid_amount(installment: FeeInstallment) -> int:
     C'est lui, et non le total de la classe, sous lequel le montant de la
     tranche ne peut pas descendre.
     """
-    return 0
+    totals = (
+        Payment.objects.filter(installment=installment, status=Payment.Status.VALID)
+        .order_by()
+        .values("student")
+        .annotate(total=Sum("amount"))
+    )
+    return max((row["total"] for row in totals), default=0)
 
 
 def is_installment_locked(installment: FeeInstallment) -> bool:
-    return paid_amount(installment) > 0
+    """Même annulé, un paiement garde sa tranche : il n'est jamais effacé."""
+    return installment.payments.exists()
 
 
 def is_config_locked(config: FeeConfig) -> bool:
-    return any(is_installment_locked(item) for item in config.installments.all())
+    return Payment.objects.filter(installment__fee_config=config).exists()

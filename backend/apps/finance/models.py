@@ -1,9 +1,12 @@
-"""Pension d'une classe et ses tranches. Montants : entiers, en FCFA."""
+"""Pension d'une classe, paiements et reçus. Montants : entiers, en FCFA."""
 
+from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
 
 from apps.core.models import TenantModel
+from apps.tenants.models import PaymentMethod
 
 
 class FeeConfig(TenantModel):
@@ -74,3 +77,130 @@ class FeeInstallment(TenantModel):
 
     def __str__(self):
         return f"{self.order}. {self.label} ({self.amount} FCFA)"
+
+
+class NeverDeletedMixin:
+    """Pièce comptable : elle s'annule, elle ne s'efface pas."""
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Un paiement ou un reçu ne peut pas être supprimé.")
+
+
+class Payment(NeverDeletedMixin, TenantModel):
+    """Versement d'un élève sur une tranche.
+
+    La classe et l'année sont celles de la tranche. Le plafond de la tranche et
+    l'inscription de l'élève sont vérifiés par les services, sous verrou.
+    """
+
+    class Status(models.TextChoices):
+        VALID = "VALID", "Valide"
+        CANCELLED = "CANCELLED", "Annulé"
+
+    student = models.ForeignKey(
+        "academics.Student", verbose_name="élève", on_delete=models.PROTECT, related_name="payments"
+    )
+    installment = models.ForeignKey(
+        "FeeInstallment", verbose_name="tranche", on_delete=models.PROTECT, related_name="payments"
+    )
+    amount = models.PositiveIntegerField("montant (FCFA)")
+    payment_method = models.CharField(
+        "mode de paiement", max_length=20, choices=PaymentMethod.choices
+    )
+    note = models.CharField("note", max_length=500, blank=True)
+    paid_at = models.DateTimeField("payé le")
+    cashier = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name="encaissé par",
+        on_delete=models.PROTECT,
+        related_name="payments_recorded",
+    )
+    # Dernier garde-fou contre un doublon, sans limite de durée.
+    idempotency_key = models.UUIDField("clé d'idempotence", null=True, blank=True)
+    status = models.CharField("statut", max_length=10, choices=Status.choices, default=Status.VALID)
+    cancelled_at = models.DateTimeField("annulé le", null=True, blank=True)
+    cancelled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name="annulé par",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="payments_cancelled",
+    )
+    cancel_reason = models.CharField("motif d'annulation", max_length=500, blank=True)
+
+    class Meta:
+        verbose_name = "paiement"
+        verbose_name_plural = "paiements"
+        ordering = ["-paid_at"]
+        constraints = [
+            models.CheckConstraint(condition=Q(amount__gt=0), name="payment_amount_positive"),
+            models.CheckConstraint(
+                condition=Q(
+                    status="VALID",
+                    cancelled_at__isnull=True,
+                    cancelled_by__isnull=True,
+                    cancel_reason="",
+                )
+                | (
+                    Q(
+                        status="CANCELLED",
+                        cancelled_at__isnull=False,
+                        cancelled_by__isnull=False,
+                    )
+                    & ~Q(cancel_reason="")
+                ),
+                name="payment_cancellation_complete",
+            ),
+            models.UniqueConstraint(
+                fields=["cashier", "idempotency_key"], name="payment_cashier_key_unique"
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["school", "-paid_at"], name="payment_school_paid_at_idx"),
+            models.Index(fields=["installment", "student"], name="payment_installment_stud_idx"),
+        ]
+
+    def __str__(self):
+        return f"{self.amount} FCFA – {self.student}"
+
+
+class Receipt(NeverDeletedMixin, TenantModel):
+    """Reçu d'un paiement. Annulé quand son paiement l'est ; son numéro ne resert jamais."""
+
+    payment = models.OneToOneField(
+        "Payment", verbose_name="paiement", on_delete=models.PROTECT, related_name="receipt"
+    )
+    number = models.CharField("numéro", max_length=20)
+    issued_at = models.DateTimeField("émis le")
+    integrity_code = models.CharField("code d'intégrité", max_length=19)
+
+    class Meta:
+        verbose_name = "reçu"
+        verbose_name_plural = "reçus"
+        ordering = ["-issued_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["school", "number"], name="receipt_school_number_unique"
+            )
+        ]
+
+    def __str__(self):
+        return self.number
+
+
+class ReceiptCounter(TenantModel):
+    """Dernier numéro de reçu attribué, par école et par année civile."""
+
+    year = models.PositiveSmallIntegerField("année")
+    last_number = models.PositiveIntegerField("dernier numéro", default=0)
+
+    class Meta:
+        verbose_name = "compteur de reçus"
+        verbose_name_plural = "compteurs de reçus"
+        constraints = [
+            models.UniqueConstraint(fields=["school", "year"], name="receiptcounter_unique")
+        ]
+
+    def __str__(self):
+        return f"{self.year} : {self.last_number}"

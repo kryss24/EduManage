@@ -71,6 +71,16 @@ if not JWT_SIGNING_KEY or len(JWT_SIGNING_KEY) < 32:
 if JWT_SIGNING_KEY == SECRET_KEY:
     raise ImproperlyConfigured("JWT_SIGNING_KEY doit être distincte de SECRET_KEY.")
 
+# Lue sans valeur par défaut : la clé de développement est publique.
+RECEIPT_SIGNING_KEY = env("RECEIPT_SIGNING_KEY", default="")
+if len(RECEIPT_SIGNING_KEY) < 32:
+    raise ImproperlyConfigured(
+        "RECEIPT_SIGNING_KEY doit être définie et contenir au moins 32 caractères aléatoires."
+    )
+
+if RECEIPT_SIGNING_KEY in (SECRET_KEY, JWT_SIGNING_KEY):
+    raise ImproperlyConfigured("RECEIPT_SIGNING_KEY doit être distincte des autres clés.")
+
 if "console" in EMAIL_BACKEND_PATH or "filebased" in EMAIL_BACKEND_PATH:
     raise ImproperlyConfigured(
         "EMAIL_BACKEND ne doit pas écrire les e-mails dans la console ou un fichier en "

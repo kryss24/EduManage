@@ -92,19 +92,20 @@ def delete_student(student: Student, request) -> None:
     lock_school(student.school)
     has_history = (
         Grade.objects.filter(student=student).exists()
+        or student.payments.exists()
         or student.enrollments.filter(academic_year__is_archived=True).exists()
     )
     if has_history:
         raise AcademicConflictError(
-            "Cet élève a déjà des notes ou une scolarité archivée : désactivez-le plutôt que de "
-            "le supprimer.",
+            "Cet élève a déjà des notes, des paiements ou une scolarité archivée : désactivez-le "
+            "plutôt que de le supprimer.",
             code="student_has_dependencies",
         )
     student_id = student.pk
     photo_storage.delete(student)
     student.student_guardians.all().delete()
     student.enrollments.all().delete()
-    # Toute autre dépendance (paiements à venir) est protégée : 409, rien n'est supprimé.
+    # Toute autre dépendance est protégée : 409, rien n'est supprimé.
     student.delete()
     student.pk = student_id
     _audit(request, "delete_student", student, {"matricule": student.matricule})

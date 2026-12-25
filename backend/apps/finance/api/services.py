@@ -72,7 +72,8 @@ def _snapshot(config: FeeConfig) -> dict:
 
 def _replace_installments(config: FeeConfig, items: list[dict]) -> None:
     """Met à jour les tranches par position, pour garder celles qui sont payées."""
-    current = list(config.installments.all())
+    # Verrouillées : un paiement en cours sur l'une d'elles est attendu.
+    current = list(config.installments.select_for_update(no_key=True))
     for installment in current[len(items) :]:
         if locks.is_installment_locked(installment):
             raise _has_payments(

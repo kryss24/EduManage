@@ -7,6 +7,7 @@ import os
 import subprocess
 import sys
 
+import pytest
 from django.conf import settings
 
 BASE_ENV = {
@@ -17,6 +18,7 @@ BASE_ENV = {
     "CORS_ALLOWED_ORIGINS": "https://example.test",
     "DATABASE_URL": "postgres://user:pass@localhost:5432/db",
     "JWT_SIGNING_KEY": "a-dedicated-jwt-signing-key-that-is-long-enough-32c",
+    "RECEIPT_SIGNING_KEY": "a-dedicated-receipt-signing-key-long-enough-32c",
     "AUTH_COOKIE_SECURE": "True",
 }
 
@@ -93,3 +95,12 @@ def test_production_settings_refuse_insecure_frontend_url():
     result = _run({"FRONTEND_BASE_URL": "http://example.test"})
     assert result.returncode != 0
     assert "FRONTEND_BASE_URL" in result.stderr
+
+
+@pytest.mark.parametrize(
+    "key", ["", "trop-court", BASE_ENV["SECRET_KEY"], BASE_ENV["JWT_SIGNING_KEY"]]
+)
+def test_production_settings_refuse_an_unsafe_receipt_key(key):
+    result = _run({"RECEIPT_SIGNING_KEY": key})
+    assert result.returncode != 0
+    assert "RECEIPT_SIGNING_KEY" in result.stderr

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from apps.academics.models import AcademicYear, Classroom, Enrollment, Student
+from apps.finance.models import Payment
 from apps.grades.models import Grade
 from apps.tenants.models import School
 from apps.tenants.plans import ensure_quota
@@ -64,6 +65,16 @@ def enroll(student: Student, classroom: Classroom) -> dict | None:
             "Cet élève a déjà des notes dans sa classe actuelle : il ne peut plus en changer "
             "cette année.",
             code="student_has_grades",
+        )
+    if Payment.objects.filter(
+        student=student,
+        installment__fee_config__classroom=enrollment.classroom_id,
+        status=Payment.Status.VALID,
+    ).exists():
+        raise AcademicConflictError(
+            "Cet élève a déjà payé une partie de la pension de sa classe actuelle : annulez "
+            "d'abord ces paiements pour le changer de classe.",
+            code="student_has_payments",
         )
     old_id = str(enrollment.classroom_id)
     enrollment.classroom = classroom
