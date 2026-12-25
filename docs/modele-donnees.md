@@ -42,6 +42,15 @@ erDiagram
         string currency
         bool is_active
     }
+    SCHOOL_SETTINGS {
+        uuid id
+        uuid school_id "unique"
+        decimal pass_threshold
+        decimal grade_step
+        json appreciation_bands
+        array accepted_payment_methods
+        int overdue_grace_days
+    }
     USER {
         uuid id
         string email
@@ -139,6 +148,7 @@ erDiagram
         uuid entered_by_id
     }
 
+    SCHOOL ||--o| SCHOOL_SETTINGS : "règle (optionnel)"
     SCHOOL ||--o{ USER : "rattache (optionnel)"
     SCHOOL ||--o{ ACADEMIC_YEAR : a
     SCHOOL ||--o{ LEVEL : a
@@ -173,6 +183,15 @@ erDiagram
 Le tenant. N'hérite pas de `TenantModel` (c'est la racine). `plan`
 (STARTER/STANDARD/PREMIUM) détermine les quotas et fonctionnalités de
 l'école, appliqués par `apps.tenants.plans` (voir [`plans.md`](plans.md)).
+
+### `tenants.SchoolSettings`
+
+Règles choisies par la direction (notes, paiements, reçus, espace parent),
+au plus une ligne par école. Sans ligne, les valeurs par défaut du modèle
+s'appliquent : toujours lire par
+`apps.tenants.school_settings.get_school_settings` (voir
+[`api-school-settings.md`](api-school-settings.md)). Les limites sont aussi
+des contraintes `CHECK` en base.
 
 ### `accounts.User`
 

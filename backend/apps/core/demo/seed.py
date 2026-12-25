@@ -4,7 +4,7 @@ import random
 from collections import Counter
 
 from apps.accounts.models import User
-from apps.tenants.models import School
+from apps.tenants.models import School, SchoolSettings
 
 from .context import DemoContext
 from .data import RNG_SEED, SCHOOLS_CONFIG
@@ -19,7 +19,15 @@ STAFF = [
 ]
 
 
+def _seed_settings(ctx: DemoContext):
+    """Réglages d'une seule école : l'autre montre les valeurs par défaut."""
+    values = ctx.config.get("settings")
+    if values:
+        ctx.get_or_create(SchoolSettings, "school_settings", values, school=ctx.school)
+
+
 def _seed_school(ctx: DemoContext):
+    _seed_settings(ctx)
     year, sequences = seed_calendar(ctx)
     classrooms = seed_classrooms(ctx, year)
     for local_part, role, is_active in STAFF:

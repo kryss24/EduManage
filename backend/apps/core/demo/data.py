@@ -51,6 +51,17 @@ SCHOOLS_CONFIG = [
         "code": "A",
         "domain": "ecole-demo-a.test",
         "extra_cm2_classroom": True,
+        "settings": {
+            "address": "Rue des Palmiers, Akwa",
+            "phone": "+237 233421567",
+            "email": "contact@ecole-demo-a.test",
+            "head_name": "Marie Fotso",
+            "head_title": "Directrice",
+            "default_class_capacity": 45,
+            "grade_step": Decimal("0.5"),
+            "overdue_grace_days": 5,
+            "receipt_footer": "Merci de conserver ce reçu.",
+        },
     },
     {
         "name": "[DEMO] École Horizon",

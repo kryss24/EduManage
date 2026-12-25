@@ -130,6 +130,10 @@ défaut). Le niveau requis dépend par défaut de la méthode HTTP (lecture =
 `L`, écriture = `E`) ; surchargeable par action via
 `feature_required_levels`.
 
+Exception : `GET /api/school-settings/` est ouvert à tout compte de l'école,
+car ces règles s'affichent dans chaque espace et ne contiennent rien de
+sensible. Sa modification exige le niveau `A` de `school_settings`.
+
 > [!NOTE]
 > **Accès Caissier et Parent aux classes et années scolaires** :
 > Dans la matrice actuelle, la fonctionnalité `classrooms` n'accorde aucun droit (`-`)

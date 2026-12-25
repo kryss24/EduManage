@@ -7,7 +7,7 @@ from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework.viewsets import GenericViewSet
+from rest_framework.viewsets import GenericViewSet, ViewSet
 
 from apps.accounts.features import AccessLevel
 from apps.accounts.permissions import HasFeatureAccess
@@ -15,10 +15,13 @@ from apps.core.filters import StrictOrderingFilter
 from apps.core.pagination import StandardPagination
 from apps.core.tenancy import SchoolIsActive, get_request_school
 from apps.tenants.models import School
+from apps.tenants.school_settings import get_school_settings
 
 from .filters import SchoolFilter
 from .serializers import OwnSchoolSerializer, SchoolCreateSerializer, SchoolSerializer
 from .services import create_school, update_school
+from .settings_serializers import SchoolSettingsSerializer
+from .settings_services import update_school_settings
 
 
 @extend_schema_view(
@@ -103,3 +106,36 @@ class OwnSchoolView(APIView):
         serializer.is_valid(raise_exception=True)
         school = update_school(school, serializer.validated_data, request)
         return Response(OwnSchoolSerializer(school).data, status=status.HTTP_200_OK)
+
+
+class SchoolSettingsViewSet(ViewSet):
+    """Réglages de l'école : lus par tous ses comptes, modifiés par la direction."""
+
+    feature = "school_settings"
+    feature_required_levels = {"partial_update": AccessLevel.ADMIN}
+
+    def get_permissions(self):
+        permissions = [IsAuthenticated(), SchoolIsActive()]
+        # Seule la lecture est ouverte à tous ; toute autre action suit la matrice.
+        if self.action != "retrieve":
+            permissions.append(HasFeatureAccess())
+        return permissions
+
+    @extend_schema(summary="Consulter les réglages de l'école", responses=SchoolSettingsSerializer)
+    def retrieve(self, request):
+        settings = get_school_settings(get_request_school(request))
+        return Response(SchoolSettingsSerializer(settings).data)
+
+    @extend_schema(
+        summary="Modifier les réglages de l'école",
+        request=SchoolSettingsSerializer(partial=True),
+        responses=SchoolSettingsSerializer,
+    )
+    def partial_update(self, request):
+        school = get_request_school(request)
+        serializer = SchoolSettingsSerializer(
+            get_school_settings(school), data=request.data, partial=True
+        )
+        serializer.is_valid(raise_exception=True)
+        settings = update_school_settings(school, serializer.validated_data, request)
+        return Response(SchoolSettingsSerializer(settings).data)
