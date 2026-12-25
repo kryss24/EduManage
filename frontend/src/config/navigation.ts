@@ -117,6 +117,15 @@ export const APP_NAV_ITEMS: NavItem[] = [
     minLevel: 'E',
   },
   {
+    id: 'support-requests',
+    section: 'Scolarité',
+    to: '/support-requests',
+    label: 'Demandes des parents',
+    icon: 'support',
+    feature: 'communications',
+    minLevel: 'A',
+  },
+  {
     id: 'finance',
     section: 'Administration',
     to: '/finance',

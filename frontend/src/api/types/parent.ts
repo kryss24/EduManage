@@ -76,26 +76,6 @@ export interface ParentChildResultsDto {
   subjects: ParentResultSubjectDto[]
 }
 
-export type ParentSupportStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED'
-
-export interface ParentSupportMessageDto {
-  id: string
-  student: string | null
-  student_name: string | null
-  subject: string
-  description: string
-  status: ParentSupportStatus
-  school_reply: string | null
-  created_at: string
-  updated_at: string
-}
-
-export interface ParentSupportCreateInput {
-  student?: string | null
-  subject: string
-  description: string
-}
-
 export type ParentNotificationCategory = 'GRADES' | 'PAYMENT' | 'GENERAL'
 
 export interface ParentNotificationDto {
@@ -105,6 +85,8 @@ export interface ParentNotificationDto {
   category: ParentNotificationCategory
   is_read: boolean
   student_id: string | null
+  /** Page de l'application à ouvrir, vide s'il n'y en a pas. */
+  link: string
   created_at: string
 }
 

@@ -7,8 +7,6 @@ import type {
   ParentNotificationsResponseDto,
   ParentProfileDto,
   ParentProfileUpdateInput,
-  ParentSupportCreateInput,
-  ParentSupportMessageDto,
 } from '../types/parent'
 
 export function listParentChildren(): Promise<{ results: ParentChildDto[] }> {
@@ -31,19 +29,6 @@ export function getParentChildResults(
   return apiFetch<ParentChildResultsDto>(
     `/parent/children/${studentId}/results/${buildQueryString({ sequence: sequenceId })}`,
   )
-}
-
-export function listParentSupportMessages(): Promise<{ results: ParentSupportMessageDto[] }> {
-  return apiFetch<{ results: ParentSupportMessageDto[] }>('/parent/support-messages/')
-}
-
-export function createParentSupportMessage(
-  payload: ParentSupportCreateInput,
-): Promise<ParentSupportMessageDto> {
-  return apiFetch<ParentSupportMessageDto>('/parent/support-messages/', {
-    method: 'POST',
-    body: payload,
-  })
 }
 
 export function listParentNotifications(): Promise<ParentNotificationsResponseDto> {

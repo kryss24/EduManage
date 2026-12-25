@@ -6,6 +6,29 @@ import { getMockSchoolSettings } from '../../schoolSettings'
 import type { MockPaymentRecord } from '../../seed'
 import { serializePayment, VALID_METHODS } from './helpers'
 
+/** Sans le montant ni le motif : la page de la pension dit le reste. */
+function notifyPaymentCancelled(payment: MockPaymentRecord) {
+  const student = mockDb.students.find((s) => s.id === payment.student)
+  const guardians = mockDb.studentGuardians
+    .filter((sg) => sg.student === payment.student)
+    .map((sg) => sg.guardian)
+  for (const { user } of mockDb.guardians.filter((g) => guardians.includes(g.id))) {
+    if (!user) continue
+    mockDb.parentNotifications.push({
+      id: nextMockUuid('b3000000'),
+      school: payment.school,
+      parent_user: user,
+      student_id: payment.student,
+      title: 'Paiement annulé',
+      message: `Un paiement pour ${student?.first_name ?? 'votre enfant'} a été annulé par l’école. Le reste à payer a été mis à jour.`,
+      category: 'PAYMENT',
+      link: `/parent?child=${payment.student}`,
+      is_read: false,
+      created_at: new Date().toISOString(),
+    })
+  }
+}
+
 export const paymentRecordingHandlers = [
   http.post('/api/payments/', async ({ request }) => {
     const sim = await applySimulation()
@@ -241,6 +264,7 @@ export const paymentRecordingHandlers = [
     record.cancelled_by_name =
       `${auth.user.first_name} ${auth.user.last_name}`.trim() || auth.user.email
     record.cancellation_reason = reason
+    notifyPaymentCancelled(record)
 
     return HttpResponse.json(serializePayment(record))
   }),

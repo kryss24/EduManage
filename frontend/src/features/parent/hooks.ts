@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { queryKeys } from '../../api/queryKeys'
 import * as parentApi from '../../api/resources/parent'
-import type { ParentProfileUpdateInput, ParentSupportCreateInput } from '../../api/types/parent'
+import type { ParentProfileUpdateInput } from '../../api/types/parent'
 import { useAuth } from '../../auth'
 
 export function useParentChildrenQuery() {
@@ -35,28 +35,6 @@ export function useParentChildResultsQuery(
     queryKey: queryKeys.parent.results(effectiveSchoolId, studentId ?? '', sequenceId),
     queryFn: () => parentApi.getParentChildResults(studentId!, sequenceId),
     enabled: Boolean(effectiveSchoolId && studentId),
-  })
-}
-
-export function useParentSupportMessagesQuery() {
-  const { effectiveSchoolId } = useAuth()
-  return useQuery({
-    queryKey: queryKeys.parent.support(effectiveSchoolId),
-    queryFn: () => parentApi.listParentSupportMessages(),
-    enabled: Boolean(effectiveSchoolId),
-  })
-}
-
-export function useCreateParentSupportMutation() {
-  const queryClient = useQueryClient()
-  const { effectiveSchoolId } = useAuth()
-  return useMutation({
-    mutationFn: (payload: ParentSupportCreateInput) => parentApi.createParentSupportMessage(payload),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.parent.support(effectiveSchoolId),
-      })
-    },
   })
 }
 

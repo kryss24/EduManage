@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { getHumanErrorMessage } from '../../api/errors'
 import type { ParentNotificationCategory } from '../../api/types/parent'
 import { Alert, EmptyState } from '../../components/ui'
@@ -84,7 +85,19 @@ export function ParentNotificationsPage() {
                 </time>
                 <div className="py-4 pl-3">
                   <h2 className={`text-base ${notif.is_read ? 'font-medium' : 'font-bold'}`}>
-                    {notif.title}
+                    {notif.link ? (
+                      <Link
+                        to={notif.link}
+                        onClick={() => {
+                          if (!notif.is_read) markRead.mutate(notif.id)
+                        }}
+                        className="underline decoration-[var(--color-ruling)] underline-offset-4 hover:decoration-current"
+                      >
+                        {notif.title}
+                      </Link>
+                    ) : (
+                      notif.title
+                    )}
                     {!notif.is_read && <span className="sr-only"> (non lue)</span>}
                   </h2>
                   <p
