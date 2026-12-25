@@ -38,12 +38,18 @@ const SCREENS: [string, string, () => string][] = [
   ['Paramètres, parents', ADMIN, () => '/settings?tab=parents'],
   ['Paramètres, année', ADMIN, () => '/settings?tab=general'],
   ['Mots aux parents', ADMIN, () => '/notices'],
+  ['Demandes des parents', ADMIN, () => '/support-requests'],
   ['Mon compte', ADMIN, () => '/account'],
   ['Mes classes', TEACHER, () => '/my-classes'],
   ['Notes, enseignant', TEACHER, () => '/grades'],
   ['Mots, enseignant', TEACHER, () => '/notices'],
   ['Accueil parent', PARENT, () => '/parent'],
   ['Assistance parent', PARENT, () => '/parent/support'],
+  [
+    'Demande suivie, parent',
+    PARENT,
+    () => `/parent/support?request=${mockDb.supportRequests[1]!.id}`,
+  ],
   ['Notifications parent', PARENT, () => '/parent/notifications'],
   ['Profil parent', PARENT, () => '/parent/profile'],
 ]

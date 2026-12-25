@@ -92,6 +92,7 @@ describe('Authentification réelle, navigation par rôle et accessibilité conne
       'subjects',
       'grades',
       'notices',
+      'support-requests',
       'finance',
       'settings',
     ])
@@ -120,6 +121,7 @@ describe('Authentification réelle, navigation par rôle et accessibilité conne
       'subjects',
       'grades',
       'notices',
+      'support-requests',
       'finance',
       'settings',
     ])
