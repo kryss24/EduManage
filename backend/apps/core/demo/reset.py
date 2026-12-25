@@ -24,10 +24,12 @@ from apps.grades.models import (
     ReportCard,
     ReportCardLine,
 )
-from apps.tenants.models import School, SchoolSettings
+from apps.reports.models import ExportJob
+from apps.tenants.models import School, SchoolImage, SchoolSettings
 
 # Ordre imposé par les clés étrangères protégées : les dépendants d'abord.
 _MODELS = {
+    "export_jobs": ExportJob,
     "report_card_lines": ReportCardLine,
     "report_cards": ReportCard,
     "grade_workflow_events": GradeWorkflowEvent,
@@ -52,6 +54,7 @@ _MODELS = {
     "levels": Level,
     "academic_years": AcademicYear,
     "users": User,
+    "school_images": SchoolImage,
     "school_settings": SchoolSettings,
 }
 

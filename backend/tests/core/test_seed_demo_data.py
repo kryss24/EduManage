@@ -8,7 +8,7 @@ from django.test import override_settings
 from apps.academics.models import Classroom, Student, Teacher
 from apps.finance.models import FeeConfig, Payment, Receipt
 from apps.grades.models import ClassroomSequence, Grade, ReportCard
-from apps.tenants.models import School, SchoolSettings
+from apps.tenants.models import School, SchoolImage, SchoolSettings
 from tests.factories import SchoolFactory
 
 VALID_PASSWORD = "Edu-Manage-Demo-2026!"
@@ -61,6 +61,8 @@ class TestSeedDemoData:
         assert ReportCard.objects.count() == 30
         # Une école réglée, l'autre laissée aux valeurs par défaut.
         assert SchoolSettings.objects.get().school.name == "[DEMO] École Les Palmiers"
+        logo = SchoolImage.objects.get()
+        assert (logo.kind, logo.school.name) == ("logo", "[DEMO] École Les Palmiers")
 
     def test_refuses_without_password(self, monkeypatch):
         monkeypatch.delenv("SEED_USER_PASSWORD", raising=False)

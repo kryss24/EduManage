@@ -11,6 +11,9 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 
+# Une image stockée en base est toujours ré-encodée sous cette taille.
+MAX_STORED_IMAGE_BYTES = 60 * 1024
+
 
 class TimeStampedModel(models.Model):
     """Socle commun : clé primaire UUID et horodatage de création/modification."""

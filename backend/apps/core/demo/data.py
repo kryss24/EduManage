@@ -50,6 +50,7 @@ SCHOOLS_CONFIG = [
         "city": "Douala",
         "code": "A",
         "domain": "ecole-demo-a.test",
+        "logo": True,
         "extra_cm2_classroom": True,
         "settings": {
             "address": "Rue des Palmiers, Akwa",

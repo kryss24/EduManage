@@ -225,6 +225,11 @@ s'appliquent : toujours lire par
 [`api-school-settings.md`](api-school-settings.md)). Les limites sont aussi
 des contraintes `CHECK` en base.
 
+### `tenants.SchoolImage`
+
+Logo, cachet et signature, une image par type et par école, 60 Ko au plus.
+`School.logo` est inutilisé.
+
 ### `accounts.User`
 
 Utilisateur personnalisé (`AbstractBaseUser` + `PermissionsMixin`),
@@ -312,6 +317,12 @@ Ni modifiable ni supprimable. C'est une duplication voulue : les réglages et
 les coefficients peuvent changer ensuite. Voir
 [`api-grade-workflow.md`](api-grade-workflow.md#6-publication).
 
+### Exports : `reports.ExportJob`
+
+File d'attente et archives des bulletins d'une classe, supprimées après 24 h.
+Donnée technique : elle suit la suppression de son auteur, de la classe ou de
+la séquence. Un seul export en cours par auteur, classe et séquence.
+
 ### Finance : `finance.FeeConfig` / `FeeInstallment`
 
 - `FeeConfig` : pension demandée à chaque élève d'une classe (une par
@@ -333,7 +344,7 @@ répété soit sans effet. Donnée technique, sans lien avec le métier.
 ## Modèles prévus (hors de ce ticket)
 
 - **Finance** : salaires des enseignants.
-- **Bulletins** : génération PDF, résultats par trimestre et par année.
+- **Bulletins** : résultats par trimestre et par année.
 - **Absences** : présence, justificatifs, notifications aux parents.
 - **Communications** : messages, annonces, notifications (email/SMS) vers
   le personnel et les parents.

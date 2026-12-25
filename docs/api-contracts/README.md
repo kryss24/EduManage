@@ -26,6 +26,7 @@ Ce dossier regroupe les spécifications d'API rédigées par le frontend pour le
 - Pension et tranches (`SCRUM-14`) : [`docs/api-finance-fees.md`](../api-finance-fees.md), écarts avec le contrat : [`fees-ecarts.md`](fees-ecarts.md)
 - Validation des notes et bulletins (`SCRUM-19`) : [`docs/api-grade-workflow.md`](../api-grade-workflow.md), écarts avec le contrat : [`grade-workflow-ecarts.md`](grade-workflow-ecarts.md)
 - Paiements et reçus (`SCRUM-17`) : [`docs/api-finance-payments.md`](../api-finance-payments.md), écarts avec le contrat : [`payments-ecarts.md`](payments-ecarts.md)
+- Reçus et bulletins PDF, exports, identité de l'école (`SCRUM-20`, `SCRUM-22`) : [`docs/api-documents.md`](../api-documents.md), écarts avec le contrat : [`documents-ecarts.md`](documents-ecarts.md)
 - Notes et moyennes (`SCRUM-16`) : [`docs/api-grades.md`](../api-grades.md), écarts avec le contrat : [`grades-ecarts.md`](grades-ecarts.md)
 
 ## Contrats proposés (en attente d'implémentation backend)
@@ -35,7 +36,6 @@ Ce dossier regroupe les spécifications d'API rédigées par le frontend pour le
 - Enregistrement idempotent des notes et conflits (`SCRUM-27`) : [`idempotence.md`](idempotence.md)
 - Paiements de pension, reçus et annulations (`SCRUM-18`) : [`payments.md`](payments.md)
 - Workflow de validation des notes et classements (`SCRUM-18`) : [`grade-workflow.md`](grade-workflow.md)
-- Reçus PDF, bulletins PDF et export asynchrone (`SCRUM-21`) : [`documents.md`](documents.md)
 - Salaires des enseignants (`SCRUM-21`) : [`salaries.md`](salaries.md)
 - Rapports financiers et export CSV impayés (`SCRUM-21`) : [`reports.md`](reports.md)
 - Espace parent mobile (`SCRUM-21`) : [`parent.md`](parent.md)

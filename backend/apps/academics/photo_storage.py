@@ -3,14 +3,13 @@
 from typing import Protocol
 
 from apps.academics.models import Student, StudentPhoto
-
-from .photo_processing import ProcessedPhoto
+from apps.core.uploads import ProcessedImage
 
 
 class PhotoStorage(Protocol):
-    def save(self, student: Student, photo: ProcessedPhoto) -> None: ...
+    def save(self, student: Student, photo: ProcessedImage) -> None: ...
 
-    def load(self, student: Student) -> ProcessedPhoto | None: ...
+    def load(self, student: Student) -> ProcessedImage | None: ...
 
     def delete(self, student: Student) -> bool:
         """`True` si une photo existait."""
@@ -36,7 +35,7 @@ class DatabasePhotoStorage:
         stored = StudentPhoto.objects.filter(student=student).first()
         if stored is None:
             return None
-        return ProcessedPhoto(bytes(stored.data), stored.content_type, stored.sha256)
+        return ProcessedImage(bytes(stored.data), stored.content_type, stored.sha256)
 
     def delete(self, student):
         return StudentPhoto.objects.filter(student=student).delete()[0] > 0

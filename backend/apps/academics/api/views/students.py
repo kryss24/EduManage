@@ -1,6 +1,5 @@
 """Vues des élèves."""
 
-from django.http import HttpResponse
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
@@ -14,11 +13,11 @@ from rest_framework.throttling import UserRateThrottle
 from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from apps.academics.models import Student
-from apps.academics.photo_processing import PhotoError
 from apps.academics.photo_storage import photo_storage
 from apps.accounts.features import AccessLevel
 from apps.accounts.permissions import HasFeatureAccess
 from apps.accounts.scoping import students_visible_to
+from apps.core.files import ImageRenderer, image_response
 from apps.core.filters import StrictOrderingFilter
 from apps.core.pagination import StandardPagination
 from apps.core.tenancy import SchoolIsActive, TenantScopedViewSetMixin
@@ -54,13 +53,6 @@ _WRITE_ACTIONS = [
     "guardians",
     "remove_guardian",
 ]
-
-
-class PhotoRenderer(JSONRenderer):
-    """Accepte `Accept: image/*` ; l'image elle-même est renvoyée telle quelle."""
-
-    media_type = "image/*"
-    format = "image"
 
 
 @extend_schema_view(
@@ -165,16 +157,12 @@ class StudentViewSet(TenantScopedViewSetMixin, ReadOnlyModelViewSet):
         summary="Photo de l'élève (image JPEG, jeton obligatoire)",
         responses={(200, "image/jpeg"): OpenApiResponse(OpenApiTypes.BINARY)},
     )
-    @action(detail=True, methods=["get"], renderer_classes=[JSONRenderer, PhotoRenderer])
+    @action(detail=True, methods=["get"], renderer_classes=[JSONRenderer, ImageRenderer])
     def photo(self, request, pk=None):
         photo = photo_storage.load(self.get_object())
         if photo is None:
             raise NotFound("Cet élève n'a pas de photo.")
-        response = HttpResponse(photo.data, content_type=photo.content_type)
-        response["Cache-Control"] = "private, max-age=300"
-        response["X-Content-Type-Options"] = "nosniff"
-        response["Content-Disposition"] = "inline"
-        return response
+        return image_response(photo.data, photo.content_type)
 
     @extend_schema(
         summary="Envoyer la photo (PNG ou JPEG, 2 Mo au plus)",
@@ -184,10 +172,7 @@ class StudentViewSet(TenantScopedViewSetMixin, ReadOnlyModelViewSet):
     @photo.mapping.post
     def upload_photo(self, request, pk=None):
         student = self.get_object()
-        upload = request.FILES.get("photo")
-        if upload is None:
-            raise PhotoError("Aucun fichier image fourni.")
-        save_photo(student, upload, request)
+        save_photo(student, request.FILES.get("photo"), request)
         fresh = with_student_details(Student.objects.filter(pk=student.pk), request.user).get()
         return Response({"photo_url": StudentListSerializer().get_photo_url(fresh)})
 

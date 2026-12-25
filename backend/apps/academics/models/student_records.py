@@ -3,9 +3,7 @@
 from django.db import models
 from django.db.models import Q
 
-from apps.core.models import TenantModel
-
-MAX_STORED_PHOTO_BYTES = 60 * 1024
+from apps.core.models import MAX_STORED_IMAGE_BYTES, TenantModel
 
 
 class StudentPhoto(TenantModel):
@@ -28,7 +26,7 @@ class StudentPhoto(TenantModel):
         verbose_name_plural = "photos d'élèves"
         constraints = [
             models.CheckConstraint(
-                condition=Q(byte_size__gte=1, byte_size__lte=MAX_STORED_PHOTO_BYTES),
+                condition=Q(byte_size__gte=1, byte_size__lte=MAX_STORED_IMAGE_BYTES),
                 name="studentphoto_byte_size_range",
             ),
         ]
