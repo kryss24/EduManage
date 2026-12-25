@@ -10,6 +10,7 @@ from .context import DemoContext
 from .data import RNG_SEED, SCHOOLS_CONFIG
 from .finance import seed_fees
 from .grades import seed_grades
+from .identity import seed_logo
 from .payments import seed_payments
 from .people import seed_guardians, seed_students
 from .structure import seed_calendar, seed_classrooms, seed_teaching
@@ -31,6 +32,7 @@ def _seed_settings(ctx: DemoContext):
 
 def _seed_school(ctx: DemoContext):
     _seed_settings(ctx)
+    seed_logo(ctx)
     year, sequences = seed_calendar(ctx)
     classrooms = seed_classrooms(ctx, year)
     for local_part, role, is_active in STAFF:
