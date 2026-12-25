@@ -296,8 +296,21 @@ Une note par élève/matière/séquence (0 à 20, deux décimales). `clean()`
 vérifie que la séquence appartient à l'année scolaire de la classe de la
 matière, que l'élève est inscrit dans cette classe pour cette année, et
 que l'auteur de la saisie (`entered_by`) appartient à la même école (ou
-est `SUPER_ADMIN`). **Moyennes, rangs et appréciations sont calculés,
-jamais stockés.**
+est `SUPER_ADMIN`). **Moyennes, rangs et appréciations sont calculés à la
+lecture ; seul le bulletin les enregistre, à la publication.**
+
+### Validation des notes : `grades.ClassroomSequence` / `GradeWorkflowEvent`
+
+- `ClassroomSequence` : état des notes d'une classe pour une séquence, avec
+  l'auteur et la date de chaque étape. Sans ligne, l'état est `OPEN`.
+- `GradeWorkflowEvent` : historique, une ligne par étape, jamais modifiée.
+
+### Bulletins : `grades.ReportCard` / `ReportCardLine`
+
+Copie figée des résultats d'un élève pour une séquence, une ligne par matière.
+Ni modifiable ni supprimable. C'est une duplication voulue : les réglages et
+les coefficients peuvent changer ensuite. Voir
+[`api-grade-workflow.md`](api-grade-workflow.md#6-publication).
 
 ### Finance : `finance.FeeConfig` / `FeeInstallment`
 
@@ -320,10 +333,7 @@ répété soit sans effet. Donnée technique, sans lien avec le métier.
 ## Modèles prévus (hors de ce ticket)
 
 - **Finance** : salaires des enseignants.
-- **Workflow des notes** : état de saisie/validation par séquence et par
-  classe, verrouillage après validation.
-- **Bulletins** : génération PDF, agrégation des moyennes/rangs/
-  appréciations par séquence/trimestre/année.
+- **Bulletins** : génération PDF, résultats par trimestre et par année.
 - **Absences** : présence, justificatifs, notifications aux parents.
 - **Communications** : messages, annonces, notifications (email/SMS) vers
   le personnel et les parents.
@@ -353,8 +363,8 @@ répété soit sans effet. Donnée technique, sans lien avec le métier.
 
 ## Règles de calcul (à valider par l'école)
 
-Codées dans `apps/grades/calculations.py`, seul endroit à changer. Tout est
-calculé à la lecture, en `Decimal`, arrondi à deux décimales (5 vers le haut) :
+Codées dans `apps/grades/calculations.py`, seul endroit à changer. Tant qu'une
+séquence n'est pas publiée, tout est calculé à la lecture, en `Decimal`, arrondi à deux décimales (5 vers le haut) :
 
 - **Moyenne de séquence** = Σ(note × coefficient) ÷ Σ(coefficients des
   matières notées). Une matière sans note ne compte pas ; sans aucune note,
@@ -366,4 +376,5 @@ calculé à la lecture, en `Decimal`, arrondi à deux décimales (5 vers le haut
   déjà arrondies, pour qu'un parent retrouve le même résultat à la main.
 - **Note de passage, précision des notes et appréciations** : réglages de
   chaque école, regroupés dans `GradingPolicy`.
-- **Rang** (B4b) = ordre décroissant de la moyenne au sein de la classe.
+- **Rang** = ordre décroissant de la moyenne arrondie au sein de la classe ;
+  ex æquo 1, 2, 2, 4 ; sans moyenne, pas de rang.

@@ -24,6 +24,7 @@ Ce dossier regroupe les spécifications d'API rédigées par le frontend pour le
 - Élèves, inscriptions, tuteurs et photos (`SCRUM-12`) : [`docs/api-students.md`](../api-students.md), écarts avec le contrat : [`students-ecarts.md`](students-ecarts.md)
 - Enseignants, affectations et matières (`SCRUM-13`) : [`docs/api-teachers-subjects.md`](../api-teachers-subjects.md), écarts avec le contrat : [`teachers-subjects-ecarts.md`](teachers-subjects-ecarts.md)
 - Pension et tranches (`SCRUM-14`) : [`docs/api-finance-fees.md`](../api-finance-fees.md), écarts avec le contrat : [`fees-ecarts.md`](fees-ecarts.md)
+- Validation des notes et bulletins (`SCRUM-19`) : [`docs/api-grade-workflow.md`](../api-grade-workflow.md), écarts avec le contrat : [`grade-workflow-ecarts.md`](grade-workflow-ecarts.md)
 - Paiements et reçus (`SCRUM-17`) : [`docs/api-finance-payments.md`](../api-finance-payments.md), écarts avec le contrat : [`payments-ecarts.md`](payments-ecarts.md)
 - Notes et moyennes (`SCRUM-16`) : [`docs/api-grades.md`](../api-grades.md), écarts avec le contrat : [`grades-ecarts.md`](grades-ecarts.md)
 

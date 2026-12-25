@@ -47,7 +47,7 @@ Sans `sequence`, c'est la dernière séquence commencée ; avant la rentrée, la
 |---|---|
 | `400` | Corps mal formé, ou séquence d'une autre année que la classe |
 | `409 year_archived`, `409 year_not_active` | Seule l'année en cours se note |
-| `409 sequence_locked` | Séquence soumise, validée ou publiée (B4b) |
+| `409 sequence_locked` | Séquence soumise, validée ou publiée |
 
 Deux enregistrements simultanés passent l'un après l'autre (verrou sur l'année scolaire) ; le dernier l'emporte.
 
@@ -55,9 +55,9 @@ Deux enregistrements simultanés passent l'un après l'autre (verrou sur l'anné
 
 `NOT_STARTED`, `PARTIAL` ou `COMPLETE`, selon les élèves **actifs** inscrits. Un élève désactivé sort de la grille, des effectifs et des moyennes de classe ; ses notes restent dans sa fiche.
 
-## 5. Suite (B4b)
+## 5. Validation
 
-`apps/grades/workflow.py` est le seul fichier à brancher : `workflow_status` y renvoie toujours `OPEN`. Le refus d'écrire et `can_edit` en dépendent déjà et sont testés.
+Soumission, validation, publication et bulletins : [`api-grade-workflow.md`](api-grade-workflow.md). Une fois la séquence publiée, ces routes rendent les coefficients, moyennes, rangs et appréciations du bulletin, quels que soient les réglages actuels. Dans `records`, `summary.pass_threshold` est la note de passage actuelle, mais chaque note publiée est comptée avec celle de son bulletin.
 
 ## 6. Audit
 
@@ -66,4 +66,4 @@ Deux enregistrements simultanés passent l'un après l'autre (verrou sur l'anné
 ## 7. Limites
 
 - La saisie n'est pas bloquée pour une séquence qui n'a pas commencé.
-- Changer un coefficient change aussitôt toutes les moyennes de l'année. Une séquence publiée sera figée (B4b).
+- Changer un coefficient change aussitôt les moyennes des séquences non publiées.

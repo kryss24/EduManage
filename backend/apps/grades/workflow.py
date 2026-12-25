@@ -1,27 +1,34 @@
-"""État de la saisie d'une classe pour une séquence.
+"""État des notes d'une classe pour une séquence.
 
-Seul point à brancher quand la soumission et la publication existeront (B4b) :
-`workflow_status` lira alors l'état enregistré. Toutes les écritures de notes
-et les indicateurs « modifiable » en dépendent déjà.
+Toutes les écritures de notes et les indicateurs « modifiable » en dépendent.
 """
 
 from __future__ import annotations
 
-from apps.academics.models import Classroom, Sequence
+from collections import defaultdict
 
-OPEN = "OPEN"
+from apps.academics.models import Classroom, Sequence
+from apps.grades.models import ClassroomSequence, WorkflowStatus
+
+
+def workflow_statuses(classrooms, sequence: Sequence) -> dict:
+    """`{id de classe: statut}` en une requête ; `OPEN` par défaut."""
+    states = ClassroomSequence.objects.filter(classroom__in=classrooms, sequence=sequence)
+    found = dict(states.values_list("classroom_id", "status"))
+    return defaultdict(lambda: WorkflowStatus.OPEN.value, found)
 
 
 def workflow_status(classroom: Classroom, sequence: Sequence) -> str:
-    return OPEN
+    return workflow_statuses([classroom], sequence)[classroom.id]
 
 
-def is_grading_open(classroom: Classroom, sequence: Sequence) -> bool:
-    return workflow_status(classroom, sequence) == OPEN
+def grading_lock(
+    classroom: Classroom, sequence: Sequence, status: str | None = None
+) -> tuple[str, str] | None:
+    """Pourquoi les notes ne sont pas modifiables : `(code, message)`, ou `None`.
 
-
-def grading_lock(classroom: Classroom, sequence: Sequence) -> tuple[str, str] | None:
-    """Pourquoi les notes ne sont pas modifiables : `(code, message)`, ou `None`."""
+    `status` évite une requête quand l'état est déjà connu.
+    """
     year = classroom.academic_year
     if year.is_archived:
         return "year_archived", "Année scolaire archivée : la saisie des notes est bloquée."
@@ -30,6 +37,6 @@ def grading_lock(classroom: Classroom, sequence: Sequence) -> tuple[str, str] | 
             "year_not_active",
             "Les notes ne se saisissent que pour l'année scolaire en cours.",
         )
-    if not is_grading_open(classroom, sequence):
+    if (status or workflow_status(classroom, sequence)) != WorkflowStatus.OPEN:
         return "sequence_locked", "Cette séquence est déjà soumise, validée ou publiée."
     return None

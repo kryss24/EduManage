@@ -208,6 +208,7 @@ SPECTACULAR_SETTINGS = {
     # Un seul nom pour ces choix, présents sous `section` et `language_section`.
     "ENUM_NAME_OVERRIDES": {
         "LanguageSectionEnum": "apps.academics.models.LanguageSection",
+        "WorkflowStatusEnum": "apps.grades.models.WorkflowStatus",
         "PaymentMethodEnum": "apps.tenants.models.PaymentMethod",
     },
     "TITLE": "EduManage API",

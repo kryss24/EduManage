@@ -205,8 +205,8 @@ class GradeRecordSerializer(serializers.ModelSerializer):
     student_name = serializers.SerializerMethodField()
     classroom = serializers.UUIDField(source="subject.classroom_id")
     classroom_name = serializers.CharField(source="subject.classroom.name")
-    subject_name = serializers.CharField(source="subject.name")
-    coefficient = serializers.IntegerField(source="subject.coefficient")
+    subject_name = serializers.CharField()
+    coefficient = serializers.IntegerField()
     sequence_number = serializers.IntegerField(source="sequence.number")
     value = serializers.FloatField()
     pass_status = serializers.SerializerMethodField()
@@ -235,4 +235,5 @@ class GradeRecordSerializer(serializers.ModelSerializer):
         return f"{grade.student.last_name} {grade.student.first_name}"
 
     def get_pass_status(self, grade) -> str:
-        return self.context["policy"].pass_status(grade.value)
+        passed, failed = PASS_STATUSES
+        return passed if grade.value >= grade.pass_threshold else failed

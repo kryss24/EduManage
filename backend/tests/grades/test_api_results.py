@@ -180,7 +180,12 @@ def test_classroom_summary(direction, classroom, sequence, second, graded):
         (s["last_name"], s["average"], s["graded_subjects_count"], s["total_subjects_count"])
         for s in body["students"]
     ] == [("Abena", 14.0, 2, 2), ("Biyong", 8.0, 1, 2), ("Fotso", None, 0, 2)]
-    assert body["students"][0]["rank"] is None
+    assert [(s["rank"], s["appreciation"]) for s in body["students"]] == [
+        (1, "Très bien"),
+        (2, "Passable"),
+        (None, None),
+    ]
+    assert body["average_is_provisional"] is True
     assert [(p["label"], p["average"]) for p in body["evolution"]] == [
         ("Séq. 1", 11.0),
         ("Séq. 2", 11.0),

@@ -1,6 +1,4 @@
-"""Notes saisies par séquence. Moyennes, rangs et appréciations sont calculés
-ailleurs (service dédié), jamais stockés sur ce modèle.
-"""
+"""Notes saisies par séquence."""
 
 from django.conf import settings
 from django.core.exceptions import ValidationError

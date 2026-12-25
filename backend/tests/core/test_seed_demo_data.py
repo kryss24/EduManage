@@ -7,7 +7,7 @@ from django.test import override_settings
 
 from apps.academics.models import Classroom, Student, Teacher
 from apps.finance.models import FeeConfig, Payment, Receipt
-from apps.grades.models import Grade
+from apps.grades.models import ClassroomSequence, Grade, ReportCard
 from apps.tenants.models import School, SchoolSettings
 from tests.factories import SchoolFactory
 
@@ -55,6 +55,10 @@ class TestSeedDemoData:
         assert all(
             value % Decimal("0.5") == 0 for value in Grade.objects.values_list("value", flat=True)
         )
+        # Par école : une classe publiée avec ses bulletins, une classe soumise.
+        statuses = ClassroomSequence.objects.order_by("status").values_list("status", flat=True)
+        assert list(statuses) == ["PUBLISHED", "PUBLISHED", "SUBMITTED", "SUBMITTED"]
+        assert ReportCard.objects.count() == 30
         # Une école réglée, l'autre laissée aux valeurs par défaut.
         assert SchoolSettings.objects.get().school.name == "[DEMO] École Les Palmiers"
 

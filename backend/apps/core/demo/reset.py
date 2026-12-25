@@ -17,11 +17,21 @@ from apps.academics.models import (
 )
 from apps.accounts.models import User
 from apps.finance.models import FeeConfig, FeeInstallment, Payment, Receipt, ReceiptCounter
-from apps.grades.models import Grade
+from apps.grades.models import (
+    ClassroomSequence,
+    Grade,
+    GradeWorkflowEvent,
+    ReportCard,
+    ReportCardLine,
+)
 from apps.tenants.models import School, SchoolSettings
 
 # Ordre imposé par les clés étrangères protégées : les dépendants d'abord.
 _MODELS = {
+    "report_card_lines": ReportCardLine,
+    "report_cards": ReportCard,
+    "grade_workflow_events": GradeWorkflowEvent,
+    "grade_states": ClassroomSequence,
     "grades": Grade,
     "receipts": Receipt,
     "receipt_counters": ReceiptCounter,

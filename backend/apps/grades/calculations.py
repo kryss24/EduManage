@@ -1,7 +1,8 @@
 """Calcul des moyennes : fonctions pures, sans accès à la base.
 
 Toutes les règles de ce fichier sont **à valider par l'école**. Les moyennes
-sont calculées à la lecture et jamais stockées (NOTE-01).
+sont calculées à la lecture (NOTE-01) ; seul le bulletin les enregistre, figées à
+la publication.
 """
 
 from __future__ import annotations
@@ -50,6 +51,19 @@ def trimester_average(first: Decimal | None, second: Decimal | None) -> Decimal 
 def annual_average(sequence_averages: Iterable[Decimal | None]) -> Decimal | None:
     """Moyenne des séquences qui ont une moyenne, toutes de même poids."""
     return mean(sequence_averages)
+
+
+def rank_averages(averages: dict) -> dict:
+    """Rang de chaque clé, de la meilleure moyenne à la plus faible.
+
+    Ex æquo au même rang, et le suivant saute d'autant : 1, 2, 2, 4. On compare
+    les moyennes arrondies, celles qui s'affichent. Sans moyenne, pas de rang.
+    """
+    present = sorted((a for a in averages.values() if a is not None), reverse=True)
+    first_place = {}
+    for place, average in enumerate(present, start=1):
+        first_place.setdefault(average, place)
+    return {key: first_place.get(average) for key, average in averages.items()}
 
 
 @dataclass(frozen=True)

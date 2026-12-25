@@ -6,10 +6,9 @@ from collections import defaultdict
 from dataclasses import dataclass
 from decimal import Decimal
 
-from django.db.models import F
-
 from apps.academics.models import Classroom, Sequence, Student, Subject
 from apps.grades.calculations import mean, sequence_average
+from apps.grades.frozen import with_frozen_rules
 from apps.grades.models import Grade
 
 
@@ -38,12 +37,15 @@ class Gradebook:
     @classmethod
     def load(cls, classroom: Classroom, sequence: Sequence) -> Gradebook:
         grades = defaultdict(dict)
-        rows = Grade.objects.filter(subject__classroom=classroom, sequence=sequence).annotate(
-            coefficient=F("subject__coefficient")
-        )
-        for grade in rows:
+        rows = Grade.objects.filter(subject__classroom=classroom, sequence=sequence)
+        for grade in with_frozen_rules(rows):
             grades[grade.student_id][grade.subject_id] = grade
         return cls(class_roster(classroom), grades)
+
+    @classmethod
+    def empty(cls, classroom: Classroom) -> Gradebook:
+        """Année sans séquence : les élèves, sans note."""
+        return cls(class_roster(classroom), defaultdict(dict))
 
     def grade(self, student_id, subject: Subject) -> Grade | None:
         return self.grades[student_id].get(subject.id)
