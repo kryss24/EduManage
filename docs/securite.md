@@ -18,6 +18,11 @@ donnée d'une autre école que la sienne.**
 - Un objet d'une autre école renvoie **404**, jamais 403 : un 403
   confirmerait son existence à un attaquant qui devine des identifiants.
 
+- **Seconde barrière** : PostgreSQL masque lui-même les lignes des autres écoles
+  (Row-Level Security), une fois activée. Voir [`rls.md`](rls.md). Toute
+  nouvelle table d'école doit recevoir `isolate_table` dans sa migration, et
+  tout code hors requête HTTP doit s'exécuter dans `school_context`.
+
 ### Comment brancher un nouveau CRUD (référence : module `apps.academics.api` / ticket SCRUM-10)
 
 L'implémentation réalisée au ticket **SCRUM-10** (`apps/academics/api/`) constitue la **référence d'architecture** pour tous les CRUD métier suivants. Elle sépare rigoureusement la logique :
