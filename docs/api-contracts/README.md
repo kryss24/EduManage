@@ -28,7 +28,7 @@ Ce dossier regroupe les spécifications d'API rédigées par le frontend pour le
 - Paiements et reçus (`SCRUM-17`) : [`docs/api-finance-payments.md`](../api-finance-payments.md), écarts avec le contrat : [`payments-ecarts.md`](payments-ecarts.md)
 - Reçus et bulletins PDF, exports, identité de l'école (`SCRUM-20`, `SCRUM-22`) : [`docs/api-documents.md`](../api-documents.md), écarts avec le contrat : [`documents-ecarts.md`](documents-ecarts.md)
 - Salaires et rapports financiers (`SCRUM-20`) : [`docs/api-finance-salaries-reports.md`](../api-finance-salaries-reports.md), écarts avec les contrats : [`salaries-ecarts.md`](salaries-ecarts.md), [`reports-ecarts.md`](reports-ecarts.md)
-- Espace parent, assistance et mots aux parents (`SCRUM-21`) : [`docs/api-parent.md`](../api-parent.md), écarts avec les contrats : [`parent-ecarts.md`](parent-ecarts.md), [`school-notices-ecarts.md`](school-notices-ecarts.md)
+- Espace parent, assistance et mots aux parents (`SCRUM-21`) : [`docs/api-parent.md`](../api-parent.md), demandes des parents : [`support-requests.md`](support-requests.md), écarts avec les contrats : [`parent-ecarts.md`](parent-ecarts.md), [`school-notices-ecarts.md`](school-notices-ecarts.md)
 - Notes et moyennes (`SCRUM-16`) : [`docs/api-grades.md`](../api-grades.md), écarts avec le contrat : [`grades-ecarts.md`](grades-ecarts.md)
 
 ## Contrats proposés (en attente d'implémentation backend)

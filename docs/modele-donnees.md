@@ -340,12 +340,14 @@ la séquence. Un seul export en cours par auteur, classe et séquence.
   par mois. Jamais supprimé, annulé comme un paiement.
 - `SalaryCounter` : dernière référence de salaire, par école et année civile.
 
-### Communication : `communications.Notification` / `SupportRequest` / `SchoolNotice`
+### Communication : `communications.Notification` / `SupportRequest` / `SupportMessage` / `SchoolNotice`
 
 - `Notification` : message court pour un utilisateur. `event` désigne ce qui
   l'a causée ; la base interdit deux notifications du même évènement à la même
   personne. Supprimée après 180 jours.
-- `SupportRequest` : demande d'un parent, avec une réponse au plus.
+- `SupportRequest` : demande d'un parent. Le statut dit qui doit agir ; la base
+  interdit « réglée » sans l'accord daté du parent et de l'école.
+- `SupportMessage` : message d'une demande, jamais modifié.
 - `SchoolNotice` : mot à toute l'école, à une classe ou aux parents d'un élève.
   Il est supprimé avec sa classe ou son élève.
 

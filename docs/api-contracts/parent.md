@@ -68,10 +68,8 @@ Résultats détaillés par matière pour une séquence donnée.
 - **Réponse `200 OK`** :
   `{ child, sequences, selected_sequence, is_published, overall_average, rank, class_size, appreciation, subjects: [{ subject_id, subject_name, coefficient, teacher_name, value, class_average, appreciation }] }`
 
-### 2.4 `GET /api/parent/support-messages/` & `POST /api/parent/support-messages/`
-Messagerie d'assistance du parent vers l'école.
-- **Création (`POST`)** : `{ "student"?: "<uuid>", "subject": "Question sur les frais", "description": "Détail de la demande..." }` (`subject` et `description` obligatoires).
-- **Réponse `GET` `200 OK`** : `{ "results": ParentSupportMessageDTO[] }` (`id`, `student`, `student_name`, `subject`, `description`, `status`: `"OPEN" | "IN_PROGRESS" | "RESOLVED"`, `school_reply`: `string | null`, `created_at`, `updated_at`).
+### 2.4 Demandes à l'école : `/api/parent/support-requests/`
+Échange suivi jusqu'à l'accord des deux parties : voir [`support-requests.md`](support-requests.md).
 
 ### 2.5 `GET /api/parent/notifications/`, `POST /api/parent/notifications/{id}/read/` & `POST /api/parent/notifications/read-all/`
 Liste des notifications in-app du parent (`unread_count`, `results[]` avec `id`, `title`, `message`, `category`: `"GRADES" | "PAYMENT" | "GENERAL"`, `is_read`, `created_at`, `student_id`).

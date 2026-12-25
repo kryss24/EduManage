@@ -49,17 +49,20 @@ Une tranche se paie en autant de versements que voulu ; chaque paiement a son re
 |---|---|---|
 | Publication d'une séquence | Parents des élèves de la classe | `GRADES` |
 | Paiement enregistré | Parents de l'élève | `PAYMENT` |
+| Paiement annulé | Parents de l'élève | `PAYMENT` |
 | Réponse à une demande | Le parent qui a écrit | `GENERAL` |
+| Demande réglée pour l'école, accord du parent attendu | Le parent qui a écrit | `GENERAL` |
 | Mot publié | Parents visés | `GENERAL` |
 
 - **Une seule par évènement et par parent**, garantie par la base, même avec deux enfants dans la classe.
 - Seuls les comptes actifs sont notifiés.
 - **Rien de sensible dans le texte** : ni note, ni montant, ni contenu d'un message. Un téléphone se prête et son écran se voit ; la page ouverte par `link` refait tous les contrôles.
-- Un abonné en panne n'annule ni une publication ni un paiement.
-- L'annulation d'un paiement ne notifie pas ; elle se voit dans la pension.
+- Un abonné en panne n'annule ni une publication, ni un paiement, ni son annulation.
+- L'annulation d'un paiement ne donne ni le montant ni le motif, qui reste interne à l'école.
+- La direction n'a pas de notifications : elle voit les demandes à traiter dans leur liste.
 
 ### Conservation : 180 jours
-À lancer une fois par jour sur le serveur (`cron`). **Rien ne la lance encore dans le déploiement.**
+Lancée chaque nuit par `cron`, à installer sur le serveur : [`deploiement-cron.md`](deploiement-cron.md).
 
 ```
 python manage.py delete_old_notifications
@@ -67,16 +70,24 @@ python manage.py delete_old_notifications
 
 ## 4. Demandes d'assistance
 
-- Le parent : `GET` et `POST /api/parent/support-messages/` avec `subject` (3 à 120 caractères), `description` (5 à 2 000) et `student` facultatif.
-- L'école : `GET /api/support-requests/` (`status`, `student`, `parent`, `search`, `ordering`), puis `POST …/{id}/reply/` avec `{ "reply": "..." }` ou `POST …/{id}/close/`.
-- `OPEN` → `ANSWERED` → `CLOSED`. **Une seule réponse** par demande ; pour continuer, le parent écrit une nouvelle demande. Une demande peut être fermée sans réponse.
-- **Cinq demandes par heure** et par parent, essais refusés compris (`429`).
-- Si l'école désactive `parents_can_write` : `403 parent_messages_disabled`. Les anciennes demandes restent lisibles.
+Une demande est un **échange**, suivi jusqu'à ce que le parent **et** l'école le disent réglé. Contrat complet : [`support-requests.md`](api-contracts/support-requests.md).
 
-| Code (`409`) | Sens |
-|---|---|
-| `support_request_already_answered` | Une réponse a déjà été envoyée |
-| `support_request_closed` | La demande est fermée |
+| Parent | École | Effet |
+|---|---|---|
+| `GET /api/parent/support-requests/` | `GET /api/support-requests/` | Liste, avec le début du dernier message |
+| `POST /api/parent/support-requests/` | | Ouvre une demande |
+| `GET …/{id}/` | `GET …/{id}/` | Tout l'échange |
+| `POST …/{id}/messages/` | `POST …/{id}/messages/` | Ajoute un message |
+| `POST …/{id}/resolve/` | `POST …/{id}/resolve/` | « C'est réglé pour moi » |
+
+- **Le statut dit à qui est le tour** : `WAITING_SCHOOL`, `WAITING_PARENT`, puis `RESOLVED`.
+- **Il faut les deux accords pour clore**, garanti par une contrainte de la base. Personne ne ferme seul.
+- **Un nouveau message retire l'accord de l'autre**, qui ne peut donc pas avoir approuvé un texte qu'il n'a pas lu. L'auteur peut donner le sien avec son message (`"resolved": true`).
+- Une demande réglée ne se rouvre pas (`409 support_request_resolved`) : le parent en écrit une nouvelle.
+- Rien ne se ferme automatiquement : sans réponse du parent, la demande reste `WAITING_PARENT`.
+- Un message envoyé n'est ni modifiable ni supprimable. Le parent voit « l'école », jamais le nom de la personne qui a écrit.
+- **Par parent : cinq nouvelles demandes et vingt messages par heure**, essais refusés compris (`429`). Donner son accord n'est pas compté.
+- Si l'école désactive `parents_can_write` : `403 parent_messages_disabled` pour écrire. Le parent peut encore lire et donner son accord.
 
 ## 5. Mots aux parents
 
@@ -103,14 +114,13 @@ Stockés tels quels et renvoyés en JSON (`nosniff`), jamais interprétés comme
 
 ## 8. Audit
 
-`create_support_request`, `reply_support_request`, `close_support_request`, `create_school_notice`, `update_school_notice`, `publish_school_notice`, `reject_school_notice`, `delete_school_notice`, `update_own_profile`. Le journal ne garde ni les textes ni les valeurs du profil.
+`create_support_request`, `write_support_message`, `resolve_support_request`, `create_school_notice`, `update_school_notice`, `publish_school_notice`, `reject_school_notice`, `delete_school_notice`, `update_own_profile`. Le journal ne garde ni les textes ni les valeurs du profil.
 
 ## 9. Démonstration
 
-`parent@ecole-demo-a.test` et `parent@ecole-demo-b.test` : deux enfants avec des résultats publiés, des notifications, une demande avec réponse et une sans, un mot publié.
+`parent@ecole-demo-a.test` et `parent@ecole-demo-b.test` : deux enfants avec des résultats publiés, des notifications, un mot publié et trois demandes : une réglée, une qui attend le parent, une à traiter.
 
 ## 10. À valider par l'école
 
 1. Le parent garde l'accès aux résultats d'un enfant parti de l'école.
-2. Une seule réponse par demande.
-3. Le paiement annulé ne prévient pas le parent.
+2. Une demande sans réponse du parent reste ouverte, sans limite de temps.
