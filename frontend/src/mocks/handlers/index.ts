@@ -9,6 +9,7 @@ import { paymentHandlers } from './payments'
 import { reportsHandlers } from './reports'
 import { salariesHandlers } from './salaries'
 import { schoolNoticesHandlers } from './schoolNotices'
+import { supportHandlers } from './support'
 import { schoolSettingsHandlers } from './schoolSettings'
 import { schoolsUsersHandlers } from './schoolsUsers'
 import { studentsHandlers } from './students'
@@ -19,6 +20,7 @@ export const handlers = [
   ...academicsHandlers,
   ...schoolSettingsHandlers,
   ...schoolNoticesHandlers,
+  ...supportHandlers,
   ...schoolsUsersHandlers,
   ...studentsHandlers,
   ...teachersSubjectsHandlers,

@@ -121,7 +121,7 @@ export function createInitialMockDb(): MockDatabaseState {
   })
   const { salaryPayments, salaryReceiptCounterBySchoolYear, salaryIdempotencyRecords } =
     seedSalaries({ todayIso, teachers, currentYearNumber, users })
-  const { parentSupportMessages, parentNotifications } = seedParentMessages({
+  const { supportRequests, parentNotifications } = seedParentMessages({
     cp1SchoolA,
     enrollments,
     yearAId,
@@ -171,7 +171,7 @@ export function createInitialMockDb(): MockDatabaseState {
     salaryReceiptCounterBySchoolYear,
     salaryIdempotencyRecords,
     documentExportJobs: new Map<string, MockDocumentExportJob>(),
-    parentSupportMessages,
+    supportRequests,
     parentNotifications,
     gradeWorkflows,
     feeConfigsWithPayments,
@@ -206,7 +206,7 @@ export type {
   MockPasswordResetToken,
   MockSalaryPaymentRecord,
   MockDocumentExportJob,
-  MockParentSupportRecord,
+  MockSupportRecord,
   MockParentNotificationRecord,
   MockSchoolNoticeRecord,
   MockDatabaseState,

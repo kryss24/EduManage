@@ -114,6 +114,12 @@ export const NoticesPage = lazy(() =>
   })),
 )
 
+export const SupportRequestsPage = lazy(() =>
+  import('./features/support/SupportRequestsPage').then((m) => ({
+    default: m.SupportRequestsPage,
+  })),
+)
+
 export const ParentHomePage = lazy(() =>
   import('./features/parent/ParentHomePage').then((m) => ({
     default: m.ParentHomePage,
