@@ -204,6 +204,10 @@ REST_FRAMEWORK = {
 }
 
 SPECTACULAR_SETTINGS = {
+    # Un seul nom pour ces choix, présents sous `section` et `language_section`.
+    "ENUM_NAME_OVERRIDES": {
+        "LanguageSectionEnum": "apps.academics.models.LanguageSection",
+    },
     "TITLE": "EduManage API",
     "DESCRIPTION": "API de gestion d'écoles primaires privées (multi-tenant).",
     "VERSION": "1.0.0",

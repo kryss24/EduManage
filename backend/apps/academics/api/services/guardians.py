@@ -8,13 +8,13 @@ from django.db.models.functions import Replace
 from rest_framework.exceptions import NotFound, ValidationError
 
 from apps.academics.models import Guardian, Student, StudentGuardian
-from apps.accounts.api.services import create_school_user
 from apps.accounts.models import User
 from apps.core.audit import record_audit
 from apps.core.exceptions import BusinessError
 from apps.tenants.models import School
 from apps.tenants.plans import limits_for
 
+from .accounts import account_for
 from .enrollments import lock_school
 from .errors import AcademicConflictError
 
@@ -52,23 +52,6 @@ def _get_or_create_guardian(school: School, data: dict) -> Guardian:
     return guardian
 
 
-def _account_for(guardian: Guardian, request) -> User:
-    """Compte parent à relier : celui qui porte déjà cette adresse, ou un nouveau."""
-    existing = User.objects.filter(email__iexact=guardian.email).first()
-    if existing is None:
-        fields = {key: getattr(guardian, key) for key in ("first_name", "last_name", "phone")}
-        account = {"email": guardian.email, "role": User.Role.PARENT, **fields}
-        return create_school_user(guardian.school, account, request)
-    is_free_parent = (
-        existing.role == User.Role.PARENT
-        and existing.school_id == guardian.school_id
-        and not hasattr(existing, "guardian_profile")
-    )
-    if not is_free_parent:
-        raise ValidationError({"email": ["Cette adresse e-mail est déjà utilisée."]})
-    return existing
-
-
 def ensure_account(guardian: Guardian, request) -> list[str]:
     """Donne un compte au tuteur s'il n'en a pas ; renvoie les avertissements."""
     if guardian.user_id:
@@ -79,7 +62,7 @@ def ensure_account(guardian: Guardian, request) -> list[str]:
         raise ValidationError(
             {"email": ["Une adresse e-mail est nécessaire à la création du compte."]}
         )
-    guardian.user = _account_for(guardian, request)
+    guardian.user = account_for(guardian, User.Role.PARENT, request)
     guardian.save()
     return []
 

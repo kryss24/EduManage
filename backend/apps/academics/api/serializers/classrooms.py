@@ -1,11 +1,13 @@
 """Serializer des classes."""
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.academics.models import AcademicYear, Classroom, Level
+from apps.academics.models import AcademicYear, Classroom, LanguageSection, Level
 from apps.core.tenancy import TenantModelSerializer, TenantPrimaryKeyRelatedField
 
 from ..services import check_year_not_archived
+from .assignments import StaffingSerializer, staffing_of
 
 
 class ClassroomSerializer(TenantModelSerializer):
@@ -23,6 +25,8 @@ class ClassroomSerializer(TenantModelSerializer):
     level_name = serializers.CharField(source="level.name", read_only=True)
     students_count = serializers.SerializerMethodField()
     subjects_count = serializers.SerializerMethodField()
+    staffing = serializers.SerializerMethodField()
+    staffing_complete = serializers.SerializerMethodField()
 
     class Meta:
         model = Classroom
@@ -37,6 +41,8 @@ class ClassroomSerializer(TenantModelSerializer):
             "capacity",
             "students_count",
             "subjects_count",
+            "staffing",
+            "staffing_complete",
             "created_at",
             "updated_at",
         ]
@@ -47,6 +53,8 @@ class ClassroomSerializer(TenantModelSerializer):
             "level_name",
             "students_count",
             "subjects_count",
+            "staffing",
+            "staffing_complete",
             "created_at",
             "updated_at",
         ]
@@ -61,6 +69,13 @@ class ClassroomSerializer(TenantModelSerializer):
         if hasattr(obj, "subjects_count"):
             return obj.subjects_count
         return obj.subjects.count()
+
+    @extend_schema_field(StaffingSerializer)
+    def get_staffing(self, obj):
+        return staffing_of(obj)
+
+    def get_staffing_complete(self, obj) -> bool:
+        return len(obj.classroom_teachers.all()) == len(LanguageSection)
 
     def validate(self, attrs):
         instance = self.instance

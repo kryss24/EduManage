@@ -4,6 +4,8 @@ from rest_framework import serializers
 
 from apps.academics.models import Guardian, StudentGuardian
 
+from .base import SentenceListSerializer
+
 
 class StudentGuardianSerializer(serializers.ModelSerializer):
     """Tuteur vu depuis la fiche d'un élève."""
@@ -78,34 +80,12 @@ class AttachGuardianSerializer(GuardianInputSerializer):
         return attrs
 
 
-class GuardianListInput(serializers.ListSerializer):
-    """Liste de tuteurs, dont les erreurs sont des phrases et non des objets."""
+class GuardianListInput(SentenceListSerializer):
+    item_label = "Tuteur"
 
     def run_validation(self, data=serializers.empty):
-        try:
-            items = super().run_validation(data)
-        except serializers.ValidationError as exc:
-            raise serializers.ValidationError(self._as_sentences(exc.detail)) from exc
+        items = super().run_validation(data)
         phones = [item["phone"].replace(" ", "") for item in items]
         if len(set(phones)) != len(phones):
             raise serializers.ValidationError(["Deux tuteurs ont le même numéro de téléphone."])
         return items
-
-    def _as_sentences(self, detail) -> list[str]:
-        """Selon le cas, DRF renvoie une liste, ou un dictionnaire par position."""
-        entries = detail.items() if isinstance(detail, dict) else enumerate(detail)
-        sentences = []
-        for position, errors in entries:
-            if isinstance(errors, dict):
-                sentences += self._guardian_sentences(int(position) + 1, errors)
-            else:  # la liste elle-même est refusée (vide, mauvais type)
-                sentences += [str(e) for e in (errors if isinstance(errors, list) else [errors])]
-        return sentences
-
-    def _guardian_sentences(self, number, errors) -> list[str]:
-        sentences = []
-        for field, messages in errors.items():
-            known = self.child.fields.get(field)
-            label = f" ({known.label})" if known is not None else ""
-            sentences += [f"Tuteur {number}{label} : {message}" for message in messages]
-        return sentences

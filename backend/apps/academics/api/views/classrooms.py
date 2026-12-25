@@ -62,6 +62,7 @@ class ClassroomViewSet(TenantScopedViewSetMixin, ModelViewSet):
                 ),
                 subjects_count=Count("subjects", distinct=True),
             )
+            .prefetch_related("classroom_teachers__teacher")
             .distinct()
         )
 

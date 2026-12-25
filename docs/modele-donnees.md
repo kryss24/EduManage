@@ -99,6 +99,7 @@ erDiagram
         uuid id
         uuid school_id
         uuid user_id "nullable"
+        string email
         string language_section
     }
     CLASSROOM_TEACHER {
@@ -246,14 +247,16 @@ jamais stockée.
   une capacité facultative (au moins 1), appliquée aux inscriptions.
 - `Teacher` : profil enseignant, avec un compte `User` optionnel
   (`role=TEACHER`, même école) et une section linguistique (FR/EN).
+  `email` est l'adresse de contact, unique dans l'école ; l'adresse de
+  connexion est celle du compte.
 - `ClassroomTeacher` : affectation d'un enseignant à une classe pour une
   section donnée (au plus un enseignant par section et par classe ; un
   enseignant n'est affecté qu'une fois par classe). La règle « exactement
   un enseignant FR et un EN par classe » est une règle de *complétude*,
-  vérifiée par un service plus tard, pas par une contrainte.
+  exposée par `staffing_complete` dans l'API, pas une contrainte.
 - `Subject` : matière propre à une classe, rattachée à un enseignant qui
   doit être affecté à cette classe via `ClassroomTeacher` (vérifié dans
-  `clean()`).
+  `clean()`). Son nom est unique dans la classe, majuscules ignorées.
 
 ### Personnes : `Student` / `Enrollment` / `Guardian` / `StudentGuardian`
 

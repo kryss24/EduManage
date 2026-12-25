@@ -1,6 +1,6 @@
 # Contrat d'API — Enseignants, affectations et matières (`SCRUM-12`)
 
-- **Statut** : `proposé` (à valider par l'équipe backend avant implémentation Django/DRF)
+- **Statut** : livré par le backend (`SCRUM-13`), voir [`docs/api-teachers-subjects.md`](../api-teachers-subjects.md) et [`teachers-subjects-ecarts.md`](teachers-subjects-ecarts.md)
 - **Sprint frontend** : F2 (`SCRUM-12`)
 - **Modèles Django associés** : `Teacher`, `ClassroomTeacher`, `Subject` (`docs/modele-donnees.md`)
 

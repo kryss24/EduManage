@@ -4,6 +4,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
+from django.db.models.functions import Lower
 
 from apps.accounts.models import User, phone_validator
 from apps.core.models import TenantModel
@@ -26,6 +27,9 @@ class Teacher(TenantModel):
     last_name = models.CharField("nom", max_length=150)
     first_name = models.CharField("prénom", max_length=150)
     phone = models.CharField("téléphone", max_length=20, blank=True, validators=[phone_validator])
+    # Adresse de contact ; l'adresse de connexion est celle du compte `user`.
+    # `db_default` : l'ancienne version du code peut encore créer des enseignants.
+    email = models.EmailField("email", blank=True, default="", db_default="")
     language_section = models.CharField(
         "section linguistique", max_length=2, choices=LanguageSection.choices
     )
@@ -36,6 +40,15 @@ class Teacher(TenantModel):
         verbose_name = "enseignant"
         verbose_name_plural = "enseignants"
         ordering = ["last_name", "first_name"]
+        constraints = [
+            models.UniqueConstraint(
+                "school",
+                Lower("email"),
+                condition=~Q(email=""),
+                name="teacher_school_email_unique",
+                violation_error_message="Un enseignant de cette école a déjà cette adresse e-mail.",
+            ),
+        ]
 
     def clean(self):
         super().clean()
@@ -109,7 +122,10 @@ class Subject(TenantModel):
         ordering = ["classroom", "name"]
         constraints = [
             models.UniqueConstraint(
-                fields=["classroom", "name"], name="subject_classroom_name_unique"
+                "classroom",
+                Lower("name"),
+                name="subject_classroom_name_ci_unique",
+                violation_error_message="Cette matière existe déjà dans cette classe.",
             ),
             models.CheckConstraint(
                 condition=Q(coefficient__gte=1), name="subject_coefficient_min_1"

@@ -61,6 +61,9 @@ def seed_classrooms(ctx: DemoContext, year):
     ]
 
 
+SALARIES = {LanguageSection.FR: 150_000, LanguageSection.EN: 145_000}
+
+
 def _seed_teacher(ctx: DemoContext, classroom, section):
     gender = ctx.rng.choice([Gender.MALE, Gender.FEMALE])
     first_name, last_name = random_name(ctx.rng, gender)
@@ -71,7 +74,13 @@ def _seed_teacher(ctx: DemoContext, classroom, section):
     return ctx.get_or_create(
         Teacher,
         "teachers",
-        {"last_name": last_name, "first_name": first_name, "language_section": section},
+        {
+            "last_name": last_name,
+            "first_name": first_name,
+            "language_section": section,
+            "email": user.email,
+            "monthly_salary": SALARIES[section],
+        },
         user=user,
     )
 
