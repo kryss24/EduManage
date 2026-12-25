@@ -110,6 +110,7 @@ jobs:
       CORS_ALLOWED_ORIGINS: https://example.test
       DATABASE_URL: postgres://user:pass@localhost:5432/db
       JWT_SIGNING_KEY: ci-only-jwt-signing-key-distinct-from-secret-key-32c
+      RECEIPT_SIGNING_KEY: ci-only-receipt-signing-key-distinct-from-the-others-32c
       AUTH_COOKIE_SECURE: "True"
 
     defaults:

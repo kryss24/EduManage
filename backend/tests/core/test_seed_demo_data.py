@@ -6,7 +6,7 @@ from django.core.management.base import CommandError
 from django.test import override_settings
 
 from apps.academics.models import Classroom, Student, Teacher
-from apps.finance.models import FeeConfig
+from apps.finance.models import FeeConfig, Payment, Receipt
 from apps.grades.models import Grade
 from apps.tenants.models import School, SchoolSettings
 from tests.factories import SchoolFactory
@@ -47,6 +47,9 @@ class TestSeedDemoData:
         for config in FeeConfig.objects.all():
             amounts = [item.amount for item in config.installments.all()]
             assert len(amounts) == 3 and sum(amounts) == config.total_amount
+        # Paiements : un annulé par école, aucun créé deux fois.
+        assert Payment.objects.count() == Receipt.objects.count() == 13 * 7 + 2
+        assert Payment.objects.filter(status="CANCELLED").count() == 2
         # Séquences 1 et 2 notées, dans les bornes et la précision de chaque école.
         assert set(Grade.objects.values_list("sequence__number", flat=True)) == {1, 2}
         assert all(

@@ -208,6 +208,7 @@ SPECTACULAR_SETTINGS = {
     # Un seul nom pour ces choix, présents sous `section` et `language_section`.
     "ENUM_NAME_OVERRIDES": {
         "LanguageSectionEnum": "apps.academics.models.LanguageSection",
+        "PaymentMethodEnum": "apps.tenants.models.PaymentMethod",
     },
     "TITLE": "EduManage API",
     "DESCRIPTION": "API de gestion d'écoles primaires privées (multi-tenant).",
@@ -231,6 +232,12 @@ JWT_REFRESH_HOURS = env.int("JWT_REFRESH_HOURS", default=8)
 JWT_SIGNING_KEY = env(
     "JWT_SIGNING_KEY",
     default="dev-only-jwt-signing-key-change-me-32chars+",
+)
+# Clé du code d'intégrité des reçus, DÉDIÉE elle aussi. En changer rend
+# invérifiables tous les reçus déjà remis : ne pas la faire tourner.
+RECEIPT_SIGNING_KEY = env(
+    "RECEIPT_SIGNING_KEY",
+    default="dev-only-receipt-signing-key-change-me-32chars+",
 )
 JWT_ISSUER = env("JWT_ISSUER", default="edumanage-api")
 JWT_AUDIENCE = env("JWT_AUDIENCE", default="edumanage-frontend")

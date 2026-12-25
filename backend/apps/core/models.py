@@ -138,3 +138,34 @@ class AuditLog(models.Model):
 
     def delete(self, *args, **kwargs):
         raise ValidationError("Une entrée du journal d'audit ne peut pas être supprimée.")
+
+
+class IdempotencyRecord(models.Model):
+    """Réponse déjà donnée à une requête, renvoyée telle quelle si elle est rejouée.
+
+    Donnée technique de courte durée : voir `apps.core.idempotency`.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    school = models.ForeignKey("tenants.School", verbose_name="école", on_delete=models.CASCADE)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, verbose_name="utilisateur", on_delete=models.CASCADE
+    )
+    key = models.UUIDField("clé")
+    fingerprint = models.CharField("empreinte de la requête", max_length=64)
+    status_code = models.PositiveSmallIntegerField("code HTTP", null=True)
+    response = models.JSONField("réponse", null=True)
+    expires_at = models.DateTimeField("expire le")
+    created_at = models.DateTimeField("créé le", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "requête idempotente"
+        verbose_name_plural = "requêtes idempotentes"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["school", "user", "key"], name="idempotency_school_user_key_unique"
+            )
+        ]
+
+    def __str__(self):
+        return str(self.key)

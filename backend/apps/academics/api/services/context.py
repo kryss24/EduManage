@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import zoneinfo
-from datetime import date
+from datetime import date, datetime, time
 
 from django.utils import timezone
 
@@ -11,13 +11,21 @@ from apps.academics.models import AcademicYear, Level
 from apps.tenants.models import School
 
 
+def school_zone(school: School) -> zoneinfo.ZoneInfo:
+    try:
+        return zoneinfo.ZoneInfo(school.timezone or "Africa/Douala")
+    except Exception:
+        return zoneinfo.ZoneInfo("Africa/Douala")
+
+
 def school_today(school: School) -> date:
     """Date du jour dans le fuseau horaire de l'école."""
-    try:
-        tz = zoneinfo.ZoneInfo(school.timezone or "Africa/Douala")
-    except Exception:
-        tz = zoneinfo.ZoneInfo("Africa/Douala")
-    return timezone.now().astimezone(tz).date()
+    return timezone.now().astimezone(school_zone(school)).date()
+
+
+def school_midnight(school: School, day: date) -> datetime:
+    """Début du jour à l'heure de l'école, pour borner une recherche."""
+    return datetime.combine(day, time.min, tzinfo=school_zone(school))
 
 
 def get_academic_context(school: School) -> dict:

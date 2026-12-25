@@ -13,6 +13,7 @@ from tests.factories import (
     FeeConfigFactory,
     FeeInstallmentFactory,
     GuardianFactory,
+    PaymentFactory,
     StudentGuardianFactory,
     SuperAdminFactory,
     UserFactory,
@@ -274,10 +275,14 @@ def test_nothing_is_locked_before_payments_exist(classroom):
     assert locks.is_config_locked(installment.fee_config) is False
 
 
-def test_paid_installments_are_protected(direction, school, classroom, monkeypatch):
+def test_paid_installments_are_protected(direction, school, classroom):
     config = put(direction, classroom).json()
-    # Double de test : 30 000 F payés sur la troisième tranche.
-    monkeypatch.setattr(locks, "paid_amount", lambda item: 30_000 if item.order == 3 else 0)
+    # 30 000 F payés par un élève sur la troisième tranche, 10 000 F par un autre.
+    third = FeeInstallment.objects.get(order=3)
+    for amount in (30_000, 10_000):
+        PaymentFactory(installment=third, student=make_student(classroom), amount=amount)
+    assert locks.paid_amount(third) == 30_000
+    config = direction.get(f"{URL}{config['id']}/").json()
 
     removed = put(direction, classroom, total=110_000, items=SCHEDULE[:2])
     lowered = [*SCHEDULE[:2], {**SCHEDULE[2], "amount": 29_999}]
@@ -293,6 +298,15 @@ def test_paid_installments_are_protected(direction, school, classroom, monkeypat
 
     allowed = [*SCHEDULE[:2], {**SCHEDULE[2], "amount": 30_000}]
     assert put(direction, classroom, total=140_000, items=allowed).status_code == 200
+
+
+def test_a_cancelled_payment_still_protects_its_installment(direction, classroom):
+    put(direction, classroom)
+    third = FeeInstallment.objects.get(order=3)
+    PaymentFactory(installment=third, student=make_student(classroom), cancelled=True)
+    assert put(direction, classroom, total=110_000, items=SCHEDULE[:2]).status_code == 409
+    lowered = [*SCHEDULE[:2], {**SCHEDULE[2], "amount": 1}]
+    assert put(direction, classroom, total=110_001, items=lowered).status_code == 200
 
 
 def test_database_refuses_invalid_rows(classroom):
