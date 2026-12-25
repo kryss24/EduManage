@@ -18,7 +18,7 @@ from apps.core.idempotency import key_reused
 from apps.finance.models import FeeConfig, FeeInstallment, Payment
 from apps.finance.money import format_amount
 from apps.finance.receipts import issue_receipt
-from apps.finance.signals import payment_recorded
+from apps.finance.signals import payment_cancelled, payment_recorded
 from apps.tenants.models import School
 from apps.tenants.school_settings import get_school_settings
 
@@ -143,3 +143,4 @@ def cancel_payment(payment: Payment, reason: str, request) -> None:
     payment.cancel_reason = reason
     payment.save()
     _audit(request, "cancel_payment", payment)
+    transaction.on_commit(lambda: payment_cancelled.send_robust(Payment, payment=payment))

@@ -18,7 +18,7 @@ from apps.tenants.models import School
 from apps.tenants.plans import limits_for
 
 from .audience import Audience, parents_by_student
-from .models import Notification, SchoolNotice, SupportRequest
+from .models import Notification, SchoolNotice, SupportMessage, SupportRequest
 
 RETENTION_DAYS = 180
 Category = Notification.Category
@@ -86,16 +86,55 @@ def notify_payment_recorded(payment: Payment) -> None:
     _create(payment.school, f"payment:{payment.id}", rows)
 
 
-def notify_support_answered(support: SupportRequest) -> None:
+def notify_payment_cancelled(payment: Payment) -> None:
+    student = payment.student
+    rows = [
+        {
+            "user_id": user_id,
+            "category": Category.PAYMENT,
+            "title": "Paiement annulé",
+            "message": (
+                f"Un paiement pour {student.first_name} a été annulé par l'école. "
+                "Le reste à payer a été mis à jour."
+            ),
+            "link": _child_link("/parent", student.id),
+            "student_id": student.id,
+        }
+        for user_id in parents_by_student(payment.school, [student.id])[student.id]
+    ]
+    _create(payment.school, f"payment-cancelled:{payment.id}", rows)
+
+
+def _notify_support(support: SupportRequest, event: str, title: str, message: str) -> None:
     row = {
         "user_id": support.parent_id,
         "category": Category.GENERAL,
-        "title": "Réponse de l'école",
-        "message": "L'école a répondu à votre demande.",
-        "link": "/parent/support",
+        "title": title,
+        "message": message,
+        "link": f"/parent/support?request={support.id}",
         "student_id": support.student_id,
     }
-    _create(support.school, f"support:{support.id}", [row])
+    _create(support.school, event, [row])
+
+
+def notify_support_answered(message: SupportMessage) -> None:
+    _notify_support(
+        message.request,
+        f"support:{message.id}",
+        "Réponse de l'école",
+        "L'école a répondu à votre demande.",
+    )
+
+
+def notify_support_resolved_by_school(support: SupportRequest) -> None:
+    """L'accord du parent est encore attendu ; un nouvel accord notifie de nouveau."""
+    moment = int(support.school_satisfied_at.timestamp())
+    _notify_support(
+        support,
+        f"support-resolved:{support.id}:{moment}",
+        "Votre demande est-elle réglée ?",
+        "Pour l'école, votre demande est réglée. Dites-nous si c'est aussi le cas pour vous.",
+    )
 
 
 def _notice_event(notice: SchoolNotice) -> str:

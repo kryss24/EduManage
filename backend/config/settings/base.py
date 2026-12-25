@@ -191,6 +191,7 @@ REST_FRAMEWORK = {
         "student_photo": "600/min",
         # Demandes d'un parent à l'école.
         "support_request": "5/hour",
+        "support_message": "20/hour",
         "password_reset": "5/min",
         "password_reset_email": "5/hour",
         "password_reset_confirm": "10/min",

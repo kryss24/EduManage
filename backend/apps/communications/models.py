@@ -68,12 +68,16 @@ class Notification(TenantModel):
 
 
 class SupportRequest(TenantModel):
-    """Demande d'un parent à l'école, avec une seule réponse."""
+    """Échange entre un parent et l'école, ouvert tant que les deux ne sont pas satisfaits.
+
+    Le statut dit à qui est le tour. Un nouveau message retire l'accord de
+    l'autre : personne ne clôt un échange sur un message qu'il n'a pas lu.
+    """
 
     class Status(models.TextChoices):
-        OPEN = "OPEN", "Ouverte"
-        ANSWERED = "ANSWERED", "Répondue"
-        CLOSED = "CLOSED", "Fermée"
+        WAITING_SCHOOL = "WAITING_SCHOOL", "À traiter par l'école"
+        WAITING_PARENT = "WAITING_PARENT", "En attente du parent"
+        RESOLVED = "RESOLVED", "Réglée"
 
     parent = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -90,35 +94,32 @@ class SupportRequest(TenantModel):
         related_name="support_requests",
     )
     subject = models.CharField("objet", max_length=120)
-    description = models.CharField("message", max_length=2000)
-    status = models.CharField("statut", max_length=8, choices=Status.choices, default=Status.OPEN)
-    school_reply = models.CharField("réponse de l'école", max_length=2000, blank=True)
-    replied_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        verbose_name="répondue par",
-        on_delete=models.PROTECT,
-        null=True,
-        blank=True,
-        related_name="+",
+    status = models.CharField(
+        "statut", max_length=14, choices=Status.choices, default=Status.WAITING_SCHOOL
     )
-    replied_at = models.DateTimeField("répondue le", null=True, blank=True)
+    parent_satisfied_at = models.DateTimeField("réglée pour le parent le", null=True, blank=True)
+    school_satisfied_at = models.DateTimeField("réglée pour l'école le", null=True, blank=True)
 
     class Meta:
         verbose_name = "demande d'assistance"
         verbose_name_plural = "demandes d'assistance"
-        ordering = ["-created_at", "id"]
+        ordering = ["-updated_at", "id"]
         constraints = [
             models.CheckConstraint(
-                condition=~Q(status="OPEN") | Q(replied_at__isnull=True),
-                name="supportrequest_open_has_no_reply",
-            ),
-            models.CheckConstraint(
-                condition=~Q(status="ANSWERED") | Q(replied_at__isnull=False),
-                name="supportrequest_answered_has_reply",
+                condition=Q(
+                    status="RESOLVED",
+                    parent_satisfied_at__isnull=False,
+                    school_satisfied_at__isnull=False,
+                )
+                | (
+                    ~Q(status="RESOLVED")
+                    & (Q(parent_satisfied_at__isnull=True) | Q(school_satisfied_at__isnull=True))
+                ),
+                name="supportrequest_resolved_by_both",
             ),
         ]
         indexes = [
-            models.Index(fields=["school", "status", "-created_at"], name="supportrequest_list_idx")
+            models.Index(fields=["school", "status", "-updated_at"], name="supportrequest_list_idx")
         ]
 
     def clean(self):
@@ -128,6 +129,34 @@ class SupportRequest(TenantModel):
 
     def __str__(self):
         return self.subject
+
+
+class SupportMessage(TenantModel):
+    """Message d'un échange. Jamais modifié ni supprimé une fois envoyé."""
+
+    request = models.ForeignKey(
+        SupportRequest,
+        verbose_name="demande",
+        on_delete=models.CASCADE,
+        related_name="messages",
+    )
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name="auteur",
+        on_delete=models.PROTECT,
+        related_name="+",
+    )
+    from_school = models.BooleanField("écrit par l'école")
+    body = models.CharField("message", max_length=2000)
+
+    class Meta:
+        verbose_name = "message d'une demande"
+        verbose_name_plural = "messages d'une demande"
+        ordering = ["created_at", "id"]
+        indexes = [models.Index(fields=["request", "created_at"], name="supportmessage_thread_idx")]
+
+    def __str__(self):
+        return self.body[:50]
 
 
 class NoticeStatus(models.TextChoices):

@@ -6,7 +6,12 @@ from django.utils import timezone
 
 from apps.academics.models import Guardian, Relationship, StudentGuardian
 from apps.accounts.models import User
-from apps.communications.models import NoticeStatus, SchoolNotice, SupportRequest
+from apps.communications.models import (
+    NoticeStatus,
+    SchoolNotice,
+    SupportMessage,
+    SupportRequest,
+)
 from apps.communications.notifications import (
     notify_grades_published,
     notify_notice_published,
@@ -42,28 +47,60 @@ def _seed_parent(ctx: DemoContext, students) -> User:
     return user
 
 
+def _seed_request(ctx: DemoContext, parent: User, subject: str, fields: dict, messages):
+    """`messages` : couples (auteur, texte), du plus ancien au plus récent."""
+    support = ctx.get_or_create(
+        SupportRequest, "support_requests", fields, parent=parent, subject=subject
+    )
+    for author, body in messages:
+        from_school = author != parent
+        message = ctx.get_or_create(
+            SupportMessage,
+            "support_messages",
+            {"author": author, "from_school": from_school},
+            request=support,
+            body=body,
+        )
+        if from_school:
+            notify_support_answered(message)
+
+
 def _seed_support(ctx: DemoContext, parent: User, student, director: User):
-    answered = ctx.get_or_create(
-        SupportRequest,
-        "support_requests",
+    """Une demande réglée, une qui attend le parent, une à traiter."""
+    status, now = SupportRequest.Status, timezone.now()
+    _seed_request(
+        ctx,
+        parent,
+        "Horaires du mercredi",
         {
             "student": student,
-            "description": "Bonjour, à quelle heure se termine la classe le mercredi ?",
-            "status": SupportRequest.Status.ANSWERED,
-            "school_reply": "Bonjour, la classe se termine à 12 h 30 le mercredi.",
-            "replied_by": director,
-            "replied_at": timezone.now(),
+            "status": status.RESOLVED,
+            "parent_satisfied_at": now,
+            "school_satisfied_at": now,
         },
-        parent=parent,
-        subject="Horaires du mercredi",
+        [
+            (parent, "Bonjour, à quelle heure se termine la classe le mercredi ?"),
+            (director, "Bonjour, la classe se termine à 12 h 30 le mercredi."),
+            (parent, "Peut-il attendre son frère dans la cour jusqu'à 13 h ?"),
+            (director, "Oui, un surveillant reste à l'école jusqu'à 13 h 15."),
+        ],
     )
-    notify_support_answered(answered)
-    ctx.get_or_create(
-        SupportRequest,
-        "support_requests",
-        {"description": "Bonjour, où puis-je acheter la tenue de sport ?"},
-        parent=parent,
-        subject="Tenue de sport",
+    _seed_request(
+        ctx,
+        parent,
+        "Livre de lecture",
+        {"student": student, "status": status.WAITING_PARENT, "school_satisfied_at": now},
+        [
+            (parent, "Bonjour, le livre de lecture demandé est introuvable en librairie."),
+            (director, "Bonjour, il nous reste des exemplaires au secrétariat."),
+        ],
+    )
+    _seed_request(
+        ctx,
+        parent,
+        "Tenue de sport",
+        {},
+        [(parent, "Bonjour, où puis-je acheter la tenue de sport ?")],
     )
 
 

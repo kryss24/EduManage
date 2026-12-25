@@ -49,10 +49,17 @@ urlpatterns = [
     ),
     _post("parent/notifications", NotificationViewSet, "read", "parent-notification"),
     path(
-        "parent/support-messages/",
+        "parent/support-requests/",
         ParentSupportViewSet.as_view({"get": "list", "post": "create"}),
         name="parent-support",
     ),
+    path(
+        "parent/support-requests/<uuid:pk>/",
+        ParentSupportViewSet.as_view({"get": "retrieve"}),
+        name="parent-support-detail",
+    ),
+    _post("parent/support-requests", ParentSupportViewSet, "messages", "parent-support"),
+    _post("parent/support-requests", ParentSupportViewSet, "resolve", "parent-support"),
     path(
         "support-requests/", SchoolSupportViewSet.as_view({"get": "list"}), name="support-requests"
     ),
@@ -61,8 +68,8 @@ urlpatterns = [
         SchoolSupportViewSet.as_view({"get": "retrieve"}),
         name="support-request-detail",
     ),
-    _post("support-requests", SchoolSupportViewSet, "reply", "support-request"),
-    _post("support-requests", SchoolSupportViewSet, "close", "support-request"),
+    _post("support-requests", SchoolSupportViewSet, "messages", "support-request"),
+    _post("support-requests", SchoolSupportViewSet, "resolve", "support-request"),
     path(
         "school-notices/",
         SchoolNoticeViewSet.as_view({"get": "list", "post": "create"}),
