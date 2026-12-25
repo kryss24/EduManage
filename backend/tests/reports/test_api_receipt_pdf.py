@@ -115,7 +115,8 @@ def test_a_parent_only_gets_the_receipts_of_their_children(auth_client, payment)
 def test_other_school_anonymous_and_super_admin(api_client, auth_client, school, payment):
     url = receipt_url(payment.id)
     assert api_client.get(url).status_code == 401
-    assert auth_client(UserFactory()).get(url).status_code == 404
+    stranger = auth_client(UserFactory()).get(url)
+    assert (stranger.status_code, stranger.json()) == (404, {"detail": "Paiement introuvable."})
     root = auth_client(SuperAdminFactory())
     assert root.get(url).status_code == 400
     assert root.get(url, headers={"X-School-Id": str(school.id)}).status_code == 200

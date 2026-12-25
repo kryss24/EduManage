@@ -1,9 +1,9 @@
 """Téléchargement des reçus, des bulletins et des exports."""
 
-from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status
+from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
@@ -50,7 +50,9 @@ class ReceiptDocumentViewSet(DocumentViewSet):
     @extend_schema(summary="Reçu en PDF", responses=_file(PDF))
     def receipt(self, request, pk=None):
         payments = payments_visible_to(request.user, self.get_scoped_school())
-        payment = get_object_or_404(payments, pk=pk)
+        payment = payments.filter(pk=pk).first()
+        if payment is None:
+            raise NotFound("Paiement introuvable.")
         document = receipt_pdf(payment)
         record_audit(
             request,
