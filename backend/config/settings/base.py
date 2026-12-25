@@ -13,6 +13,8 @@ from pathlib import Path
 
 import environ
 
+from config.databases import CACHE_ALIAS, build_databases
+
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 env = environ.Env(
@@ -67,6 +69,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.core.middleware.SecurityHeadersMiddleware",
+    "apps.core.middleware.TenantIsolationMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -93,12 +96,10 @@ ASGI_APPLICATION = "config.asgi.application"
 # ---------------------------------------------------------------------------
 # Base de données
 # ---------------------------------------------------------------------------
-DATABASES = {
-    "default": env.db(
-        "DATABASE_URL",
-        default="postgres://postgres:postgres@localhost:5432/ecole",
-    )
-}
+# Row-Level Security : voir docs/rls.md avant d'activer.
+RLS_ENFORCED = env.bool("RLS_ENFORCED", default=False)
+DATABASES = build_databases(env, rls_enforced=RLS_ENFORCED)
+DATABASE_ROUTERS = ["config.databases.CacheRouter"] if CACHE_ALIAS in DATABASES else []
 
 # ---------------------------------------------------------------------------
 # Authentification Django (axes en premier : voir docs/securite.md)
@@ -166,9 +167,7 @@ CACHES = {
 # Django REST Framework
 # ---------------------------------------------------------------------------
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
-    ),
+    "DEFAULT_AUTHENTICATION_CLASSES": ("apps.accounts.authentication.TenantJWTAuthentication",),
     # Échec fermé par défaut : voir apps.accounts.permissions.HasFeatureAccess
     # et apps.core.tenancy.SchoolIsActive. Les seules routes publiques sont
     # health/login/refresh (authentication_classes/permission_classes vides

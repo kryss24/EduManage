@@ -7,6 +7,7 @@ import pytest
 from django.db import connection
 from django.utils import timezone
 from rest_framework.test import APIClient
+from rest_framework_simplejwt.tokens import AccessToken
 
 from apps.finance.models import FeeInstallment, Payment, Receipt, SalaryPayment
 from tests.academics.student_helpers import make_student
@@ -42,7 +43,7 @@ def run_together(*calls):
 
 def client_for(user):
     client = APIClient()
-    client.force_authenticate(user)
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {AccessToken.for_user(user)}")
     return client
 
 

@@ -12,6 +12,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from apps.core.rls import AdminReason, admin_context
 from apps.finance.models import Payment
 from apps.grades.models import ClassroomSequence, ReportCard
 from apps.tenants.models import School
@@ -163,6 +164,7 @@ def forget_notice(notice: SchoolNotice, keep=()) -> None:
     sent.exclude(user__in=keep).delete()
 
 
+@admin_context(AdminReason.MAINTENANCE)
 def delete_old_notifications(days: int = RETENTION_DAYS) -> int:
     limit = timezone.now() - timedelta(days=days)
     return Notification.objects.filter(created_at__lt=limit).delete()[0]
