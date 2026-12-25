@@ -2,7 +2,7 @@
 
 import django_filters
 
-from apps.academics.models import AcademicYear, Classroom, Level, Sequence
+from apps.academics.models import AcademicYear, Classroom, Level, Sequence, Student
 
 
 class AcademicYearFilter(django_filters.FilterSet):
@@ -35,3 +35,15 @@ class ClassroomFilter(django_filters.FilterSet):
     class Meta:
         model = Classroom
         fields = ["academic_year", "level"]
+
+
+class StudentFilter(django_filters.FilterSet):
+    """Filtres des élèves. Un identifiant inconnu ou d'une autre école donne une
+    liste vide, sans distinguer les deux cas."""
+
+    classroom = django_filters.UUIDFilter(field_name="enrollments__classroom")
+    academic_year = django_filters.UUIDFilter(field_name="enrollments__academic_year")
+
+    class Meta:
+        model = Student
+        fields = ["gender", "is_active"]

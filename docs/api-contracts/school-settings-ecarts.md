@@ -11,5 +11,5 @@
 ## Reste à livrer
 Les effets des réglages et les ajouts aux réponses de notes et de paiements (section 3 du contrat) viendront avec les modules concernés : voir [`docs/api-school-settings.md`](../api-school-settings.md).
 
-## À décider avec l'équipe pédagogique
-La question de la section 4 du contrat reste ouverte : faut-il figer les séquences déjà publiées quand le barème ou la note de passage change ?
+## À faire côté frontend
+Les données simulées recalculent encore les appréciations publiées avec le barème actuel : elles ne suivent pas la section 4 du contrat.

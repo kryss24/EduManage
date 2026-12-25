@@ -19,7 +19,11 @@ class Student(TenantModel):
     first_name = models.CharField("prénom", max_length=150)
     birth_date = models.DateField("date de naissance")
     gender = models.CharField("sexe", max_length=1, choices=Gender.choices)
+    # Inutilisé : les photos sont dans `StudentPhoto`. À supprimer dans un ticket ultérieur.
     photo = models.ImageField("photo", upload_to="students/photos/", blank=True, null=True)
+    # `db_default` : l'ancienne version du code peut encore créer des élèves
+    # pendant un déploiement ou après un retour arrière.
+    is_active = models.BooleanField("actif", default=True, db_default=True)
 
     class Meta:
         verbose_name = "élève"

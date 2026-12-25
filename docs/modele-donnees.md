@@ -120,6 +120,19 @@ erDiagram
         string matricule
         string gender
         date birth_date
+        bool is_active
+    }
+    STUDENT_PHOTO {
+        uuid id
+        uuid student_id "unique"
+        bytes data
+        string sha256
+    }
+    MATRICULE_COUNTER {
+        uuid id
+        uuid school_id
+        int year
+        int last_number
     }
     ENROLLMENT {
         uuid id
@@ -167,6 +180,8 @@ erDiagram
     CLASSROOM ||--o{ ENROLLMENT : accueille
     TEACHER ||--o{ CLASSROOM_TEACHER : enseigne
     TEACHER ||--o{ SUBJECT : enseigne
+    STUDENT ||--o| STUDENT_PHOTO : "a pour photo"
+    SCHOOL ||--o{ MATRICULE_COUNTER : numérote
     STUDENT ||--o{ ENROLLMENT : "est inscrit"
     STUDENT ||--o{ STUDENT_GUARDIAN : "a pour tuteur"
     GUARDIAN ||--o{ STUDENT_GUARDIAN : "tuteur de"
@@ -228,7 +243,7 @@ jamais stockée.
 - `Level` : niveau scolaire (CP1…CM2, personnalisable), unique par école
   (nom et ordre).
 - `Classroom` : une classe pour une année scolaire et un niveau donnés, avec
-  une capacité facultative (indicative, au moins 1).
+  une capacité facultative (au moins 1), appliquée aux inscriptions.
 - `Teacher` : profil enseignant, avec un compte `User` optionnel
   (`role=TEACHER`, même école) et une section linguistique (FR/EN).
 - `ClassroomTeacher` : affectation d'un enseignant à une classe pour une
@@ -246,6 +261,11 @@ jamais stockée.
   passe par `Enrollment`, qui lie un élève, une classe et une année
   scolaire (un élève n'a qu'une classe par année). `Enrollment.save()`
   aligne automatiquement `academic_year` sur celui de la classe.
+- `Student.is_active` distingue les élèves partis, qui ne prennent plus de
+  place. `Student.photo` est inutilisé : la photo est dans `StudentPhoto`
+  (image ré-encodée, 60 Ko au plus, une par élève).
+- `MatriculeCounter` : dernier numéro de matricule attribué, par école et
+  par année de rentrée.
 - `Guardian` modélise un parent/tuteur, avec un compte `User` optionnel
   (`role=PARENT`, même école). `StudentGuardian` relie élèves et tuteurs
   (plusieurs tuteurs par élève, plusieurs élèves par tuteur), avec un lien

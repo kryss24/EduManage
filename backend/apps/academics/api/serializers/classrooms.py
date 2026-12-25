@@ -55,7 +55,7 @@ class ClassroomSerializer(TenantModelSerializer):
     def get_students_count(self, obj) -> int:
         if hasattr(obj, "students_count"):
             return obj.students_count
-        return obj.enrollments.count()
+        return obj.enrollments.filter(student__is_active=True).count()
 
     def get_subjects_count(self, obj) -> int:
         if hasattr(obj, "subjects_count"):

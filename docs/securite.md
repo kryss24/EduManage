@@ -141,6 +141,12 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
 > Ce point d'architecture sera à réévaluer lors des tickets Finance (besoin d'associer un paiement
 > de scolarité à une classe/année) et Espace Parent (consultation de la classe de l'enfant).
 
+> [!NOTE]
+> **Photos des élèves** : ce sont des mineurs. Elles sont servies par une route
+> qui exige le jeton et applique la visibilité par rôle, jamais par une adresse
+> publique. Tout fichier reçu est reconnu à son contenu puis redessiné, sans
+> métadonnées (`apps.academics.photo_processing`).
+
 ## 3. Authentification JWT
 
 - Access : 10 min (`JWT_ACCESS_MINUTES`). Refresh : 8 h
@@ -252,7 +258,7 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
 
 | Faille | Paquet | Motif | À retirer |
 |---|---|---|---|
-| `CVE-2026-137940` (`GHSA-rr9w-vmjp-9cg9`) | `Pillow` 13.0 | Aucune version corrigée au 24/12/2026. La faille est dans `ImageMath` (division et modulo) ; le backend n'utilise Pillow que par les `ImageField` (`Student.photo`, `School.logo`). | Dès qu'une version corrigée est publiée : mettre Pillow à jour dans `requirements/base.txt` et supprimer `--ignore-vuln` de `.github/workflows/backend.yml`. |
+| `CVE-2026-137940` (`GHSA-rr9w-vmjp-9cg9`) | `Pillow` 13.0 | Aucune version corrigée au 24/12/2026. La faille est dans `ImageMath` (division et modulo) ; le backend n'utilise Pillow que par les `ImageField` et pour ré-encoder les photos des élèves (décodeurs PNG et JPEG seulement, sans `ImageMath`). | Dès qu'une version corrigée est publiée : mettre Pillow à jour dans `requirements/base.txt` et supprimer `--ignore-vuln` de `.github/workflows/backend.yml`. |
 
 Seule cette faille est ignorée : toute autre vulnérabilité continue de bloquer la CI. Tant que l'exception existe, ne pas utiliser `PIL.ImageMath`.
 

@@ -1,6 +1,6 @@
 # Contrat d'API — Élèves, inscriptions et tuteurs (`SCRUM-12`)
 
-- **Statut** : `proposé` (à valider par l'équipe backend avant implémentation Django/DRF)
+- **Statut** : livré par le backend, voir [`docs/api-students.md`](../api-students.md) et [`students-ecarts.md`](students-ecarts.md)
 - **Sprint frontend** : F2 (`SCRUM-12`)
 - **Modèles Django associés** : `Student`, `Enrollment`, `Guardian`, `StudentGuardian` (`docs/modele-donnees.md`)
 

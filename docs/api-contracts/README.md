@@ -21,11 +21,11 @@ Ce dossier regroupe les spécifications d'API rédigées par le frontend pour le
 - Calendrier scolaire et classes (`SCRUM-10`) : [`docs/api-academics.md`](../api-academics.md)
 - Écoles, comptes et mot de passe oublié (`SCRUM-11`) : [`docs/api-tenants-users.md`](../api-tenants-users.md), écarts avec le contrat : [`schools-users-ecarts.md`](schools-users-ecarts.md)
 - Réglages de l'établissement (`SCRUM-33`) : [`docs/api-school-settings.md`](../api-school-settings.md), écarts avec le contrat : [`school-settings-ecarts.md`](school-settings-ecarts.md)
+- Élèves, inscriptions, tuteurs et photos (`SCRUM-12`) : [`docs/api-students.md`](../api-students.md), écarts avec le contrat : [`students-ecarts.md`](students-ecarts.md)
 
 ## Contrats proposés (en attente d'implémentation backend)
 
 - Mots aux parents (enseignants et direction) : [`school-notices.md`](school-notices.md)
-- Élèves, inscriptions et tuteurs (`SCRUM-12`) : [`students.md`](students.md)
 - Enseignants, affectations et matières (`SCRUM-12`) : [`teachers-subjects.md`](teachers-subjects.md)
 - Configuration de la pension (`SCRUM-15`) : [`fees.md`](fees.md)
 - Notes, grilles de saisie et évolution (`SCRUM-15`) : [`grades.md`](grades.md)

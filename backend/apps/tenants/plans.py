@@ -63,6 +63,10 @@ def ensure_quota(school: School, resource: str, academic_year: AcademicYear | No
     else:
         queryset = queryset.filter(academic_year__is_active=True)
 
+    if resource == "students":
+        # Un élève parti (désactivé) libère sa place.
+        queryset = queryset.filter(student__is_active=True)
+
     if queryset.count() >= limit:
         raise BusinessError(
             f"L'offre {locked.get_plan_display()} est limitée à {limit} {label} par année "

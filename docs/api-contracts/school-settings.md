@@ -39,6 +39,6 @@ Le masquage pour les parents se fait **côté serveur** : l'interface ne reçoit
 - `GET /api/grades/grid/` : `grade_step`, pour que la règle suive une grille gardée hors connexion.
 - `GET /api/payments/{id}/` : `school_address`, `school_phone`, `receipt_footer`.
 
-## 4. À décider avec l'équipe pédagogique
+## 4. Résultats déjà publiés
 
-Changer le barème ou la note de passage modifie aussi l'affichage des séquences déjà publiées. Les bulletins PDF déjà générés ne changent pas. Faut-il figer les séquences publiées ?
+**Décidé le 25/12/2026** : une séquence publiée est figée. Changer ensuite le barème ou la note de passage ne modifie aucun résultat publié, à l'écran comme en PDF. La copie est faite à la publication (B4b).

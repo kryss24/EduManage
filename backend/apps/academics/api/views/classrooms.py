@@ -1,7 +1,7 @@
 """Vues des classes."""
 
 from django.db import transaction
-from django.db.models import Count
+from django.db.models import Count, Q
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import filters
@@ -57,7 +57,9 @@ class ClassroomViewSet(TenantScopedViewSetMixin, ModelViewSet):
         return (
             qs.select_related("academic_year", "level")
             .annotate(
-                students_count=Count("enrollments", distinct=True),
+                students_count=Count(
+                    "enrollments", filter=Q(enrollments__student__is_active=True), distinct=True
+                ),
                 subjects_count=Count("subjects", distinct=True),
             )
             .distinct()
