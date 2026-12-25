@@ -16,12 +16,15 @@ from apps.academics.models import (
     Teacher,
 )
 from apps.accounts.models import User
+from apps.finance.models import FeeConfig, FeeInstallment
 from apps.grades.models import Grade
 from apps.tenants.models import School, SchoolSettings
 
 # Ordre imposé par les clés étrangères protégées : les dépendants d'abord.
 _MODELS = {
     "grades": Grade,
+    "fee_installments": FeeInstallment,
+    "fee_configs": FeeConfig,
     "student_guardians": StudentGuardian,
     "enrollments": Enrollment,
     "classroom_teachers": ClassroomTeacher,
