@@ -5,13 +5,30 @@ création des niveaux par défaut, contexte, suppressions protégées) réside i
 """
 
 from .classrooms import delete_classroom
-from .context import get_academic_context
+from .context import get_academic_context, school_today
 from .errors import AcademicConflictError, YearArchivedError, check_year_not_archived
+from .guardians import attach_guardian, detach_guardian, update_guardian
 from .levels import DEFAULT_LEVELS, create_default_levels, delete_level
 from .sequences import delete_sequence, generate_sequences_for_year
+from .students import (
+    create_student,
+    delete_photo,
+    delete_student,
+    save_photo,
+    update_student,
+)
 from .years import activate_academic_year, archive_academic_year, delete_academic_year
 
 __all__ = [
+    "attach_guardian",
+    "create_student",
+    "delete_photo",
+    "delete_student",
+    "detach_guardian",
+    "save_photo",
+    "school_today",
+    "update_guardian",
+    "update_student",
     "AcademicConflictError",
     "DEFAULT_LEVELS",
     "YearArchivedError",

@@ -3,11 +3,21 @@
 from __future__ import annotations
 
 import zoneinfo
+from datetime import date
 
 from django.utils import timezone
 
 from apps.academics.models import AcademicYear, Level
 from apps.tenants.models import School
+
+
+def school_today(school: School) -> date:
+    """Date du jour dans le fuseau horaire de l'école."""
+    try:
+        tz = zoneinfo.ZoneInfo(school.timezone or "Africa/Douala")
+    except Exception:
+        tz = zoneinfo.ZoneInfo("Africa/Douala")
+    return timezone.now().astimezone(tz).date()
 
 
 def get_academic_context(school: School) -> dict:
@@ -24,12 +34,7 @@ def get_academic_context(school: School) -> dict:
     if active_year:
         sequences = list(active_year.sequences.all().order_by("number"))
 
-        try:
-            tz = zoneinfo.ZoneInfo(school.timezone or "Africa/Douala")
-        except Exception:
-            tz = zoneinfo.ZoneInfo("Africa/Douala")
-
-        today = timezone.now().astimezone(tz).date()
+        today = school_today(school)
 
         for seq in sequences:
             if seq.start_date <= today <= seq.end_date:

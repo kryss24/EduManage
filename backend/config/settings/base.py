@@ -185,6 +185,8 @@ REST_FRAMEWORK = {
         "user": "120/min",
         "login": "5/min",
         "refresh": "30/min",
+        # Une page de liste peut afficher cent photos.
+        "student_photo": "600/min",
         "password_reset": "5/min",
         "password_reset_email": "5/hour",
         "password_reset_confirm": "10/min",
