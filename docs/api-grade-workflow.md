@@ -21,7 +21,7 @@ Hors de `OPEN`, personne ne modifie une note, pas même la direction : elle renv
 |---|---|
 | `SCHOOL_ADMIN`, `SUPER_ADMIN` (avec `X-School-Id`) | Tout |
 | `TEACHER` | Consulte ses classes et leurs bulletins ; soumet une classe où il a au moins une matière |
-| `PARENT`, `CASHIER` | Aucun (`403`). Les parents verront leurs résultats par `/api/parent/` (B5c) |
+| `PARENT`, `CASHIER` | Aucun (`403`). Les parents lisent leurs résultats par [`/api/parent/`](api-parent.md) |
 
 Une classe hors de portée renvoie `404`.
 
@@ -70,7 +70,7 @@ Un élève arrivé après la publication n'a pas de bulletin pour cette séquenc
 
 ## 7. Signaux
 
-`grades_submitted` et `grades_published` (`apps/grades/signals.py`), avec `classroom_sequence`, émis après l'enregistrement. Aucun abonné pour l'instant.
+`grades_submitted` et `grades_published` (`apps/grades/signals.py`), avec `classroom_sequence`, émis après l'enregistrement. `grades_published` crée une [notification](api-parent.md#3-notifications) aux parents ; rien n'écoute `grades_submitted`.
 
 ## 8. Audit
 

@@ -1,0 +1,96 @@
+"""Vues de l'espace parent : enfants, résultats, pension et profil."""
+
+from drf_spectacular.utils import extend_schema
+from rest_framework.response import Response
+from rest_framework.viewsets import ViewSet
+
+from apps.communications.children import children_of, get_child, list_children
+from apps.core.audit import record_audit
+from apps.core.tenancy import TenantScopedViewSetMixin
+
+from .access import PARENT_PERMISSIONS, validated
+from .parent_queries import child_overview, child_results, child_tuition
+from .parent_serializers import (
+    ChildOverviewSerializer,
+    ChildResultsSerializer,
+    ChildSerializer,
+    ChildTuitionSerializer,
+    ParentProfileSerializer,
+    SequenceQuerySerializer,
+)
+
+
+class ParentChildViewSet(TenantScopedViewSetMixin, ViewSet):
+    """Lecture seule. Un enfant d'une autre famille répond 404."""
+
+    permission_classes = PARENT_PERMISSIONS
+
+    def _child(self, student_id):
+        return get_child(self.request.user, student_id)
+
+    def _sequence_id(self):
+        return validated(SequenceQuerySerializer, self.request.query_params).get("sequence")
+
+    @extend_schema(summary="Mes enfants", responses=ChildSerializer(many=True))
+    def list(self, request):
+        return Response({"results": ChildSerializer(list_children(request.user), many=True).data})
+
+    @extend_schema(
+        summary="Accueil d'un enfant",
+        parameters=[SequenceQuerySerializer],
+        responses=ChildOverviewSerializer,
+    )
+    def overview(self, request, student_id=None):
+        child = self._child(student_id)
+        data = child_overview(self.get_scoped_school(), child, self._sequence_id())
+        return Response(ChildOverviewSerializer(data).data)
+
+    @extend_schema(
+        summary="Résultats publiés d'un enfant",
+        parameters=[SequenceQuerySerializer],
+        responses=ChildResultsSerializer,
+    )
+    def results(self, request, student_id=None):
+        child = self._child(student_id)
+        data = child_results(self.get_scoped_school(), child, self._sequence_id())
+        return Response(ChildResultsSerializer(data).data)
+
+    @extend_schema(
+        summary="Pension, paiements et reçus d'un enfant", responses=ChildTuitionSerializer
+    )
+    def tuition(self, request, student_id=None):
+        data = child_tuition(self.get_scoped_school(), self._child(student_id))
+        return Response(ChildTuitionSerializer(data).data)
+
+
+class ParentProfileViewSet(ViewSet):
+    """Compte du parent connecté. La fiche tuteur de l'école n'est pas modifiée."""
+
+    permission_classes = PARENT_PERMISSIONS
+
+    def _serializer(self, **kwargs):
+        user = self.request.user
+        context = {"children_count": children_of(user).count()}
+        return ParentProfileSerializer(user, context=context, **kwargs)
+
+    @extend_schema(summary="Mon profil", responses=ParentProfileSerializer)
+    def retrieve(self, request):
+        return Response(self._serializer().data)
+
+    @extend_schema(
+        summary="Modifier mon prénom, mon nom ou mon téléphone",
+        request=ParentProfileSerializer,
+        responses=ParentProfileSerializer,
+    )
+    def partial_update(self, request):
+        serializer = self._serializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        record_audit(
+            request,
+            action="update_own_profile",
+            entity_type="User",
+            entity_id=request.user.id,
+            metadata={"fields": sorted(serializer.validated_data)},
+        )
+        return Response(serializer.data)

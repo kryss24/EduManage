@@ -182,8 +182,15 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
 > **Validation et bulletins** : l'enseignant soumet, seule la direction valide,
 > renvoie et publie. Hors de l'état « ouverte », aucune note ne se modifie. Un
 > bulletin publié est figé, sans modification ni suppression. Un parent n'a
-> aucun accès aux bulletins (`report_cards` = `-`) : il lira ses résultats
-> publiés par des routes à part (B5c).
+> aucun accès aux bulletins (`report_cards` = `-`) : il lit ses résultats
+> publiés par `/api/parent/`, sans le PDF.
+>
+> **Espace parent** : `children_of(user)` (`apps/communications/children.py`)
+> est la seule porte vers un enfant ; toute nouvelle route `/api/parent/*` doit
+> passer par elle. Les notifications ne contiennent ni note ni montant. Un
+> parent ne modifie pas sa fiche tuteur, dont le téléphone sert à rattacher les
+> élèves. Le mot d'un enseignant n'atteint les parents qu'après l'accord de la
+> direction, sur le texte exact qu'elle a lu. Voir [`api-parent.md`](api-parent.md).
 
 ## 3. Authentification JWT
 
@@ -224,7 +231,7 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
     indésirable pour une API JWT sans état. Le verrouillage lui-même
     (`AccessAttempt`) n'en dépend pas.
 - **Throttling DRF** (login 5/min/IP, refresh 30/min, anonyme 20/min,
-  authentifié 120/min) sur un cache **partagé** entre workers (base de
+  authentifié 120/min, 5 demandes d'assistance par heure) sur un cache **partagé** entre workers (base de
   données, voir `createcachetable` dans le README) : indispensable dès
   qu'il y a plus d'un worker gunicorn, sans quoi chaque worker aurait son
   propre compteur.

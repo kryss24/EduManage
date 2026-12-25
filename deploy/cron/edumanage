@@ -1,0 +1,9 @@
+# EduManage : tâches quotidiennes. À copier dans /etc/cron.d/edumanage (voir docs/deploiement-cron.md).
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Dossier du serveur qui contient docker-compose.yml.
+EDUMANAGE_DIR=/opt/edumanage
+
+# Notifications de plus de 180 jours, chaque nuit à 2 h 15 (heure du serveur).
+15 2 * * * root /bin/sh "$EDUMANAGE_DIR/deploy/cron/run.sh" delete_old_notifications

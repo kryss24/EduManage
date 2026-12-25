@@ -16,6 +16,12 @@ from apps.academics.models import (
     Teacher,
 )
 from apps.accounts.models import User
+from apps.communications.models import (
+    Notification,
+    SchoolNotice,
+    SupportMessage,
+    SupportRequest,
+)
 from apps.finance.models import (
     FeeConfig,
     FeeInstallment,
@@ -38,6 +44,10 @@ from apps.tenants.models import School, SchoolImage, SchoolSettings
 # Ordre imposé par les clés étrangères protégées : les dépendants d'abord.
 _MODELS = {
     "export_jobs": ExportJob,
+    "notifications": Notification,
+    "support_messages": SupportMessage,
+    "support_requests": SupportRequest,
+    "school_notices": SchoolNotice,
     "report_card_lines": ReportCardLine,
     "report_cards": ReportCard,
     "grade_workflow_events": GradeWorkflowEvent,
