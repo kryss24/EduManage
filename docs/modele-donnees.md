@@ -129,6 +129,20 @@ erDiagram
         bytes data
         string sha256
     }
+    FEE_CONFIG {
+        uuid id
+        uuid classroom_id "unique"
+        uuid academic_year_id
+        int total_amount
+    }
+    FEE_INSTALLMENT {
+        uuid id
+        uuid fee_config_id
+        int order
+        string label
+        int amount
+        date due_date
+    }
     MATRICULE_COUNTER {
         uuid id
         uuid school_id
@@ -182,6 +196,8 @@ erDiagram
     TEACHER ||--o{ CLASSROOM_TEACHER : enseigne
     TEACHER ||--o{ SUBJECT : enseigne
     STUDENT ||--o| STUDENT_PHOTO : "a pour photo"
+    CLASSROOM ||--o| FEE_CONFIG : "a pour pension"
+    FEE_CONFIG ||--|{ FEE_INSTALLMENT : "se paie en"
     SCHOOL ||--o{ MATRICULE_COUNTER : numérote
     STUDENT ||--o{ ENROLLMENT : "est inscrit"
     STUDENT ||--o{ STUDENT_GUARDIAN : "a pour tuteur"
@@ -283,11 +299,17 @@ que l'auteur de la saisie (`entered_by`) appartient à la même école (ou
 est `SUPER_ADMIN`). **Moyennes, rangs et appréciations sont calculés,
 jamais stockés.**
 
+### Finance : `finance.FeeConfig` / `FeeInstallment`
+
+- `FeeConfig` : pension demandée à chaque élève d'une classe (une par
+  classe, donc par année). `academic_year` est repris de la classe.
+- `FeeInstallment` : tranche numérotée, avec montant et échéance. La base
+  garantit des montants positifs et un ordre unique ; la somme des tranches
+  et l'ordre des échéances sont garantis par les services.
+
 ## Modèles prévus (hors de ce ticket)
 
-- **Finance** : configuration des frais de scolarité (`FeeConfig`,
-  incluant la pension — volontairement absente de `Classroom`), échéances,
-  paiements, reçus.
+- **Finance** : paiements, reçus.
 - **Workflow des notes** : état de saisie/validation par séquence et par
   classe, verrouillage après validation.
 - **Bulletins** : génération PDF, agrégation des moyennes/rangs/
@@ -307,8 +329,7 @@ jamais stockés.**
   pas.
 - **Un seul compte `User` plus un profil (`Guardian`/`Teacher`)** plutôt
   que des champs d'authentification dupliqués sur chaque profil métier.
-- **La pension n'est portée par aucun modèle de ce ticket** : elle ira
-  dans la future `FeeConfig`, pas sur `Classroom`.
+- **La pension est portée par `FeeConfig`**, pas par `Classroom`.
 - **Clés primaires UUID** partout (plutôt que des entiers auto-incrémentés)
   pour éviter de fuiter un ordre/volume d'inscription et simplifier une
   éventuelle réplication multi-région plus tard.

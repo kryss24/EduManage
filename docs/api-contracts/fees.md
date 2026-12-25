@@ -1,6 +1,6 @@
 # Contrat d'API — Configuration de la pension (`SCRUM-15`)
 
-- **Statut** : `proposé` (à valider par l'équipe backend avant implémentation Django/DRF)
+- **Statut** : livré par le backend (`SCRUM-14`), voir [`docs/api-finance-fees.md`](../api-finance-fees.md) et [`fees-ecarts.md`](fees-ecarts.md)
 - **Sprint frontend** : F3 (`SCRUM-15`)
 - **Modèles Django prévus** : `FeeConfig`, `FeeInstallment` (`docs/modele-donnees.md`)
 - **Devise** : **FCFA (`XAF`)**, exclusivement en **entiers sans décimale**.

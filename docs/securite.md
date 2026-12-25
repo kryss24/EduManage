@@ -150,6 +150,10 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
 > **Salaires des enseignants** : `monthly_salary` est absent des réponses faites
 > à un rôle sans la fonctionnalité `teacher_salaries`. Le journal d'audit note
 > qu'il a changé, jamais son montant.
+>
+> **Pensions** : le caissier a le niveau « écriture » sur `tuition_payments`
+> pour encaisser, mais fixer une pension exige le niveau « administration ». Un
+> parent ne voit que les classes de ses enfants, sans effectif ni recette.
 
 ## 3. Authentification JWT
 
