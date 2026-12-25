@@ -10,7 +10,7 @@ from apps.tenants.models import PaymentMethod
 from .serializers import AmountField, FeeYearSerializer
 
 
-def _full_name(user) -> str | None:
+def full_name(user) -> str | None:
     return user and (f"{user.first_name} {user.last_name}".strip() or user.email)
 
 
@@ -75,16 +75,16 @@ class PaymentSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
     def get_entry_type(self, payment) -> str:
-        return "INCOME"  # les salaires (B5b) seront des sorties
+        return "INCOME"  # une sortie est un salaire : `salary_entry`
 
     def get_student_name(self, payment) -> str:
         return f"{payment.student.first_name} {payment.student.last_name}"
 
     def get_recorded_by_name(self, payment) -> str:
-        return _full_name(payment.cashier)
+        return full_name(payment.cashier)
 
     def get_cancelled_by_name(self, payment) -> str | None:
-        return _full_name(payment.cancelled_by)
+        return full_name(payment.cancelled_by)
 
     def get_cancellation_reason(self, payment) -> str | None:
         return payment.cancel_reason or None
@@ -168,6 +168,7 @@ class FinancialSummarySerializer(serializers.Serializer):
     reference_date = serializers.DateField()
     today_collected = serializers.IntegerField()
     month_collected = serializers.IntegerField()
+    month_expenses = serializers.IntegerField()
     total_expected = serializers.IntegerField()
     total_collected = serializers.IntegerField()
     total_remaining = serializers.IntegerField()
