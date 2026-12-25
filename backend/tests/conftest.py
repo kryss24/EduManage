@@ -5,6 +5,7 @@ from django.core.management import call_command
 from rest_framework.test import APIClient
 
 from tests.factories import DEFAULT_TEST_PASSWORD, SchoolFactory
+from tests.rls_testkit import create_app_role
 
 TRUSTED_ORIGIN = "http://localhost:3000"
 
@@ -16,6 +17,7 @@ def django_db_setup(django_db_setup, django_db_blocker):
     et `createcachetable` n'est pas une migration Django classique."""
     with django_db_blocker.unblock():
         call_command("createcachetable")
+        create_app_role()
 
 
 @pytest.fixture
@@ -82,3 +84,12 @@ def auth_client(api_client, login_as):
         return api_client
 
     return _auth_client
+
+
+@pytest.fixture
+def enforced(settings):
+    """RLS active et requêtes HTTP sous le rôle restreint, quel que soit le job."""
+    settings.RLS_ENFORCED = True
+    kit = "tests.rls_testkit.RestrictedRoleMiddleware"
+    if kit not in settings.MIDDLEWARE:
+        settings.MIDDLEWARE = [kit, *settings.MIDDLEWARE]
