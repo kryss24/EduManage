@@ -24,6 +24,7 @@ import {
   GradeEntryPage,
   OfflineGridsPage,
   NoticesPage,
+  SupportRequestsPage,
   FinanceHubPage,
   AccountPage,
   SettingsPage,
@@ -195,6 +196,14 @@ export function AppRoutes() {
                 element={
                   <ProtectedRoute feature="communications" minLevel="E">
                     <NoticesPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/support-requests"
+                element={
+                  <ProtectedRoute feature="communications" minLevel="A">
+                    <SupportRequestsPage />
                   </ProtectedRoute>
                 }
               />

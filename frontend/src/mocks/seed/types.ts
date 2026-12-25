@@ -5,7 +5,8 @@ import type {
   ClassroomDto,
 } from '../../api/generated/schema'
 import type { GradeWorkflowHistoryAction, GradeWorkflowStatus } from '../../api/types/grades'
-import type { ParentSupportStatus, ParentNotificationCategory } from '../../api/types/parent'
+import type { ParentNotificationCategory } from '../../api/types/parent'
+import type { SupportStatus } from '../../api/types/support'
 import type { PaymentMethod, PaymentRecordStatus } from '../../api/types/payments'
 import type { SchoolNoticeStatus } from '../../api/types/schoolNotices'
 import type { SchoolSettingsValues } from '../../api/types/schoolSettings'
@@ -204,15 +205,22 @@ export interface MockDocumentExportJob {
   error: string | null
 }
 
-export interface MockParentSupportRecord {
+export interface MockSupportRecord {
   id: string
   school: string
   parent_user: string
   student: string | null
   subject: string
-  description: string
-  status: ParentSupportStatus
-  school_reply: string | null
+  status: SupportStatus
+  parent_satisfied_at: string | null
+  school_satisfied_at: string | null
+  messages: {
+    id: string
+    author: string
+    from_school: boolean
+    body: string
+    created_at: string
+  }[]
   created_at: string
   updated_at: string
 }
@@ -225,6 +233,7 @@ export interface MockParentNotificationRecord {
   title: string
   message: string
   category: ParentNotificationCategory
+  link?: string
   is_read: boolean
   created_at: string
 }
@@ -270,7 +279,7 @@ export interface MockDatabaseState {
   salaryReceiptCounterBySchoolYear: Map<string, number>
   salaryIdempotencyRecords: Map<string, { payloadHash: string; paymentId: string }>
   documentExportJobs: Map<string, MockDocumentExportJob>
-  parentSupportMessages: MockParentSupportRecord[]
+  supportRequests: MockSupportRecord[]
   parentNotifications: MockParentNotificationRecord[]
   gradeWorkflows: MockGradeWorkflowRecord[]
   feeConfigsWithPayments: Set<string>

@@ -99,6 +99,17 @@ export const queryKeys = {
     unpaid: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
       ['school', tenantScope(schoolId), 'reports', 'unpaid', params ?? {}] as const,
   },
+  support: {
+    all: (schoolId: string | null | undefined, side: string) =>
+      ['school', tenantScope(schoolId), 'support', side] as const,
+    list: (
+      schoolId: string | null | undefined,
+      side: string,
+      params: Record<string, unknown>,
+    ) => ['school', tenantScope(schoolId), 'support', side, 'list', params] as const,
+    thread: (schoolId: string | null | undefined, side: string, requestId: string) =>
+      ['school', tenantScope(schoolId), 'support', side, 'thread', requestId] as const,
+  },
   parent: {
     children: (schoolId: string | null | undefined) =>
       ['school', tenantScope(schoolId), 'parent', 'children'] as const,
@@ -114,8 +125,6 @@ export const queryKeys = {
       sequenceId?: string | null,
     ) =>
       ['school', tenantScope(schoolId), 'parent', 'results', studentId, sequenceId ?? 'default'] as const,
-    support: (schoolId: string | null | undefined) =>
-      ['school', tenantScope(schoolId), 'parent', 'support'] as const,
     notifications: (schoolId: string | null | undefined) =>
       ['school', tenantScope(schoolId), 'parent', 'notifications'] as const,
     profile: (schoolId: string | null | undefined) =>

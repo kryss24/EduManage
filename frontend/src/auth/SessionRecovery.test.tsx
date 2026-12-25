@@ -27,7 +27,7 @@ describe('Continuité de la session', () => {
     const user = await openSupportForm()
     const unauthorized = () => HttpResponse.json({ detail: 'expiré' }, { status: 401 })
     server.use(
-      http.post('/api/parent/support-messages/', unauthorized, { once: true }),
+      http.post('/api/parent/support-requests/', unauthorized, { once: true }),
       http.post('/api/auth/refresh/', unauthorized, { once: true }),
     )
     await user.click(screen.getByRole('button', { name: 'Envoyer la demande' }))
@@ -46,7 +46,7 @@ describe('Continuité de la session', () => {
   it('garde la session et la saisie pendant une coupure réseau', async () => {
     const user = await openSupportForm()
     server.use(
-      http.post('/api/parent/support-messages/', () => HttpResponse.json({}, { status: 401 }), {
+      http.post('/api/parent/support-requests/', () => HttpResponse.json({}, { status: 401 }), {
         once: true,
       }),
       http.post('/api/auth/refresh/', () => HttpResponse.error(), { once: true }),

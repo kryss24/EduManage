@@ -1,22 +1,14 @@
 import { useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { extractFieldErrors, getHumanErrorMessage } from '../../api/errors'
-import type { ParentSupportStatus } from '../../api/types/parent'
-import { Alert, Button, StatusText, type StatusTone } from '../../components/ui'
-import { formatDateFr } from '../../utils/formatters'
+import { Alert, Button } from '../../components/ui'
 import type { SchoolSettingsDto } from '../../api/types/schoolSettings'
 import { useSchoolSettingsQuery } from '../settings/schoolSettingsHooks'
-import {
-  useCreateParentSupportMutation,
-  useParentChildrenQuery,
-  useParentSupportMessagesQuery,
-} from './hooks'
-import { ParentSheet, SheetLoading, SheetSection, SheetTitle } from './ParentSheet'
-
-const SUPPORT_STATUS: Record<ParentSupportStatus, { label: string; tone: StatusTone }> = {
-  OPEN: { label: 'Envoyée', tone: 'warning' },
-  IN_PROGRESS: { label: 'En cours', tone: 'info' },
-  RESOLVED: { label: 'Résolue', tone: 'success' },
-}
+import { useSupportMutations } from '../support/hooks'
+import { useParentChildrenQuery } from './hooks'
+import { ParentSheet, SheetTitle } from './ParentSheet'
+import { ParentSupportList } from './ParentSupportList'
+import { ParentSupportThread } from './ParentSupportThread'
 
 function SchoolContact({ settings }: { settings?: SchoolSettingsDto }) {
   if (!settings || !(settings.phone || settings.email || settings.address || settings.head_name)) {
@@ -52,9 +44,38 @@ function SchoolContact({ settings }: { settings?: SchoolSettingsDto }) {
 
 export function ParentSupportPage() {
   const { data: settings } = useSchoolSettingsQuery()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestId = searchParams.get('request')
+
+  const openRequest = (id: string | null) =>
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      if (id) next.set('request', id)
+      else next.delete('request')
+      return next
+    })
+
+  if (requestId) {
+    return (
+      <ParentSupportThread
+        requestId={requestId}
+        canWrite={settings?.parents_can_write !== false}
+        onBack={() => openRequest(null)}
+      />
+    )
+  }
+  return <NewRequestSheet settings={settings} openRequest={openRequest} />
+}
+
+function NewRequestSheet({
+  settings,
+  openRequest,
+}: {
+  settings?: SchoolSettingsDto
+  openRequest: (id: string) => void
+}) {
   const childrenQuery = useParentChildrenQuery()
-  const messagesQuery = useParentSupportMessagesQuery()
-  const createMutation = useCreateParentSupportMutation()
+  const { create: createMutation } = useSupportMutations('parent')
 
   const [studentId, setStudentId] = useState('')
   const [subject, setSubject] = useState('')
@@ -85,7 +106,6 @@ export function ParentSupportPage() {
   }
 
   const childrenList = childrenQuery.data?.results ?? []
-  const messages = messagesQuery.data?.results ?? []
 
   return (
     <ParentSheet margin>
@@ -176,42 +196,7 @@ export function ParentSupportPage() {
       </form>
       )}
 
-      <SheetSection title="Mes demandes">
-        {messagesQuery.isError ? (
-          <Alert variant="danger">{getHumanErrorMessage(messagesQuery.error)}</Alert>
-        ) : messagesQuery.isLoading ? (
-          <SheetLoading>Chargement de vos demandes...</SheetLoading>
-        ) : messages.length === 0 ? (
-          <p className="text-sm text-[var(--color-text-muted)]">
-            Vous n’avez encore rien écrit à l’école.
-          </p>
-        ) : (
-          <ul className="divide-y divide-[var(--color-ruling)]">
-            {messages.map((msg) => {
-              const status = SUPPORT_STATUS[msg.status]
-              return (
-                <li key={msg.id} className="py-4 first:pt-1">
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="text-xs text-[var(--color-text-muted)]">
-                      {formatDateFr(msg.created_at)}
-                      {msg.student_name && ` · ${msg.student_name}`}
-                    </p>
-                    <StatusText tone={status.tone}>{status.label}</StatusText>
-                  </div>
-                  <h3 className="mt-1 text-base font-bold">{msg.subject}</h3>
-                  <p className="text-sm whitespace-pre-line">{msg.description}</p>
-                  {msg.school_reply && (
-                    <div className="mt-3 ml-4 text-sm text-[var(--color-primary)]">
-                      <p className="font-cursive text-base leading-relaxed">Réponse de l’école</p>
-                      <p className="whitespace-pre-line">{msg.school_reply}</p>
-                    </div>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </SheetSection>
+      <ParentSupportList onOpen={openRequest} />
     </ParentSheet>
   )
 }
