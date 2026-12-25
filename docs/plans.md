@@ -17,11 +17,11 @@ Source unique : `backend/apps/tenants/plans.py` (`PLAN_LIMITS`).
 |---|---|
 | Classes | création d'une classe (`/api/academics/classrooms/`) |
 | Espace parent | création d'un compte `PARENT`, passage d'un compte au rôle `PARENT` |
-| Élèves | service prêt, à brancher avec l'API des élèves (B2b) |
+| Élèves | inscription ou réactivation d'un élève (`/api/students/`) |
 | Logo, SMS | pas encore de module concerné |
 
 ## Hypothèses de comptage (à valider)
 
 - **Classes** : celles de l'année scolaire visée, pas le total de toutes les années.
-- **Élèves** : inscriptions de l'année visée, à défaut de l'année active.
+- **Élèves** : inscriptions de l'année visée, à défaut de l'année active. Un élève désactivé ne compte pas.
 - **Offre abaissée** : toujours autorisée. Rien n'est supprimé et tout reste modifiable, mais l'école ne peut plus créer au-delà de la limite. Les comptes parents existants restent actifs.
