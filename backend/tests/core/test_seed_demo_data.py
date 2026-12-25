@@ -3,7 +3,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import override_settings
 
-from apps.academics.models import Student
+from apps.academics.models import Classroom, Student, Teacher
 from apps.tenants.models import School, SchoolSettings
 from tests.factories import SchoolFactory
 
@@ -32,6 +32,13 @@ class TestSeedDemoData:
         after = Student.objects.count()
         assert before == after
         assert not Student.objects.filter(student_guardians__isnull=True).exists()
+        for classroom in Classroom.objects.all():
+            assert set(classroom.classroom_teachers.values_list("section", flat=True)) == {
+                "FR",
+                "EN",
+            }
+            assert classroom.subjects.exists()
+        assert not Teacher.objects.filter(email="").exists()
         # Une école réglée, l'autre laissée aux valeurs par défaut.
         assert SchoolSettings.objects.get().school.name == "[DEMO] École Les Palmiers"
 
