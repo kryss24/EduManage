@@ -12,6 +12,7 @@ from apps.core.models import AuditLog
 from tests.factories import (
     AcademicYearFactory,
     ClassroomTeacherFactory,
+    GradeFactory,
     SchoolFactory,
     SubjectFactory,
     TeacherFactory,
@@ -130,6 +131,68 @@ def test_SEC_01_other_school(direction, other_school):
     assert direction.get(url(foreign.classroom)).status_code == 404
     assert assign(direction, foreign.classroom, foreign.teacher).status_code == 404
     assert direction.delete(url(foreign.classroom, foreign)).status_code == 404
+
+
+def replace(client, assignment, teacher):
+    body = {"teacher": str(teacher.id)}
+    return client.post(f"{url(assignment.classroom, assignment)}replace/", body, format="json")
+
+
+def test_replace_moves_the_post_and_its_subjects_only(direction, school, classroom):
+    subject = SubjectFactory(classroom=classroom)
+    assignment = classroom.classroom_teachers.get()
+    old = assignment.teacher
+    old.is_active = False  # cas courant : l'enseignant est déjà parti
+    old.save()
+    grade = GradeFactory(classroom=classroom, subject=subject)
+    english = ClassroomTeacherFactory(classroom=classroom, section="EN").teacher
+    reading = SubjectFactory(classroom=classroom, teacher=english)
+    elsewhere = make_classroom(school, "CP2")
+    ClassroomTeacherFactory(classroom=elsewhere, teacher=old)
+    kept = SubjectFactory(classroom=elsewhere, teacher=old)
+    new = TeacherFactory(school=school)
+
+    response = replace(direction, assignment, new)
+    assert (response.status_code, response.json()["teacher_id"]) == (200, str(new.id))
+    author = grade.entered_by_id
+    for item in (subject, reading, kept, grade):
+        item.refresh_from_db()
+    assert [subject.teacher, reading.teacher, kept.teacher] == [new, english, old]
+    assert grade.entered_by_id == author
+    log = AuditLog.objects.get(action="replace_teacher")
+    assert log.metadata["teacher"] == {"old": str(old.id), "new": str(new.id)}
+    assert log.metadata["subjects"] == [str(subject.id)]
+
+
+def test_refused_replacements(direction, school, other_school, classroom):
+    subject = SubjectFactory(classroom=classroom)
+    assignment = classroom.classroom_teachers.get()
+    for teacher in (
+        assignment.teacher,
+        TeacherFactory(school=school, language_section="EN"),
+        TeacherFactory(school=school, is_active=False),
+        TeacherFactory(school=other_school),
+    ):
+        refused = replace(direction, assignment, teacher)
+        assert (refused.status_code, list(refused.json())) == (400, ["teacher"])
+    new = TeacherFactory(school=school)
+    foreign = ClassroomTeacherFactory(classroom=make_classroom(other_school))
+    assert replace(direction, foreign, new).status_code == 404
+    wrong_class = f"{url(make_classroom(school, 'CP2'), assignment)}replace/"
+    assert direction.post(wrong_class, {"teacher": str(new.id)}).status_code == 404
+    year = classroom.academic_year
+    year.is_active, year.is_archived = False, True
+    year.save()
+    assert replace(direction, assignment, new).json()["code"] == "year_archived"
+    subject.refresh_from_db()
+    assert subject.teacher == assignment.teacher
+
+
+@pytest.mark.parametrize("role", ["TEACHER", "PARENT", "CASHIER"])
+def test_only_the_direction_replaces(auth_client, school, classroom, role):
+    assignment = ClassroomTeacherFactory(classroom=classroom)
+    client = auth_client(UserFactory(school=school, role=role))
+    assert replace(client, assignment, TeacherFactory(school=school)).status_code == 403
 
 
 @pytest.mark.django_db(transaction=True)
