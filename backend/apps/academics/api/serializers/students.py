@@ -99,7 +99,7 @@ class StudentDetailSerializer(StudentListSerializer):
         # Les coordonnées personnelles des enseignants ne vont pas aux parents.
         if self.context["request"].user.role != User.Role.PARENT:
             contact["phone"] = teacher.phone
-            contact["email"] = teacher.user.email if teacher.user else ""
+            contact["email"] = teacher.email
         return contact
 
 

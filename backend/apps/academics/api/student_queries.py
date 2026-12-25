@@ -16,7 +16,7 @@ def with_student_details(queryset, user, year_id=None, with_teachers=False):
     year = Q(academic_year=year_id) if year_id else Q(academic_year__is_active=True)
     enrollments = Enrollment.objects.filter(year).select_related("classroom", "academic_year")
     if with_teachers:
-        enrollments = enrollments.prefetch_related("classroom__classroom_teachers__teacher__user")
+        enrollments = enrollments.prefetch_related("classroom__classroom_teachers__teacher")
 
     guardians = StudentGuardian.objects.select_related("guardian").order_by("created_at")
     if user.role == User.Role.PARENT:

@@ -1,5 +1,10 @@
 """Serializers pour le calendrier scolaire et la structure des classes."""
 
+from .assignments import (
+    AssignTeacherSerializer,
+    ClassroomTeacherSerializer,
+    ClassroomTeachersResponseSerializer,
+)
 from .classrooms import ClassroomSerializer
 from .context import AcademicContextSerializer
 from .guardians import AttachGuardianSerializer, GuardianSerializer, StudentGuardianSerializer
@@ -13,9 +18,34 @@ from .students import (
     StudentWriteSerializer,
     StudentWrittenSerializer,
 )
+from .subjects import (
+    BulkSubjectsCreatedSerializer,
+    BulkSubjectsSerializer,
+    SubjectSerializer,
+    SubjectWriteSerializer,
+)
+from .teachers import (
+    TeacherDetailSerializer,
+    TeacherDetailWithSalarySerializer,
+    TeacherSerializer,
+    TeacherWithSalarySerializer,
+    TeacherWriteSerializer,
+)
 from .years import AcademicYearSerializer
 
 __all__ = [
+    "AssignTeacherSerializer",
+    "BulkSubjectsCreatedSerializer",
+    "BulkSubjectsSerializer",
+    "ClassroomTeacherSerializer",
+    "ClassroomTeachersResponseSerializer",
+    "SubjectSerializer",
+    "SubjectWriteSerializer",
+    "TeacherDetailSerializer",
+    "TeacherDetailWithSalarySerializer",
+    "TeacherSerializer",
+    "TeacherWithSalarySerializer",
+    "TeacherWriteSerializer",
     "AttachGuardianSerializer",
     "GuardianSerializer",
     "PhotoUploadSerializer",

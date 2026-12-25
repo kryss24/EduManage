@@ -7,6 +7,8 @@ classes...). `school` doit être fourni explicitement pour un
 `school` par défaut à `user.school`.
 """
 
+from django.db.models import Q
+
 from apps.academics.models import (
     Classroom,
     ClassroomTeacher,
@@ -33,6 +35,23 @@ def classrooms_visible_to(user, school=None):
         return queryset.filter(id__in=classroom_ids)
 
     # PARENT et CASHIER : aucun accès aux classes (matrice "classrooms" = "-").
+    return queryset.none()
+
+
+def teachers_visible_to(user, school=None):
+    """Un enseignant voit sa fiche et celles des collègues de ses classes."""
+    school = school if school is not None else user.school
+    queryset = Teacher.objects.for_school(school)
+
+    if user.role in (User.Role.SUPER_ADMIN, User.Role.SCHOOL_ADMIN):
+        return queryset
+
+    if user.role == User.Role.TEACHER:
+        colleague_ids = ClassroomTeacher.objects.filter(
+            classroom__in=classrooms_visible_to(user, school)
+        ).values_list("teacher_id", flat=True)
+        return queryset.filter(Q(user=user) | Q(id__in=colleague_ids))
+
     return queryset.none()
 
 
