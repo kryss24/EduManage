@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "apps.grades",
     "apps.finance",
     "apps.reports",
+    "apps.communications",
     "apps.core",
 ]
 
@@ -188,6 +189,8 @@ REST_FRAMEWORK = {
         "refresh": "30/min",
         # Une page de liste peut afficher cent photos.
         "student_photo": "600/min",
+        # Demandes d'un parent à l'école.
+        "support_request": "5/hour",
         "password_reset": "5/min",
         "password_reset_email": "5/hour",
         "password_reset_confirm": "10/min",
@@ -212,6 +215,8 @@ SPECTACULAR_SETTINGS = {
         "PaymentStatusEnum": "apps.finance.models.Payment.Status",
         "ExportStatusEnum": "apps.reports.models.ExportStatus",
         "PaymentMethodEnum": "apps.tenants.models.PaymentMethod",
+        "NoticeStatusEnum": "apps.communications.models.NoticeStatus",
+        "SupportStatusEnum": "apps.communications.models.SupportRequest.Status",
     },
     "TITLE": "EduManage API",
     "DESCRIPTION": "API de gestion d'écoles primaires privées (multi-tenant).",

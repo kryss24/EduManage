@@ -1,0 +1,175 @@
+"""Réponses de l'espace parent : liste explicite de champs, rien d'interne."""
+
+from rest_framework import serializers
+
+from apps.accounts.models import User
+from apps.communications.models import Notification
+from apps.finance.api.payment_serializers import AccountInstallmentSerializer
+from apps.finance.dues import TUITION_STATUSES
+from apps.finance.models import Payment
+
+
+class ChildSerializer(serializers.Serializer):
+    """Attend un `apps.communications.children.Child`."""
+
+    student_id = serializers.UUIDField(source="student.id")
+    matricule = serializers.CharField(source="student.matricule")
+    first_name = serializers.CharField(source="student.first_name")
+    last_name = serializers.CharField(source="student.last_name")
+    classroom = serializers.UUIDField(source="classroom.id", allow_null=True, default=None)
+    classroom_name = serializers.CharField(source="classroom.name", default="Non inscrit")
+    academic_year = serializers.UUIDField(source="year.id", allow_null=True, default=None)
+    academic_year_label = serializers.CharField(source="year.label", default="")
+    fr_teacher_name = serializers.SerializerMethodField()
+    en_teacher_name = serializers.SerializerMethodField()
+
+    def get_fr_teacher_name(self, child) -> str | None:
+        return child.teachers.get("FR")
+
+    def get_en_teacher_name(self, child) -> str | None:
+        return child.teachers.get("EN")
+
+
+class SequenceQuerySerializer(serializers.Serializer):
+    sequence = serializers.UUIDField(required=False)
+
+
+class PublishedSequenceSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    number = serializers.IntegerField()
+    trimester = serializers.IntegerField()
+    is_published = serializers.BooleanField()
+
+
+class RecentGradeSerializer(serializers.Serializer):
+    subject_id = serializers.UUIDField()
+    subject_name = serializers.CharField()
+    coefficient = serializers.IntegerField()
+    value = serializers.FloatField()
+    appreciation = serializers.CharField(allow_null=True)
+
+
+class SubjectResultSerializer(RecentGradeSerializer):
+    teacher_name = serializers.CharField()
+    class_average = serializers.FloatField(allow_null=True)
+
+
+class EvolutionSerializer(serializers.Serializer):
+    sequence_id = serializers.UUIDField()
+    sequence_number = serializers.IntegerField()
+    label = serializers.CharField()
+    average = serializers.FloatField()
+
+
+class _ResultHeaderSerializer(serializers.Serializer):
+    child = ChildSerializer()
+    sequences = PublishedSequenceSerializer(many=True)
+    selected_sequence = PublishedSequenceSerializer(allow_null=True)
+    is_published = serializers.BooleanField()
+    overall_average = serializers.FloatField(allow_null=True)
+    rank = serializers.IntegerField(allow_null=True)
+    class_average = serializers.FloatField(allow_null=True)
+    class_size = serializers.IntegerField()
+    appreciation = serializers.CharField(allow_null=True)
+    evolution = EvolutionSerializer(many=True)
+
+
+class ChildResultsSerializer(_ResultHeaderSerializer):
+    subjects = SubjectResultSerializer(many=True)
+
+
+class NextInstallmentSerializer(serializers.Serializer):
+    label = serializers.CharField()
+    due_date = serializers.DateField()
+    remaining_amount = serializers.IntegerField()
+
+
+class TuitionSummarySerializer(serializers.Serializer):
+    overall_status = serializers.ChoiceField(choices=TUITION_STATUSES)
+    total_due = serializers.IntegerField()
+    total_paid = serializers.IntegerField()
+    total_remaining = serializers.IntegerField()
+    next_installment = NextInstallmentSerializer(allow_null=True)
+
+
+class ChildOverviewSerializer(_ResultHeaderSerializer):
+    recent_grades = RecentGradeSerializer(many=True)
+    tuition_summary = TuitionSummarySerializer()
+
+
+class ChildPaymentSerializer(serializers.ModelSerializer):
+    """Sans la note interne, le nom du caissier ni le motif d'annulation."""
+
+    receipt_number = serializers.CharField(source="receipt.number")
+    receipt_url = serializers.SerializerMethodField()
+    installment_label = serializers.CharField(source="installment.label")
+
+    class Meta:
+        model = Payment
+        fields = [
+            "id",
+            "receipt_number",
+            "receipt_url",
+            "installment",
+            "installment_label",
+            "amount",
+            "payment_method",
+            "status",
+            "paid_at",
+        ]
+        read_only_fields = fields
+
+    def get_receipt_url(self, payment) -> str:
+        return f"/api/payments/{payment.id}/receipt.pdf"
+
+
+class ChildTuitionSerializer(TuitionSummarySerializer):
+    child = ChildSerializer()
+    reference_date = serializers.DateField()
+    installments = AccountInstallmentSerializer(many=True)
+    payments = ChildPaymentSerializer(many=True)
+
+
+class NotificationSerializer(serializers.ModelSerializer):
+    is_read = serializers.SerializerMethodField()
+    student_id = serializers.UUIDField(allow_null=True)
+
+    class Meta:
+        model = Notification
+        fields = [
+            "id",
+            "title",
+            "message",
+            "category",
+            "link",
+            "is_read",
+            "read_at",
+            "student_id",
+            "created_at",
+        ]
+        read_only_fields = fields
+
+    def get_is_read(self, notification) -> bool:
+        return notification.read_at is not None
+
+
+class UnreadCountSerializer(serializers.Serializer):
+    unread_count = serializers.IntegerField()
+
+
+class DoneSerializer(serializers.Serializer):
+    ok = serializers.BooleanField()
+
+
+class ParentProfileSerializer(serializers.ModelSerializer):
+    """Seuls le prénom, le nom et le téléphone se modifient."""
+
+    children_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = ["id", "first_name", "last_name", "email", "phone", "children_count"]
+        read_only_fields = ["id", "email"]
+
+    def get_children_count(self, user) -> int:
+        return self.context["children_count"]
