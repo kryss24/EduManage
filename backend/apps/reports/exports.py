@@ -17,6 +17,7 @@ from django.utils import timezone
 
 from apps.academics.models import Classroom, Sequence
 from apps.core.files import safe_name
+from apps.core.rls import AdminReason, admin_context, school_context
 from apps.grades.models import ReportCard
 from apps.tenants.models import School
 
@@ -78,11 +79,13 @@ def request_export(user, classroom: Classroom, sequence: Sequence) -> tuple[Expo
     return job, True
 
 
+@admin_context(AdminReason.WORKER)
 def delete_expired() -> int:
     return ExportJob.objects.filter(expires_at__lte=timezone.now()).delete()[0]
 
 
 @transaction.atomic
+@admin_context(AdminReason.WORKER)
 def claim_next() -> ExportJob | None:
     """Réserve l'export le plus ancien, ou un export abandonné par un processus mort."""
     now = timezone.now()
@@ -107,23 +110,33 @@ def claim_next() -> ExportJob | None:
 def _update(job: ExportJob, **fields) -> None:
     """Écrit seulement si l'export appartient encore à ce processus."""
     mine = ExportJob.objects.filter(pk=job.pk, status=ExportStatus.RUNNING, attempts=job.attempts)
-    if not mine.update(heartbeat_at=timezone.now(), **fields):
+    with school_context(job.school_id):
+        updated = mine.update(heartbeat_at=timezone.now(), **fields)
+    if not updated:
         raise ClaimLost
 
 
 def _build_archive(job: ExportJob) -> bytes:
-    """Un bulletin à la fois en mémoire ; seule l'archive grandit."""
-    letterhead = get_letterhead(job.school)
-    cards = published_cards().filter(classroom=job.classroom, sequence=job.sequence)
+    """Un bulletin à la fois en mémoire ; seule l'archive grandit.
+
+    Un contexte d'école par bulletin, et non un seul : l'avancement doit être
+    enregistré au fur et à mesure.
+    """
+    with school_context(job.school_id):
+        letterhead = get_letterhead(job.school)
+        cards = published_cards().filter(classroom=job.classroom, sequence=job.sequence)
+        cards = list(cards.order_by("student__matricule"))
     output, names = io.BytesIO(), set()
     # Un PDF est déjà compressé : le compresser encore ne ferait que ralentir.
     with zipfile.ZipFile(output, "w", zipfile.ZIP_STORED) as archive:
-        for position, card in enumerate(cards.order_by("student__matricule"), start=1):
+        for position, card in enumerate(cards, start=1):
             name = report_card_filename(card.student, card.sequence)
             if name in names:  # deux matricules identiques une fois nettoyés
                 name = name.replace(".pdf", f"-{position}.pdf")
             names.add(name)
-            archive.writestr(name, published_report_card_pdf(card, letterhead))
+            with school_context(job.school_id):
+                content = published_report_card_pdf(card, letterhead)
+            archive.writestr(name, content)
             _update(job, processed_students=position)
     return output.getvalue()
 

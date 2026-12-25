@@ -3,7 +3,7 @@
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F401,F403
-from .base import DATABASES, REST_FRAMEWORK, env
+from .base import DATABASES, MIDDLEWARE, REST_FRAMEWORK, RLS_ENFORCED, env
 
 DEBUG = False
 
@@ -38,4 +38,12 @@ REST_FRAMEWORK = {**REST_FRAMEWORK, "DEFAULT_THROTTLE_CLASSES": (), "DEFAULT_THR
 ADMIN_ENABLED = True
 
 BACKGROUND_TASKS_EAGER = True
+
+# pytest-django ne prépare que la base par défaut : le cache y reste.
+DATABASES.pop("cache", None)
+DATABASE_ROUTERS = []
+
+# Suite complète sous RLS : chaque requête HTTP s'exécute avec le rôle restreint.
+if RLS_ENFORCED:
+    MIDDLEWARE = ["tests.rls_testkit.RestrictedRoleMiddleware", *MIDDLEWARE]
 FRONTEND_BASE_URL = "https://app.example.test"

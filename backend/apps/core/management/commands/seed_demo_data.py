@@ -15,6 +15,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from apps.core.demo import delete_demo_data, seed_demo_data
+from apps.core.rls import AdminReason, admin_context
 
 # Valeur d'exemple de .env.example : son usage tel quel doit être refusé.
 PLACEHOLDER_PASSWORD = "CHANGE_ME_avant_de_lancer_le_seed"
@@ -35,6 +36,7 @@ class Command(BaseCommand):
             help="Supprime uniquement les données de démo (écoles '[DEMO] ...') et s'arrête.",
         )
 
+    @admin_context(AdminReason.MAINTENANCE)
     def handle(self, *args, **options):
         if options["reset"]:
             with transaction.atomic():

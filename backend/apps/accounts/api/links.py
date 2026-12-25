@@ -17,6 +17,7 @@ from django.utils.http import base36_to_int
 from apps.accounts.models import User
 from apps.core.background import run_in_background
 from apps.core.notifications import Message, Notifier
+from apps.core.rls import AdminReason, admin_context
 
 
 class _LinkTokenGenerator(PasswordResetTokenGenerator):
@@ -79,7 +80,8 @@ def get_user_for_token(raw_token: str, generators) -> User | None:
 
 
 def _send_link(user_id, generator, subject, template):
-    user = User.objects.select_related("school").get(pk=user_id)
+    with admin_context(AdminReason.ACCESS_LINK):
+        user = User.objects.select_related("school").get(pk=user_id)
     token = make_link_token(user, generator)
     Notifier().send(
         user,

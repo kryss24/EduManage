@@ -6,6 +6,7 @@ from rest_framework.exceptions import ValidationError
 
 from apps.academics.models import Guardian, Teacher
 from apps.accounts.api.services import create_school_user
+from apps.accounts.lookups import user_by_email
 from apps.accounts.models import User
 
 
@@ -15,7 +16,7 @@ def account_for(profile: Guardian | Teacher, role: str, request) -> User:
     Un compte existant n'est repris que s'il est libre, du même rôle et de la
     même école ; sinon l'adresse est refusée, sans dire à qui elle appartient.
     """
-    existing = User.objects.filter(email__iexact=profile.email).first()
+    existing = user_by_email(profile.email)
     if existing is None:
         fields = {key: getattr(profile, key) for key in ("first_name", "last_name", "phone")}
         account = {"email": profile.email, "role": role, **fields}

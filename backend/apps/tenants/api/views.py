@@ -13,6 +13,7 @@ from apps.accounts.features import AccessLevel
 from apps.accounts.permissions import HasFeatureAccess
 from apps.core.filters import StrictOrderingFilter
 from apps.core.pagination import StandardPagination
+from apps.core.rls import AdminReason, activate_admin
 from apps.core.tenancy import SchoolIsActive, get_request_school
 from apps.tenants.models import School
 from apps.tenants.school_settings import get_school_settings
@@ -54,6 +55,10 @@ class SchoolViewSet(
     search_fields = ["name", "city"]
     ordering_fields = ["name", "city", "created_at"]
     ordering = ["name"]
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)  # droits vérifiés d'abord
+        activate_admin(AdminReason.SCHOOLS)
 
     def get_serializer_class(self):
         return SchoolCreateSerializer if self.action == "create" else SchoolSerializer

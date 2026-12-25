@@ -15,6 +15,7 @@ from django.db import transaction
 from apps.accounts.models import User
 from apps.core.audit import mask_email, security_logger
 from apps.core.models import AuditLog
+from apps.core.rls import AdminReason, admin_context
 
 # Préfixe de la valeur d'exemple de .env.example : son usage tel quel doit être refusé.
 PLACEHOLDER_PASSWORD_PREFIX = "CHANGE_ME"
@@ -34,6 +35,7 @@ class Command(BaseCommand):
             help="Réinitialise le mot de passe d'un superadmin déjà existant.",
         )
 
+    @admin_context(AdminReason.MAINTENANCE)
     def handle(self, *args, **options):
         email = settings.SUPERADMIN_EMAIL.strip()
         password = settings.SUPERADMIN_PASSWORD

@@ -2,6 +2,7 @@
 
 from rest_framework import serializers
 
+from apps.accounts.lookups import user_by_email
 from apps.accounts.models import User
 
 
@@ -32,7 +33,7 @@ class SchoolUserCreateSerializer(SchoolUserSerializer):
 
     def validate_email(self, value):
         value = value.lower()
-        if User.objects.filter(email__iexact=value).exists():
+        if user_by_email(value) is not None:
             raise serializers.ValidationError("Cette adresse e-mail est déjà utilisée.")
         return value
 

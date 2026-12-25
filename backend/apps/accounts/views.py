@@ -28,6 +28,7 @@ from apps.accounts.serializers import (
 )
 from apps.accounts.token_utils import blacklist_all_outstanding_tokens, register_outstanding_token
 from apps.core.audit import log_security_event, mask_email, record_audit
+from apps.core.rls import AdminReason, activate_school, admin_context
 
 GENERIC_LOGIN_ERROR = {"detail": "Identifiants invalides."}
 GENERIC_AUTH_ERROR = {"detail": "Authentification invalide."}
@@ -74,6 +75,7 @@ def _school_is_usable(user) -> bool:
     return user.school_id is not None and user.school.is_active
 
 
+@admin_context(AdminReason.AUTHENTICATION)
 def _authenticate(email: str, password: str):
     """Vérifie les identifiants. Retourne `None` pour toute raison d'échec,
     sans jamais distinguer compte inconnu / mauvais mot de passe / compte ou
@@ -95,6 +97,7 @@ def _authenticate(email: str, password: str):
     return user
 
 
+@admin_context(AdminReason.AUTHENTICATION)
 def _user_from_token_payload(refresh: RefreshToken):
     user_id = refresh.payload.get(jwt_settings.USER_ID_CLAIM)
     try:
@@ -137,6 +140,7 @@ class LoginView(APIView):
             log_security_event("login_failed", request, email=mask_email(email))
             return Response(GENERIC_LOGIN_ERROR, status=401)
 
+        activate_school(user.school_id)
         AxesProxyHandler.user_logged_in(sender=self.__class__, request=request, user=user)
         record_audit(
             request, action="login_success", entity_type="User", entity_id=str(user.id), user=user
@@ -175,6 +179,7 @@ class RefreshView(APIView):
         if user is None or not user.is_active or not _school_is_usable(user):
             return Response(GENERIC_AUTH_ERROR, status=401)
 
+        activate_school(user.school_id)
         access = refresh.access_token
 
         # Rotation : l'ancien jti est mis en liste noire, le jeton est muté
@@ -236,7 +241,8 @@ class ChangePasswordView(APIView):
 
         user = request.user
         user.set_password(serializer.validated_data["new_password"])
-        user.save(update_fields=["password"])
+        with admin_context(AdminReason.OWN_PASSWORD):
+            user.save(update_fields=["password"])
         blacklist_all_outstanding_tokens(user)
 
         record_audit(request, action="password_changed", entity_type="User", entity_id=str(user.id))

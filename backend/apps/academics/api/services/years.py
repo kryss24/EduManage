@@ -20,7 +20,7 @@ def activate_academic_year(year: AcademicYear, request=None) -> AcademicYear:
     """
     with transaction.atomic():
         # Verrouiller l'école pour sérialiser les activations concurrentes au sein d'une même école
-        School.objects.select_for_update().get(pk=year.school_id)
+        School.objects.select_for_update(no_key=True).get(pk=year.school_id)
         locked_year = AcademicYear.objects.select_for_update().get(pk=year.pk)
 
         if locked_year.is_archived:

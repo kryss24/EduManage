@@ -10,6 +10,7 @@ from apps.accounts.models import User
 from apps.accounts.token_utils import revoke_refresh_tokens
 from apps.core.audit import record_audit
 from apps.core.exceptions import BusinessError
+from apps.core.rls import AdminReason, admin_context
 from apps.tenants.models import School
 from apps.tenants.plans import ensure_feature
 
@@ -151,6 +152,7 @@ def send_access_link(user: User, request) -> None:
     transaction.on_commit(lambda: queue_access_link(user))
 
 
+@admin_context(AdminReason.ACCESS_LINK)
 def process_password_reset_request(email: str, request) -> None:
     """Traite « mot de passe oublié ». À lancer hors requête : la recherche du
     compte elle-même ne doit pas influencer le temps de réponse."""
@@ -168,6 +170,7 @@ def process_password_reset_request(email: str, request) -> None:
 
 
 @transaction.atomic
+@admin_context(AdminReason.ACCESS_LINK)
 def set_password_from_token(token: str, new_password: str, generators, request) -> User:
     """Pose le mot de passe choisi depuis un lien et ferme toutes les sessions."""
     user = get_user_for_token(token, generators)

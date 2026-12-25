@@ -13,6 +13,7 @@ from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from apps.accounts.models import User
 from apps.core.audit import record_audit
+from apps.core.rls import AdminReason, activate_school, admin_context
 
 SCHOOL_HEADER = "X-School-Id"
 
@@ -58,9 +59,11 @@ def get_request_school(request):
         raise SchoolScopeError("Identifiant d'école invalide.") from exc
 
     try:
-        school = School.objects.get(pk=school_id, is_active=True)
+        with admin_context(AdminReason.AUTHENTICATION):
+            school = School.objects.get(pk=school_id, is_active=True)
     except School.DoesNotExist as exc:
         raise SchoolScopeError("École introuvable ou inactive.") from exc
+    activate_school(school.id)
 
     record_audit(
         request,
