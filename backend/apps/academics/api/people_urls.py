@@ -28,5 +28,10 @@ urlpatterns = [
         ClassroomTeacherViewSet.as_view({"delete": "destroy"}),
         name="classroom-teacher-detail",
     ),
+    path(
+        "classrooms/<uuid:classroom_id>/teachers/<uuid:assignment_id>/replace/",
+        ClassroomTeacherViewSet.as_view({"post": "replace"}),
+        name="classroom-teacher-replace",
+    ),
     *router.urls,
 ]

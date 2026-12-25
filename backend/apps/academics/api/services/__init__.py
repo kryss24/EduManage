@@ -4,7 +4,7 @@ Toute la logique métier (activation, archivage, génération des séquences,
 création des niveaux par défaut, contexte, suppressions protégées) réside ici.
 """
 
-from .assignments import assign_teacher, unassign_teacher
+from .assignments import assign_teacher, replace_teacher, unassign_teacher
 from .classrooms import delete_classroom
 from .context import get_academic_context, school_today
 from .errors import AcademicConflictError, YearArchivedError, check_year_not_archived
@@ -29,6 +29,7 @@ __all__ = [
     "create_teacher",
     "delete_subject",
     "delete_teacher",
+    "replace_teacher",
     "unassign_teacher",
     "update_subject",
     "update_teacher",

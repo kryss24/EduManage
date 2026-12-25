@@ -81,6 +81,51 @@ def unassign_teacher(classroom: Classroom, assignment_id, request) -> None:
     remove_assignment(assignment, request)
 
 
+@transaction.atomic
+def replace_teacher(
+    classroom: Classroom, assignment_id, teacher: Teacher, request
+) -> ClassroomTeacher:
+    """Donne le poste et ses matières à un autre enseignant : tout ou rien.
+
+    Les notes déjà saisies ne changent pas, ni leur auteur.
+    """
+    lock_school(classroom.school)
+    lock_open_year(classroom)
+    assignment = classroom.classroom_teachers.filter(pk=assignment_id).first()
+    if assignment is None:
+        raise NotFound("Affectation introuvable.")
+    teacher.refresh_from_db()
+    if not teacher.is_active:
+        raise ValidationError({"teacher": [INACTIVE_TEACHER]})
+    if teacher.pk == assignment.teacher_id:
+        raise ValidationError({"teacher": ["Cet enseignant occupe déjà ce poste."]})
+    if teacher.language_section != assignment.section:
+        raise ValidationError(
+            {"teacher": ["Le remplaçant doit être de la même section linguistique."]}
+        )
+
+    old_id = assignment.teacher_id
+    subjects = list(classroom.subjects.filter(teacher=old_id))
+    assignment.teacher = teacher
+    assignment.save()  # d'abord : une matière exige un enseignant affecté
+    for subject in subjects:
+        subject.teacher = teacher
+        subject.save()
+    record_audit(
+        request,
+        action="replace_teacher",
+        entity_type="Classroom",
+        entity_id=classroom.id,
+        metadata={
+            "teacher": {"old": str(old_id), "new": str(teacher.id)},
+            "section": assignment.section,
+            "subjects": [str(subject.id) for subject in subjects],
+        },
+        school=classroom.school,
+    )
+    return assignment
+
+
 def sync_assignments(teacher: Teacher, classrooms: list[Classroom], request) -> None:
     """Aligne les classes de l'année active sur la liste donnée.
 

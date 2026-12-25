@@ -41,10 +41,11 @@ Une ressource hors de portée renvoie `404`.
 | `GET /api/classrooms/{id}/teachers/` | `fr_teacher`, `en_teacher`, `is_complete` |
 | `POST /api/classrooms/{id}/teachers/` | `{"teacher": "<id>"}` ; la section est celle de l'enseignant |
 | `DELETE /api/classrooms/{id}/teachers/{assignment_id}/` | Retire l'enseignant |
+| `POST /api/classrooms/{id}/teachers/{assignment_id}/replace/` | `{"teacher": "<id>"}` : remplace l'enseignant |
 
 Un seul enseignant par section et par classe. Les classes (`/api/academics/classrooms/`) exposent aussi `staffing` et `staffing_complete`.
 
-**Remplacer un enseignant qui a des matières** : confier ses matières à l'autre maître de la classe, le retirer, affecter le remplaçant, puis lui rendre les matières.
+**Remplacer** donne au nouvel enseignant le poste et toutes les matières que l'ancien avait dans cette classe, en une seule opération. Il doit être actif et de la même section. Les notes déjà saisies gardent leur auteur ; les autres classes de l'ancien enseignant ne changent pas.
 
 ## 4. Matières
 
@@ -74,4 +75,4 @@ Un seul enseignant par section et par classe. Les classes (`/api/academics/class
 
 ## 6. Audit
 
-`create_teacher`, `update_teacher`, `delete_teacher`, `assign_teacher`, `unassign_teacher`, `create_subject`, `update_subject`, `delete_subject`. Pour une matière, l'ancienne et la nouvelle valeur sont gardées. Pour un enseignant, seul le nom des champs l'est : ni coordonnées ni salaire.
+`create_teacher`, `update_teacher`, `delete_teacher`, `assign_teacher`, `unassign_teacher`, `replace_teacher`, `create_subject`, `update_subject`, `delete_subject`. Pour une matière, l'ancienne et la nouvelle valeur sont gardées. Pour un enseignant, seul le nom des champs l'est : ni coordonnées ni salaire.

@@ -18,7 +18,7 @@
 ## Ajouts
 - Enseignant : `account_is_active`, `create_account`, `deactivate_account`.
 - Matière : `is_mine`, `GET /api/subjects/{id}/`.
-- Maître d'une classe : `is_active`.
+- Maître d'une classe : `is_active`, et `POST /api/classrooms/{id}/teachers/{assignment_id}/replace/` pour remplacer un enseignant avec ses matières.
 - Classe : `staffing`, `staffing_complete`.
 
 ## À faire côté frontend au moment du branchement
