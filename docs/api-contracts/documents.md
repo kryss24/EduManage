@@ -1,6 +1,6 @@
 # Contrats d'API — Reçus et Bulletins PDF (`SCRUM-21`)
 
-- **Statut** : `proposé` (à valider par l'équipe backend avant implémentation Django/DRF)
+- **Statut** : livré par le backend (`SCRUM-20`, `SCRUM-22`), voir [`documents-ecarts.md`](documents-ecarts.md)
 - **Sprint frontend** : F5 (`SCRUM-21`)
 
 ---

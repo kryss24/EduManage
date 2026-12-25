@@ -145,7 +145,14 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
 > **Photos des élèves** : ce sont des mineurs. Elles sont servies par une route
 > qui exige le jeton et applique la visibilité par rôle, jamais par une adresse
 > publique. Tout fichier reçu est reconnu à son contenu puis redessiné, sans
-> métadonnées (`apps.academics.photo_processing`).
+> métadonnées (`apps.core.uploads`).
+>
+> **Cachet et signature** : lisibles par la seule direction, car ils
+> permettraient de fabriquer un faux. Un aperçu de bulletin ne les porte jamais.
+>
+> **Documents** : un texte saisi est toujours neutralisé avant d'entrer dans un
+> PDF (`markup`), un nom de fichier passe par `safe_name`, et aucun document
+> n'est gardé par le navigateur (`Cache-Control: private, no-store`).
 >
 > **Salaires des enseignants** : `monthly_salary` est absent des réponses faites
 > à un rôle sans la fonctionnalité `teacher_salaries`. Le journal d'audit note
@@ -244,7 +251,7 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
   `core.AuditLog` (immuable : ni modification ni suppression possible,
   voir le modèle). Utilisé pour les connexions réussies, déconnexions,
   changements de mot de passe, verrouillages, accès `SUPER_ADMIN` à une
-  école, bootstrap du superadmin.
+  école, bootstrap du superadmin, téléchargements de reçus et de bulletins.
 - Les tentatives échouées (mauvais mot de passe, compte inconnu) vont dans
   le logger `security`, **jamais** dans `AuditLog` (on ne sait pas toujours
   à quel utilisateur réel elles correspondent) — et l'email y est
@@ -283,7 +290,7 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
 
 | Faille | Paquet | Motif | À retirer |
 |---|---|---|---|
-| `CVE-2026-137940` (`GHSA-rr9w-vmjp-9cg9`) | `Pillow` 13.0 | Aucune version corrigée au 24/12/2026. La faille est dans `ImageMath` (division et modulo) ; le backend n'utilise Pillow que par les `ImageField` et pour ré-encoder les photos des élèves (décodeurs PNG et JPEG seulement, sans `ImageMath`). | Dès qu'une version corrigée est publiée : mettre Pillow à jour dans `requirements/base.txt` et supprimer `--ignore-vuln` de `.github/workflows/backend.yml`. |
+| `CVE-2026-137940` (`GHSA-rr9w-vmjp-9cg9`) | `Pillow` 13.0 | Aucune version corrigée au 24/12/2026. La faille est dans `ImageMath` (division et modulo) ; le backend n'utilise Pillow que par les `ImageField` et pour ré-encoder les photos des élèves et les images de l'école (décodeurs PNG et JPEG seulement, sans `ImageMath`) ; ReportLab n'utilise pas `ImageMath` non plus. | Dès qu'une version corrigée est publiée : mettre Pillow à jour dans `requirements/base.txt` et supprimer `--ignore-vuln` de `.github/workflows/backend.yml`. |
 
 Seule cette faille est ignorée : toute autre vulnérabilité continue de bloquer la CI. Tant que l'exception existe, ne pas utiliser `PIL.ImageMath`.
 
