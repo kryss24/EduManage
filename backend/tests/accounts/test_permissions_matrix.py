@@ -55,7 +55,7 @@ EXPECTED_MATRIX = {
         "SUPER_ADMIN": A,
         "SCHOOL_ADMIN": A,
         "TEACHER": L,
-        "PARENT": L,
+        "PARENT": N,
         "CASHIER": N,
     },
     "tuition_payments": {

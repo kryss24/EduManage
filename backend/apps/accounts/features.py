@@ -83,7 +83,8 @@ FEATURE_MATRIX = {
         Role.SUPER_ADMIN: AccessLevel.ADMIN,
         Role.SCHOOL_ADMIN: AccessLevel.ADMIN,
         Role.TEACHER: AccessLevel.READ,
-        Role.PARENT: AccessLevel.READ,
+        # Un parent consulte ses résultats, jamais le bulletin lui-même.
+        Role.PARENT: AccessLevel.NONE,
         Role.CASHIER: AccessLevel.NONE,
     },
     "tuition_payments": {

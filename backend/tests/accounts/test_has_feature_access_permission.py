@@ -57,9 +57,9 @@ def test_all_write_methods_require_write_level(method):
 
 
 def test_feature_required_levels_override_is_honored_per_action():
-    # Un parent a "L" sur report_cards : sans override, un DELETE serait refusé.
+    # Un parent a "L" sur students : sans override, un DELETE serait refusé.
     view = _view(
-        feature="report_cards",
+        feature="students",
         feature_required_levels={"destroy": AccessLevel.READ},
         action="destroy",
     )
@@ -69,7 +69,7 @@ def test_feature_required_levels_override_is_honored_per_action():
 
 def test_feature_required_levels_only_applies_to_the_matching_action():
     view = _view(
-        feature="report_cards",
+        feature="students",
         feature_required_levels={"destroy": AccessLevel.READ},
         action="update",  # pas "destroy" : retombe sur la règle par défaut (E pour write)
     )
