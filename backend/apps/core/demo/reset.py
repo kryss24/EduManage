@@ -16,7 +16,15 @@ from apps.academics.models import (
     Teacher,
 )
 from apps.accounts.models import User
-from apps.finance.models import FeeConfig, FeeInstallment, Payment, Receipt, ReceiptCounter
+from apps.finance.models import (
+    FeeConfig,
+    FeeInstallment,
+    Payment,
+    Receipt,
+    ReceiptCounter,
+    SalaryCounter,
+    SalaryPayment,
+)
 from apps.grades.models import (
     ClassroomSequence,
     Grade,
@@ -38,6 +46,8 @@ _MODELS = {
     "receipts": Receipt,
     "receipt_counters": ReceiptCounter,
     "payments": Payment,
+    "salary_payments": SalaryPayment,
+    "salary_counters": SalaryCounter,
     "fee_installments": FeeInstallment,
     "fee_configs": FeeConfig,
     "student_guardians": StudentGuardian,

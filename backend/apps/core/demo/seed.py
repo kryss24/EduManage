@@ -13,6 +13,7 @@ from .grades import seed_grades
 from .identity import seed_logo
 from .payments import seed_payments
 from .people import seed_guardians, seed_students
+from .salaries import seed_salaries
 from .structure import seed_calendar, seed_classrooms, seed_teaching
 from .workflow import seed_grade_workflow
 
@@ -43,6 +44,7 @@ def _seed_school(ctx: DemoContext):
     seed_guardians(ctx, students)
     seed_fees(ctx, classrooms)
     seed_payments(ctx, classrooms)
+    seed_salaries(ctx)
     seed_grades(ctx, classrooms, sequences[:2])
     seed_grade_workflow(ctx, classrooms, sequences[0])
 
