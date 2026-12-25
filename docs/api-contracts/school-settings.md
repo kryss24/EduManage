@@ -1,6 +1,6 @@
 # Contrat — Réglages de l'établissement
 
-- **Statut** : proposé, à implémenter côté backend.
+- **Statut** : routes livrées par le backend (`SCRUM-33`), voir [`school-settings-ecarts.md`](school-settings-ecarts.md). Les effets viendront avec chaque module.
 - **But** : la direction règle elle-même les règles de son école. Chaque réglage a un effet précis ; aucun n'est décoratif.
 
 ## 1. Routes
