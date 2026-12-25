@@ -14,7 +14,6 @@
 - Enregistrement : `average` et `updated_at` par ligne acceptée, `code` par ligne refusée.
 
 ## Pas encore disponible
-- `rank` et `appreciation` valent `null`, `workflow_status` vaut toujours `OPEN` (B4b).
 - `Idempotency-Key` est ignoré (B7). Renvoyer la même grille reste sans effet, sauf si une note a changé entre-temps.
 - `detect_conflicts: true` est **refusé** (`400`) jusqu'à B7 : l'ignorer écraserait des notes plus récentes. La saisie hors connexion ne pourra donc être branchée qu'après B7 ; d'ici là, ses notes restent sur l'appareil.
 

@@ -1,6 +1,6 @@
 # Contrats d'API — Workflow de validation des notes et classements (`SCRUM-18`)
 
-- **Statut** : `proposé` (à valider par l'équipe backend avant implémentation Django/DRF)
+- **Statut** : `implémenté` par le backend (`SCRUM-19`), voir [`grade-workflow-ecarts.md`](grade-workflow-ecarts.md) et [`api-grade-workflow.md`](../api-grade-workflow.md)
 - **Sprint frontend** : F4 (`SCRUM-18`)
 - **Modèles Django associés** : `grades.Grade`, `grades.GradeWorkflow` (à créer), `grades.GradeWorkflowEvent` (à créer) (`docs/modele-donnees.md`)
 

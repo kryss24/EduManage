@@ -117,7 +117,7 @@ faisant foi) :
 | `students` | A | A | L | L | - |
 | `teachers` | A | A | L | - | - |
 | `grades` | A | A | E | - | - |
-| `report_cards` | A | A | L | L | - |
+| `report_cards` | A | A | L | - | - |
 | `tuition_payments` | A | A | - | L | E |
 | `teacher_salaries` | A | A | - | - | E |
 | `financial_reports` | A | A | - | - | L |
@@ -165,6 +165,12 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
 > celle d'un collègue, 404 pour une autre classe), mais lit les moyennes de
 > toutes ses classes. Parents et caissiers n'ont accès à aucune de ces routes.
 > Le journal d'audit compte les notes changées, sans leurs valeurs.
+>
+> **Validation et bulletins** : l'enseignant soumet, seule la direction valide,
+> renvoie et publie. Hors de l'état « ouverte », aucune note ne se modifie. Un
+> bulletin publié est figé, sans modification ni suppression. Un parent n'a
+> aucun accès aux bulletins (`report_cards` = `-`) : il lira ses résultats
+> publiés par des routes à part (B5c).
 
 ## 3. Authentification JWT
 
