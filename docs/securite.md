@@ -156,7 +156,13 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
 >
 > **Salaires des enseignants** : `monthly_salary` est absent des réponses faites
 > à un rôle sans la fonctionnalité `teacher_salaries`. Le journal d'audit note
-> qu'il a changé, jamais son montant.
+> qu'il a changé, jamais son montant ; de même pour un versement. Un enseignant
+> lit ses propres versements sur `/api/teachers/me/salaries/`, réservée au rôle
+> `TEACHER` et sans paramètre : la matrice lui refuse tout le reste.
+>
+> **Exports CSV** : un texte qui serait exécuté comme une formule par un
+> tableur est neutralisé (`apps.core.csv_export`). Chaque export est audité.
+> Les impayés donnent au caissier le téléphone d'un tuteur, pour le rappeler.
 >
 > **Pensions** : le caissier a le niveau « écriture » sur `tuition_payments`
 > pour encaisser, mais fixer une pension exige le niveau « administration ». Un

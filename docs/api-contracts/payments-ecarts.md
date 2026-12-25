@@ -16,9 +16,7 @@
 - Synthèse : `overdue_amount`, `overdue_students_count`.
 - Reçu : `integrity_code`, `amount_in_words`, `school_address`, `school_phone`, `receipt_footer`.
 - `GET /api/payments/receipts/verify/`.
-
-## Pas encore disponible
-- `month_expenses` et les lignes `EXPENSE` (salaires) : B5b. `entry_type=EXPENSE` renvoie une liste vide.
+- Lignes `EXPENSE` (salaires) et `month_expenses` : voir [`api-finance-salaries-reports.md`](../api-finance-salaries-reports.md). Les identifiants d'élève, de classe, de tranche et d'année y sont vides (`""`), comme dans la simulation.
 
 ## À faire côté frontend au moment du branchement
 - Exiger 5 caractères pour le motif d'annulation.

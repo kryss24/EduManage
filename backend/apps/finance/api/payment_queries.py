@@ -12,15 +12,16 @@ from apps.academics.api.services.context import school_midnight, school_today
 from apps.academics.models import AcademicYear, Classroom, Enrollment, Student
 from apps.accounts.models import User
 from apps.accounts.scoping import students_visible_to
-from apps.finance.dues import OVERDUE, collection_rate, installment_status, overall_status
-from apps.finance.models import FeeConfig, Payment
+from apps.finance.dues import OVERDUE, installment_status, overall_status
+from apps.finance.models import FeeConfig, Payment, SalaryPayment
+from apps.finance.recovery import compute_recovery
 from apps.tenants.models import School
 from apps.tenants.school_settings import get_school_settings
 
 
-def payments_visible_to(user: User, school: School):
-    """Le personnel voit tout, un parent les paiements de ses enfants."""
-    payments = Payment.objects.for_school(school).select_related(
+def school_payments(school: School):
+    """Paiements de l'école, prêts pour le serializer."""
+    return Payment.objects.for_school(school).select_related(
         "school",
         "student",
         "installment__fee_config__classroom",
@@ -29,6 +30,11 @@ def payments_visible_to(user: User, school: School):
         "cashier",
         "cancelled_by",
     )
+
+
+def payments_visible_to(user: User, school: School):
+    """Le personnel voit tout, un parent les paiements de ses enfants."""
+    payments = school_payments(school)
     if user.role == User.Role.PARENT:
         return payments.filter(student__in=students_visible_to(user, school))
     return payments
@@ -79,6 +85,10 @@ class Account:
     @property
     def overdue_installments(self) -> list[dict]:
         return [item for item in self.installments if item["status"] == OVERDUE]
+
+    @property
+    def overdue_amount(self) -> int:
+        return sum(item["remaining_amount"] for item in self.overdue_installments)
 
 
 def _paid_by_installment(year: AcademicYear, student_ids=None) -> dict:
@@ -151,27 +161,19 @@ def student_accounts(
     ]
 
 
-def _collected_since(payments, school: School, day: datetime.date) -> int:
+def _total_since(payments, school: School, day: datetime.date) -> int:
     since = school_midnight(school, day)
     total = payments.filter(paid_at__gte=since).aggregate(total=Sum("amount"))["total"]
     return total or 0
 
 
 def financial_summary(school: School, year_id=None, classroom_id=None) -> dict:
-    """Encaissements et recouvrement.
-
-    Un élève parti ne doit plus rien, mais ce qu'il a versé reste compté : le
-    total attendu est toujours la somme de l'encaissé et du restant.
-    """
+    """Encaissements, salaires du mois et recouvrement."""
     years = school_years(school)
     year = select_year(years, year_id)
     classrooms = year_classrooms(year)
     check_classroom(classrooms, classroom_id)
-    accounts = student_accounts(school, year, classroom_id)
-    active = [account for account in accounts if account.student.is_active]
-    collected = sum(account.total_paid for account in accounts)
-    remaining = sum(account.total_remaining for account in active)
-    overdue = [account for account in active if account.overdue_installments]
+    recovery = compute_recovery(student_accounts(school, year, classroom_id))
 
     # La caisse du jour réunit toutes les années, sauf si l'on en demande une.
     payments = Payment.objects.for_school(school)
@@ -184,23 +186,24 @@ def financial_summary(school: School, year_id=None, classroom_id=None) -> dict:
         valid=Count("id", filter=Q(status=Payment.Status.VALID)),
         cancelled=Count("id", filter=Q(status=Payment.Status.CANCELLED)),
     )
+    salaries = SalaryPayment.objects.for_school(school).filter(status=Payment.Status.VALID)
     today = school_today(school)
+    month_start = today.replace(day=1)
     return {
         "academic_year": year and year.id,
         "available_years": years,
         "classrooms": classrooms,
         "school_timezone": school.timezone,
         "reference_date": today,
-        "today_collected": _collected_since(valid, school, today),
-        "month_collected": _collected_since(valid, school, today.replace(day=1)),
-        "total_expected": collected + remaining,
-        "total_collected": collected,
-        "total_remaining": remaining,
-        "collection_rate": collection_rate(collected, collected + remaining),
-        "overdue_amount": sum(
-            item["remaining_amount"] for account in overdue for item in account.overdue_installments
-        ),
-        "overdue_students_count": len(overdue),
+        "today_collected": _total_since(valid, school, today),
+        "month_collected": _total_since(valid, school, month_start),
+        "month_expenses": _total_since(salaries, school, month_start),
+        "total_expected": recovery.expected,
+        "total_collected": recovery.collected,
+        "total_remaining": recovery.remaining,
+        "collection_rate": recovery.rate,
+        "overdue_amount": recovery.overdue_amount,
+        "overdue_students_count": recovery.overdue_students_count,
         "active_payments_count": counts["valid"],
         "cancelled_payments_count": counts["cancelled"],
     }

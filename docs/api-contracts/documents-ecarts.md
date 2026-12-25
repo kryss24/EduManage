@@ -4,7 +4,7 @@
 |---|---|---|
 | Enseignant hors de ses classes | `404` (contrat : `403`) | Règle commune : ne pas révéler qu'un élève ou une classe existe |
 | Aperçu | `preview=true` ajouté au bulletin | Demandé par la mission B5a ; sans ce paramètre, le `409` du contrat est conservé |
-| Export par un enseignant (« à valider ») | Permis pour ses classes ; il ne voit que ses propres exports | Il peut déjà télécharger ces bulletins un par un. **À confirmer par l'école** |
+| Export par un enseignant (« à valider ») | Permis pour ses classes ; il ne voit que ses propres exports | Règle confirmée : un enseignant peut imprimer les bulletins de ses classes |
 | Export expiré | `404` après 24 h ; `expires_at` ajouté à la réponse | Durée fixée par la mission |
 | Export déjà en cours | Le même `job_id` est renvoyé | Deux clics ne créent pas deux archives |
 

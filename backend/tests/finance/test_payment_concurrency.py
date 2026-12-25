@@ -5,14 +5,16 @@ import uuid
 
 import pytest
 from django.db import connection
+from django.utils import timezone
 from rest_framework.test import APIClient
 
-from apps.finance.models import FeeInstallment, Payment, Receipt
+from apps.finance.models import FeeInstallment, Payment, Receipt, SalaryPayment
 from tests.academics.student_helpers import make_student
-from tests.factories import SchoolFactory, UserFactory
+from tests.factories import SchoolFactory, TeacherFactory, UserFactory
 
 from .fee_helpers import put
 from .payment_helpers import make_paying_class, pay
+from .salary_helpers import pay_salary
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -95,3 +97,24 @@ def test_lowering_an_installment_during_a_payment(scene):
     assert (paid.status_code, lowered.status_code) in ((201, 409), (400, 200))
     installment = FeeInstallment.objects.get(order=1)
     assert sum(p.amount for p in installment.payments.all()) <= installment.amount
+
+
+def test_simultaneous_salaries_pay_once_per_month(scene):
+    user = scene[2]
+    teacher = TeacherFactory(school=user.school, monthly_salary=150_000)
+    month = f"{timezone.now():%Y-%m}"
+    calls = [lambda: pay_salary(client_for(user), teacher, month) for _ in range(4)]
+    responses = run_together(*calls)
+    assert sorted(r.status_code for r in responses) == [201, 409, 409, 409]
+    assert SalaryPayment.objects.get().amount == 150_000
+
+
+def test_deleting_a_teacher_during_a_payment(scene):
+    user = scene[2]
+    teacher = TeacherFactory(school=user.school, monthly_salary=150_000)
+    month = f"{timezone.now():%Y-%m}"
+    paid, deleted = run_together(
+        lambda: pay_salary(client_for(user), teacher, month),
+        lambda: client_for(user).delete(f"/api/teachers/{teacher.id}/"),
+    )
+    assert (paid.status_code, deleted.status_code) in ((201, 409), (404, 204))

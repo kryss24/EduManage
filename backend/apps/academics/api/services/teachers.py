@@ -127,12 +127,13 @@ def delete_teacher(teacher: Teacher, request) -> None:
     has_dependencies = (
         teacher.classroom_teachers.exists()
         or teacher.subjects.exists()
+        or teacher.salary_payments.exists()
         or (teacher.user_id and Grade.objects.filter(entered_by=teacher.user_id).exists())
     )
     if has_dependencies:
         raise AcademicConflictError(
-            "Cet enseignant a des classes, des matières ou des notes : désactivez-le plutôt que "
-            "de le supprimer.",
+            "Cet enseignant a des classes, des matières, des notes ou des salaires versés : "
+            "désactivez-le plutôt que de le supprimer.",
             code="teacher_has_dependencies",
         )
     teacher_id = teacher.pk

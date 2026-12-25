@@ -15,17 +15,17 @@ from apps.tenants.models import School
 from .models import Payment, Receipt, ReceiptCounter
 
 
-def next_receipt_number(school: School, year: int) -> str:
-    """Numéro suivant de l'école pour l'année civile.
+def next_number(counters, prefix: str, school: School, year: int) -> str:
+    """Numéro suivant de l'école pour l'année civile, d'après le modèle compteur donné.
 
     À appeler dans la transaction du paiement : si elle échoue, le numéro
     n'est pas consommé. Il n'y a donc ni trou ni doublon.
     """
-    ReceiptCounter.objects.get_or_create(school=school, year=year)
-    counter = ReceiptCounter.objects.select_for_update().get(school=school, year=year)
+    counters.objects.get_or_create(school=school, year=year)
+    counter = counters.objects.select_for_update().get(school=school, year=year)
     counter.last_number += 1
     counter.save(update_fields=["last_number", "updated_at"])
-    return f"EDU-{year}-{counter.last_number:06d}"
+    return f"{prefix}-{year}-{counter.last_number:06d}"
 
 
 def compute_integrity_code(payment: Payment, number: str) -> str:
@@ -45,7 +45,7 @@ def compute_integrity_code(payment: Payment, number: str) -> str:
 
 def issue_receipt(payment: Payment) -> Receipt:
     local_year = payment.paid_at.astimezone(school_zone(payment.school)).year
-    number = next_receipt_number(payment.school, local_year)
+    number = next_number(ReceiptCounter, "EDU", payment.school, local_year)
     return Receipt.objects.create(
         school=payment.school,
         payment=payment,

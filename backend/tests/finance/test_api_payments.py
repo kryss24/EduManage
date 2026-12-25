@@ -20,11 +20,6 @@ from .payment_helpers import URL, VERIFY, account, body, cancel, make_config, ma
 pytestmark = pytest.mark.django_db
 
 
-@pytest.fixture
-def direction(auth_client, school):
-    return auth_client(UserFactory(school=school, first_name="Ada", last_name="N"))
-
-
 def test_record_a_payment(cashier, school, paying):
     installments, student = paying
     response = pay(cashier, student, installments[0], 20_000, note=" Acompte ")

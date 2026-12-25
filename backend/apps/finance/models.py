@@ -86,6 +86,18 @@ class NeverDeletedMixin:
         raise ValidationError("Un paiement ou un reçu ne peut pas être supprimé.")
 
 
+def cancellation_complete() -> Q:
+    """Annulé avec date, auteur et motif, ou valide sans rien de tout cela."""
+    valid = Q(
+        status="VALID",
+        cancelled_at__isnull=True,
+        cancelled_by__isnull=True,
+        cancel_reason="",
+    )
+    cancelled = Q(status="CANCELLED", cancelled_at__isnull=False, cancelled_by__isnull=False)
+    return valid | (cancelled & ~Q(cancel_reason=""))
+
+
 class Payment(NeverDeletedMixin, TenantModel):
     """Versement d'un élève sur une tranche.
 
@@ -136,21 +148,7 @@ class Payment(NeverDeletedMixin, TenantModel):
         constraints = [
             models.CheckConstraint(condition=Q(amount__gt=0), name="payment_amount_positive"),
             models.CheckConstraint(
-                condition=Q(
-                    status="VALID",
-                    cancelled_at__isnull=True,
-                    cancelled_by__isnull=True,
-                    cancel_reason="",
-                )
-                | (
-                    Q(
-                        status="CANCELLED",
-                        cancelled_at__isnull=False,
-                        cancelled_by__isnull=False,
-                    )
-                    & ~Q(cancel_reason="")
-                ),
-                name="payment_cancellation_complete",
+                condition=cancellation_complete(), name="payment_cancellation_complete"
             ),
             models.UniqueConstraint(
                 fields=["cashier", "idempotency_key"], name="payment_cashier_key_unique"
@@ -200,6 +198,90 @@ class ReceiptCounter(TenantModel):
         verbose_name_plural = "compteurs de reçus"
         constraints = [
             models.UniqueConstraint(fields=["school", "year"], name="receiptcounter_unique")
+        ]
+
+    def __str__(self):
+        return f"{self.year} : {self.last_number}"
+
+
+class SalaryPayment(NeverDeletedMixin, TenantModel):
+    """Salaire versé à un enseignant pour un mois : un seul versement valide par mois."""
+
+    teacher = models.ForeignKey(
+        "academics.Teacher",
+        verbose_name="enseignant",
+        on_delete=models.PROTECT,
+        related_name="salary_payments",
+    )
+    reference = models.CharField("référence", max_length=20)
+    month = models.DateField("mois", help_text="Premier jour du mois payé.")
+    amount = models.PositiveIntegerField("montant (FCFA)")
+    payment_method = models.CharField(
+        "mode de paiement", max_length=20, choices=PaymentMethod.choices
+    )
+    note = models.CharField("note", max_length=500, blank=True)
+    paid_at = models.DateTimeField("payé le")
+    paid_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name="payé par",
+        on_delete=models.PROTECT,
+        related_name="salaries_recorded",
+    )
+    # Dernier garde-fou contre un doublon, sans limite de durée.
+    idempotency_key = models.UUIDField("clé d'idempotence", null=True, blank=True)
+    status = models.CharField(
+        "statut", max_length=10, choices=Payment.Status.choices, default=Payment.Status.VALID
+    )
+    cancelled_at = models.DateTimeField("annulé le", null=True, blank=True)
+    cancelled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name="annulé par",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="salaries_cancelled",
+    )
+    cancel_reason = models.CharField("motif d'annulation", max_length=500, blank=True)
+
+    class Meta:
+        verbose_name = "paiement de salaire"
+        verbose_name_plural = "paiements de salaire"
+        ordering = ["-paid_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["teacher", "month"],
+                condition=Q(status="VALID"),
+                name="salary_one_valid_per_month",
+            ),
+            models.UniqueConstraint(
+                fields=["school", "reference"], name="salary_school_reference_unique"
+            ),
+            models.UniqueConstraint(
+                fields=["paid_by", "idempotency_key"], name="salary_payer_key_unique"
+            ),
+            models.CheckConstraint(condition=Q(amount__gt=0), name="salary_amount_positive"),
+            models.CheckConstraint(condition=Q(month__day=1), name="salary_month_first_day"),
+            models.CheckConstraint(
+                condition=cancellation_complete(), name="salary_cancellation_complete"
+            ),
+        ]
+        indexes = [models.Index(fields=["school", "-paid_at"], name="salary_school_paid_at_idx")]
+
+    def __str__(self):
+        return self.reference
+
+
+class SalaryCounter(TenantModel):
+    """Dernière référence de salaire attribuée, par école et par année civile."""
+
+    year = models.PositiveSmallIntegerField("année")
+    last_number = models.PositiveIntegerField("dernier numéro", default=0)
+
+    class Meta:
+        verbose_name = "compteur de salaires"
+        verbose_name_plural = "compteurs de salaires"
+        constraints = [
+            models.UniqueConstraint(fields=["school", "year"], name="salarycounter_unique")
         ]
 
     def __str__(self):
