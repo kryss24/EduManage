@@ -13,7 +13,13 @@ from apps.academics.models import (
 from apps.accounts.models import User
 
 from .context import DemoContext
-from .data import GUARDIANS_PER_SCHOOL, STUDENTS_PER_CLASSROOM, make_phone, random_name
+from .data import (
+    FIRST_NAMES_FEMALE,
+    GUARDIANS_PER_SCHOOL,
+    STUDENTS_PER_CLASSROOM,
+    make_phone,
+    random_name,
+)
 
 
 def _seed_student(ctx: DemoContext, number, level_order):
@@ -94,3 +100,35 @@ def seed_guardians(ctx: DemoContext, students):
                 student=student,
                 guardian=guardian,
             )
+
+    _seed_remaining_guardians(ctx, students, code_offset)
+
+
+def _seed_remaining_guardians(ctx: DemoContext, students, code_offset):
+    """Une mère pour chaque élève encore sans tuteur : l'API en exige un.
+
+    Aucun tirage au sort, pour ne pas changer le reste du jeu de données.
+    """
+    linked = set(
+        StudentGuardian.objects.for_school(ctx.school).values_list("student_id", flat=True)
+    )
+    for index, student in enumerate(students):
+        if student.pk in linked:
+            continue
+        guardian = ctx.get_or_create(
+            Guardian,
+            "guardians",
+            {
+                "first_name": FIRST_NAMES_FEMALE[index % len(FIRST_NAMES_FEMALE)],
+                "last_name": student.last_name,
+            },
+            school=ctx.school,
+            phone=make_phone(code_offset + 100 + index),
+        )
+        ctx.get_or_create(
+            StudentGuardian,
+            "student_guardians",
+            {"relationship": Relationship.MOTHER},
+            student=student,
+            guardian=guardian,
+        )

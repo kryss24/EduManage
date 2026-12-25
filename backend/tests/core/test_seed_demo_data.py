@@ -31,6 +31,7 @@ class TestSeedDemoData:
         call_command("seed_demo_data")
         after = Student.objects.count()
         assert before == after
+        assert not Student.objects.filter(student_guardians__isnull=True).exists()
         # Une école réglée, l'autre laissée aux valeurs par défaut.
         assert SchoolSettings.objects.get().school.name == "[DEMO] École Les Palmiers"
 

@@ -7,9 +7,12 @@ bulletins ne font pas partie de ce ticket (voir `docs/modele-donnees.md`).
 from .calendar import AcademicYear, Sequence
 from .people import Enrollment, Gender, Guardian, Relationship, Student, StudentGuardian
 from .structure import Classroom, Level
+from .student_records import MatriculeCounter, StudentPhoto
 from .teaching import ClassroomTeacher, LanguageSection, Subject, Teacher
 
 __all__ = [
+    "MatriculeCounter",
+    "StudentPhoto",
     "AcademicYear",
     "Classroom",
     "ClassroomTeacher",
