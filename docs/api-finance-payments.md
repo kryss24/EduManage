@@ -20,7 +20,7 @@ Le caissier n'a pas accès aux élèves ni aux classes : ces routes lui donnent 
 | Méthode et route | Effet |
 |---|---|
 | `POST /api/payments/` | Encaisse. En-tête `Idempotency-Key` (UUID) obligatoire |
-| `GET /api/payments/` | Historique, annulés compris. Filtres `academic_year`, `classroom`, `student`, `status`, `date_from`, `date_to`, `entry_type` ; `search` ; `ordering` : `paid_at`, `amount` |
+| `GET /api/payments/` | Historique, annulés et [salaires](api-finance-salaries-reports.md#3-entrées-et-sorties) compris. Filtres `academic_year`, `classroom`, `student`, `status`, `date_from`, `date_to`, `entry_type` ; `search` ; `ordering` : `paid_at`, `amount` |
 | `GET /api/payments/{id}/` | Reçu complet : montant en lettres, code d'intégrité, coordonnées de l'école |
 | `POST /api/payments/{id}/cancel/` | Annule. `reason` : 5 à 500 caractères |
 | `GET /api/payments/receipts/verify/?number=&code=` | Vérifie un reçu |
@@ -33,6 +33,7 @@ Le caissier n'a pas accès aux élèves ni aux classes : ces routes lui donnent 
 - L'élève est inscrit dans la classe de la tranche ; l'année n'est pas archivée ; le mode de paiement est accepté par l'école.
 - **FIN-02** : le cumul des paiements valides ne dépasse jamais la tranche. Deux paiements simultanés passent l'un après l'autre.
 - **FIN-01** : le reçu `EDU-AAAA-XXXXXX` est créé dans la même transaction. `AAAA` est l'année civile, à l'heure de l'école. La suite est propre à chaque école, sans trou ni doublon. Un numéro ne resert jamais, même après une annulation.
+- Une tranche se paie **en autant de versements que voulu**, chacun avec son reçu.
 - Un paiement n'est jamais supprimé ni modifié : il s'annule.
 
 ### Requête rejouée

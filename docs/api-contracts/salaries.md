@@ -1,6 +1,6 @@
 # Contrats d'API — Salaires des enseignants (`SCRUM-21`)
 
-- **Statut** : `proposé` (à valider par l'équipe backend avant implémentation Django/DRF)
+- **Statut** : `implémenté` par le backend (`SCRUM-20`), voir [`salaries-ecarts.md`](salaries-ecarts.md) et [`api-finance-salaries-reports.md`](../api-finance-salaries-reports.md)
 - **Sprint frontend** : F5 (`SCRUM-21`)
 - **Modèles Django prévus** : `Teacher.monthly_salary`, `TeacherSalaryPayment` (à créer)
 - **Devise** : **FCFA (`XAF`)**, exclusivement en **entiers sans décimale**.

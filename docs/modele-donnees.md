@@ -335,6 +335,10 @@ la séquence. Un seul export en cours par auteur, classe et séquence.
   auteur, date et motif, ce que la base impose.
 - `Receipt` : reçu d'un paiement, numéro unique dans l'école.
 - `ReceiptCounter` : dernier numéro attribué, par école et année civile.
+- `SalaryPayment` : salaire d'un enseignant pour un mois (`month`, toujours le
+  premier jour). La base garantit un seul versement valide par enseignant et
+  par mois. Jamais supprimé, annulé comme un paiement.
+- `SalaryCounter` : dernière référence de salaire, par école et année civile.
 
 ### `core.IdempotencyRecord`
 
@@ -343,7 +347,6 @@ répété soit sans effet. Donnée technique, sans lien avec le métier.
 
 ## Modèles prévus (hors de ce ticket)
 
-- **Finance** : salaires des enseignants.
 - **Bulletins** : résultats par trimestre et par année.
 - **Absences** : présence, justificatifs, notifications aux parents.
 - **Communications** : messages, annonces, notifications (email/SMS) vers

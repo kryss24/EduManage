@@ -12,7 +12,7 @@ Contrat d'origine : [`api-contracts/teachers-subjects.md`](api-contracts/teacher
 
 Une ressource hors de portée renvoie `404`.
 
-**Salaire** : `monthly_salary` n'apparaît que pour un rôle ayant la fonctionnalité `teacher_salaries`. Pour un enseignant, même sur sa propre fiche, **la clé est absente** (pas `null`). Le caissier lira les salaires par l'API de paie (B5b), pas ici.
+**Salaire** : `monthly_salary` n'apparaît que pour un rôle ayant la fonctionnalité `teacher_salaries`. Pour un enseignant, même sur sa propre fiche, **la clé est absente** (pas `null`). Le caissier lit les salaires par [`/api/salaries/`](api-finance-salaries-reports.md), pas ici ; l'enseignant retrouve ses versements sur `/api/teachers/me/salaries/`.
 
 **Écriture des matières** : la matrice donne `grades` en écriture aux enseignants, mais un coefficient change les moyennes de toute une classe. Les matières suivent donc `classrooms` : seule la direction les modifie.
 

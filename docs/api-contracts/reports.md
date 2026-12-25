@@ -1,6 +1,6 @@
 # Contrats d'API — Rapports financiers (`SCRUM-21`)
 
-- **Statut** : `proposé` (à valider par l'équipe backend avant implémentation Django/DRF)
+- **Statut** : `implémenté` par le backend (`SCRUM-20`), voir [`reports-ecarts.md`](reports-ecarts.md) et [`api-finance-salaries-reports.md`](../api-finance-salaries-reports.md)
 - **Sprint frontend** : F5 (`SCRUM-21`)
 - **Devise** : **FCFA (`XAF`)**, exclusivement en **entiers sans décimale**.
 
