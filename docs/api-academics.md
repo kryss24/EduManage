@@ -238,6 +238,8 @@ Crée les 6 séquences de l'année scolaire en une transaction atomique.
 - `capacity` (entier ≥ 1 ou `null`, facultatif) : Nombre de places. Une inscription au-delà est refusée (`409 classroom_full`) ; `null` : pas de limite.
 - `students_count` (entier, lecture seule) : Nombre d'élèves actifs inscrits dans cette classe.
 - `subjects_count` (entier, lecture seule) : Nombre de matières de cette classe.
+- `staffing` (lecture seule) : `{"FR": {...} | null, "EN": {...} | null}`, les deux maîtres de la classe (voir [`api-teachers-subjects.md`](api-teachers-subjects.md)).
+- `staffing_complete` (booléen, lecture seule) : `true` si les deux postes sont pourvus.
 
 ### Visibilité selon le rôle
 - **`SCHOOL_ADMIN` & `SUPER_ADMIN`** : Voient toutes les classes de l'école.

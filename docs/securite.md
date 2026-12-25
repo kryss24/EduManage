@@ -146,6 +146,10 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
 > qui exige le jeton et applique la visibilité par rôle, jamais par une adresse
 > publique. Tout fichier reçu est reconnu à son contenu puis redessiné, sans
 > métadonnées (`apps.academics.photo_processing`).
+>
+> **Salaires des enseignants** : `monthly_salary` est absent des réponses faites
+> à un rôle sans la fonctionnalité `teacher_salaries`. Le journal d'audit note
+> qu'il a changé, jamais son montant.
 
 ## 3. Authentification JWT
 
