@@ -1,6 +1,6 @@
 # Contrat d'API — Notes et saisie par grille (`SCRUM-15`)
 
-- **Statut** : `proposé` (à valider par l'équipe backend avant implémentation Django/DRF)
+- **Statut** : `partiellement implémenté` par le backend (`SCRUM-16`), voir [`grades-ecarts.md`](grades-ecarts.md) et [`api-grades.md`](../api-grades.md)
 - **Sprint frontend** : F3 (`SCRUM-15`)
 - **Modèle Django associé** : `grades.Grade` (`docs/modele-donnees.md`)
 

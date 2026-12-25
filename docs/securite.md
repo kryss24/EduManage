@@ -154,6 +154,11 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
 > **Pensions** : le caissier a le niveau « écriture » sur `tuition_payments`
 > pour encaisser, mais fixer une pension exige le niveau « administration ». Un
 > parent ne voit que les classes de ses enfants, sans effectif ni recette.
+>
+> **Notes** : un enseignant n'écrit que dans ses propres matières (403 pour
+> celle d'un collègue, 404 pour une autre classe), mais lit les moyennes de
+> toutes ses classes. Parents et caissiers n'ont accès à aucune de ces routes.
+> Le journal d'audit compte les notes changées, sans leurs valeurs.
 
 ## 3. Authentification JWT
 

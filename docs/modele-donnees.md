@@ -4,7 +4,7 @@ Ce document décrit les modèles Django posés par le ticket SCRUM-7 : socle
 multi-tenant, utilisateurs, calendrier scolaire, structure (niveaux,
 classes, matières), personnes (élèves, enseignants, parents) et notes.
 Il ne couvre ni l'API, ni l'authentification, ni les calculs de moyennes
-(voir « Règles de calcul à valider par l'équipe » ci-dessous).
+(voir « Règles de calcul » ci-dessous).
 
 ## Socle multi-tenant
 
@@ -341,15 +341,19 @@ jamais stockés.**
 - **Séquences avec trimestre calculé**, jamais stocké, pour éviter toute
   incohérence si le découpage venait à changer.
 
-## Règles de calcul à valider par l'équipe (non implémentées)
+## Règles de calcul (à valider par l'école)
 
-Ces règles ne sont **pas** codées dans ce ticket ; elles sont consignées
-ici pour validation avant implémentation (service de calcul dédié) :
+Codées dans `apps/grades/calculations.py`, seul endroit à changer. Tout est
+calculé à la lecture, en `Decimal`, arrondi à deux décimales (5 vers le haut) :
 
 - **Moyenne de séquence** = Σ(note × coefficient) ÷ Σ(coefficients des
-  matières notées).
-- **Moyenne de trimestre** = moyenne de ses deux séquences.
-- **Moyenne annuelle** = moyenne des séquences.
-- **Rang** = ordre décroissant de la moyenne au sein de la classe.
-- **Seuils des appréciations** (ex. « Excellent », « Encourageant »,
-  « Insuffisant ») : à définir avec l'équipe pédagogique.
+  matières notées). Une matière sans note ne compte pas ; sans aucune note,
+  il n'y a pas de moyenne.
+- **Moyenne de trimestre** = moyenne de ses deux séquences ; absente tant
+  qu'il en manque une.
+- **Moyenne annuelle** = moyenne des séquences qui ont une moyenne.
+- **Moyennes de trimestre et d'année** : à partir des moyennes de séquence
+  déjà arrondies, pour qu'un parent retrouve le même résultat à la main.
+- **Note de passage, précision des notes et appréciations** : réglages de
+  chaque école, regroupés dans `GradingPolicy`.
+- **Rang** (B4b) = ordre décroissant de la moyenne au sein de la classe.
