@@ -15,7 +15,7 @@ from apps.academics.models import (
 )
 from apps.accounts.models import User
 from apps.grades.models import Grade
-from apps.tenants.models import School
+from apps.tenants.models import School, SchoolSettings
 
 # Ordre imposé par les clés étrangères protégées : les dépendants d'abord.
 _MODELS = {
@@ -32,6 +32,7 @@ _MODELS = {
     "levels": Level,
     "academic_years": AcademicYear,
     "users": User,
+    "school_settings": SchoolSettings,
 }
 
 
