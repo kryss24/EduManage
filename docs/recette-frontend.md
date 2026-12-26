@@ -18,6 +18,7 @@ Fichiers relatifs à `frontend/src/`, sauf `e2e/` (dans `frontend/`).
 | | Année scolaire | Années, séquences, niveaux, classes | `features/settings/SettingsPage.test.tsx`, `features/academics/ClassroomsPage.test.tsx` | Couvert |
 | | Élèves | Création, filtres, tuteurs, photo | `features/students/StudentsPage.test.tsx` | Couvert |
 | | Enseignants, matières | Affectations, coefficients, salaire masqué | `features/teachers/TeachersAndSubjects.test.tsx` | Couvert |
+| | Enseignant, plusieurs écoles | Choix de l'école, changement depuis le menu, accord ou refus, accès retiré, notes hors connexion envoyées à leur école | `features/teacherSchools/TeacherSchools.test.tsx` | Couvert ; contrat backend à implémenter |
 | | Notes | Saisie, bornes, pas de 0,25, import Excel | `features/grades/GradesAndEntry.test.tsx`, `e2e/parcours.e2e.ts` | Couvert |
 | | Notes | Soumission, renvoi, validation, publication | `features/grades/GradeWorkflow.test.tsx` | Couvert |
 | | Notes hors connexion | Préparation, saisie, réouverture, envoi | `e2e/hors-ligne.e2e.ts`, `features/offline/` | Couvert |

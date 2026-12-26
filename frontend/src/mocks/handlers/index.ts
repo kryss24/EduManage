@@ -13,6 +13,7 @@ import { supportHandlers } from './support'
 import { schoolSettingsHandlers } from './schoolSettings'
 import { schoolsUsersHandlers } from './schoolsUsers'
 import { studentsHandlers } from './students'
+import { teacherSchoolHandlers } from './teacherSchools'
 import { teachersSubjectsHandlers } from './teachersSubjects'
 
 export const handlers = [
@@ -24,6 +25,7 @@ export const handlers = [
   ...schoolsUsersHandlers,
   ...studentsHandlers,
   ...teachersSubjectsHandlers,
+  ...teacherSchoolHandlers,
   ...feesHandlers,
   ...gradesHandlers,
   ...paymentHandlers,

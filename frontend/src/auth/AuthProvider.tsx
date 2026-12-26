@@ -3,11 +3,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ApiError, configureApiClient } from '../api/client'
 import * as authApi from '../api/resources/auth'
 import {
+  loadLastSchool,
   loadOfflineSession,
   purgeOfflineData,
 } from '../features/offline/db'
-import type { AuthSchool, AuthSession, UserRole } from '../types/auth'
+import type { AuthSession, UserRole } from '../types/auth'
 import { AuthContext, type AuthContextValue, type AuthStatus } from './AuthContext'
+import { useSelectedSchool } from './useSelectedSchool'
 
 /** Un autre compte s'est connecté sur cet appareil : l'accès hors connexion du précédent s'arrête. */
 async function forgetOtherOfflineSession(userId: string) {
@@ -24,28 +26,28 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
   const queryClient = useQueryClient()
   const accessTokenRef = useRef<string | null>(null)
-  const selectedSchoolRef = useRef<AuthSchool | null>(null)
   const userIdRef = useRef<string | null>(null)
 
   const [status, setStatus] = useState<AuthStatus>('loading')
   const [session, setSession] = useState<AuthSession | null>(null)
-  const [selectedSchool, setSelectedSchoolState] = useState<AuthSchool | null>(null)
+  const accountSchool = session?.school ?? null
+  const { selectedSchool, selectedSchoolRef, setSelectedSchool, resetSelectedSchool } =
+    useSelectedSchool(accountSchool)
   const [sessionExpiredMessage, setSessionExpiredMessage] = useState<string | null>(null)
   const [reauthRequired, setReauthRequired] = useState(false)
 
   const clearAuthState = useCallback(
     (expiredMessage: string | null = null) => {
       accessTokenRef.current = null
-      selectedSchoolRef.current = null
       userIdRef.current = null
       setReauthRequired(false)
-      setSelectedSchoolState(null)
+      resetSelectedSchool(null)
       setSession(null)
       setStatus('unauthenticated')
       setSessionExpiredMessage(expiredMessage)
       queryClient.clear()
     },
-    [queryClient],
+    [queryClient, resetSelectedSchool],
   )
 
   const refreshAccessToken = useCallback(async (): Promise<string | null> => {
@@ -78,7 +80,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return () => {
       configureApiClient(null)
     }
-  }, [clearAuthState, refreshAccessToken])
+  }, [clearAuthState, refreshAccessToken, selectedSchoolRef])
 
   useEffect(() => {
     let active = true
@@ -92,7 +94,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
           return
         }
         const me = await authApi.getMe(token)
+        // Page rechargée : l'enseignant reste dans l'école qu'il avait ouverte
+        const lastSchool =
+          me.user.role === 'TEACHER' ? await loadLastSchool(me.user.id).catch(() => null) : null
         if (!active) return
+        resetSelectedSchool(lastSchool)
         userIdRef.current = me.user.id
         setSession({
           user: me.user,
@@ -109,6 +115,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
         if (!active) return
         if (offline) {
           userIdRef.current = offline.user.id
+          if (offline.user.role === 'TEACHER') {
+            resetSelectedSchool(offline.school)
+          }
           setSession(offline)
           setStatus('authenticated')
           return
@@ -125,7 +134,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return () => {
       active = false
     }
-  }, [clearAuthState, refreshAccessToken])
+  }, [clearAuthState, refreshAccessToken, resetSelectedSchool])
 
   const login = useCallback(
     async (email: string, password: string): Promise<UserRole> => {
@@ -137,8 +146,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         // Même personne après une expiration : la page ouverte et l'école choisie sont gardées
         void queryClient.invalidateQueries()
       } else {
-        selectedSchoolRef.current = null
-        setSelectedSchoolState(null)
+        resetSelectedSchool(null)
         queryClient.clear()
         await forgetOtherOfflineSession(response.user.id)
       }
@@ -151,7 +159,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setStatus('authenticated')
       return response.user.role
     },
-    [queryClient],
+    [queryClient, resetSelectedSchool],
   )
 
   const logout = useCallback(async () => {
@@ -184,21 +192,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [clearAuthState],
   )
 
-  const setSelectedSchool = useCallback(
-    (nextSchool: AuthSchool | null) => {
-      selectedSchoolRef.current = nextSchool
-      setSelectedSchoolState(nextSchool)
-      queryClient.clear()
-    },
-    [queryClient],
-  )
-
   const clearSessionExpiredMessage = useCallback(() => {
     setSessionExpiredMessage(null)
   }, [])
 
   const effectiveSchool =
-    session?.user.role === 'SUPER_ADMIN' ? selectedSchool : (session?.school ?? null)
+    session?.user.role === 'SUPER_ADMIN' ? selectedSchool : (selectedSchool ?? accountSchool)
   const effectiveSchoolId = effectiveSchool?.id ?? null
 
   const value = useMemo<AuthContextValue>(

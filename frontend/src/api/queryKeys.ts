@@ -134,6 +134,8 @@ export const queryKeys = {
     profile: (schoolId: string | null | undefined) =>
       ['school', tenantScope(schoolId), 'parent', 'profile'] as const,
   },
+  teacherSchools: (schoolId: string | null | undefined) =>
+    ['school', tenantScope(schoolId), 'teacher-schools'] as const,
   grades: {
     statuses: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
       ['school', tenantScope(schoolId), 'grades', 'statuses', params ?? {}] as const,

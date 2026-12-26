@@ -4,6 +4,8 @@ import { ProtectedRoute } from './auth'
 import { ReauthDialog } from './auth/ReauthDialog'
 import { RouteErrorBoundary } from './components/RouteErrorBoundary'
 import { OfflineSync } from './features/offline/OfflineSync'
+import { ChooseSchoolPage } from './features/teacherSchools/ChooseSchoolPage'
+import { TeacherSchoolGate } from './features/teacherSchools/TeacherSchoolGate'
 import { AppLayout } from './layouts/AppLayout'
 import { ParentLayout } from './layouts/ParentLayout'
 import {
@@ -64,7 +66,14 @@ export function AppRoutes() {
               />
             }
           >
-            <Route element={<AppLayout />}>
+            <Route path="/choose-school" element={<ChooseSchoolPage />} />
+            <Route
+              element={
+                <TeacherSchoolGate>
+                  <AppLayout />
+                </TeacherSchoolGate>
+              }
+            >
               <Route
                 path="/dashboard"
                 element={

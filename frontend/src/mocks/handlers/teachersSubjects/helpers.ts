@@ -7,7 +7,7 @@ import type {
   ClassroomTeacherItemDto,
 } from '../../../api/types/teachersSubjects'
 import type { UserRole } from '../../../types/auth'
-import { mockDb } from '../../db'
+import { mockDb, nextMockUuid } from '../../db'
 import type { MockTeacherRecord, MockSubjectRecord } from '../../seed'
 
 const SALARY_AUTHORIZED_ROLES: ReadonlyArray<UserRole> = ['SUPER_ADMIN', 'SCHOOL_ADMIN', 'CASHIER']
@@ -82,6 +82,20 @@ export function syncTeacherUserClassroomIds(teacher: MockTeacherRecord): void {
   user.assignedClassroomIds = mockDb.classroomTeachers
     .filter((ct) => ct.teacher === teacher.id)
     .map((ct) => ct.classroom)
+}
+
+/** L'adresse a déjà un compte ailleurs : l'enseignant doit accepter. L'école n'en sait rien. */
+export function requestAccountLink(teacher: MockTeacherRecord): void {
+  const account = mockDb.users.find(
+    (u) => u.role === 'TEACHER' && u.email.toLowerCase() === teacher.email,
+  )
+  if (!account) return
+  mockDb.teacherLinkRequests.push({
+    id: nextMockUuid('b7000000'),
+    teacher: teacher.id,
+    teacher_user: account.id,
+    created_at: teacher.created_at,
+  })
 }
 
 export function validateClassroomAssignments(
