@@ -1,6 +1,7 @@
 """Historique réunissant pensions et salaires, et son export."""
 
 import datetime
+import gc
 import tracemalloc
 
 import pytest
@@ -166,6 +167,10 @@ def test_a_large_export_is_streamed(cashier, paying, moves):
     response = cashier.get(LEDGER_CSV)
     assert response.streaming
     size = 0
+    # Les objets des tests précédents retarderaient le ramasse-miettes : on les met
+    # de côté, pour mesurer l'export et non le nombre de tests déjà passés.
+    gc.freeze()
+    gc.collect()
     tracemalloc.start()
     try:
         for chunk in response.streaming_content:
@@ -173,5 +178,6 @@ def test_a_large_export_is_streamed(cashier, paying, moves):
         peak = tracemalloc.get_traced_memory()[1]
     finally:
         tracemalloc.stop()
+        gc.unfreeze()
     assert size > 1_200_000
     assert peak < 12_000_000, f"{peak / 1e6:.1f} Mo utilisés"
