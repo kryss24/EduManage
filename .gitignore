@@ -35,6 +35,7 @@ local_settings.py
 coverage.xml
 htmlcov/
 .pytest_cache/
+.hypothesis/
 .tox/
 nosetests.xml
 *.cover

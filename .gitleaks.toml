@@ -1,0 +1,20 @@
+# Clés secrètes interdites dans le dépôt, qui est public (docs/ci.md).
+title = "EduManage"
+
+[extend]
+useDefault = true
+
+# Fausses clés des tests, vérifiées une par une. N'ajouter que la valeur exacte :
+# ignorer le dossier `tests/` cacherait une vraie clé collée dans un test.
+[[allowlists]]
+description = "Fausses valeurs des tests du backend"
+condition = "AND"
+paths = ['''^(.*/)?backend/tests/.*\.py$''']
+regexTarget = "line"
+regexes = [
+  '''Une-ecole-de-charge-2026''',
+  '''eyJhbGciOiJIUzI1NiJ9\.eyJ1c2VyX2lkIjoiMSJ9\.signature''',
+  '''9d5cbb0e-8d5f-4e5c-9a43-5a4d8c0b7f11''',
+  '''a-dedicated-jwt-signing-key-that-is-long-enough-32c''',
+  '''a-dedicated-receipt-signing-key-long-enough-32c''',
+]

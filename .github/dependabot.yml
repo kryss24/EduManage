@@ -5,6 +5,9 @@ updates:
     target-branch: "develop"
     schedule:
       interval: "weekly"
+    # Une version piégée est souvent retirée en quelques jours. Ne retarde pas les correctifs de sécurité.
+    cooldown:
+      default-days: 7
     groups:
       backend-dependencies:
         patterns:
@@ -15,6 +18,9 @@ updates:
     target-branch: "develop"
     schedule:
       interval: "weekly"
+    # Une version piégée est souvent retirée en quelques jours. Ne retarde pas les correctifs de sécurité.
+    cooldown:
+      default-days: 7
     groups:
       frontend-dependencies:
         patterns:
@@ -25,3 +31,6 @@ updates:
     target-branch: "develop"
     schedule:
       interval: "weekly"
+    # Une version piégée est souvent retirée en quelques jours. Ne retarde pas les correctifs de sécurité.
+    cooldown:
+      default-days: 7
