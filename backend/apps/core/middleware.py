@@ -42,8 +42,8 @@ class TenantIsolationMiddleware:
     disparaître à coup sûr : une connexion réutilisée repart sans contexte.
     """
 
-    # Doit répondre proprement même quand la base est injoignable.
-    exempt_paths = ("/api/health/",)
+    # Doivent répondre proprement même quand la base est injoignable.
+    exempt_paths = ("/api/health/", "/api/ready/")
 
     def __init__(self, get_response):
         self.get_response = get_response

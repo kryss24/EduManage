@@ -24,6 +24,7 @@ _GENEROUS_RATES = {
     "user": "1000/min",
     "login": "1000/min",
     "refresh": "1000/min",
+    "password_reset_confirm": "1000/min",
 }
 
 
@@ -59,9 +60,11 @@ def test_refresh_throttle_limits_to_configured_rate(monkeypatch, api_client):
 def test_anon_throttle_limits_unauthenticated_requests(monkeypatch, api_client):
     _enable_throttles(monkeypatch, anon="1/min")
 
+    url = "/api/auth/password-reset/confirm/"
+    assert api_client.post(url, {}, format="json").status_code == 400
+    assert api_client.post(url, {}, format="json").status_code == 429
+    # Les sondes d'un hébergeur partagent une adresse : jamais limitées.
     assert api_client.get("/api/health/").status_code == 200
-    response = api_client.get("/api/health/")
-    assert response.status_code == 429
 
 
 def test_user_throttle_limits_authenticated_requests(monkeypatch, auth_client):
