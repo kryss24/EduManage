@@ -64,14 +64,19 @@ export function listStudentTuitions(
 export function getStudentTuitionStatus(
   studentId: string,
   academicYearId?: string,
+  schoolId?: string,
 ): Promise<StudentTuitionDetailDto> {
   return apiFetch<StudentTuitionDetailDto>(
     `/payments/students/${studentId}/status/${buildQueryString({ academic_year: academicYearId })}`,
+    { schoolId },
   )
 }
 
-export function getPaymentDetail(paymentId: string): Promise<PaymentReceiptDetailDto> {
-  return apiFetch<PaymentReceiptDetailDto>(`/payments/${paymentId}/`)
+export function getPaymentDetail(
+  paymentId: string,
+  schoolId?: string,
+): Promise<PaymentReceiptDetailDto> {
+  return apiFetch<PaymentReceiptDetailDto>(`/payments/${paymentId}/`, { schoolId })
 }
 
 export function recordPayment(

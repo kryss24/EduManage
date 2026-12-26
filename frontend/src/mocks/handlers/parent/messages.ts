@@ -1,8 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { applySimulation, mockDb } from '../../db'
 import { isValidPhone } from '../../helpers'
-import { getGuardianChildStudentIds } from '../payments'
-import { requireParentUser } from './helpers'
+import { buildParentChildrenList, requireParentUser, schoolName } from './helpers'
 
 export const parentMessageHandlers = [
   http.get('/api/parent/notifications/', async ({ request }) => {
@@ -12,12 +11,18 @@ export const parentMessageHandlers = [
     const auth = requireParentUser(request)
     if ('error' in auth) return auth.error
 
-    const results = mockDb.parentNotifications
-      .filter((n) => n.school === auth.schoolId && n.parent_user === auth.user.id)
-      .slice()
+    const mine = mockDb.parentNotifications.filter(
+      (n) => auth.schoolIds.includes(n.school) && n.parent_user === auth.user.id,
+    )
+    const unread = mine.filter((n) => !n.is_read)
+    const school = new URL(request.url).searchParams.get('school')
+    const results = mine
+      .filter((n) => !school || n.school === school)
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .map((n) => ({
         id: n.id,
+        school: n.school,
+        school_name: schoolName(n.school),
         title: n.title,
         message: n.message,
         category: n.category,
@@ -28,7 +33,10 @@ export const parentMessageHandlers = [
       }))
 
     return HttpResponse.json({
-      unread_count: results.filter((n) => !n.is_read).length,
+      unread_count: unread.length,
+      unread_by_school: Object.fromEntries(
+        auth.schoolIds.map((id) => [id, unread.filter((n) => n.school === id).length]),
+      ),
       results,
     })
   }),
@@ -40,8 +48,9 @@ export const parentMessageHandlers = [
     const auth = requireParentUser(request)
     if ('error' in auth) return auth.error
 
+    const { school } = (await request.json()) as { school?: string }
     mockDb.parentNotifications
-      .filter((n) => n.school === auth.schoolId && n.parent_user === auth.user.id)
+      .filter((n) => n.parent_user === auth.user.id && (!school || n.school === school))
       .forEach((n) => {
         n.is_read = true
       })
@@ -59,7 +68,7 @@ export const parentMessageHandlers = [
     const item = mockDb.parentNotifications.find(
       (n) =>
         n.id === params.notificationId &&
-        n.school === auth.schoolId &&
+        auth.schoolIds.includes(n.school) &&
         n.parent_user === auth.user.id,
     )
     if (!item) {
@@ -76,14 +85,13 @@ export const parentMessageHandlers = [
     const auth = requireParentUser(request)
     if ('error' in auth) return auth.error
 
-    const children = getGuardianChildStudentIds(auth.user, auth.schoolId)
     return HttpResponse.json({
       id: auth.user.id,
       first_name: auth.user.first_name,
       last_name: auth.user.last_name,
       email: auth.user.email,
       phone: auth.user.phone ?? '',
-      children_count: children.size,
+      children_count: buildParentChildrenList(auth.user).length,
     })
   }),
 
@@ -117,23 +125,19 @@ export const parentMessageHandlers = [
     auth.user.last_name = lastName
     auth.user.phone = phone
 
-    const guardian = mockDb.guardians.find(
-      (g) => g.school === auth.schoolId && g.user === auth.user.id,
-    )
-    if (guardian) {
+    for (const guardian of mockDb.guardians.filter((g) => g.user === auth.user.id)) {
       guardian.first_name = firstName
       guardian.last_name = lastName
       guardian.phone = phone
     }
 
-    const children = getGuardianChildStudentIds(auth.user, auth.schoolId)
     return HttpResponse.json({
       id: auth.user.id,
       first_name: auth.user.first_name,
       last_name: auth.user.last_name,
       email: auth.user.email,
       phone: auth.user.phone ?? '',
-      children_count: children.size,
+      children_count: buildParentChildrenList(auth.user).length,
     })
   }),
 ]

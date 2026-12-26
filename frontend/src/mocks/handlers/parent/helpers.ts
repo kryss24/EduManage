@@ -5,14 +5,14 @@ import {
   computeProvisionalSubjectAverage,
   getProvisionalAppreciation,
 } from '../../../utils/gradeCalculations'
-import { authenticateBearer, mockDb } from '../../db'
+import { authenticateBearer, mockDb, parentSchoolIds } from '../../db'
 import { getMockSchoolSettings } from '../../schoolSettings'
 import type { MockUserRecord } from '../../seed'
 import { getGuardianChildStudentIds } from '../payments'
 
 export function requireParentUser(
   request: Request,
-): { user: MockUserRecord; schoolId: string } | { error: Response } {
+): { user: MockUserRecord; schoolIds: string[] } | { error: Response } {
   const user = authenticateBearer(request)
   if (!user) {
     return {
@@ -27,10 +27,17 @@ export function requireParentUser(
       ),
     }
   }
-  return { user, schoolId: user.schoolId }
+  return { user, schoolIds: parentSchoolIds(user) }
 }
 
-export function buildParentChildrenList(user: MockUserRecord, schoolId: string): ParentChildDto[] {
+export const schoolName = (id: string) => mockDb.schools.find((s) => s.id === id)?.name ?? ''
+
+/** Enfants de toutes les écoles du parent. */
+export function buildParentChildrenList(user: MockUserRecord): ParentChildDto[] {
+  return parentSchoolIds(user).flatMap((schoolId) => childrenInSchool(user, schoolId))
+}
+
+function childrenInSchool(user: MockUserRecord, schoolId: string): ParentChildDto[] {
   const childIds = getGuardianChildStudentIds(user, schoolId)
   const activeYear = mockDb.years.find((y) => y.school === schoolId && y.is_active)
 
@@ -65,6 +72,8 @@ export function buildParentChildrenList(user: MockUserRecord, schoolId: string):
         : undefined
 
       return {
+        school: schoolId,
+        school_name: schoolName(schoolId),
         student_id: st.id,
         matricule: st.matricule,
         first_name: st.first_name,

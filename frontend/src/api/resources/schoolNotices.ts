@@ -1,8 +1,9 @@
 import { apiFetch } from '../client'
 import type { SchoolNoticeDto, SchoolNoticeInput } from '../types/schoolNotices'
 
-export function listSchoolNotices(): Promise<{ results: SchoolNoticeDto[] }> {
-  return apiFetch<{ results: SchoolNoticeDto[] }>('/school-notices/')
+/** `schoolId` : école de l'enfant affiché, pour un parent qui en a plusieurs. */
+export function listSchoolNotices(schoolId?: string): Promise<{ results: SchoolNoticeDto[] }> {
+  return apiFetch<{ results: SchoolNoticeDto[] }>('/school-notices/', { schoolId })
 }
 
 export function createSchoolNotice(payload: SchoolNoticeInput): Promise<SchoolNoticeDto> {

@@ -1,15 +1,19 @@
 import { Link } from 'react-router-dom'
 import { getHumanErrorMessage } from '../../api/errors'
+import type { ParentChildDto } from '../../api/types/parent'
 import { Alert } from '../../components/ui'
 import { useParentNotificationsQuery } from './hooks'
 import { LINK_CLASS } from './linkClass'
 import { SheetSection, SheetLoading } from './ParentSheet'
 
-/** Notifications non lues : celles de l'enfant affiché et celles adressées à toute la famille. */
-export function SchoolNotes({ childId }: { childId: string }) {
+/** Notifications non lues : celles de l'enfant affiché et celles de son école. */
+export function SchoolNotes({ child }: { child: ParentChildDto }) {
   const query = useParentNotificationsQuery()
   const unread = (query.data?.results ?? []).filter(
-    (n) => !n.is_read && (n.student_id === null || n.student_id === childId),
+    (n) =>
+      !n.is_read &&
+      n.school === child.school &&
+      (n.student_id === null || n.student_id === child.student_id),
   )
 
   return (
@@ -17,7 +21,7 @@ export function SchoolNotes({ childId }: { childId: string }) {
       title="Notifications"
       action={
         <Link
-          to={`/parent/notifications?child=${encodeURIComponent(childId)}`}
+          to={`/parent/notifications?child=${encodeURIComponent(child.student_id)}`}
           className={LINK_CLASS}
         >
           Toutes les notifications

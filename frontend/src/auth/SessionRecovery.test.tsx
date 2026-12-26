@@ -17,6 +17,9 @@ async function openSupportForm() {
   seedMockSessionCookie('parent@ecole-demo-a.test')
   renderApp(['/parent/support'])
   await screen.findByRole('heading', { name: 'Écrire à l’école' })
+  const recipient = await screen.findByLabelText('École et enfant concernés')
+  await within(recipient).findByRole('option', { name: /^Grace Kamga/ })
+  await user.selectOptions(recipient, within(recipient).getByRole('option', { name: /^Grace Kamga/ }))
   await user.type(screen.getByLabelText('Objet'), 'Absence de lundi')
   await user.type(screen.getByLabelText('Votre message'), 'Grace sera absente lundi matin.')
   return user

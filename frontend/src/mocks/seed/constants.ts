@@ -9,6 +9,10 @@ export const SCHOOL_A_ID = '11111111-1111-4111-8111-111111111101'
 
 export const SCHOOL_B_ID = '11111111-1111-4111-8111-111111111102'
 
+export const SCHOOL_C_ID = '11111111-1111-4111-8111-111111111103'
+
+export const DEMO_CHILD_SCHOOL_C = { first_name: 'Junior', last_name: 'Tchoumi' }
+
 export const FIRST_NAMES_M = [
   'Jean',
   'Paul',

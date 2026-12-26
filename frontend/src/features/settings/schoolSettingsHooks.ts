@@ -4,11 +4,13 @@ import { getSchoolSettings, updateSchoolSettings } from '../../api/resources/sch
 import { useAuth } from '../../auth/AuthContext'
 import { PROVISIONAL_PASS_THRESHOLD } from '../../utils/gradeCalculations'
 
-export function useSchoolSettingsQuery() {
-  const { effectiveSchoolId } = useAuth()
+/** `childSchoolId` : école concernée, pour un parent qui en a plusieurs. */
+export function useSchoolSettingsQuery(childSchoolId?: string) {
+  const { effectiveSchoolId: ownSchoolId } = useAuth()
+  const effectiveSchoolId = childSchoolId ?? ownSchoolId
   return useQuery({
     queryKey: queryKeys.schoolSettings(effectiveSchoolId),
-    queryFn: getSchoolSettings,
+    queryFn: () => getSchoolSettings(childSchoolId),
     enabled: Boolean(effectiveSchoolId),
   })
 }

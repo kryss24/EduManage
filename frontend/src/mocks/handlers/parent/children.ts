@@ -17,7 +17,7 @@ export const parentChildrenHandlers = [
     if ('error' in auth) return auth.error
 
     return HttpResponse.json({
-      results: buildParentChildrenList(auth.user, auth.schoolId),
+      results: buildParentChildrenList(auth.user),
     })
   }),
 
@@ -28,7 +28,7 @@ export const parentChildrenHandlers = [
     const auth = requireParentUser(request)
     if ('error' in auth) return auth.error
 
-    const child = buildParentChildrenList(auth.user, auth.schoolId).find(
+    const child = buildParentChildrenList(auth.user).find(
       (c) => c.student_id === params.studentId,
     )
     if (!child) {
@@ -36,7 +36,7 @@ export const parentChildrenHandlers = [
     }
 
     const sequences: ParentSequenceOptionDto[] = mockDb.sequences
-      .filter((s) => s.school === auth.schoolId && s.academic_year === child.academic_year)
+      .filter((s) => s.school === child.school && s.academic_year === child.academic_year)
       .sort((a, b) => a.number - b.number)
       .map((s) => ({
         id: s.id,
@@ -44,7 +44,7 @@ export const parentChildrenHandlers = [
         trimester: s.trimester,
         is_published: mockDb.gradeWorkflows.some(
           (w) =>
-            w.school === auth.schoolId &&
+            w.school === child.school &&
             w.classroom === child.classroom &&
             w.sequence === s.id &&
             w.status === 'PUBLISHED',
@@ -65,7 +65,7 @@ export const parentChildrenHandlers = [
     const publishedStats =
       selectedSequence && child.classroom
         ? computePublishedSequenceStats(
-            auth.schoolId,
+            child.school,
             child.student_id,
             child.classroom,
             child.academic_year,
@@ -77,7 +77,7 @@ export const parentChildrenHandlers = [
       .filter((seq) => seq.is_published && child.classroom)
       .map((seq) => {
         const stats = computePublishedSequenceStats(
-          auth.schoolId,
+          child.school,
           child.student_id,
           child.classroom,
           child.academic_year,
@@ -92,7 +92,7 @@ export const parentChildrenHandlers = [
       })
       .filter((pt) => pt.average !== null)
 
-    const tuition = computeStudentTuition(auth.schoolId, child.student_id, child.academic_year)
+    const tuition = computeStudentTuition(child.school, child.student_id, child.academic_year)
     const nextInst = tuition?.installments
       .filter((i) => i.remaining_amount > 0)
       .sort((a, b) => a.due_date.localeCompare(b.due_date))[0]
@@ -141,7 +141,7 @@ export const parentChildrenHandlers = [
     const auth = requireParentUser(request)
     if ('error' in auth) return auth.error
 
-    const child = buildParentChildrenList(auth.user, auth.schoolId).find(
+    const child = buildParentChildrenList(auth.user).find(
       (c) => c.student_id === params.studentId,
     )
     if (!child) {
@@ -149,7 +149,7 @@ export const parentChildrenHandlers = [
     }
 
     const sequences: ParentSequenceOptionDto[] = mockDb.sequences
-      .filter((s) => s.school === auth.schoolId && s.academic_year === child.academic_year)
+      .filter((s) => s.school === child.school && s.academic_year === child.academic_year)
       .sort((a, b) => a.number - b.number)
       .map((s) => ({
         id: s.id,
@@ -157,7 +157,7 @@ export const parentChildrenHandlers = [
         trimester: s.trimester,
         is_published: mockDb.gradeWorkflows.some(
           (w) =>
-            w.school === auth.schoolId &&
+            w.school === child.school &&
             w.classroom === child.classroom &&
             w.sequence === s.id &&
             w.status === 'PUBLISHED',
@@ -178,7 +178,7 @@ export const parentChildrenHandlers = [
     const publishedStats =
       selectedSequence && child.classroom
         ? computePublishedSequenceStats(
-            auth.schoolId,
+            child.school,
             child.student_id,
             child.classroom,
             child.academic_year,

@@ -92,6 +92,11 @@ describe('Paramètres de l’école', () => {
     seedMockSessionCookie(PARENT)
     renderApp(['/parent'])
     await user.click(await screen.findByRole('link', { name: /Assistance/ }))
+    // Chaque école a sa règle : elle s'applique dès que l'école est choisie
+    await user.selectOptions(
+      await screen.findByLabelText('École et enfant concernés'),
+      SCHOOL_A_ID,
+    )
     await screen.findByText(/ne reçoit pas de messages/)
     expect(screen.queryByLabelText('Objet')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: '+237 670000001' })).toHaveAttribute(

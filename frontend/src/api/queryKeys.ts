@@ -125,8 +125,12 @@ export const queryKeys = {
       sequenceId?: string | null,
     ) =>
       ['school', tenantScope(schoolId), 'parent', 'results', studentId, sequenceId ?? 'default'] as const,
-    notifications: (schoolId: string | null | undefined) =>
-      ['school', tenantScope(schoolId), 'parent', 'notifications'] as const,
+    notifications: (schoolId: string | null | undefined, filter?: string) =>
+      ['school', tenantScope(schoolId), 'parent', 'notifications', filter ?? 'all'] as const,
+    schools: (schoolId: string | null | undefined) =>
+      ['school', tenantScope(schoolId), 'parent', 'schools'] as const,
+    all: (schoolId: string | null | undefined) =>
+      ['school', tenantScope(schoolId), 'parent'] as const,
     profile: (schoolId: string | null | undefined) =>
       ['school', tenantScope(schoolId), 'parent', 'profile'] as const,
   },

@@ -1,4 +1,6 @@
 import type { ParentChildDto } from '../../api/types/parent'
+import { SchoolMark } from './SchoolLabel'
+import { useParentSchools } from './schools'
 
 /** Intercalaires du carnet : un par enfant. */
 export function ParentChildSelector({
@@ -10,6 +12,7 @@ export function ParentChildSelector({
   selectedStudentId: string
   onSelect: (studentId: string) => void
 }) {
+  const { hasSeveral } = useParentSchools()
   if (childrenList.length < 2) return null
 
   return (
@@ -26,13 +29,18 @@ export function ParentChildSelector({
               type="button"
               aria-pressed={isSelected}
               onClick={() => onSelect(child.student_id)}
-              className={`relative min-h-11 rounded-t-lg border border-b-0 px-5 text-sm whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[var(--color-primary)] ${
+              className={`relative rounded-t-lg text-left ${hasSeveral ? 'min-h-13' : 'min-h-11'} border border-b-0 px-5 text-sm whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[var(--color-primary)] ${
                 isSelected
                   ? 'top-px z-10 border-[var(--color-border)] bg-[var(--color-surface)] font-bold text-[var(--color-brand-navy)]'
                   : 'border-[var(--color-ruling)] bg-[var(--color-primary-light)]/60 font-medium text-[#4b5563]'
               }`}
             >
               {sameFirstName ? `${child.first_name} ${child.last_name}` : child.first_name}
+              {hasSeveral && (
+                <span className="block text-xs font-medium">
+                  <SchoolMark schoolId={child.school} name={child.school_name} />
+                </span>
+              )}
             </button>
           )
         })}

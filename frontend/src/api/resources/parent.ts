@@ -7,6 +7,7 @@ import type {
   ParentNotificationsResponseDto,
   ParentProfileDto,
   ParentProfileUpdateInput,
+  ParentSchoolsResponseDto,
 } from '../types/parent'
 
 export function listParentChildren(): Promise<{ results: ParentChildDto[] }> {
@@ -31,8 +32,12 @@ export function getParentChildResults(
   )
 }
 
-export function listParentNotifications(): Promise<ParentNotificationsResponseDto> {
-  return apiFetch<ParentNotificationsResponseDto>('/parent/notifications/')
+export function listParentNotifications(
+  school?: string,
+): Promise<ParentNotificationsResponseDto> {
+  return apiFetch<ParentNotificationsResponseDto>(
+    `/parent/notifications/${buildQueryString({ school })}`,
+  )
 }
 
 export function markParentNotificationRead(notificationId: string): Promise<{ ok: boolean }> {
@@ -41,10 +46,22 @@ export function markParentNotificationRead(notificationId: string): Promise<{ ok
   })
 }
 
-export function markAllParentNotificationsRead(): Promise<{ ok: boolean }> {
+export function markAllParentNotificationsRead(school?: string): Promise<{ ok: boolean }> {
   return apiFetch<{ ok: boolean }>('/parent/notifications/read-all/', {
     method: 'POST',
+    body: school ? { school } : {},
   })
+}
+
+export function listParentSchools(): Promise<ParentSchoolsResponseDto> {
+  return apiFetch<ParentSchoolsResponseDto>('/parent/schools/')
+}
+
+export function answerParentSchoolRequest(id: string, accept: boolean): Promise<{ ok: boolean }> {
+  return apiFetch<{ ok: boolean }>(
+    `/parent/school-requests/${id}/${accept ? 'accept' : 'refuse'}/`,
+    { method: 'POST' },
+  )
 }
 
 export function getParentProfile(): Promise<ParentProfileDto> {
