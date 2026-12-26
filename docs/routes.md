@@ -88,6 +88,9 @@
 | `/api/parent/notifications/{pk}/read/` | POST | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/profile/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/profile/` | PATCH | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
+| `/api/parent/school-requests/{pk}/accept/` | POST | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
+| `/api/parent/school-requests/{pk}/refuse/` | POST | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
+| `/api/parent/schools/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/support-requests/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/support-requests/` | POST | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/support-requests/{pk}/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |

@@ -240,6 +240,17 @@ jamais d'école (`school` nul) ; tous les autres rôles en ont une
 unicité est **globale** et insensible à la casse (contrainte sur
 `Lower(email)`).
 
+Pour un `PARENT`, `school` n'est que l'école qui a créé le compte. Ses accès
+sont dans `SchoolAccess`.
+
+### `accounts.SchoolAccess`
+
+Accès d'un compte partagé à une école, un par couple (contrainte). `PENDING`
+tant que le titulaire n'a pas répondu, puis `ACCEPTED` ; `is_active` permet à
+chaque école de ne couper que le sien. `User.is_active` devient faux quand plus
+aucune école ne laisse d'accès. Seul le rôle `PARENT` est partagé
+(`SHARED_ROLES`) ; `TEACHER` suivra (SCRUM-39).
+
 ### `core.AuditLog`
 
 Journal d'audit en ajout seulement (`save()`/`delete()` refusent toute
@@ -291,7 +302,7 @@ jamais stockée.
 - `MatriculeCounter` : dernier numéro de matricule attribué, par école et
   par année de rentrée.
 - `Guardian` modélise un parent/tuteur, avec un compte `User` optionnel
-  (`role=PARENT`, même école). `StudentGuardian` relie élèves et tuteurs
+  (`role=PARENT`, relié à cette école) : un même compte a une fiche par école. `StudentGuardian` relie élèves et tuteurs
   (plusieurs tuteurs par élève, plusieurs élèves par tuteur), avec un lien
   de parenté optionnel.
 
@@ -379,9 +390,9 @@ répété soit sans effet. Donnée technique, sans lien avec le métier.
 - **Clés primaires UUID** partout (plutôt que des entiers auto-incrémentés)
   pour éviter de fuiter un ordre/volume d'inscription et simplifier une
   éventuelle réplication multi-région plus tard.
-- **Email unique globalement** (pas par école) : un même compte ne peut
-  pas être réutilisé en plusieurs écoles, ce qui simplifie l'authentification
-  (SCRUM-8) en évitant toute ambiguïté sur le tenant au login.
+- **Email unique globalement** (pas par école) : une adresse, un compte. Depuis
+  SCRUM-38, un compte parent est relié à plusieurs écoles par `SchoolAccess` ;
+  les autres comptes n'en ont qu'une.
 - **Montants en entiers FCFA** (`Teacher.monthly_salary`) : pas de
   décimales pour une devise qui n'en utilise pas.
 - **Séquences avec trimestre calculé**, jamais stocké, pour éviter toute

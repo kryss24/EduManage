@@ -65,7 +65,9 @@ Réponse `200` (et pose le cookie `edumanage_refresh`) :
 }
 ```
 
-- `school` est `null` pour un `SUPER_ADMIN` (aucune école de rattachement).
+- `school` est `null` pour un `SUPER_ADMIN` (aucune école de rattachement), et pour un
+  parent dont aucune école n'est active mais qu'une autre attend. Un parent de
+  plusieurs écoles y trouve la première.
 - `permissions` est le dictionnaire `{fonctionnalité: niveau}` du rôle de
   l'utilisateur (`-`/`L`/`E`/`A`, voir [`docs/securite.md`](securite.md)) :
   utilisez-le pour afficher/masquer les sections de l'interface, en plus des
@@ -133,13 +135,15 @@ serveur, sinon `403`.
   main** (ex. `Origin: http://localhost:3000`), sinon ces deux routes
   renverront systématiquement `403`.
 
-## En-tête `X-School-Id` (réservé aux super administrateurs)
+## En-tête `X-School-Id`
 
 Un `SUPER_ADMIN` n'a pas d'école de rattachement : toute route à portée
 d'école exige l'en-tête `X-School-Id: <uuid>` pour préciser l'école
-consultée. Les autres rôles n'ont pas à (et ne peuvent pas) l'utiliser :
-il est silencieusement ignoré pour eux, leur école reste toujours celle de
-leur compte.
+consultée. Un `PARENT` relié à plusieurs écoles peut l'envoyer pour en choisir
+une ; sans en-tête, c'est la première. Pour le personnel d'une école, il est
+silencieusement ignoré : leur école reste toujours celle de leur compte.
+
+- Un parent qui n'est pas relié à l'école demandée → `404`, comme une école inconnue.
 
 - Absent pour un `SUPER_ADMIN` → `400`.
 - UUID inconnu ou école désactivée → `400`.
