@@ -21,6 +21,27 @@ from apps.core.rls import AdminReason, admin_context
 PLACEHOLDER_PASSWORD = "CHANGE_ME_avant_de_lancer_le_seed"
 
 
+def get_seed_password() -> str:
+    """`SEED_USER_PASSWORD`, refusé s'il est absent, faible ou laissé à l'exemple."""
+    password = environ.get("SEED_USER_PASSWORD", "")
+    if not password:
+        raise CommandError(
+            "SEED_USER_PASSWORD est obligatoire pour lancer le seed (voir .env.example)."
+        )
+    if password == PLACEHOLDER_PASSWORD:
+        raise CommandError(
+            "SEED_USER_PASSWORD a encore sa valeur d'exemple : définissez un vrai mot de passe."
+        )
+    try:
+        validate_password(password)
+    except DjangoValidationError as exc:
+        raise CommandError(
+            "SEED_USER_PASSWORD ne respecte pas les règles de mot de passe : "
+            + " ".join(exc.messages)
+        ) from exc
+    return password
+
+
 class Command(BaseCommand):
     help = "Crée (ou met à jour) un jeu de données de démonstration pour deux écoles."
 
@@ -52,7 +73,7 @@ class Command(BaseCommand):
                 "vous savez ce que vous faites)."
             )
 
-        password = self._get_password()
+        password = get_seed_password()
 
         with transaction.atomic():
             summary = seed_demo_data(password)
@@ -60,22 +81,3 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("Jeu de données de démonstration prêt :"))
         for key, value in summary.items():
             self.stdout.write(f"  {key}: {value}")
-
-    def _get_password(self):
-        password = environ.get("SEED_USER_PASSWORD", "")
-        if not password:
-            raise CommandError(
-                "SEED_USER_PASSWORD est obligatoire pour lancer le seed (voir .env.example)."
-            )
-        if password == PLACEHOLDER_PASSWORD:
-            raise CommandError(
-                "SEED_USER_PASSWORD a encore sa valeur d'exemple : définissez un vrai mot de passe."
-            )
-        try:
-            validate_password(password)
-        except DjangoValidationError as exc:
-            raise CommandError(
-                "SEED_USER_PASSWORD ne respecte pas les règles de mot de passe : "
-                + " ".join(exc.messages)
-            ) from exc
-        return password

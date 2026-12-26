@@ -81,8 +81,8 @@ _MODELS = {
 }
 
 
-def delete_demo_data() -> dict:
-    schools = School.objects.filter(name__startswith="[DEMO]")
+def delete_demo_data(prefix: str = "[DEMO]") -> dict:
+    schools = School.objects.filter(name__startswith=prefix)
     school_ids = list(schools.values_list("pk", flat=True))
     if not school_ids:
         return {"schools": 0}
