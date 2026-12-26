@@ -104,8 +104,18 @@ def _grade_progress(year: AcademicYear, classrooms, sequences) -> list[dict]:
             classroom__academic_year=year
         ).values_list("classroom_id", "sequence_id", "status")
     }
+    # Une séquence soumise ou publiée partout est forcément commencée : inutile de
+    # parcourir ses notes, de loin les plus nombreuses.
+    open_sequences = [
+        sequence
+        for sequence in sequences
+        if any(
+            states.get((classroom.id, sequence.id), WorkflowStatus.OPEN) == WorkflowStatus.OPEN
+            for classroom in classrooms
+        )
+    ]
     started = set(
-        Grade.objects.filter(sequence__academic_year=year, student__is_active=True)
+        Grade.objects.filter(sequence__in=open_sequences, student__is_active=True)
         .order_by()
         .values_list("subject__classroom", "sequence")
         .distinct()

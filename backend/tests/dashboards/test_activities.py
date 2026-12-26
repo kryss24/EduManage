@@ -70,7 +70,7 @@ def test_super_admin_reads_but_never_appears(auth_client, scene, school):
     headers = {"X-School-Id": str(school.id)}
     before = client.get(URL, headers=headers).json()["count"]
     created = client.post(
-        "/api/academics/levels/", {"name": "SIL", "order": 9}, format="json", headers=headers
+        "/api/academics/levels/", {"name": "SIL", "order": 9000}, format="json", headers=headers
     )
     assert created.status_code == 201
     response = client.get(URL, headers=headers).json()
