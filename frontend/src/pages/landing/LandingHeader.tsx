@@ -1,74 +1,47 @@
 import { Link } from 'react-router-dom'
-import { BrandLogo } from '../../components/BrandLogo'
+import logoUrl from '../../assets/logo.webp'
+import { DemoLink, type DemoTarget } from './DemoLink'
 
-interface LandingHeaderProps {
-  isAuthenticated: boolean
-  primaryDestination: string
-  primaryLabel: 'Accéder à mon espace' | 'Tester la démo'
-}
+const LINKS = [
+  ['#fonctionnalites', 'Ce que fait EduManage'],
+  ['#pour-qui', 'Pour qui ?'],
+  ['#rentree', 'La rentrée en 3 étapes'],
+  ['#questions', 'Questions'],
+] as const
 
 export function LandingHeader({
   isAuthenticated,
-  primaryDestination,
-  primaryLabel,
-}: LandingHeaderProps) {
+  target,
+}: {
+  isAuthenticated: boolean
+  target: DemoTarget
+}) {
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 backdrop-blur-md">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <Link
-          to="/"
-          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] rounded-lg"
-        >
-          <BrandLogo />
+    <header className="sticky top-0 z-40 border-b border-[#c3cddd] bg-white">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+        <Link to="/" className="shrink-0 rounded focus-visible:outline-2">
+          <img src={logoUrl} alt="EduManage" className="h-10 w-auto sm:h-12" />
         </Link>
-
         <nav
           aria-label="Navigation d’accueil"
-          className="hidden md:flex items-center gap-6 text-sm font-medium text-[var(--color-text-muted)]"
+          className="hidden items-center gap-7 text-[0.95rem] text-[#374151] lg:flex"
         >
-          <a href="#fonctionnalites" className="hover:text-[var(--color-text)] transition-colors">
-            Fonctionnalités
-          </a>
-          <a href="#roles" className="hover:text-[var(--color-text)] transition-colors">
-            Espaces par rôle
-          </a>
-          <a href="#apercu" className="hover:text-[var(--color-text)] transition-colors">
-            Déploiement
-          </a>
-          <a href="#faq" className="hover:text-[var(--color-text)] transition-colors">
-            Questions fréquentes
-          </a>
+          {LINKS.map(([href, label]) => (
+            <a key={href} href={href} className="hover:text-[var(--color-primary)] hover:underline">
+              {label}
+            </a>
+          ))}
         </nav>
-
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-4 sm:gap-5">
           {!isAuthenticated && (
             <Link
               to="/login"
-              className="hidden sm:inline-flex items-center px-3.5 py-2 text-sm font-medium text-[var(--color-text)] hover:bg-[var(--color-surface-muted)] rounded-lg transition-colors"
+              className="text-sm font-semibold text-[var(--color-brand-navy)] hover:underline"
             >
               Connexion
             </Link>
           )}
-          <Link
-            to={primaryDestination}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-[var(--color-primary-hover)] text-white hover:bg-[#021d42] transition-colors shadow-xs"
-          >
-            <span>{primaryLabel}</span>
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M13 7l5 5m0 0l-5 5m5-5H6"
-              />
-            </svg>
-          </Link>
+          <DemoLink target={target} compact />
         </div>
       </div>
     </header>

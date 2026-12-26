@@ -1,24 +1,21 @@
 import { Link } from 'react-router-dom'
-import { BrandLogo } from '../../components/BrandLogo'
+import logoUrl from '../../assets/logo.webp'
 
 export function LandingFooter() {
   return (
-    <footer className="border-t border-[var(--color-border)] bg-[var(--color-surface)] py-8">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--color-text-muted)]">
-        <div className="flex items-center gap-3">
-          <BrandLogo compact />
-          <span>· Plateforme de gestion des établissements scolaires</span>
+    <footer className="border-t border-[#c3cddd] bg-white">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 py-6 text-sm text-[#4b5563] sm:flex-row">
+        <div className="flex items-center gap-4">
+          <img src={logoUrl} alt="" className="h-9 w-auto" />
+          <span>Gestion des écoles primaires</span>
         </div>
-        <div className="flex items-center gap-5">
-          <a href="#fonctionnalites" className="hover:text-[var(--color-text)]">
-            Fonctionnalités
-          </a>
-          <a href="#roles" className="hover:text-[var(--color-text)]">
-            Rôles
-          </a>
-          <Link to="/login" className="hover:text-[var(--color-text)] font-medium">
+        <div className="flex items-center gap-6">
+          <Link to="/login" className="hover:underline">
             Connexion
           </Link>
+          <a href="#questions" className="hover:underline">
+            Questions
+          </a>
         </div>
       </div>
     </footer>
