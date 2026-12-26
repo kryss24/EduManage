@@ -45,7 +45,7 @@ def test_publication_notifies_each_parent_once(
     commit, direction, classroom, sequence, complete, parent, parent_user
 ):
     twin = complete[2]
-    StudentGuardianFactory(student=twin, guardian=parent_user.guardian_profile)
+    StudentGuardianFactory(student=twin, guardian=parent_user.guardian_profiles.get())
     other = make_parent(complete[1])
     left = make_parent(complete[1])
     left.is_active = False

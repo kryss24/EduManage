@@ -169,10 +169,10 @@ def test_message_limits(parent, direction):
 
 def test_forged_fields_are_ignored(parent, parent_user):
     other = SchoolFactory()
+    assert ask(parent, school=str(other.id)).status_code == 400
     response = ask(
         parent,
         status="RESOLVED",
-        school=str(other.id),
         parent=str(other.id),
         school_satisfied_at="2026-01-01T00:00:00Z",
     )

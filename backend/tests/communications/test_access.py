@@ -13,6 +13,7 @@ from tests.factories import SchoolFactory, SuperAdminFactory, UserFactory
 from tests.finance.payment_helpers import make_parent
 
 from .helpers import CHILDREN, MESSAGES, NOTICES, NOTIFICATIONS, PROFILE, SUPPORT, UNREAD, listed
+from .schools_helpers import REQUESTS, SCHOOLS
 
 pytestmark = pytest.mark.django_db
 
@@ -33,6 +34,12 @@ PARENT_ROUTES = [
     ("post", f"{MESSAGES}{ID}/resolve/"),
     ("get", PROFILE),
     ("patch", PROFILE),
+]
+# Ouvertes au parent qui n'a plus d'école active : il peut répondre à une demande.
+ANSWER_ROUTES = [
+    ("get", SCHOOLS),
+    ("post", f"{REQUESTS}{ID}/accept/"),
+    ("post", f"{REQUESTS}{ID}/refuse/"),
 ]
 # Statut attendu par rôle, sans corps : 400 = droit accordé, données manquantes.
 MATRIX = [
@@ -72,7 +79,7 @@ def test_parent_routes_are_for_parents_only(auth_client, api_client, school):
         for role in ("SCHOOL_ADMIN", "TEACHER", "CASHIER")
     ]
     superadmin = auth_client(SuperAdminFactory())
-    for method, url in PARENT_ROUTES:
+    for method, url in [*PARENT_ROUTES, *ANSWER_ROUTES]:
         assert call(api_client, method, url).status_code == 401, url
         assert call(superadmin, method, url, headers=head).status_code == 403, url
         for client in staff:
@@ -101,7 +108,7 @@ def test_inactive_school(parent, school):
 def test_the_route_table_is_complete():
     """Une route `parent/*` ajoutée sans être testée ici fait échouer ce test."""
     names = {name for name in get_resolver().reverse_dict if str(name).startswith("parent-")}
-    assert len(names) == len({url for _, url in PARENT_ROUTES})
+    assert len(names) == len({url for _, url in [*PARENT_ROUTES, *ANSWER_ROUTES]})
 
 
 def test_no_child_is_reached_without_children_of(parent, child, published, monkeypatch):
