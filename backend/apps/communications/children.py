@@ -11,16 +11,25 @@ from dataclasses import dataclass, field
 
 from rest_framework.exceptions import NotFound
 
-from apps.academics.models import ClassroomTeacher, Enrollment, Student
+from apps.academics.models import ClassroomTeacher, Enrollment, Student, StudentGuardian
 from apps.accounts.models import User
-from apps.accounts.scoping import students_visible_to
+from apps.accounts.school_access import linked_schools
+from apps.tenants.models import School
+from apps.tenants.plans import limits_for
+
+
+def parent_schools(user: User) -> list[School]:
+    """Écoles de ce parent dont l'offre comprend l'espace parent."""
+    if user.role != User.Role.PARENT:
+        return []
+    return [school for school in linked_schools(user) if limits_for(school).parent_space]
 
 
 def children_of(user: User):
-    """Élèves rattachés à ce parent ; aucun pour tout autre rôle."""
-    if user.role != User.Role.PARENT or not user.school_id:
-        return Student.objects.none()
-    return students_visible_to(user, user.school)
+    """Élèves rattachés à ce parent, toutes écoles réunies ; aucun pour tout autre rôle."""
+    schools = parent_schools(user)
+    links = StudentGuardian.objects.filter(guardian__user=user, school__in=schools)
+    return Student.objects.filter(school__in=schools, id__in=links.values("student"))
 
 
 @dataclass
@@ -42,7 +51,7 @@ class Child:
 
 def load_children(students) -> list[Child]:
     """Enfants dans l'ordre reçu, en trois requêtes quel que soit leur nombre."""
-    children = [Child(student) for student in students]
+    children = [Child(student) for student in students.select_related("school")]
     enrollments = (
         Enrollment.objects.filter(student__in=[child.student.id for child in children])
         .select_related("classroom", "academic_year")
@@ -77,4 +86,4 @@ def get_child_student(user: User, student_id) -> Student:
 
 
 def get_child(user: User, student_id) -> Child:
-    return load_children([get_child_student(user, student_id)])[0]
+    return load_children(children_of(user).filter(pk=get_child_student(user, student_id).pk))[0]

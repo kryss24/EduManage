@@ -5,6 +5,7 @@ from django.urls import path
 from .notice_views import SchoolNoticeViewSet
 from .notification_views import NotificationViewSet
 from .parent_views import ParentChildViewSet, ParentProfileViewSet
+from .school_views import ParentSchoolViewSet
 from .support_views import ParentSupportViewSet, SchoolSupportViewSet
 
 
@@ -32,6 +33,11 @@ urlpatterns = [
         ParentProfileViewSet.as_view({"get": "retrieve", "patch": "partial_update"}),
         name="parent-profile",
     ),
+    path(
+        "parent/schools/", ParentSchoolViewSet.as_view({"get": "retrieve"}), name="parent-schools"
+    ),
+    _post("parent/school-requests", ParentSchoolViewSet, "accept", "parent-school-request"),
+    _post("parent/school-requests", ParentSchoolViewSet, "refuse", "parent-school-request"),
     path(
         "parent/notifications/",
         NotificationViewSet.as_view({"get": "list"}),

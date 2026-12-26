@@ -17,7 +17,7 @@ from apps.core.filters import StrictOrderingFilter
 from apps.core.pagination import StandardPagination
 from apps.core.tenancy import SchoolIsActive, TenantScopedViewSetMixin
 
-from .access import PARENT_PERMISSIONS, validated
+from .access import PARENT_PERMISSIONS, ParentScopeMixin, validated
 from .filters import SupportRequestFilter
 from .support_serializers import (
     ParentSupportSerializer,
@@ -42,7 +42,7 @@ class SupportThreadViewSet(
 ):
     """Lecture commune : la liste donne le dernier message, le détail tout l'échange."""
 
-    queryset = SupportRequest.objects.select_related("student", "parent")
+    queryset = SupportRequest.objects.select_related("student", "parent", "school")
     pagination_class = StandardPagination
     thread_serializer_class = None
     from_school = False
@@ -78,7 +78,7 @@ class SupportThreadViewSet(
     list=extend_schema(summary="Mes demandes à l'école"),
     retrieve=extend_schema(summary="Une demande et son échange"),
 )
-class ParentSupportViewSet(SupportThreadViewSet):
+class ParentSupportViewSet(ParentScopeMixin, SupportThreadViewSet):
     serializer_class = ParentSupportSerializer
     thread_serializer_class = ParentSupportThreadSerializer
     permission_classes = PARENT_PERMISSIONS
@@ -99,7 +99,6 @@ class ParentSupportViewSet(SupportThreadViewSet):
         responses={201: ParentSupportThreadSerializer},
     )
     def create(self, request):
-        ensure_parents_can_write(self.get_scoped_school())
         data = validated(SupportWriteSerializer, request.data)
         return self._thread(create_support_request(request.user, data, request), status=201)
 
@@ -109,7 +108,7 @@ class ParentSupportViewSet(SupportThreadViewSet):
         responses=ParentSupportThreadSerializer,
     )
     def messages(self, request, pk=None):
-        ensure_parents_can_write(self.get_scoped_school())
+        ensure_parents_can_write(self.get_object().school)
         return self._write(request)
 
     @extend_schema(

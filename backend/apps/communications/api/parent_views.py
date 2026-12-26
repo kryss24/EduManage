@@ -7,7 +7,7 @@ from rest_framework.viewsets import ViewSet
 
 from apps.communications.children import children_of, get_child, list_children
 from apps.core.audit import record_audit
-from apps.core.tenancy import TenantScopedViewSetMixin
+from apps.core.rls import AdminReason, admin_context
 
 from .access import PARENT_PERMISSIONS, validated
 from .parent_queries import child_overview, child_results, child_tuition
@@ -22,8 +22,8 @@ from .parent_serializers import (
 )
 
 
-class ParentChildViewSet(TenantScopedViewSetMixin, ViewSet):
-    """Lecture seule. Un enfant d'une autre famille répond 404."""
+class ParentChildViewSet(ViewSet):
+    """Lecture seule, toutes écoles réunies. Un enfant d'une autre famille répond 404."""
 
     permission_classes = PARENT_PERMISSIONS
 
@@ -44,7 +44,7 @@ class ParentChildViewSet(TenantScopedViewSetMixin, ViewSet):
     )
     def overview(self, request, student_id=None):
         child = self._child(student_id)
-        data = child_overview(self.get_scoped_school(), child, self._sequence_id())
+        data = child_overview(child.student.school, child, self._sequence_id())
         return Response(ChildOverviewSerializer(data).data)
 
     @extend_schema(
@@ -54,14 +54,15 @@ class ParentChildViewSet(TenantScopedViewSetMixin, ViewSet):
     )
     def results(self, request, student_id=None):
         child = self._child(student_id)
-        data = child_results(self.get_scoped_school(), child, self._sequence_id())
+        data = child_results(child.student.school, child, self._sequence_id())
         return Response(ChildResultsSerializer(data).data)
 
     @extend_schema(
         summary="Pension, paiements et reçus d'un enfant", responses=ChildTuitionSerializer
     )
     def tuition(self, request, student_id=None):
-        data = child_tuition(self.get_scoped_school(), self._child(student_id))
+        child = self._child(student_id)
+        data = child_tuition(child.student.school, child)
         return Response(ChildTuitionSerializer(data).data)
 
 
@@ -87,7 +88,8 @@ class ParentProfileViewSet(ViewSet):
     def partial_update(self, request):
         serializer = self._serializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        with admin_context(AdminReason.OWN_PROFILE):
+            serializer.save()
         record_audit(
             request,
             action="update_own_profile",
