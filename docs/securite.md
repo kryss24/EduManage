@@ -282,7 +282,10 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
   systématiquement masqué (`apps.core.audit.mask_email`, ex.
   `j******n@example.com`).
 - **Jamais** de mot de passe, jeton ou cookie dans un log ou dans
-  `AuditLog.metadata`.
+  `AuditLog.metadata`. `apps.core.redaction` masque ce qui échapperait au code,
+  dans les journaux comme dans Sentry ([`observabilite.md`](observabilite.md)).
+- Suppressions, changements de rôle, paiements et salaires sont tous audités
+  ([`recette-backend.md`](recette-backend.md), critère SEC-02).
 - Piège de `logging` à connaître : les clés `extra={...}` d'un appel de
   logger ne doivent jamais recouper les attributs réservés de
   `logging.LogRecord` (`created`, `message`, `name`, `args`...), sous peine
@@ -294,7 +297,10 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
 ## 6. Durcissement général
 
 - `DEFAULT_PERMISSION_CLASSES = [IsAuthenticated, SchoolIsActive]` : échec
-  fermé par défaut. Seules routes publiques : `health`, `login`, `refresh`.
+  fermé par défaut. Les routes publiques sont listées, avec leur motif, dans
+  `apps/core/route_inventory.py` ; [`routes.md`](routes.md) donne les droits
+  de toutes les autres. `tests/core/test_routes.py` échoue si une route est
+  ajoutée sans permission ou sans mise à jour de l'inventaire.
 - Gestionnaire d'exceptions DRF (`apps.core.exceptions.exception_handler`) :
   toute exception imprévue devient une 500 générique côté client, journalisée
   côté serveur avec sa trace complète.
@@ -318,9 +324,8 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
 
 Seule cette faille est ignorée : toute autre vulnérabilité continue de bloquer la CI. Tant que l'exception existe, ne pas utiliser `PIL.ImageMath`.
 
-## 7. Ce qui reste hors périmètre (SCRUM-8)
+## 7. Ce qui reste à faire
 
-CRUD métier, 2FA, Row-Level Security
-PostgreSQL, finance, notes. Ces tickets devront réutiliser le socle
-ci-dessus (`TenantScopedViewSetMixin`, `HasFeatureAccess`, `scoping.py`)
-plutôt que le redévelopper.
+- **Double authentification** : non prévue par les tickets actuels.
+- **Row-Level Security** : prête et testée, à activer sur le serveur ([`rls.md`](rls.md)).
+- **Secrets** : aucun outil ne surveille le dépôt en CI. Recherche locale du 26/12/2026 (`detect-secrets` sur les fichiers, formats de clés connus sur 60 jours d'historique) : aucun secret réel, seulement des exemples, des valeurs de CI et les comptes de démonstration.
