@@ -8,10 +8,11 @@ ViewSet et serializers filtrant systématiquement par école.
 import uuid
 
 from rest_framework import permissions, serializers
-from rest_framework.exceptions import APIException
+from rest_framework.exceptions import APIException, NotFound
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
-from apps.accounts.models import User
+from apps.accounts.models import SHARED_ROLES, User
+from apps.accounts.school_access import can_sign_in, linked_schools
 from apps.core.audit import record_audit
 from apps.core.request_log import bind_request_context
 from apps.core.rls import AdminReason, activate_school, admin_context
@@ -25,12 +26,33 @@ class SchoolScopeError(APIException):
     status_code = 400
 
 
+def _linked_school(request):
+    """Une des écoles de ce compte : celle de l'en-tête, sinon la première.
+
+    Une école non reliée répond 404, comme une école inconnue.
+    """
+    schools = linked_schools(request.user)
+    if not schools:
+        raise SchoolScopeError("Aucune école n'est associée à ce compte.")
+    wanted = request.headers.get(SCHOOL_HEADER)
+    if not wanted:
+        school = schools[0]
+    else:
+        school = next((item for item in schools if str(item.pk) == wanted.lower()), None)
+        if school is None:
+            raise NotFound("École introuvable.")
+    activate_school(school.pk)
+    bind_request_context(school=school.pk)
+    return school
+
+
 def get_request_school(request):
     """Retourne l'école (`tenants.School`) sur laquelle porte la requête.
 
-    - Pour tout rôle sauf SUPER_ADMIN : toujours `request.user.school`.
-      Aucune autre source (en-tête, paramètre, corps) n'est jamais prise en
-      compte : un utilisateur normal ne peut pas choisir une autre école.
+    - Pour le personnel d'une école : toujours `request.user.school`. Aucune
+      autre source (en-tête, paramètre, corps) n'est jamais prise en compte.
+    - Pour un compte partagé (parent) : une de ses écoles acceptées, désignée
+      par `X-School-Id`. Jamais une autre (404).
     - Pour un SUPER_ADMIN : l'école est désignée par l'en-tête
       `X-School-Id` (UUID d'une école existante et active). Chaque accès
       réussi est journalisé (`superadmin_tenant_access`).
@@ -44,6 +66,8 @@ def get_request_school(request):
     if not getattr(user, "is_authenticated", False):
         raise SchoolScopeError("Authentification requise.")
 
+    if user.role in SHARED_ROLES:
+        return _linked_school(request)
     if user.role != User.Role.SUPER_ADMIN:
         if not user.school_id:
             raise SchoolScopeError("Aucune école n'est associée à ce compte.")
@@ -83,8 +107,8 @@ class SchoolIsActive(permissions.BasePermission):
     Une école désactivée coupe immédiatement les accès de tous ses membres,
     même avec un token d'accès encore valide : `request.user` est rechargé
     depuis la base à chaque requête par `JWTAuthentication` (jamais depuis
-    les claims du token), donc `user.school.is_active` reflète toujours
-    l'état réel.
+    les claims du token), donc `linked_schools` reflète toujours l'état réel.
+    Un parent garde l'accès tant qu'il lui reste une école.
     """
 
     message = "Ce compte n'a plus accès à l'application."
@@ -95,7 +119,16 @@ class SchoolIsActive(permissions.BasePermission):
             return True  # laissé à IsAuthenticated
         if user.role == User.Role.SUPER_ADMIN:
             return True
-        return user.school is not None and user.school.is_active
+        return bool(linked_schools(user))
+
+
+class CanSignIn(SchoolIsActive):
+    """Pour son propre compte : ouvert aussi au parent qui n'a plus d'école, mais
+    qu'une autre attend. Il lui faut une session pour répondre."""
+
+    def has_permission(self, request, view):
+        user = request.user
+        return not getattr(user, "is_authenticated", False) or can_sign_in(user)
 
 
 class TenantScopedViewSetMixin:
@@ -120,8 +153,11 @@ class TenantScopedViewSetMixin:
                 raise DRFValidationError({"detail": str(exc)}) from exc
         return self._scoped_school
 
+    def limit_to_scope(self, queryset):
+        return queryset.for_school(self.get_scoped_school())
+
     def get_queryset(self):
-        return super().get_queryset().for_school(self.get_scoped_school())
+        return self.limit_to_scope(super().get_queryset())
 
     def perform_create(self, serializer):
         serializer.save(school=self.get_scoped_school())

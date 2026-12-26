@@ -19,6 +19,7 @@ from apps.core.tenancy import SchoolIsActive, TenantScopedViewSetMixin
 
 from .filters import SchoolUserFilter
 from .links import invitation_tokens, password_reset_tokens
+from .school_view import accounts_seen_by
 from .serializers import (
     DetailSerializer,
     NewPasswordSerializer,
@@ -72,14 +73,14 @@ class SchoolUserViewSet(
     pagination_class = StandardPagination
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, StrictOrderingFilter]
     filterset_class = SchoolUserFilter
-    search_fields = ["first_name", "last_name", "email"]
+    search_fields = ["shown_first_name", "shown_last_name", "email"]
     ordering_fields = ["last_name", "first_name", "role", "is_active", "date_joined"]
     ordering = ["last_name", "first_name"]
 
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return User.objects.none()
-        return User.objects.filter(school=self.get_scoped_school()).select_related("school")
+        return accounts_seen_by(self.get_scoped_school())
 
     def get_serializer_class(self):
         return SchoolUserCreateSerializer if self.action == "create" else SchoolUserSerializer
@@ -94,13 +95,16 @@ class SchoolUserViewSet(
             status=status.HTTP_201_CREATED,
         )
 
+    def _update(self, user, data):
+        """Relu après écriture, tel que cette école doit le voir."""
+        update_school_user(user, data, self.request, self.get_scoped_school())
+        return self.get_queryset().get(pk=user.pk)
+
     def perform_update(self, serializer):
-        serializer.instance = update_school_user(
-            serializer.instance, serializer.validated_data, self.request
-        )
+        serializer.instance = self._update(serializer.instance, serializer.validated_data)
 
     def _set_active(self, is_active):
-        user = update_school_user(self.get_object(), {"is_active": is_active}, self.request)
+        user = self._update(self.get_object(), {"is_active": is_active})
         return Response(self.get_serializer(user).data)
 
     @extend_schema(summary="Réactiver un compte", request=None, responses=SchoolUserSerializer)
@@ -120,7 +124,7 @@ class SchoolUserViewSet(
     )
     @action(detail=True, methods=["post"], url_path="reset-password")
     def reset_password(self, request, pk=None):
-        send_access_link(self.get_object(), request)
+        send_access_link(self.get_object(), self.get_scoped_school(), request)
         return Response(
             {"detail": "Un lien de réinitialisation a été envoyé à l'adresse e-mail du compte."}
         )

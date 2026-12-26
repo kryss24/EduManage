@@ -3,26 +3,30 @@
 from drf_spectacular.contrib.rest_framework_simplejwt import SimpleJWTScheme
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
+from apps.accounts.school_access import linked_schools
 from apps.core.request_log import bind_request_context
-from apps.core.rls import AdminReason, activate_admin, activate_school
+from apps.core.rls import AdminReason, activate_admin, activate_schools
 
 
 class TenantJWTAuthentication(JWTAuthentication):
-    """L'école vient du compte relu en base, jamais du jeton ni du client.
+    """Les écoles viennent du compte relu en base, jamais du jeton ni du client.
+
+    Un parent en a parfois plusieurs : ses routes les réunissent toutes, et
+    `get_request_school` se limite à une seule pour les routes partagées.
 
     Un super administrateur n'en a pas : il ne voit rien tant que
     `get_request_school` n'a pas validé l'école demandée.
     """
 
     def get_user(self, validated_token):
-        school_id = None
+        school_ids = []
         activate_admin(AdminReason.AUTHENTICATION)
         try:
             user = super().get_user(validated_token)
-            school_id = user.school_id
+            school_ids = [school.pk for school in linked_schools(user)]
         finally:
-            activate_school(school_id)
-        bind_request_context(user=user.pk, school=school_id)
+            activate_schools(school_ids)
+        bind_request_context(user=user.pk, school=next(iter(school_ids), None))
         return user
 
 

@@ -20,12 +20,21 @@ OLD_VERSION = "l'ancienne version, encore en service, utilise ce nom : le faire 
 LOCKS = "bloque les écritures de toutes les écoles pendant l'opération"
 
 
+def _same_target(old, new) -> bool:
+    """Deux clés étrangères vers la même table (`OneToOneField` compris)."""
+    return bool(old.remote_field and new.remote_field) and (
+        str(old.remote_field.model).lower() == str(new.remote_field.model).lower()
+    )
+
+
 def _altered_field(operation, app: str, state: ProjectState) -> str | None:
     old = state.models[app, operation.model_name_lower].fields[operation.name]
     new = operation.field
     if old.null and not new.null:
         return f"devient obligatoire : {LOCKS}, et échoue s'il reste des lignes vides"
-    if old.db_parameters(connection)["type"] != new.db_parameters(connection)["type"]:
+    if _same_target(old, new):
+        pass  # même colonne : sa cible n'est pas résolue ici, son type ne peut pas l'être
+    elif old.db_parameters(connection)["type"] != new.db_parameters(connection)["type"]:
         return f"change de type : {LOCKS}"
     if new.unique and not old.unique:
         return f"devient unique : {LOCKS}, et échoue s'il y a des doublons"

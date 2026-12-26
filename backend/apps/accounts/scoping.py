@@ -4,7 +4,7 @@ Réutilisées par les permissions et par les futurs CRUD métier (élèves,
 classes...). `school` doit être fourni explicitement pour un
 `SUPER_ADMIN` (qui n'a pas d'école propre) : en pratique, le résultat de
 `apps.core.tenancy.get_request_school(request)`. Pour les autres rôles,
-`school` par défaut à `user.school`.
+`school` par défaut à `current_school(user)`.
 """
 
 from django.db.models import Q
@@ -18,10 +18,11 @@ from apps.academics.models import (
     Teacher,
 )
 from apps.accounts.models import User
+from apps.accounts.school_access import current_school
 
 
 def classrooms_visible_to(user, school=None):
-    school = school if school is not None else user.school
+    school = school if school is not None else current_school(user)
     queryset = Classroom.objects.for_school(school)
 
     if user.role in (User.Role.SUPER_ADMIN, User.Role.SCHOOL_ADMIN):
@@ -40,7 +41,7 @@ def classrooms_visible_to(user, school=None):
 
 def teachers_visible_to(user, school=None):
     """Un enseignant voit sa fiche et celles des collègues de ses classes."""
-    school = school if school is not None else user.school
+    school = school if school is not None else current_school(user)
     queryset = Teacher.objects.for_school(school)
 
     if user.role in (User.Role.SUPER_ADMIN, User.Role.SCHOOL_ADMIN):
@@ -56,7 +57,7 @@ def teachers_visible_to(user, school=None):
 
 
 def students_visible_to(user, school=None):
-    school = school if school is not None else user.school
+    school = school if school is not None else current_school(user)
     queryset = Student.objects.for_school(school)
 
     if user.role in (User.Role.SUPER_ADMIN, User.Role.SCHOOL_ADMIN, User.Role.CASHIER):

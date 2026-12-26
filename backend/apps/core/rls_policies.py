@@ -4,9 +4,13 @@ from django.db import migrations
 
 POLICY = "tenant_isolation"
 
+# Une école, ou plusieurs séparées par des virgules (parent relié à plusieurs écoles).
 # `NULLIF` : une valeur locale à une transaction terminée est relue comme "".
 # `SELECT` : évalué une seule fois par requête, pas une fois par ligne.
-CURRENT_SCHOOL = "(SELECT NULLIF(current_setting('app.current_school_id', true), '')::uuid)"
+CURRENT_SCHOOLS = (
+    "(SELECT string_to_array("
+    "NULLIF(current_setting('app.current_school_id', true), ''), ',')::uuid[])"
+)
 BYPASS = "(SELECT current_setting('app.bypass_rls', true) = 'on')"
 
 # Tables sans politique. Justification détaillée dans `docs/rls.md`.
@@ -28,12 +32,17 @@ EXEMPT_TABLES = {
 }
 
 
+def in_current_schools(column: str) -> str:
+    # Le transtypage fait lire la sous-requête comme un tableau, pas comme des lignes.
+    return f"{column} = ANY ({CURRENT_SCHOOLS}::uuid[])"
+
+
 def isolate_table(table: str, column: str = "school_id") -> migrations.RunSQL:
     """Opération de migration à ajouter pour toute nouvelle table d'école.
 
     `FORCE` : le propriétaire de la table est soumis à la politique, lui aussi.
     """
-    allowed = f"{column} = {CURRENT_SCHOOL} OR {BYPASS}"
+    allowed = f"{in_current_schools(column)} OR {BYPASS}"
     return migrations.RunSQL(
         sql=[
             f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY",

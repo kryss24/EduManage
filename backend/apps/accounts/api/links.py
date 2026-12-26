@@ -15,6 +15,7 @@ from django.utils.crypto import constant_time_compare
 from django.utils.http import base36_to_int
 
 from apps.accounts.models import User
+from apps.accounts.school_access import can_sign_in
 from apps.core.background import run_in_background
 from apps.core.notifications import Message, Notifier
 from apps.core.rls import AdminReason, admin_context
@@ -72,7 +73,7 @@ def get_user_for_token(raw_token: str, generators) -> User | None:
         )
     except (ValueError, User.DoesNotExist):
         return None
-    if not user.is_active or (user.school_id and not user.school.is_active):
+    if not can_sign_in(user):
         return None
     if not any(generator.check_token(user, token) for generator in generators):
         return None
