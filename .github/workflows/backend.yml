@@ -23,6 +23,7 @@ jobs:
             backend:
               - "backend/**"
               - "docs/rls/**"
+              - "docs/routes.md"
               - ".github/workflows/backend.yml"
 
   backend-tests:
