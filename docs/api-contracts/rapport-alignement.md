@@ -23,6 +23,7 @@
 | [`schools-users`](schools-users.md) | 14 | 6 | Conforme |
 | [`students`](students.md) | 10 | 4 | Conforme |
 | [`support-requests`](support-requests.md) | 9 | 0 | Conforme |
+| [`teacher-schools`](teacher-schools.md) | 4 | 1 | **4 écart(s)** |
 | [`teachers-subjects`](teachers-subjects.md) | 13 | 6 | Conforme |
 
 ## dashboards
@@ -95,6 +96,16 @@
 |---|---|---|---|
 | 2.4 StudentListItemDTO et StudentDetailDTO | `StudentDetail` | — | `is_active` |
 | 3.2 POST /api/students/ (création atomique) | `StudentWrite` | — | `guardians[].create_account`, `is_active` |
+
+## teacher-schools
+
+- **Route absente de l'API** : `POST /api/teacher/school-requests/{id}/accept/`
+- **Route absente de l'API** : `POST /api/teacher/school-requests/{id}/refuse/`
+- **Route absente de l'API** : `GET /api/teacher/schools/`
+
+| Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
+|---|---|---|---|
+| 3.1 GET /api/teacher/schools/ | `ParentSchools` | `results[].city`, `results[].classrooms`, `results[].currency`, `results[].timezone` | `requests[].student_names` |
 
 ## teachers-subjects
 
