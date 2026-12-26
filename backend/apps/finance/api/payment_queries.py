@@ -167,6 +167,12 @@ def _total_since(payments, school: School, day: datetime.date) -> int:
     return total or 0
 
 
+def collected_today(school: School) -> int:
+    """Caisse du jour, toutes années réunies."""
+    valid = Payment.objects.for_school(school).filter(status=Payment.Status.VALID)
+    return _total_since(valid, school, school_today(school))
+
+
 def financial_summary(school: School, year_id=None, classroom_id=None) -> dict:
     """Encaissements, salaires du mois et recouvrement."""
     years = school_years(school)

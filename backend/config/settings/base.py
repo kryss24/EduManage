@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "apps.finance",
     "apps.reports",
     "apps.communications",
+    "apps.dashboards",
     "apps.core",
 ]
 
@@ -212,6 +213,8 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "LanguageSectionEnum": "apps.academics.models.LanguageSection",
         "WorkflowStatusEnum": "apps.grades.models.WorkflowStatus",
+        "GradeProgressStatusEnum": "apps.dashboards.api.admin_queries.PROGRESS_STATUSES",
+        "TuitionStatusEnum": "apps.finance.dues.TUITION_STATUSES",
         "PaymentStatusEnum": "apps.finance.models.Payment.Status",
         "ExportStatusEnum": "apps.reports.models.ExportStatus",
         "PaymentMethodEnum": "apps.tenants.models.PaymentMethod",

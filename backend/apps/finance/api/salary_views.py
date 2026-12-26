@@ -3,14 +3,13 @@
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins
-from rest_framework.permissions import BasePermission, IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
 from apps.academics.api.services.context import school_today
 from apps.accounts.features import AccessLevel
-from apps.accounts.models import User
-from apps.accounts.permissions import HasFeatureAccess
+from apps.accounts.permissions import HasFeatureAccess, IsTeacher
 from apps.core.idempotency import HEADER, get_idempotency_key, run_idempotent
 from apps.core.pagination import StandardPagination
 from apps.core.tenancy import SchoolIsActive, TenantScopedViewSetMixin
@@ -110,13 +109,6 @@ class SalaryViewSet(TenantScopedViewSetMixin, GenericViewSet):
         payment = self.get_object()
         cancel_salary(payment, _validated(CancelSerializer, request.data)["reason"], request)
         return Response(self._shown(payment))
-
-
-class IsTeacher(BasePermission):
-    message = "Cette page est réservée aux enseignants."
-
-    def has_permission(self, request, view):
-        return getattr(request.user, "role", None) == User.Role.TEACHER
 
 
 @extend_schema_view(list=extend_schema(summary="Mes salaires (enseignant connecté)"))

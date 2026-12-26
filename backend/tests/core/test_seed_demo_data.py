@@ -9,6 +9,8 @@ from apps.academics.models import Classroom, Student, Teacher
 from apps.accounts.models import User
 from apps.communications.children import children_of
 from apps.communications.models import SchoolNotice
+from apps.core.models import AuditLog
+from apps.dashboards.api.admin_queries import admin_dashboard
 from apps.finance.models import FeeConfig, Payment, Receipt, SalaryPayment
 from apps.grades.models import ClassroomSequence, Grade, ReportCard
 from apps.tenants.models import School, SchoolImage, SchoolSettings
@@ -111,6 +113,18 @@ class TestSeedDemoData:
         call_command("seed_demo_data", reset=True)
         assert not School.objects.filter(name__startswith="[DEMO]").exists()
         assert School.objects.filter(pk=real_school.pk).exists()
+
+    @override_settings(DEBUG=True)
+    def test_dashboards_are_not_empty(self, seed_password):
+        call_command("seed_demo_data")
+        logged = AuditLog.objects.count()
+        call_command("seed_demo_data")
+        assert AuditLog.objects.count() == logged
+        for school in School.objects.filter(name__startswith="[DEMO]"):
+            data = admin_dashboard(school)
+            assert data["school_average"] and data["tuition"]["recovery"].collected
+            assert len(data["recent_activities"]) == 8
+            assert "classe inconnue" not in str(data["recent_activities"])
 
     @override_settings(DEBUG=True)
     def test_no_data_leaks_between_the_two_schools(self, seed_password):
