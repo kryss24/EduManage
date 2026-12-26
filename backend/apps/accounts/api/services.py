@@ -6,7 +6,8 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
-from apps.accounts.models import User
+from apps.accounts.models import SHARED_ROLES, SchoolAccess, User
+from apps.accounts.school_access import can_sign_in
 from apps.accounts.token_utils import revoke_refresh_tokens
 from apps.core.audit import record_audit
 from apps.core.exceptions import BusinessError
@@ -15,6 +16,7 @@ from apps.tenants.models import School
 from apps.tenants.plans import ensure_feature
 
 from .links import get_user_for_token, queue_access_link
+from .shared_accounts import access_of, is_shared, queue_access_request, set_access_active
 
 Role = User.Role
 
@@ -66,7 +68,8 @@ def _check_role_change(actor: User, user: User, new_role: str) -> None:
             "Vous ne pouvez pas modifier votre propre rôle.", code="cannot_change_own_role"
         )
     _check_can_manage_role(actor, new_role)
-    if hasattr(user, "teacher_profile") or hasattr(user, "guardian_profile"):
+    # `is_shared` : même refus, pour ne pas dire que le compte sert aussi ailleurs.
+    if hasattr(user, "teacher_profile") or user.guardian_profiles.exists() or is_shared(user):
         raise BusinessError(
             "Ce compte est lié à une fiche enseignant ou parent : son rôle ne peut pas changer.",
             code="role_linked_to_profile",
@@ -86,9 +89,66 @@ def _check_not_last_admin(user: User) -> None:
         )
 
 
+def _apply(user: User, changes: dict, access: SchoolAccess | None) -> None:
+    """Enregistre les changements ; l'accès d'un compte partagé est tenu par école."""
+    fields = dict(changes)
+    if access and "is_active" in fields:
+        set_access_active(access, fields.pop("is_active"))
+        user.is_active = access.user.is_active
+    was_shared_role = user.role in SHARED_ROLES
+    for field, value in fields.items():
+        setattr(user, field, value)
+    user.save(update_fields=list(fields))
+    if "role" in fields and was_shared_role != (user.role in SHARED_ROLES):
+        SchoolAccess.objects.filter(user=user).delete()
+        if user.role in SHARED_ROLES:
+            SchoolAccess.objects.create(user=user, school=user.school, is_active=user.is_active)
+    if changes.get("is_active") is False and access is None:
+        revoke_refresh_tokens(User.objects.filter(pk=user.pk))
+
+
+def _update_guest(user: User, school: School, data: dict, request) -> User:
+    """Compte créé par une autre école : celle-ci ne change que son accès et sa fiche."""
+    from apps.academics.api.services.guardians import update_guardian  # évite un cycle
+
+    _check_can_manage(request.user, user)
+    access = access_of(user, school)
+    if data.get("role", user.role) != user.role:
+        _check_role_change(request.user, user, data["role"])
+    contact = {key: data[key] for key in ("first_name", "last_name", "phone") if key in data}
+    guardian = user.guardian_profiles.filter(school=school).first()
+    if contact and guardian:
+        update_guardian(guardian, contact, request)
+    is_active = data.get("is_active", access.is_active)
+    if is_active != access.is_active:
+        set_access_active(access, is_active)
+        _audit_update(request, user, school, {"is_active": (not is_active, is_active)})
+    return user
+
+
+def _audit_update(request, user: User, school: School, changes: dict) -> None:
+    """`changes` : `{champ: (avant, après)}`."""
+    # Les valeurs personnelles (nom, téléphone) ne vont pas dans l'audit.
+    metadata = {"fields": sorted(changes)}
+    for field in ("role", "is_active"):
+        if field in changes:
+            old, new = changes[field]
+            metadata[field] = {"old": old, "new": new}
+    record_audit(
+        request,
+        action="update_user",
+        entity_type="User",
+        entity_id=user.id,
+        metadata=metadata,
+        school=school,
+    )
+
+
 @transaction.atomic
-def update_school_user(user: User, data: dict, request) -> User:
+def update_school_user(user: User, data: dict, request, school: School | None = None) -> User:
     """Modifie un compte en appliquant les garde-fous de rôle et d'état."""
+    if school is not None and school.pk != user.school_id:
+        return _update_guest(user, school, data, request)
     actor = request.user
     # Verrou sur l'école : deux retraits d'administrateur simultanés ne peuvent
     # pas la laisser sans administrateur.
@@ -96,7 +156,11 @@ def update_school_user(user: User, data: dict, request) -> User:
     user = User.objects.select_related("school").get(pk=user.pk)
     _check_can_manage(actor, user)
 
-    changes = {field: value for field, value in data.items() if getattr(user, field) != value}
+    access = access_of(user, user.school)
+    current = {field: getattr(user, field) for field in data}
+    if access and "is_active" in data:
+        current["is_active"] = access.is_active
+    changes = {field: value for field, value in data.items() if current[field] != value}
     if not changes:
         return user
 
@@ -110,34 +174,18 @@ def update_school_user(user: User, data: dict, request) -> User:
     if user.role == Role.SCHOOL_ADMIN and user.is_active and ("role" in changes or deactivated):
         _check_not_last_admin(user)
 
-    # Les valeurs personnelles (nom, téléphone) ne vont pas dans l'audit.
-    metadata = {"fields": sorted(changes)}
-    for field in ("role", "is_active"):
-        if field in changes:
-            metadata[field] = {"old": getattr(user, field), "new": changes[field]}
-
-    for field, value in changes.items():
-        setattr(user, field, value)
-    user.save(update_fields=list(changes))
-    if deactivated:
-        revoke_refresh_tokens(User.objects.filter(pk=user.pk))
-
-    record_audit(
-        request,
-        action="update_user",
-        entity_type="User",
-        entity_id=user.id,
-        metadata=metadata,
-        school=user.school,
-    )
+    _apply(user, changes, access)
+    history = {field: (current[field], value) for field, value in changes.items()}
+    _audit_update(request, user, user.school, history)
     return user
 
 
 @transaction.atomic
-def send_access_link(user: User, request) -> None:
+def send_access_link(user: User, school: School, request) -> None:
     """Envoi d'un nouveau lien à la demande d'un administrateur."""
     _check_can_manage(request.user, user)
-    if not user.is_active:
+    access = access_of(user, school)
+    if not (access.is_active if access else user.is_active):
         raise BusinessError(
             "Ce compte est désactivé : réactivez-le avant d'envoyer un lien.",
             code="account_inactive",
@@ -147,9 +195,12 @@ def send_access_link(user: User, request) -> None:
         action="send_access_link",
         entity_type="User",
         entity_id=user.id,
-        school=user.school,
+        school=school,
     )
-    transaction.on_commit(lambda: queue_access_link(user))
+    if access and access.status == SchoolAccess.Status.PENDING:
+        transaction.on_commit(lambda: queue_access_request(access))
+    else:
+        transaction.on_commit(lambda: queue_access_link(user))
 
 
 @admin_context(AdminReason.ACCESS_LINK)
@@ -157,7 +208,7 @@ def process_password_reset_request(email: str, request) -> None:
     """Traite « mot de passe oublié ». À lancer hors requête : la recherche du
     compte elle-même ne doit pas influencer le temps de réponse."""
     user = User.objects.select_related("school").filter(email__iexact=email, is_active=True).first()
-    if user is None or (user.school_id and not user.school.is_active):
+    if user is None or not can_sign_in(user):
         return
     record_audit(
         request,

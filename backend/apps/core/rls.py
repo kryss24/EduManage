@@ -29,6 +29,8 @@ class AdminReason(StrEnum):
     AUTHENTICATION = "authentication"  # l'école n'est pas encore connue
     EMAIL_LOOKUP = "email_lookup"  # une adresse est unique sur toute la plateforme
     ACCESS_LINK = "access_link"  # invitation, mot de passe oublié
+    OWN_PROFILE = "own_profile"  # la fiche du compte est rangée dans une seule école
+    SCHOOL_ACCESS = "school_access"  # demandes et accès d'un compte à plusieurs écoles
     OWN_PASSWORD = "own_password"  # un super administrateur n'a pas d'école
     SCHOOLS = "schools"  # gestion des écoles par le super administrateur
     WORKER = "worker"  # file d'attente commune à toutes les écoles
@@ -81,6 +83,11 @@ def activate_school(school_id) -> None:
     """Contexte jusqu'à la fin de la requête ; `None` : plus rien n'est visible."""
     if settings.RLS_ENFORCED:
         _write(school_id, bypass=False)
+
+
+def activate_schools(school_ids) -> None:
+    """Contexte d'un compte relié à plusieurs écoles, jusqu'à la fin de la requête."""
+    activate_school(",".join(str(school_id) for school_id in school_ids))
 
 
 def activate_admin(reason: AdminReason) -> None:

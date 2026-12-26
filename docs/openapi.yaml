@@ -4498,7 +4498,8 @@ paths:
   /api/parent/children/:
     get:
       operationId: parent_children_list
-      description: Lecture seule. Un enfant d'une autre famille répond 404.
+      description: Lecture seule, toutes écoles réunies. Un enfant d'une autre famille
+        répond 404.
       summary: Mes enfants
       tags:
       - parent
@@ -4532,7 +4533,8 @@ paths:
   /api/parent/children/{student_id}/overview/:
     get:
       operationId: parent_children_overview_retrieve
-      description: Lecture seule. Un enfant d'une autre famille répond 404.
+      description: Lecture seule, toutes écoles réunies. Un enfant d'une autre famille
+        répond 404.
       summary: Accueil d'un enfant
       parameters:
       - in: query
@@ -4590,7 +4592,8 @@ paths:
   /api/parent/children/{student_id}/results/:
     get:
       operationId: parent_children_results_retrieve
-      description: Lecture seule. Un enfant d'une autre famille répond 404.
+      description: Lecture seule, toutes écoles réunies. Un enfant d'une autre famille
+        répond 404.
       summary: Résultats publiés d'un enfant
       parameters:
       - in: query
@@ -4648,7 +4651,8 @@ paths:
   /api/parent/children/{student_id}/tuition/:
     get:
       operationId: parent_children_tuition_retrieve
-      description: Lecture seule. Un enfant d'une autre famille répond 404.
+      description: Lecture seule, toutes écoles réunies. Un enfant d'une autre famille
+        répond 404.
       summary: Pension, paiements et reçus d'un enfant
       parameters:
       - in: path
@@ -4701,15 +4705,7 @@ paths:
   /api/parent/notifications/:
     get:
       operationId: parent_notifications_list
-      description: |-
-        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
-
-        - `get_queryset()` filtre toujours sur l'école de la requête.
-        - `perform_create()` injecte cette même école, quoi que le corps de la
-          requête ait pu envoyer.
-        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
-          révéler l'existence) : le filtrage du queryset avant résolution de
-          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      description: Les compteurs portent sur toutes les écoles, quel que soit le filtre.
       summary: Mes notifications, de la plus récente
       parameters:
       - name: page
@@ -4724,6 +4720,11 @@ paths:
         description: Nombre de résultats à retourner par page.
         schema:
           type: integer
+      - in: query
+        name: school
+        schema:
+          type: string
+          format: uuid
       tags:
       - parent
       security:
@@ -4768,15 +4769,8 @@ paths:
   /api/parent/notifications/{id}/read/:
     post:
       operationId: parent_notifications_read_create
-      description: |-
-        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
-
-        - `get_queryset()` filtre toujours sur l'école de la requête.
-        - `perform_create()` injecte cette même école, quoi que le corps de la
-          requête ait pu envoyer.
-        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
-          révéler l'existence) : le filtrage du queryset avant résolution de
-          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      description: Réunit les écoles du parent, au lieu de se limiter à celle de la
+        requête.
       summary: Marquer comme lue
       parameters:
       - in: path
@@ -4835,18 +4829,22 @@ paths:
   /api/parent/notifications/read-all/:
     post:
       operationId: parent_notifications_read_all_create
-      description: |-
-        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
-
-        - `get_queryset()` filtre toujours sur l'école de la requête.
-        - `perform_create()` injecte cette même école, quoi que le corps de la
-          requête ait pu envoyer.
-        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
-          révéler l'existence) : le filtrage du queryset avant résolution de
-          l'objet dans `get_object()` suffit à obtenir ce comportement.
-      summary: Tout marquer comme lu
+      description: Réunit les écoles du parent, au lieu de se limiter à celle de la
+        requête.
+      summary: Tout marquer comme lu, ou seulement une école
       tags:
       - parent
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SchoolChoice'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SchoolChoice'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SchoolChoice'
       security:
       - jwtAuth: []
       responses:
@@ -4856,6 +4854,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Done'
           description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
         '401':
           description: Non connecté, ou session expirée
           content:
@@ -4868,8 +4872,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '409':
           description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
           content:
             application/json:
               schema:
@@ -4883,15 +4899,8 @@ paths:
   /api/parent/notifications/unread-count/:
     get:
       operationId: parent_notifications_unread_count_retrieve
-      description: |-
-        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
-
-        - `get_queryset()` filtre toujours sur l'école de la requête.
-        - `perform_create()` injecte cette même école, quoi que le corps de la
-          requête ait pu envoyer.
-        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
-          révéler l'existence) : le filtrage du queryset avant résolution de
-          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      description: Réunit les écoles du parent, au lieu de se limiter à celle de la
+        requête.
       summary: Nombre de notifications non lues (interrogation régulière)
       tags:
       - parent
@@ -5026,11 +5035,166 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/parent/school-requests/{id}/accept/:
+    post:
+      operationId: parent_school_requests_accept_create
+      description: 'Ouvert même au parent qui n''a plus d''école : il peut répondre
+        à une demande.'
+      summary: Accepter une école
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - parent
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Done'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/parent/school-requests/{id}/refuse/:
+    post:
+      operationId: parent_school_requests_refuse_create
+      description: 'Ouvert même au parent qui n''a plus d''école : il peut répondre
+        à une demande.'
+      summary: Refuser une école
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - parent
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Done'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/parent/schools/:
+    get:
+      operationId: parent_schools_retrieve
+      description: 'Ouvert même au parent qui n''a plus d''école : il peut répondre
+        à une demande.'
+      summary: Mes écoles et leurs demandes
+      tags:
+      - parent
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParentSchools'
+          description: ''
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/parent/support-requests/:
     get:
       operationId: parent_support_requests_list
-      description: 'Lecture commune : la liste donne le dernier message, le détail
-        tout l''échange.'
+      description: Réunit les écoles du parent, au lieu de se limiter à celle de la
+        requête.
       summary: Mes demandes à l'école
       parameters:
       - name: page
@@ -5088,8 +5252,8 @@ paths:
                 $ref: '#/components/schemas/Error'
     post:
       operationId: parent_support_requests_create
-      description: 'Lecture commune : la liste donne le dernier message, le détail
-        tout l''échange.'
+      description: Réunit les écoles du parent, au lieu de se limiter à celle de la
+        requête.
       summary: Écrire à l'école
       tags:
       - parent
@@ -5159,8 +5323,8 @@ paths:
   /api/parent/support-requests/{id}/:
     get:
       operationId: parent_support_requests_retrieve
-      description: 'Lecture commune : la liste donne le dernier message, le détail
-        tout l''échange.'
+      description: Réunit les écoles du parent, au lieu de se limiter à celle de la
+        requête.
       summary: Une demande et son échange
       parameters:
       - in: path
@@ -5213,8 +5377,8 @@ paths:
   /api/parent/support-requests/{id}/messages/:
     post:
       operationId: parent_support_requests_messages_create
-      description: 'Lecture commune : la liste donne le dernier message, le détail
-        tout l''échange.'
+      description: Réunit les écoles du parent, au lieu de se limiter à celle de la
+        requête.
       summary: Continuer l'échange
       parameters:
       - in: path
@@ -5291,8 +5455,8 @@ paths:
   /api/parent/support-requests/{id}/resolve/:
     post:
       operationId: parent_support_requests_resolve_create
-      description: 'Lecture commune : la liste donne le dernier message, le détail
-        tout l''échange.'
+      description: Réunit les écoles du parent, au lieu de se limiter à celle de la
+        requête.
       summary: C'est réglé pour moi
       parameters:
       - in: path
@@ -11275,6 +11439,11 @@ components:
         student_id:
           type: string
           format: uuid
+        school:
+          type: string
+          format: uuid
+        school_name:
+          type: string
         matricule:
           type: string
         first_name:
@@ -11309,6 +11478,8 @@ components:
       - fr_teacher_name
       - last_name
       - matricule
+      - school
+      - school_name
       - student_id
     ChildOverview:
       type: object
@@ -12824,6 +12995,17 @@ components:
       - level
       - level_name
       - students_count
+    LinkedSchool:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
     Login:
       type: object
       properties:
@@ -12985,6 +13167,13 @@ components:
           type: string
           format: uuid
           readOnly: true
+        school:
+          type: string
+          format: uuid
+          readOnly: true
+          title: École
+        school_name:
+          type: string
         title:
           type: string
           readOnly: true
@@ -13028,6 +13217,8 @@ components:
       - link
       - message
       - read_at
+      - school
+      - school_name
       - student_id
       - title
     NullEnum:
@@ -13716,6 +13907,20 @@ components:
       - first_name
       - id
       - last_name
+    ParentSchools:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinkedSchool'
+        requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/SchoolRequest'
+      required:
+      - requests
+      - results
     ParentSupport:
       type: object
       properties:
@@ -13767,11 +13972,20 @@ components:
           format: date-time
           readOnly: true
           title: Modifié le
+        school:
+          type: string
+          format: uuid
+          readOnly: true
+          title: École
+        school_name:
+          type: string
       required:
       - created_at
       - id
       - last_message
       - parent_satisfied_at
+      - school
+      - school_name
       - school_satisfied_at
       - status
       - student
@@ -13855,6 +14069,13 @@ components:
           format: date-time
           readOnly: true
           title: Modifié le
+        school:
+          type: string
+          format: uuid
+          readOnly: true
+          title: École
+        school_name:
+          type: string
         messages:
           type: array
           items:
@@ -13865,6 +14086,8 @@ components:
       - last_message
       - messages
       - parent_satisfied_at
+      - school
+      - school_name
       - school_satisfied_at
       - status
       - student
@@ -15285,6 +15508,12 @@ components:
       - id
       - name
       - updated_at
+    SchoolChoice:
+      type: object
+      properties:
+        school:
+          type: string
+          format: uuid
     SchoolCreate:
       type: object
       description: École vue par un `SUPER_ADMIN`.
@@ -15475,6 +15704,28 @@ components:
       - student_name
       - updated_at
       - visible_until
+    SchoolRequest:
+      type: object
+      description: Le strict nécessaire pour reconnaître l'école, avant tout accord.
+      properties:
+        id:
+          type: string
+          format: uuid
+        school_name:
+          type: string
+        student_names:
+          type: array
+          items:
+            type: string
+          description: 'Prénom et initiale : « Junior T. ».'
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - id
+      - school_name
+      - student_names
     SchoolSettings:
       type: object
       properties:
@@ -16769,6 +17020,12 @@ components:
           type: string
           format: uuid
           nullable: true
+        school:
+          type: string
+          format: uuid
+          nullable: true
+          description: Déduite de l'élève ; sans élève, obligatoire si le parent a
+            plusieurs écoles.
         subject:
           type: string
           maxLength: 120

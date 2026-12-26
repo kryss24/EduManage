@@ -20,7 +20,7 @@ pytestmark = pytest.mark.django_db
 
 def add_child(user, classroom, **fields):
     student = make_student(classroom, **fields)
-    StudentGuardianFactory(student=student, guardian=user.guardian_profile)
+    StudentGuardianFactory(student=student, guardian=user.guardian_profiles.get())
     return student
 
 
@@ -32,6 +32,8 @@ def test_children_list(parent, parent_user, school, child, classroom, subject):
     row = next(row for row in rows if row["student_id"] == str(child.id))
     assert row == {
         "student_id": str(child.id),
+        "school": str(school.id),
+        "school_name": school.name,
         "matricule": child.matricule,
         "first_name": child.first_name,
         "last_name": "Abena",
@@ -218,10 +220,9 @@ def test_profile(parent, parent_user):
 def test_profile_does_not_change_the_school_record(parent, parent_user):
     """Le téléphone de la fiche tuteur sert à rattacher les élèves : un parent ne
     peut pas prendre celui d'une autre famille."""
-    before = parent_user.guardian_profile.phone
+    before = parent_user.guardian_profiles.get().phone
     parent.patch(PROFILE, {"phone": "+237 699999999"}, format="json")
-    parent_user.guardian_profile.refresh_from_db()
-    assert parent_user.guardian_profile.phone == before
+    assert parent_user.guardian_profiles.get().phone == before
 
 
 def test_profile_refuses_other_fields(parent, parent_user):

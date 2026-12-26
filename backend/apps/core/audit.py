@@ -52,7 +52,9 @@ def record_audit(
         request_user = getattr(request, "user", None)
         user = request_user if getattr(request_user, "is_authenticated", False) else None
     if school is None and user is not None:
-        school = user.school
+        from apps.accounts.school_access import current_school  # import tardif : évite un cycle
+
+        school = current_school(user)
 
     AuditLog.objects.create(
         school=school,

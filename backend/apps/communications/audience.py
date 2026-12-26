@@ -6,14 +6,14 @@ from collections import defaultdict
 from uuid import UUID
 
 from apps.academics.models import Enrollment, StudentGuardian
-from apps.accounts.models import User
+from apps.accounts.school_access import active_accounts
 from apps.tenants.models import School
 
 
 def parents_by_student(school: School, student_ids=None) -> dict[UUID, set[UUID]]:
-    """Élève → comptes parents actifs."""
+    """Élève → comptes parents actifs, qui ont accepté cette école."""
     links = StudentGuardian.objects.for_school(school).filter(
-        guardian__user__is_active=True, guardian__user__role=User.Role.PARENT
+        guardian__user__in=active_accounts(school), guardian__user__is_active=True
     )
     if student_ids is not None:
         links = links.filter(student__in=student_ids)

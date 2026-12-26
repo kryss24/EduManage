@@ -13,7 +13,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from drf_spectacular.utils import OpenApiExample, OpenApiResponse, extend_schema
 from rest_framework.exceptions import PermissionDenied
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
@@ -21,6 +21,7 @@ from rest_framework_simplejwt.settings import api_settings as jwt_settings
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.accounts.models import User
+from apps.accounts.school_access import can_sign_in, linked_schools
 from apps.accounts.serializers import (
     AccessTokenSerializer,
     ChangePasswordSerializer,
@@ -32,7 +33,8 @@ from apps.accounts.serializers import (
 from apps.accounts.token_utils import blacklist_all_outstanding_tokens, register_outstanding_token
 from apps.core.audit import log_security_event, mask_email, record_audit
 from apps.core.openapi import ERROR_BODY
-from apps.core.rls import AdminReason, activate_school, admin_context
+from apps.core.rls import AdminReason, activate_schools, admin_context
+from apps.core.tenancy import CanSignIn
 
 GENERIC_LOGIN_ERROR = {"detail": "Identifiants invalides."}
 GENERIC_AUTH_ERROR = {"detail": "Authentification invalide."}
@@ -75,12 +77,8 @@ def _delete_refresh_cookie(response):
     )
 
 
-def _school_is_usable(user) -> bool:
-    """`True` si l'école de `user` ne bloque pas la connexion (toujours vrai
-    pour un SUPER_ADMIN, qui n'a pas d'école)."""
-    if user.role == User.Role.SUPER_ADMIN:
-        return True
-    return user.school_id is not None and user.school.is_active
+def _activate_own_schools(user) -> None:
+    activate_schools(school.pk for school in linked_schools(user))
 
 
 @admin_context(AdminReason.AUTHENTICATION)
@@ -98,20 +96,17 @@ def _authenticate(email: str, password: str):
         return None
     if not user.check_password(password):
         return None
-    if not user.is_active:
-        return None
-    if not _school_is_usable(user):
-        return None
-    return user
+    return user if can_sign_in(user) else None
 
 
 @admin_context(AdminReason.AUTHENTICATION)
 def _user_from_token_payload(refresh: RefreshToken):
     user_id = refresh.payload.get(jwt_settings.USER_ID_CLAIM)
     try:
-        return User.objects.select_related("school").get(pk=user_id)
+        user = User.objects.select_related("school").get(pk=user_id)
     except (User.DoesNotExist, ValueError, TypeError, DjangoValidationError):
         return None
+    return user if can_sign_in(user) else None
 
 
 class LoginView(APIView):
@@ -158,7 +153,7 @@ class LoginView(APIView):
             log_security_event("login_failed", request, email=mask_email(email))
             return Response(GENERIC_LOGIN_ERROR, status=401)
 
-        activate_school(user.school_id)
+        _activate_own_schools(user)
         AxesProxyHandler.user_logged_in(sender=self.__class__, request=request, user=user)
         record_audit(
             request, action="login_success", entity_type="User", entity_id=str(user.id), user=user
@@ -203,10 +198,10 @@ class RefreshView(APIView):
             return Response(GENERIC_AUTH_ERROR, status=401)
 
         user = _user_from_token_payload(refresh)
-        if user is None or not user.is_active or not _school_is_usable(user):
+        if user is None:
             return Response(GENERIC_AUTH_ERROR, status=401)
 
-        activate_school(user.school_id)
+        _activate_own_schools(user)
         access = refresh.access_token
 
         # Rotation : l'ancien jti est mis en liste noire, le jeton est muté
@@ -233,6 +228,8 @@ class LogoutView(APIView):
     de faire tourner des écritures en base.
     """
 
+    permission_classes = [IsAuthenticated, CanSignIn]
+
     @extend_schema(
         summary="Se déconnecter",
         description=ORIGIN_REQUIRED,
@@ -258,6 +255,8 @@ class LogoutView(APIView):
 class MeView(APIView):
     """`GET /api/auth/me/` : même contenu que `login`, sans jeton."""
 
+    permission_classes = [IsAuthenticated, CanSignIn]
+
     @extend_schema(summary="Mon compte et mes droits", responses=SessionSerializer)
     def get(self, request):
         return Response(build_auth_payload(request.user))
@@ -265,6 +264,8 @@ class MeView(APIView):
 
 class ChangePasswordView(APIView):
     """`POST /api/auth/change-password/` : invalide tous les refresh existants."""
+
+    permission_classes = [IsAuthenticated, CanSignIn]
 
     @extend_schema(
         summary="Changer mon mot de passe",

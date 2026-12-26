@@ -5,6 +5,8 @@ from rest_framework import serializers
 from apps.accounts.lookups import user_by_email
 from apps.accounts.models import User
 
+from .school_view import as_seen
+
 
 class SchoolUserSerializer(serializers.ModelSerializer):
     """Aucun mot de passe, `is_staff`, `is_superuser` ni `school` en écriture."""
@@ -23,6 +25,9 @@ class SchoolUserSerializer(serializers.ModelSerializer):
             "date_joined",
         ]
         read_only_fields = ["id", "email", "school", "date_joined"]
+
+    def to_representation(self, instance):
+        return super().to_representation(as_seen(instance))
 
 
 class SchoolUserCreateSerializer(SchoolUserSerializer):

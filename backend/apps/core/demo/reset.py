@@ -15,7 +15,7 @@ from apps.academics.models import (
     Subject,
     Teacher,
 )
-from apps.accounts.models import User
+from apps.accounts.models import SchoolAccess, User
 from apps.communications.models import (
     Notification,
     SchoolNotice,
@@ -75,6 +75,7 @@ _MODELS = {
     "teachers": Teacher,
     "levels": Level,
     "academic_years": AcademicYear,
+    "school_accesses": SchoolAccess,
     "users": User,
     "school_images": SchoolImage,
     "school_settings": SchoolSettings,

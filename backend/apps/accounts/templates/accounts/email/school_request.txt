@@ -1,0 +1,11 @@
+{% autoescape off %}Bonjour {{ user.first_name }},
+
+L'établissement « {{ school.name }} » souhaite relier votre compte EduManage à ses élèves.
+
+Connectez-vous avec votre adresse habituelle pour accepter ou refuser. Tant que vous n'avez pas répondu, rien n'est partagé.
+
+{{ url }}
+
+Si vous n'avez pas encore de mot de passe, choisissez « Mot de passe oublié » sur la page de connexion.
+
+L'équipe EduManage{% endautoescape %}

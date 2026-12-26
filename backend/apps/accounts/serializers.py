@@ -10,6 +10,7 @@ from rest_framework import serializers
 
 from apps.accounts.features import AccessLevel, permissions_for_role
 from apps.accounts.models import User
+from apps.accounts.school_access import current_school
 from apps.tenants.models import School
 
 
@@ -75,8 +76,6 @@ def build_auth_payload(user):
         "user": UserSummarySerializer(user).data,
         "permissions": permissions_for_role(user.role),
     }
-    if user.school_id:
-        payload["school"] = SchoolSummarySerializer(user.school).data
-    else:
-        payload["school"] = None
+    school = current_school(user)
+    payload["school"] = school and SchoolSummarySerializer(school).data
     return payload

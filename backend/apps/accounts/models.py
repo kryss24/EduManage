@@ -14,6 +14,8 @@ from django.db.models import Q
 from django.db.models.functions import Lower
 from django.utils import timezone
 
+from apps.core.models import TenantModel
+
 phone_validator = RegexValidator(
     regex=r"^\+?[0-9 ]{8,15}$",
     message=(
@@ -109,4 +111,42 @@ class User(AbstractBaseUser, PermissionsMixin):
     def save(self, *args, **kwargs):
         if self.email:
             self.email = self.__class__.objects.normalize_email(self.email).lower()
+        is_new = self._state.adding
         super().save(*args, **kwargs)
+        if is_new and self.role in SHARED_ROLES:
+            SchoolAccess.objects.create(user=self, school=self.school, is_active=self.is_active)
+
+
+# Rôles dont un même compte peut être relié à plusieurs écoles. `User.school` n'y
+# désigne que l'école qui a créé le compte : les accès sont dans `SchoolAccess`.
+SHARED_ROLES = frozenset({User.Role.PARENT})
+
+
+class SchoolAccess(TenantModel):
+    """Accès d'un compte partagé à une école. Chaque école ne coupe que le sien.
+
+    Un accès en attente ne donne aucun droit : le titulaire doit l'accepter.
+    """
+
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "En attente du titulaire"
+        ACCEPTED = "ACCEPTED", "Accepté"
+
+    user = models.ForeignKey(
+        User, verbose_name="compte", on_delete=models.CASCADE, related_name="school_accesses"
+    )
+    status = models.CharField(
+        "statut", max_length=8, choices=Status.choices, default=Status.ACCEPTED
+    )
+    is_active = models.BooleanField("actif", default=True)
+
+    class Meta:
+        verbose_name = "accès à une école"
+        verbose_name_plural = "accès aux écoles"
+        ordering = ["created_at", "id"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "school"], name="schoolaccess_user_school")
+        ]
+
+    def __str__(self):
+        return f"{self.user_id} → {self.school_id}"

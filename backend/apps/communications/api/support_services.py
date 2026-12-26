@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from django.db import transaction
 from django.utils import timezone
+from rest_framework.exceptions import ValidationError
 
 from apps.accounts.models import User
-from apps.communications.children import get_child_student
+from apps.communications.children import get_child_student, parent_schools
 from apps.communications.models import SupportMessage, SupportRequest
 from apps.communications.notifications import (
     notify_support_answered,
@@ -14,6 +15,7 @@ from apps.communications.notifications import (
 )
 from apps.core.audit import record_audit
 from apps.core.exceptions import BusinessError
+from apps.tenants.models import School
 from apps.tenants.school_settings import get_school_settings
 
 Status = SupportRequest.Status
@@ -46,11 +48,26 @@ def add_message(support: SupportRequest, author: User, body: str, *, from_school
     )
 
 
+def _addressed_school(user: User, school_id) -> School:
+    """École visée par une demande qui ne porte sur aucun élève."""
+    schools = parent_schools(user)
+    if school_id is None:
+        if len(schools) > 1:
+            raise ValidationError({"school": ["Choisissez l'école à qui vous écrivez."]})
+        return schools[0]
+    school = next((item for item in schools if item.pk == school_id), None)
+    if school is None:
+        raise ValidationError({"school": ["École introuvable."]})
+    return school
+
+
 @transaction.atomic
 def create_support_request(user: User, data: dict, request) -> SupportRequest:
     student = get_child_student(user, data["student"]) if data["student"] else None
+    school = student.school if student else _addressed_school(user, data["school"])
+    ensure_parents_can_write(school)
     support = SupportRequest.objects.create(
-        school=user.school, parent=user, student=student, subject=data["subject"]
+        school=school, parent=user, student=student, subject=data["subject"]
     )
     add_message(support, user, data["description"], from_school=False)
     _audit(request, "create_support_request", support)

@@ -91,7 +91,10 @@ def _handlers(callback) -> dict:
 
 def _user(role):
     # Offre la plus complète : l'inventaire décrit les droits, pas les abonnements.
-    return User(role=role, school=School(name="Inventaire", plan=School.Plan.PREMIUM))
+    school = School(name="Inventaire", plan=School.Plan.PREMIUM)
+    user = User(role=role, school=school)
+    user._linked_schools = [school]  # comme lues en base : l'inventaire n'y accède pas
+    return user
 
 
 def _describe(path, callback, method, action) -> Access:

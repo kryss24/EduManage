@@ -7,6 +7,12 @@ from apps.communications.models import SupportMessage, SupportRequest
 
 class SupportWriteSerializer(serializers.Serializer):
     student = serializers.UUIDField(required=False, allow_null=True, default=None)
+    school = serializers.UUIDField(
+        required=False,
+        allow_null=True,
+        default=None,
+        help_text="Déduite de l'élève ; sans élève, obligatoire si le parent a plusieurs écoles.",
+    )
     subject = serializers.CharField(min_length=3, max_length=120)
     description = serializers.CharField(min_length=5, max_length=2000)
 
@@ -35,7 +41,7 @@ class SchoolSupportMessageSerializer(ParentSupportMessageSerializer):
         read_only_fields = fields
 
 
-class ParentSupportSerializer(serializers.ModelSerializer):
+class SupportSerializer(serializers.ModelSerializer):
     student_name = serializers.SerializerMethodField()
     last_message = serializers.CharField(help_text="Début du dernier message.")
 
@@ -60,13 +66,21 @@ class ParentSupportSerializer(serializers.ModelSerializer):
         return student and f"{student.first_name} {student.last_name}"
 
 
-class SchoolSupportSerializer(ParentSupportSerializer):
+class ParentSupportSerializer(SupportSerializer):
+    school_name = serializers.CharField(source="school.name")
+
+    class Meta(SupportSerializer.Meta):
+        fields = [*SupportSerializer.Meta.fields, "school", "school_name"]
+        read_only_fields = fields
+
+
+class SchoolSupportSerializer(SupportSerializer):
     parent_name = serializers.CharField(source="parent.get_full_name")
     parent_phone = serializers.CharField(source="parent.phone")
 
-    class Meta(ParentSupportSerializer.Meta):
+    class Meta(SupportSerializer.Meta):
         fields = [
-            *ParentSupportSerializer.Meta.fields,
+            *SupportSerializer.Meta.fields,
             "parent",
             "parent_name",
             "parent_phone",

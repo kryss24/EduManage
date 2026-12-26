@@ -2,7 +2,7 @@
 
 from django.db import migrations
 
-from apps.core.rls_policies import CURRENT_SCHOOL, extra_policy, isolate_table
+from apps.core.rls_policies import CURRENT_SCHOOLS, extra_policy, isolate_table
 
 TABLES = [
     "academics_academicyear",
@@ -63,7 +63,7 @@ class Migration(migrations.Migration):
         extra_policy(
             "accounts_user",
             "platform_accounts",
-            f"FOR SELECT USING (school_id IS NULL AND {CURRENT_SCHOOL} IS NOT NULL)",
+            f"FOR SELECT USING (school_id IS NULL AND {CURRENT_SCHOOLS} IS NOT NULL)",
         ),
         # Écrire une trace sans école est permis (super administrateur, compte
         # inconnu) ; la relire exige un accès administratif.

@@ -73,13 +73,13 @@ class Enrollment(TenantModel):
 
 
 class Guardian(TenantModel):
-    user = models.OneToOneField(
+    user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         verbose_name="compte utilisateur",
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name="guardian_profile",
+        related_name="guardian_profiles",
     )
     last_name = models.CharField("nom", max_length=150)
     first_name = models.CharField("prénom", max_length=150, blank=True)
@@ -90,6 +90,10 @@ class Guardian(TenantModel):
         verbose_name = "parent/tuteur"
         verbose_name_plural = "parents/tuteurs"
         ordering = ["last_name", "first_name"]
+        constraints = [
+            # Un compte parent a une fiche dans chacune de ses écoles.
+            models.UniqueConstraint(fields=["user", "school"], name="guardian_user_school_unique")
+        ]
 
     def clean(self):
         super().clean()
@@ -97,8 +101,8 @@ class Guardian(TenantModel):
             errors = {}
             if self.user.role != User.Role.PARENT:
                 errors["user"] = "Le compte associé doit avoir le rôle Parent."
-            elif self.user.school_id != self.school_id:
-                errors["user"] = "Le compte associé doit appartenir à la même école."
+            elif not self.user.school_accesses.filter(school=self.school_id).exists():
+                errors["user"] = "Le compte associé doit être relié à la même école."
             if errors:
                 raise ValidationError(errors)
 

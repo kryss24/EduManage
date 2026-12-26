@@ -88,7 +88,7 @@ Profil du parent connecté :
 
 ## 3. Un parent, plusieurs écoles (`SCRUM-38`)
 
-**Statut** : frontend et données simulées. Le backend reste à faire : aujourd'hui un compte appartient à une seule école.
+**Statut** : livré par le frontend (données simulées) et par le backend. Détail : [`api-parent.md`](../api-parent.md#10-plusieurs-écoles), écarts : [`parent-ecarts.md`](parent-ecarts.md).
 
 Un parent a un seul compte pour tous ses enfants. Les routes `/api/parent/*` réunissent ses écoles ; chaque objet dit de laquelle il vient.
 
@@ -109,4 +109,4 @@ Routes partagées avec l'école (`/school-settings/`, `/school-notices/`, `/paym
 1. Une école saisit l'adresse d'un parent qui a déjà un compte. Elle reçoit la même réponse que pour une adresse nouvelle : **elle n'apprend jamais que ce parent est connu ailleurs**.
 2. Le parent voit la demande dans son espace, avec le nom de l'école et le prénom de l'élève suivi de l'initiale (`Junior T.`). Rien d'autre n'est montré avant son accord.
 3. **Accepter** relie la fiche de cette école au compte. **Refuser** retire la demande ; la fiche de l'école reste sans compte.
-4. Modifier son nom ou son téléphone met à jour sa fiche dans toutes ses écoles.
+4. Modifier son nom ou son téléphone change son compte, commun à toutes ses écoles, mais pas leurs fiches ([écart](parent-ecarts.md)).

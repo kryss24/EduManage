@@ -47,6 +47,8 @@ Personne ne crée de `SUPER_ADMIN` par l'API.
 | 409 | `role_linked_to_profile` | Changer le rôle d'un compte lié à une fiche enseignant ou parent |
 | 409 | `account_inactive` | Envoyer un lien à un compte désactivé |
 
+**Compte `PARENT` relié à plusieurs écoles** ([détail](api-parent.md#10-plusieurs-écoles)) : chaque école ne voit et ne change que ce qui la concerne. `is_active` est l'état **dans cette école** ; nom et téléphone sont ceux de sa fiche si le compte vient d'ailleurs. Son rôle ne change plus (`409 role_linked_to_profile`).
+
 ## 4. Liens par e-mail (routes publiques)
 
 | Route | Corps | Limite |

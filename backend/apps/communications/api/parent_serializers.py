@@ -13,6 +13,8 @@ class ChildSerializer(serializers.Serializer):
     """Attend un `apps.communications.children.Child`."""
 
     student_id = serializers.UUIDField(source="student.id")
+    school = serializers.UUIDField(source="student.school_id")
+    school_name = serializers.CharField(source="student.school.name")
     matricule = serializers.CharField(source="student.matricule")
     first_name = serializers.CharField(source="student.first_name")
     last_name = serializers.CharField(source="student.last_name")
@@ -135,6 +137,7 @@ class ChildTuitionSerializer(TuitionSummarySerializer):
 
 
 class NotificationSerializer(serializers.ModelSerializer):
+    school_name = serializers.CharField(source="school.name")
     is_read = serializers.SerializerMethodField()
     student_id = serializers.UUIDField(allow_null=True)
 
@@ -142,6 +145,8 @@ class NotificationSerializer(serializers.ModelSerializer):
         model = Notification
         fields = [
             "id",
+            "school",
+            "school_name",
             "title",
             "message",
             "category",
@@ -157,12 +162,37 @@ class NotificationSerializer(serializers.ModelSerializer):
         return notification.read_at is not None
 
 
+class SchoolChoiceSerializer(serializers.Serializer):
+    school = serializers.UUIDField(required=False)
+
+
 class UnreadCountSerializer(serializers.Serializer):
     unread_count = serializers.IntegerField()
 
 
 class DoneSerializer(serializers.Serializer):
     ok = serializers.BooleanField()
+
+
+class LinkedSchoolSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+
+
+class SchoolRequestSerializer(serializers.Serializer):
+    """Le strict nécessaire pour reconnaître l'école, avant tout accord."""
+
+    id = serializers.UUIDField()
+    school_name = serializers.CharField()
+    student_names = serializers.ListField(
+        child=serializers.CharField(), help_text="Prénom et initiale : « Junior T. »."
+    )
+    created_at = serializers.DateTimeField()
+
+
+class ParentSchoolsSerializer(serializers.Serializer):
+    results = LinkedSchoolSerializer(many=True)
+    requests = SchoolRequestSerializer(many=True)
 
 
 class ParentProfileSerializer(serializers.ModelSerializer):

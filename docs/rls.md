@@ -2,12 +2,12 @@
 
 L'application filtre déjà chaque requête par école (`TenantScopedViewSetMixin`). Si un développeur oublie ce filtre, **PostgreSQL** ne renvoie quand même que les lignes de l'école de la requête.
 
-**État** : les politiques sont créées par la migration `core.0003`. Elles ne protègent réellement qu'après l'[activation](#activer-en-production).
+**État** : les politiques sont créées par la migration `core.0003` et étendues à plusieurs écoles par `core.0004`. Elles ne protègent réellement qu'après l'[activation](#activer-en-production).
 
 ## Fonctionnement
 
-1. Chaque table d'école porte la politique `tenant_isolation` : `school_id` doit être égal à `app.current_school_id`. Sans cette valeur, **aucune ligne** n'est visible ni modifiable.
-2. `TenantIsolationMiddleware` ouvre une transaction par requête. L'authentification y pose l'école **du compte relu en base**, jamais une valeur envoyée par le client.
+1. Chaque table d'école porte la politique `tenant_isolation` : `school_id` doit être dans `app.current_school_id`, qui contient **une école, ou celles d'un même parent** séparées par des virgules (`activate_schools`). Sans cette valeur, **aucune ligne** n'est visible ni modifiable.
+2. `TenantIsolationMiddleware` ouvre une transaction par requête. L'authentification y pose l'école **du compte relu en base** (toutes les écoles acceptées d'un parent), jamais une valeur envoyée par le client.
 3. La valeur est locale à la transaction : elle disparaît avec elle, même après une erreur. Une connexion réutilisée repart sans contexte.
 4. Un super administrateur ne voit rien tant que `get_request_school` n'a pas vérifié et audité l'école de `X-School-Id`.
 
@@ -15,7 +15,7 @@ Une réponse 5xx annule toute la transaction. Un refus 4xx garde ce qui a déjà
 
 ### Accès au-delà d'une école
 
-`admin_context(AdminReason.X)` et `activate_admin` (`apps/core/rls.py`) sont les **seules** portes. Les motifs forment une liste fermée : connexion, unicité des e-mails, liens d'accès, mot de passe d'un compte, gestion des écoles, file d'attente, maintenance. Les motifs non routiniers sont écrits dans le journal `security` (`rls_admin_context`).
+`admin_context(AdminReason.X)` et `activate_admin` (`apps/core/rls.py`) sont les **seules** portes. Les motifs forment une liste fermée : connexion, unicité des e-mails, liens d'accès, mot de passe et profil d'un compte, accès d'un compte à plusieurs écoles, gestion des écoles, file d'attente, maintenance. Les motifs non routiniers sont écrits dans le journal `security` (`rls_admin_context`).
 
 ### Hors requête HTTP
 
@@ -28,11 +28,11 @@ Aucun contexte n'existe dans un `on_commit`, un fil, une commande ou le worker. 
 
 ## Inventaire
 
-**36 tables protégées** : toutes celles des `TenantModel`, plus quatre cas particuliers.
+**37 tables protégées** : toutes celles des `TenantModel`, plus quatre cas particuliers.
 
 | Table | Règle |
 |---|---|
-| `accounts_user` | Son école. Les comptes sans école (super administrateurs) sont lisibles, car leur nom apparaît comme auteur, mais jamais modifiables. La connexion cherche l'adresse dans un contexte administratif, le temps de cette lecture. |
+| `accounts_user` | Son école. Les comptes sans école (super administrateurs) sont lisibles, car leur nom apparaît comme auteur, mais jamais modifiables. Une école lit aussi, sans pouvoir les modifier, les comptes qui lui sont reliés (`linked_accounts`). La connexion cherche l'adresse dans un contexte administratif, le temps de cette lecture. |
 | `tenants_school` | Sa propre ligne (`id`) |
 | `core_auditlog` | Son école. Une trace sans école peut être ajoutée, pas relue. Le rôle applicatif ne peut ni modifier ni supprimer une trace. |
 | `core_idempotencyrecord` | Son école |
