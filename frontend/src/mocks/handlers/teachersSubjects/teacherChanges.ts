@@ -4,6 +4,7 @@ import { applySimulation, mockDb, nextMockUuid } from '../../db'
 import { requireFeatureAccess, isValidEmail, isValidPhone } from '../../helpers'
 import type { MockTeacherRecord } from '../../seed'
 import {
+  requestAccountLink,
   validateClassroomAssignments,
   serializeTeacher,
   syncTeacherUserClassroomIds,
@@ -87,6 +88,7 @@ export const teacherChangeHandlers = [
       updated_at: now,
     }
     mockDb.teachers.push(created)
+    requestAccountLink(created)
 
     for (const classroomId of classroomIds) {
       mockDb.classroomTeachers.push({
@@ -261,6 +263,7 @@ export const teacherChangeHandlers = [
     }
 
     mockDb.teachers = mockDb.teachers.filter((t) => t.id !== teacher.id)
+    mockDb.teacherLinkRequests = mockDb.teacherLinkRequests.filter((r) => r.teacher !== teacher.id)
     return new HttpResponse(null, { status: 204 })
   }),
 ]

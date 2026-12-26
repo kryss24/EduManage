@@ -152,6 +152,15 @@ export function parentSchoolIds(user: MockUserRecord): string[] {
     .map((s) => s.id)
 }
 
+/** Écoles où l'enseignant a une fiche active et acceptée. */
+export function teacherSchoolIds(user: MockUserRecord): string[] {
+  const records = mockDb.teachers.filter((t) => t.user === user.id)
+  const linked = new Set(records.filter((t) => t.is_active).map((t) => t.school))
+  // Compte créé sans fiche d'enseignant : il ne connaît que son école
+  if (records.length === 0 && user.schoolId) linked.add(user.schoolId)
+  return mockDb.schools.filter((s) => s.is_active && linked.has(s.id)).map((s) => s.id)
+}
+
 export function buildMockAuthPayload(user: MockUserRecord) {
   const school = user.schoolId
     ? (mockDb.schools.find((s) => s.id === user.schoolId) ?? null)

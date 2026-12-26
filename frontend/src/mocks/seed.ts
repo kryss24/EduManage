@@ -21,6 +21,7 @@ import { seedSalaries } from './seed/salaries'
 import { seedParentMessages } from './seed/parentMessages'
 import { seedNotices } from './seed/notices'
 import { seedParentSchools } from './seed/parentSchools'
+import { seedTeacherSchools } from './seed/teacherSchools'
 
 export function createInitialMockDb(): MockDatabaseState {
   const rng = mulberry32(20252026)
@@ -175,6 +176,7 @@ export function createInitialMockDb(): MockDatabaseState {
     supportRequests,
     parentNotifications,
     parentLinkRequests: [],
+    teacherLinkRequests: [],
     gradeWorkflows,
     feeConfigsWithPayments,
     lockedSubjectSequences,
@@ -189,6 +191,7 @@ export function createInitialMockDb(): MockDatabaseState {
     passwordResetTokens,
   }
   seedParentSchools(db)
+  seedTeacherSchools(db)
   return db
 }
 
@@ -222,4 +225,5 @@ export {
   SCHOOL_B_ID,
   STANDARD_SUBJECT_CATALOG,
   DEMO_ACCOUNT_PRESETS,
+  DEMO_TEACHER_TWO_SCHOOLS,
 } from './seed/constants'

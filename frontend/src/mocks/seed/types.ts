@@ -246,6 +246,13 @@ export interface MockParentLinkRequestRecord {
   created_at: string
 }
 
+export interface MockTeacherLinkRequestRecord {
+  id: string
+  teacher: string
+  teacher_user: string
+  created_at: string
+}
+
 export interface MockSchoolNoticeRecord {
   id: string
   school: string
@@ -290,6 +297,7 @@ export interface MockDatabaseState {
   supportRequests: MockSupportRecord[]
   parentNotifications: MockParentNotificationRecord[]
   parentLinkRequests: MockParentLinkRequestRecord[]
+  teacherLinkRequests: MockTeacherLinkRequestRecord[]
   gradeWorkflows: MockGradeWorkflowRecord[]
   feeConfigsWithPayments: Set<string>
   lockedSubjectSequences: Set<string>

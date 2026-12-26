@@ -55,10 +55,13 @@ export function getGradeGrid(subjectId: string, sequenceId: string): Promise<Gra
 export function saveGradeGrid(
   payload: GradeGridSaveInput,
   idempotencyKey?: string,
+  /** École de la grille, si ce n'est pas forcément celle qui est ouverte. */
+  schoolId?: string,
 ): Promise<GradeGridSaveResponseDto> {
   return apiFetch<GradeGridSaveResponseDto>('/grades/grid/', {
     method: 'PUT',
     body: payload,
+    schoolId,
     headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
   })
 }
