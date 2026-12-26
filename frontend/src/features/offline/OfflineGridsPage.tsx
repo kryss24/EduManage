@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { Button, Modal } from '../../components/ui'
 import { formatDateTimeFr } from '../../utils/formatters'
 import { formatGradeNumber } from '../../utils/gradeCalculations'
+import { useSelectSchool } from '../teacherSchools/hooks'
 import { countPending, deleteGrid, type OfflineConflict, type OfflineGrid } from './db'
 import { resolveConflict, syncPending } from './sync'
 import { useIsOnline, useOfflineGrids } from './useOfflineGrids'
@@ -25,12 +26,14 @@ function gridStatus(grid: OfflineGrid) {
 }
 
 export function OfflineGridsPage() {
-  const { user } = useAuth()
+  const { user, school } = useAuth()
+  const selectSchool = useSelectSchool()
   const isOnline = useIsOnline()
   const grids = useOfflineGrids()
   const [isSyncing, setIsSyncing] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [toDelete, setToDelete] = useState<OfflineGrid | null>(null)
+  const hasSeveralSchools = new Set([school?.id, ...grids.map((g) => g.school?.id)]).size > 1
   const waiting = grids.reduce((sum, g) => sum + Object.keys(g.edits).length, 0)
   const withConflicts = grids.filter((g) => g.conflicts.length > 0)
 
@@ -99,6 +102,9 @@ export function OfflineGridsPage() {
                   <h2 className="text-base font-semibold text-[var(--color-brand-navy)]">
                     {gridTitle(grid)}
                   </h2>
+                  {hasSeveralSchools && grid.school && (
+                    <p className="text-sm font-medium">{grid.school.name}</p>
+                  )}
                   <p className="text-sm">{gridStatus(grid)}</p>
                   <p className="text-xs text-[var(--color-text-muted)]">
                     {countPending(grid) > 0 ? 'À envoyer avant le' : 'Disponible jusqu’au'}{' '}
@@ -109,6 +115,10 @@ export function OfflineGridsPage() {
                   <Link
                     to={`/grades/entry?subject=${grid.subject.id}&sequence=${grid.sequence.id}`}
                     aria-label={`Ouvrir ${gridTitle(grid)}`}
+                    onClick={() => {
+                      // La grille s'ouvre toujours dans sa propre école
+                      if (grid.school && grid.school.id !== school?.id) selectSchool(grid.school)
+                    }}
                     className="text-action text-[var(--color-action)]"
                   >
                     Ouvrir

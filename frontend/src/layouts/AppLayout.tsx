@@ -1,16 +1,18 @@
 import { lazy, Suspense, useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { hasFeatureAccess, ROLE_LABELS, useAuth } from '../auth'
 import logoUrl from '../assets/logo.webp'
 import { OfflineBanner } from '../components/OfflineBanner'
 import { PageOutlet } from '../components/PageOutlet'
 import { SuperAdminSchoolSelector } from '../components/SuperAdminSchoolSelector'
-import { Alert, Button, Modal } from '../components/ui'
+import { Alert } from '../components/ui'
 import { resolveApiMode } from '../config/env'
 import { getDefaultHomeRoute, getVisibleNavItems, type NavSection } from '../config/navigation'
 import { useAcademicContext } from '../features/academics/academicContextStore'
-import { countPending, listGrids } from '../features/offline/db'
+import { SchoolSwitcher } from '../features/teacherSchools/SchoolSwitcher'
 import { InstallAppButton } from '../pwa/InstallAppButton'
+import { LogoutWarning } from './LogoutWarning'
+import { useLogout } from './useLogout'
 
 const MockControlPanel =
   (import.meta.env.DEV || import.meta.env.MODE === 'demo') && resolveApiMode() === 'mock'
@@ -27,13 +29,11 @@ const SIDEBAR_FOCUS =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent)]'
 
 export function AppLayout() {
-  const { user, school, permissions, logout } = useAuth()
+  const { user, school, permissions } = useAuth()
   const { activeYear, currentSequence, isEnabled: academicEnabled, isLoading: academicLoading } =
     useAcademicContext()
-  const navigate = useNavigate()
+  const logout = useLogout()
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  /** Notes qui seraient perdues ; `null` : pas de confirmation en cours. */
-  const [pendingGrades, setPendingGrades] = useState<number | null>(null)
 
   const navItems = getVisibleNavItems(user?.role, permissions)
   const navSections = NAV_SECTIONS.map((section) => ({
@@ -41,19 +41,6 @@ export function AppLayout() {
     items: navItems.filter((item) => item.section === section),
   })).filter(({ items }) => items.length > 0)
   const isAdmin = hasFeatureAccess(permissions, 'classrooms', 'A')
-
-  const handleLogout = async () => {
-    await logout()
-    navigate('/login', { replace: true })
-  }
-
-  // Lu au moment du clic : une note vient peut-être d'être gardée sur l'appareil
-  const requestLogout = async () => {
-    const grids = user ? await listGrids(user.id).catch(() => []) : []
-    const pending = grids.reduce((sum, grid) => sum + countPending(grid), 0)
-    if (pending > 0) setPendingGrades(pending)
-    else await handleLogout()
-  }
 
   const initials = user
     ? `${user.first_name.charAt(0)}${user.last_name.charAt(0)}`.toUpperCase()
@@ -80,6 +67,8 @@ export function AppLayout() {
           >
             <img src={logoUrl} alt="EduManage" width={440} height={232} className="w-40 h-auto" />
           </Link>
+
+          <SchoolSwitcher onLeave={() => setSidebarOpen(false)} />
 
           <nav
             aria-label="Navigation principale"
@@ -119,7 +108,7 @@ export function AppLayout() {
           />
           <button
             type="button"
-            onClick={() => void requestLogout()}
+            onClick={() => void logout.request()}
             className={`shrink-0 h-14 pl-10 text-left text-base text-[var(--color-text-muted)] hover:text-[var(--color-danger)] border-t border-[var(--color-ruling)] transition-colors ${SIDEBAR_FOCUS}`}
           >
             Déconnexion
@@ -128,26 +117,7 @@ export function AppLayout() {
         <div className="notebook-spiral w-7 shrink-0" aria-hidden="true" />
       </aside>
 
-      <Modal
-        isOpen={pendingGrades !== null}
-        onClose={() => setPendingGrades(null)}
-        title="Notes pas encore envoyées"
-      >
-        <p className="text-sm">
-          {(pendingGrades ?? 0) > 1
-            ? `${pendingGrades} notes sont gardées sur cet appareil et seront effacées si vous vous déconnectez.`
-            : 'Une note est gardée sur cet appareil et sera effacée si vous vous déconnectez.'}{' '}
-          Retrouvez du réseau et synchronisez avant de partir.
-        </p>
-        <div className="mt-4 flex flex-wrap justify-end gap-2">
-          <Button variant="secondary" onClick={() => setPendingGrades(null)}>
-            Rester connecté
-          </Button>
-          <Button variant="danger" onClick={() => void handleLogout()}>
-            Effacer et se déconnecter
-          </Button>
-        </div>
-      </Modal>
+      <LogoutWarning logout={logout} />
 
       <div className="flex flex-1 flex-col min-w-0 min-h-0">
         <header className="bg-[var(--color-bg)] border-b border-[var(--color-ruling)] h-16 shrink-0 flex items-center justify-between pr-3 sm:pr-6 lg:pl-6 sticky top-0 z-40 gap-2 sm:gap-3">

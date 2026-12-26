@@ -1,5 +1,5 @@
 import type { GradeStep } from '../../api/types/schoolSettings'
-import type { AuthSession } from '../../types/auth'
+import type { AuthSchool, AuthSession } from '../../types/auth'
 
 /** Durée de vie des données d'élèves sur l'appareil. */
 export const OFFLINE_TTL_MS = 24 * 60 * 60 * 1000
@@ -38,6 +38,8 @@ export interface OfflineBatch {
 export interface OfflineGrid {
   key: string
   owner: string
+  /** École de la grille : ses notes ne partent jamais ailleurs. */
+  school: AuthSchool | null
   subject: { id: string; name: string; coefficient: number }
   classroom_name: string
   sequence: { id: string; number: number }
@@ -166,6 +168,25 @@ export async function loadOfflineSession(now = Date.now()): Promise<AuthSession 
     await request(store.delete('current'))
     return null
   })
+}
+
+const lastSchoolKey = (owner: string) => `last-school:${owner}`
+
+/** Dernière école ouverte par l'enseignant sur cet appareil. Reste après la déconnexion. */
+export async function saveLastSchool(owner: string, school: AuthSchool): Promise<void> {
+  if (typeof indexedDB === 'undefined') return
+  const { id, name, currency, timezone } = school
+  await withStore('profile', 'readwrite', (store) =>
+    request(store.put({ id: lastSchoolKey(owner), school: { id, name, currency, timezone } })),
+  )
+}
+
+export async function loadLastSchool(owner: string): Promise<AuthSchool | null> {
+  if (typeof indexedDB === 'undefined') return null
+  const record = await withStore('profile', 'readonly', (store) =>
+    request(store.get(lastSchoolKey(owner)) as IDBRequest<{ school: AuthSchool } | undefined>),
+  )
+  return record?.school ?? null
 }
 
 /** Déconnexion : efface la session locale et les grilles de cette personne. */

@@ -110,6 +110,17 @@ body {
     linear-gradient(90deg, transparent 13px, #c3cddd 13px 14px, transparent 14px);
 }
 
+/* Choix de l'école de l'enseignant : papier réglé, étiquettes de registre lignées. */
+.choose-school {
+  background: linear-gradient(transparent 31px, var(--color-ruling) 31px) 0 16px / 100% 32px
+    var(--color-surface);
+}
+
+.register-label {
+  background: linear-gradient(transparent 27px, var(--color-ruling) 27px) 0 12px / 100% 28px
+    var(--color-surface);
+}
+
 .receipt-edge {
   border-left: 0;
   background-image: radial-gradient(circle, #9fb0c8 0 2px, transparent 2.5px);

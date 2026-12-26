@@ -42,6 +42,7 @@ export async function prepareGrid(grid: GradeGridDto, session: AuthSession): Pro
   await saveGrid({
     key,
     owner: session.user.id,
+    school: session.school,
     subject: {
       id: grid.subject.id,
       name: grid.subject.name,
@@ -158,6 +159,7 @@ async function syncGrid(key: string): Promise<boolean> {
         grades: Object.entries(batch.edits).map(([student, edit]) => ({ student, ...edit })),
       },
       batch.idempotency_key,
+      grid.school?.id,
     )
     await updateGrid(key, (current) => dropIfDone(applyResults(current, response.results)))
     return true
