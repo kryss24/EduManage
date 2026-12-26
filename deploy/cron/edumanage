@@ -7,3 +7,6 @@ EDUMANAGE_DIR=/opt/edumanage
 
 # Notifications de plus de 180 jours, chaque nuit à 2 h 15 (heure du serveur).
 15 2 * * * root /bin/sh "$EDUMANAGE_DIR/deploy/cron/run.sh" delete_old_notifications
+
+# Sauvegarde chiffrée, chaque nuit à 1 h 30 (docs/deploiement-vps.md). Un échec est journalisé en « err ».
+30 1 * * * root out=$("$EDUMANAGE_DIR/deploy/production/backup.sh" 2>&1) && logger -t edumanage-cron -p user.info "$out" || logger -t edumanage-cron -p user.err "sauvegarde, échec : $out"

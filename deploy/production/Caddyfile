@@ -1,0 +1,21 @@
+{
+	email {$ACME_EMAIL}
+}
+
+# Certificat HTTPS demandé et renouvelé automatiquement ; HTTP redirigé vers HTTPS.
+{$API_DOMAIN} {
+	encode zstd gzip
+	header -Server
+	# Les images sont limitées à 2 Mo par l'API.
+	request_body {
+		max_size 5MB
+	}
+	# Caddy remplace X-Forwarded-For envoyé par le client : NUM_PROXIES=1 est donc sûr.
+	reverse_proxy backend:8000 {
+		transport http {
+			# Moins que les 75 s de gunicorn.
+			keepalive 60s
+			response_header_timeout 65s
+		}
+	}
+}
