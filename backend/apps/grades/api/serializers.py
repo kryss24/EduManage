@@ -9,6 +9,7 @@ from apps.grades.models import Grade
 
 ENTRY_STATUSES = ["NOT_STARTED", "PARTIAL", "COMPLETE"]
 PASS_STATUSES = ["PASS", "FAIL"]
+LINE_STATUSES = ["saved", "error", "conflict"]
 MAX_GRID_LINES = 500
 
 
@@ -39,6 +40,12 @@ class GridLineSerializer(serializers.Serializer):
     # Contrôlée ligne par ligne par le service, pour ne pas bloquer les autres.
     # Obligatoire : une note oubliée ne doit pas être prise pour un effacement.
     value = serializers.JSONField(label="note", allow_null=True)
+    base_updated_at = serializers.DateTimeField(
+        label="version connue",
+        required=False,
+        allow_null=True,
+        help_text="`updated_at` de la note affichée à l'enseignant ; `null` s'il n'y en avait pas.",
+    )
 
     class Meta:
         list_serializer_class = SentenceListSerializer
@@ -46,15 +53,10 @@ class GridLineSerializer(serializers.Serializer):
 
 class GridSaveSerializer(GridQuerySerializer):
     grades = GridLineSerializer(many=True, allow_empty=False, max_length=MAX_GRID_LINES)
-    detect_conflicts = serializers.BooleanField(default=False)
-
-    def validate_detect_conflicts(self, value):
-        # Ignorer ce champ écraserait des notes que l'appelant veut protéger.
-        if value:
-            raise serializers.ValidationError(
-                "La détection des conflits n'est pas encore disponible."
-            )
-        return value
+    detect_conflicts = serializers.BooleanField(
+        default=False,
+        help_text="Signale les conflits ligne par ligne. Exige l'en-tête `Idempotency-Key`.",
+    )
 
 
 class ProgressSerializer(serializers.Serializer):
@@ -111,15 +113,18 @@ class GridSerializer(ProgressSerializer):
 
 
 class GridLineResultSerializer(serializers.Serializer):
-    """`average` et `updated_at` pour une ligne acceptée, `code` et `error` sinon."""
+    """Ligne `saved` : `average` et `updated_at`. `error` : `code` et `error`.
+    `conflict` : `code`, `server_value` et `server_updated_at`."""
 
     student = serializers.UUIDField()
-    status = serializers.CharField()
+    status = serializers.ChoiceField(choices=LINE_STATUSES)
     value = serializers.FloatField(allow_null=True)
     updated_at = serializers.DateTimeField(allow_null=True, required=False)
     average = serializers.FloatField(allow_null=True, required=False)
     code = serializers.CharField(required=False)
     error = serializers.CharField(required=False)
+    server_value = serializers.FloatField(allow_null=True, required=False)
+    server_updated_at = serializers.DateTimeField(allow_null=True, required=False)
 
 
 class GridSavedSerializer(ProgressSerializer):

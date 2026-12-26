@@ -3,7 +3,8 @@
 from django.db.models import Count, F, Q, Sum
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
-from drf_spectacular.utils import extend_schema, extend_schema_view
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import filters
 from rest_framework.mixins import ListModelMixin
 from rest_framework.permissions import IsAuthenticated
@@ -13,6 +14,7 @@ from rest_framework.viewsets import GenericViewSet
 from apps.accounts.permissions import HasFeatureAccess
 from apps.accounts.scoping import classrooms_visible_to, students_visible_to
 from apps.core.filters import StrictOrderingFilter
+from apps.core.idempotency import HEADER, get_idempotency_key, run_idempotent
 from apps.core.pagination import StandardPagination
 from apps.core.tenancy import SchoolIsActive, TenantScopedViewSetMixin
 from apps.grades.calculations import round_average
@@ -69,11 +71,28 @@ class GradeViewSet(TenantScopedViewSetMixin, GenericViewSet):
         summary="Enregistrer une grille, ligne par ligne",
         request=GridSaveSerializer,
         responses=GridSavedSerializer,
+        parameters=[
+            OpenApiParameter(
+                HEADER,
+                OpenApiTypes.UUID,
+                OpenApiParameter.HEADER,
+                description="Une clé par lot ; obligatoire avec `detect_conflicts`.",
+            )
+        ],
     )
     def save_grid(self, request):
         data = self._validated(GridSaveSerializer, request.data)
-        saved = save_grid(request.user, self.get_scoped_school(), data, request)
-        return Response(GridSavedSerializer(saved).data)
+        school = self.get_scoped_school()
+
+        def operation():
+            saved = save_grid(request.user, school, data, request)
+            return 200, GridSavedSerializer(saved).data
+
+        # Un lot saisi hors connexion peut être renvoyé : il lui faut une clé.
+        if data["detect_conflicts"] or HEADER in request.headers:
+            return run_idempotent(request, school, get_idempotency_key(request), operation)
+        status_code, saved = operation()
+        return Response(saved, status=status_code)
 
     @extend_schema(
         summary="Avancement de la saisie par matière",

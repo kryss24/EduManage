@@ -195,12 +195,6 @@ def test_missing_value_is_not_an_erasure(direction, subject, sequence, students)
     assert stored(students[0], subject) == 12
 
 
-def test_conflict_detection_is_refused_rather_than_ignored(direction, subject, sequence, students):
-    response = save(direction, subject, sequence, [line(students[0], 12)], detect_conflicts=True)
-    assert response.status_code == 400 and "detect_conflicts" in response.json()
-    assert not Grade.objects.exists()
-
-
 def test_year_and_sequence_rules(direction, school, classroom, subject, students):
     year = classroom.academic_year
     sequence = make_sequence(year)
@@ -264,6 +258,7 @@ def test_audit_counts_without_values(direction, subject, sequence, students):
         "updated": 1,
         "deleted": 1,
         "errors": 0,
+        "conflicts": 0,
     }
 
 

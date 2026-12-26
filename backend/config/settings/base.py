@@ -288,17 +288,20 @@ AUTH_COOKIE_SECURE = env.bool("AUTH_COOKIE_SECURE", default=True)
 # ---------------------------------------------------------------------------
 CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=[])
 CORS_ALLOW_CREDENTIALS = True
-# Nom des fichiers téléchargés, lisible par l'interface.
-CORS_EXPOSE_HEADERS = ["Content-Disposition"]
+# Nom des fichiers téléchargés et identifiant de requête, lisibles par l'interface.
+CORS_EXPOSE_HEADERS = ["Content-Disposition", "X-Request-ID"]
 CORS_ALLOW_HEADERS = [
     "accept",
     "accept-encoding",
     "authorization",
     "content-type",
     "dnt",
+    # Sans lui, le navigateur bloque les paiements et les notes hors connexion.
+    "idempotency-key",
     "origin",
     "user-agent",
     "x-csrftoken",
+    "x-request-id",
     "x-requested-with",
     "x-school-id",
 ]

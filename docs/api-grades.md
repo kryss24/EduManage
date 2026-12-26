@@ -49,7 +49,22 @@ Sans `sequence`, c'est la dernière séquence commencée ; avant la rentrée, la
 | `409 year_archived`, `409 year_not_active` | Seule l'année en cours se note |
 | `409 sequence_locked` | Séquence soumise, validée ou publiée |
 
-Deux enregistrements simultanés passent l'un après l'autre (verrou sur l'année scolaire) ; le dernier l'emporte.
+Deux enregistrements simultanés passent l'un après l'autre (verrou sur l'année scolaire) ; le dernier l'emporte, sauf avec `detect_conflicts`.
+
+### Saisie hors connexion
+
+Contrat complet : [`idempotence.md`](api-contracts/idempotence.md).
+
+- **`Idempotency-Key`** (UUID, une par lot) : le même lot renvoyé rend la **première réponse**, sans réécriture ni nouvelle trace d'audit, même si la séquence a été soumise entre-temps. Facultatif pour une grille ordinaire, **obligatoire avec `detect_conflicts: true`** (`400` sinon). Même clé, autre lot : `409 idempotency_key_reused`.
+- **Durée d'une clé : 48 h.** Au-delà, le lot est traité comme nouveau ; `base_updated_at` protège encore les notes changées.
+- **`detect_conflicts: true`** : chaque ligne porte `base_updated_at`, la version que l'enseignant avait sous les yeux (`null` ou absent : pas de note). Une ligne en conflit n'est pas écrite, les autres le sont.
+
+| `code` d'une ligne `conflict` | Cas |
+|---|---|
+| `newer_value` | La note a changé, est apparue ou a été effacée depuis, et sa valeur diffère de celle envoyée |
+| `sequence_locked` | Séquence soumise, validée ou publiée |
+
+`server_value` et `server_updated_at` décrivent la note en base (`null` s'il n'y en a plus). Un lot arrivé sur une séquence verrouillée ne crée aucune trace d'audit, puisque rien n'est enregistré. Une année archivée refuse toujours tout le lot (`409`).
 
 ## 4. Statut de saisie
 
@@ -61,7 +76,7 @@ Soumission, validation, publication et bulletins : [`api-grade-workflow.md`](api
 
 ## 6. Audit
 
-`save_grades` : matière, séquence, nombre de notes créées, modifiées, effacées et refusées. Aucune valeur : le journal ne permet donc pas de retrouver une ancienne note.
+`save_grades` : matière, séquence, nombre de notes créées, modifiées, effacées, refusées et en conflit. Aucune valeur : le journal ne permet donc pas de retrouver une ancienne note.
 
 ## 7. Limites
 
