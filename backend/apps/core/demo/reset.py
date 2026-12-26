@@ -22,6 +22,7 @@ from apps.communications.models import (
     SupportMessage,
     SupportRequest,
 )
+from apps.core.models import AuditLog
 from apps.finance.models import (
     FeeConfig,
     FeeInstallment,
@@ -43,6 +44,7 @@ from apps.tenants.models import School, SchoolImage, SchoolSettings
 
 # Ordre imposé par les clés étrangères protégées : les dépendants d'abord.
 _MODELS = {
+    "audit_logs": AuditLog,
     "export_jobs": ExportJob,
     "notifications": Notification,
     "support_messages": SupportMessage,
