@@ -3,6 +3,7 @@
 from rest_framework.permissions import BasePermission
 
 from apps.accounts.features import AccessLevel, access_level_for, level_satisfies
+from apps.accounts.models import User
 
 _WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
@@ -39,3 +40,20 @@ class HasFeatureAccess(BasePermission):
         if request.method in _WRITE_METHODS:
             return AccessLevel.WRITE
         return AccessLevel.READ
+
+
+class IsTeacher(BasePermission):
+    message = "Cette page est réservée aux enseignants."
+
+    def has_permission(self, request, view):
+        return getattr(request.user, "role", None) == User.Role.TEACHER
+
+
+class IsDirection(BasePermission):
+    """Direction de l'école, ou super administrateur dans l'école choisie."""
+
+    message = "Cette page est réservée à la direction."
+
+    def has_permission(self, request, view):
+        role = getattr(request.user, "role", None)
+        return role in (User.Role.SCHOOL_ADMIN, User.Role.SUPER_ADMIN)
