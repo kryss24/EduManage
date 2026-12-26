@@ -1,6 +1,7 @@
 """Vues des affectations d'enseignants à une classe."""
 
 from django.shortcuts import get_object_or_404
+from drf_spectacular.helpers import forced_singular_serializer
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
@@ -42,7 +43,8 @@ class ClassroomTeacherViewSet(TenantScopedViewSetMixin, GenericViewSet):
         return serializer.validated_data["teacher"]
 
     @extend_schema(
-        summary="Maîtres d'une classe", responses={200: ClassroomTeachersResponseSerializer}
+        summary="Maîtres d'une classe",
+        responses=forced_singular_serializer(ClassroomTeachersResponseSerializer),
     )
     def list(self, request, classroom_id=None):
         classroom = self.get_classroom()

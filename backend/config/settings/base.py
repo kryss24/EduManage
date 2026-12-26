@@ -226,6 +226,10 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "API de gestion d'écoles primaires privées (multi-tenant).",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "POSTPROCESSING_HOOKS": [
+        "drf_spectacular.hooks.postprocess_schema_enums",
+        "apps.core.openapi.complete_schema",
+    ],
 }
 
 # ---------------------------------------------------------------------------

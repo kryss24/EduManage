@@ -134,6 +134,10 @@ class FeeClassroomSerializer(serializers.Serializer):
     config = StaffFeeConfigSerializer(allow_null=True)
 
 
+class FeeOverviewQuerySerializer(serializers.Serializer):
+    academic_year = serializers.UUIDField(required=False, help_text="Par défaut, l'année active.")
+
+
 class FeeOverviewSerializer(serializers.Serializer):
     """Documentation de la vue d'ensemble."""
 

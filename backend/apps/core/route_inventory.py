@@ -140,6 +140,8 @@ def to_markdown(routes: list[Access]) -> str:
         "[`securite.md`](securite.md#2-matrice-de-permissions)).",
         "- **Rôles** : obtenus en interrogeant les permissions de chaque vue. Un service peut "
         "refuser davantage : matière d'un collègue, enfant d'un autre parent, autre école.",
+        "- Le logo (`/api/school-settings/images/logo/`) est lisible par tous les comptes de "
+        "l'école ; le cachet et la signature, par la direction seulement.",
         "- `SUPER_ADMIN` doit désigner l'école par l'en-tête `X-School-Id`.",
         "- `/api/schema/` n'existe qu'en développement (`DEBUG=True`).",
         "",

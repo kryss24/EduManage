@@ -13,7 +13,9 @@ class StudentGuardianSerializer(serializers.ModelSerializer):
     first_name = serializers.CharField(source="guardian.first_name", read_only=True)
     last_name = serializers.CharField(source="guardian.last_name", read_only=True)
     phone = serializers.CharField(source="guardian.phone", read_only=True)
-    email = serializers.EmailField(source="guardian.email", read_only=True)
+    email = serializers.CharField(
+        source="guardian.email", read_only=True, help_text="Vide si inconnue."
+    )
 
     class Meta:
         model = StudentGuardian

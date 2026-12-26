@@ -1,6 +1,7 @@
 """Vues de la validation des notes et des bulletins publiés."""
 
 from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.helpers import forced_singular_serializer
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import filters
 from rest_framework.permissions import IsAuthenticated
@@ -68,7 +69,7 @@ class GradeWorkflowViewSet(TenantScopedViewSetMixin, GenericViewSet):
     @extend_schema(
         summary="État des notes des classes",
         parameters=[WorkflowListQuerySerializer],
-        responses=WorkflowListSerializer,
+        responses=forced_singular_serializer(WorkflowListSerializer),
     )
     def list(self, request):
         query = self._validated(WorkflowListQuerySerializer, request.query_params)

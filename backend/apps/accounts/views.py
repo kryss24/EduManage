@@ -11,7 +11,7 @@ puisqu'ils sont appelés par un client API, pas par un formulaire HTML).
 from axes.handlers.proxy import AxesProxyHandler
 from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiExample, OpenApiResponse, extend_schema
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -22,16 +22,24 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.accounts.models import User
 from apps.accounts.serializers import (
+    AccessTokenSerializer,
     ChangePasswordSerializer,
+    LoginResponseSerializer,
     LoginSerializer,
+    SessionSerializer,
     build_auth_payload,
 )
 from apps.accounts.token_utils import blacklist_all_outstanding_tokens, register_outstanding_token
 from apps.core.audit import log_security_event, mask_email, record_audit
+from apps.core.openapi import ERROR_BODY
 from apps.core.rls import AdminReason, activate_school, admin_context
 
 GENERIC_LOGIN_ERROR = {"detail": "Identifiants invalides."}
 GENERIC_AUTH_ERROR = {"detail": "Authentification invalide."}
+
+LOGIN_REFUSED = OpenApiResponse(ERROR_BODY, "Identifiants invalides")
+UNTRUSTED_ORIGIN = OpenApiResponse(ERROR_BODY, "Origine non autorisée")
+ORIGIN_REQUIRED = "Exige un en-tête `Origin` autorisé, que le navigateur envoie de lui-même."
 
 
 def _check_trusted_origin(request):
@@ -113,8 +121,18 @@ class LoginView(APIView):
     permission_classes = [AllowAny]
     throttle_scope = "login"
 
-    # Forme de réponse ad-hoc (pas un serializer) : voir docs/api-auth.md.
-    @extend_schema(exclude=True)
+    @extend_schema(
+        summary="Se connecter",
+        request=LoginSerializer,
+        responses={200: LoginResponseSerializer, 401: LOGIN_REFUSED},
+        examples=[
+            OpenApiExample(
+                "Connexion",
+                value={"email": "direction@ecole.test", "password": "Mot-de-passe-2026"},
+                request_only=True,
+            )
+        ],
+    )
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -162,7 +180,16 @@ class RefreshView(APIView):
     permission_classes = [AllowAny]
     throttle_scope = "refresh"
 
-    @extend_schema(exclude=True)  # voir docs/api-auth.md
+    @extend_schema(
+        summary="Renouveler la session",
+        description=f"Lit le cookie de renouvellement. {ORIGIN_REQUIRED}",
+        request=None,
+        responses={
+            200: AccessTokenSerializer,
+            401: OpenApiResponse(ERROR_BODY, "Session absente, expirée ou révoquée"),
+            403: UNTRUSTED_ORIGIN,
+        },
+    )
     def post(self, request):
         _check_trusted_origin(request)
 
@@ -206,7 +233,12 @@ class LogoutView(APIView):
     de faire tourner des écritures en base.
     """
 
-    @extend_schema(exclude=True)  # voir docs/api-auth.md
+    @extend_schema(
+        summary="Se déconnecter",
+        description=ORIGIN_REQUIRED,
+        request=None,
+        responses={204: None},
+    )
     def post(self, request):
         _check_trusted_origin(request)
 
@@ -226,7 +258,7 @@ class LogoutView(APIView):
 class MeView(APIView):
     """`GET /api/auth/me/` : même contenu que `login`, sans jeton."""
 
-    @extend_schema(exclude=True)  # voir docs/api-auth.md
+    @extend_schema(summary="Mon compte et mes droits", responses=SessionSerializer)
     def get(self, request):
         return Response(build_auth_payload(request.user))
 
@@ -234,7 +266,12 @@ class MeView(APIView):
 class ChangePasswordView(APIView):
     """`POST /api/auth/change-password/` : invalide tous les refresh existants."""
 
-    @extend_schema(exclude=True)  # voir docs/api-auth.md
+    @extend_schema(
+        summary="Changer mon mot de passe",
+        description="Ferme toutes les sessions, y compris celle-ci.",
+        request=ChangePasswordSerializer,
+        responses={204: None},
+    )
     def post(self, request):
         serializer = ChangePasswordSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
