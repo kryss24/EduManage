@@ -7,6 +7,7 @@
 | `phone` | 8 à 15 caractères (chiffres et espaces, « + » facultatif) | Même règle que les autres téléphones ; le contrat disait 20 caractères au plus |
 | E-mail dans l'audit | Masqué (`c*****t@ecole.cm`) | Règle générale du journal d'audit |
 | `updated_at` d'une école jamais réglée | Date de création de l'école | Le contrat attend toujours une date |
+| `POST /api/parent/support-messages/` | Remplacé par `POST /api/parent/support-requests/`, qui renvoie bien `403` si `parents_can_write` vaut `false` | Demandes suivies jusqu'à l'accord des deux parties ([`support-requests.md`](support-requests.md)) |
 
 ## Reste à livrer
 Les effets des réglages et les ajouts aux réponses de notes et de paiements (section 3 du contrat) viendront avec les modules concernés : voir [`docs/api-school-settings.md`](../api-school-settings.md).
