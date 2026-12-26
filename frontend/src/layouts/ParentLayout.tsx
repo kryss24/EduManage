@@ -7,6 +7,8 @@ import { PageOutlet } from '../components/PageOutlet'
 import { NavIcon } from '../components/NavIcon'
 import { PARENT_TABS } from '../config/navigation'
 import { useParentNotificationsQuery } from '../features/parent/hooks'
+import { shortSchoolName, useParentSchools } from '../features/parent/schools'
+import { useActiveChild } from '../features/parent/useActiveChild'
 
 export function ParentLayout() {
   const { school, logout } = useAuth()
@@ -15,6 +17,15 @@ export function ParentLayout() {
   const [searchParams] = useSearchParams()
   const child = searchParams.get('child')
   const childSearch = child ? `?child=${encodeURIComponent(child)}` : ''
+  const { hasSeveral } = useParentSchools()
+  const { activeChild } = useActiveChild()
+  // Sur la page d'un enfant, son école ; ailleurs, toutes à la fois
+  const showsChild = pathname === '/parent' || pathname === '/parent/results'
+  const schoolTitle = !hasSeveral
+    ? school?.name
+    : showsChild
+      ? activeChild?.school_name
+      : 'Mes écoles'
   const notificationsQuery = useParentNotificationsQuery()
   const [dismissedBannerId, setDismissedBannerId] = useState<string | null>(null)
 
@@ -22,9 +33,7 @@ export function ParentLayout() {
   const latestUnread = notificationsQuery.data?.results.find((n) => !n.is_read) ?? null
   // L'accueil et la page Notifications affichent déjà les mots non lus
   const alreadyShown = pathname === '/parent' || pathname === '/parent/notifications'
-  const showBanner = Boolean(
-    latestUnread && !alreadyShown && dismissedBannerId !== latestUnread.id,
-  )
+  const showBanner = Boolean(latestUnread && !alreadyShown && dismissedBannerId !== latestUnread.id)
 
   const handleLogout = async () => {
     await logout()
@@ -43,9 +52,9 @@ export function ParentLayout() {
               height={107}
               className="h-auto w-11 shrink-0"
             />
-            {school && (
+            {schoolTitle && (
               <span className="font-cursive truncate text-sm leading-8 text-[var(--color-brand-navy)]">
-                {school.name}
+                {schoolTitle}
               </span>
             )}
           </div>
@@ -70,6 +79,7 @@ export function ParentLayout() {
             to={`/parent/notifications${childSearch}`}
             className="min-w-0 flex-1 font-medium truncate hover:underline"
           >
+            {hasSeveral && `${shortSchoolName(latestUnread.school_name)} · `}
             {latestUnread.title} : {latestUnread.message}
           </Link>
           <button

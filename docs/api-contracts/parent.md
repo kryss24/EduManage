@@ -15,6 +15,10 @@
 
 ---
 
+5. **Plusieurs écoles** (`SCRUM-38`, **pas encore dans le backend**) : voir la section 3.
+
+---
+
 ## 2. Endpoints
 
 ### 2.1 `GET /api/parent/children/`
@@ -79,3 +83,30 @@ Profil du parent connecté :
 - `GET` → `{ id, first_name, last_name, email, phone, children_count }`
 - `PATCH` → `{ first_name, last_name, phone }` (`400` si téléphone invalide ; mise à jour instantanée du profil sans modifier l'e-mail).
 - Changement de mot de passe : réutilise `POST /api/auth/change-password/` (`docs/api-auth.md`).
+
+---
+
+## 3. Un parent, plusieurs écoles (`SCRUM-38`)
+
+**Statut** : frontend et données simulées. Le backend reste à faire : aujourd'hui un compte appartient à une seule école.
+
+Un parent a un seul compte pour tous ses enfants. Les routes `/api/parent/*` réunissent ses écoles ; chaque objet dit de laquelle il vient.
+
+| Route | Changement |
+|---|---|
+| `GET /children/` et objet `child` | `school`, `school_name` en plus |
+| `GET /notifications/?school=` | `school`, `school_name` par notification ; filtre facultatif. `unread_count` compte toujours toutes les écoles ; `unread_by_school` : `{ "<id>": 2 }` |
+| `POST /notifications/read-all/` | `{ "school"? }` : ne marque que cette école |
+| `GET /support-requests/` | `school`, `school_name` par demande |
+| `POST /support-requests/` | `school?` : déduite de l'élève, sinon obligatoire si le parent a plusieurs écoles (`400` sur `school`) |
+| `GET /schools/` | Nouveau : `{ results: [{ id, name }], requests: [{ id, school_name, student_names, created_at }] }` |
+| `POST /school-requests/{id}/accept/`, `…/refuse/` | Nouveau : `{ "ok": true }`, `404` si la demande n'existe plus ou vise un autre parent |
+
+Routes partagées avec l'école (`/school-settings/`, `/school-notices/`, `/payments/…`, reçu PDF) : le parent envoie l'école de l'enfant dans `X-School-Id`. Sans en-tête, c'est la première école du compte. Une école où il n'a pas d'enfant relié répond `404`, comme une école inconnue.
+
+### Rattachement
+
+1. Une école saisit l'adresse d'un parent qui a déjà un compte. Elle reçoit la même réponse que pour une adresse nouvelle : **elle n'apprend jamais que ce parent est connu ailleurs**.
+2. Le parent voit la demande dans son espace, avec le nom de l'école et le prénom de l'élève suivi de l'initiale (`Junior T.`). Rien d'autre n'est montré avant son accord.
+3. **Accepter** relie la fiche de cette école au compte. **Refuser** retire la demande ; la fiche de l'école reste sans compte.
+4. Modifier son nom ou son téléphone met à jour sa fiche dans toutes ses écoles.

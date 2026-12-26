@@ -7,6 +7,9 @@ import { useSchoolSettingsQuery } from '../settings/schoolSettingsHooks'
 import { useSupportMutations } from '../support/hooks'
 import { useParentChildrenQuery } from './hooks'
 import { ParentSheet, SheetTitle } from './ParentSheet'
+import { RecipientSelect } from './RecipientSelect'
+import { SchoolLabel } from './SchoolLabel'
+import { useParentSchools } from './schools'
 import { ParentSupportList } from './ParentSupportList'
 import { ParentSupportThread } from './ParentSupportThread'
 
@@ -28,12 +31,18 @@ function SchoolContact({ settings }: { settings?: SchoolSettingsDto }) {
       )}
       <p className="flex flex-wrap gap-x-5">
         {settings.phone && (
-          <a href={`tel:${settings.phone.replace(/ /g, '')}`} className="text-action py-2 text-[var(--color-action)]">
+          <a
+            href={`tel:${settings.phone.replace(/ /g, '')}`}
+            className="text-action py-2 text-[var(--color-action)]"
+          >
             {settings.phone}
           </a>
         )}
         {settings.email && (
-          <a href={`mailto:${settings.email}`} className="text-action py-2 text-[var(--color-action)]">
+          <a
+            href={`mailto:${settings.email}`}
+            className="text-action py-2 text-[var(--color-action)]"
+          >
             {settings.email}
           </a>
         )}
@@ -43,7 +52,6 @@ function SchoolContact({ settings }: { settings?: SchoolSettingsDto }) {
 }
 
 export function ParentSupportPage() {
-  const { data: settings } = useSchoolSettingsQuery()
   const [searchParams, setSearchParams] = useSearchParams()
   const requestId = searchParams.get('request')
 
@@ -56,28 +64,32 @@ export function ParentSupportPage() {
     })
 
   if (requestId) {
-    return (
-      <ParentSupportThread
-        requestId={requestId}
-        canWrite={settings?.parents_can_write !== false}
-        onBack={() => openRequest(null)}
-      />
-    )
+    return <ParentSupportThread requestId={requestId} onBack={() => openRequest(null)} />
   }
-  return <NewRequestSheet settings={settings} openRequest={openRequest} />
+  return <NewRequestSheet childId={searchParams.get('child')} openRequest={openRequest} />
 }
 
 function NewRequestSheet({
-  settings,
+  childId,
   openRequest,
 }: {
-  settings?: SchoolSettingsDto
+  childId: string | null
   openRequest: (id: string) => void
 }) {
-  const childrenQuery = useParentChildrenQuery()
+  const childrenList = useParentChildrenQuery().data?.results ?? []
+  const { schools, hasSeveral } = useParentSchools()
   const { create: createMutation } = useSupportMutations('parent')
 
-  const [studentId, setStudentId] = useState('')
+  const [chosen, setChosen] = useState<string | null>(null)
+  // Avec plusieurs écoles, rien n'est envoyé sans savoir laquelle : l'enfant affiché, ou un choix
+  const target =
+    chosen ?? (hasSeveral && childrenList.some((c) => c.student_id === childId) ? childId! : '')
+  const targetSchool = hasSeveral
+    ? (schools.find((s) => s.id === target)?.id ??
+      childrenList.find((c) => c.student_id === target)?.school)
+    : schools[0]?.id
+  const settingsQuery = useSchoolSettingsQuery(targetSchool)
+  const settings = targetSchool ? settingsQuery.data : undefined
   const [subject, setSubject] = useState('')
   const [description, setDescription] = useState('')
   const [feedback, setFeedback] = useState<string | null>(null)
@@ -92,7 +104,8 @@ function NewRequestSheet({
 
     try {
       await createMutation.mutateAsync({
-        student: studentId || null,
+        school: targetSchool,
+        student: childrenList.some((c) => c.student_id === target) ? target : null,
         subject: subject.trim(),
         description: description.trim(),
       })
@@ -105,14 +118,30 @@ function NewRequestSheet({
     }
   }
 
-  const childrenList = childrenQuery.data?.results ?? []
-
   return (
     <ParentSheet margin>
       <SheetTitle note="Une question, une absence à signaler ? L’administration vous répond ici.">
         Écrire à l’école
       </SheetTitle>
 
+      <RecipientSelect
+        value={target}
+        childrenList={childrenList}
+        schools={schools}
+        onChange={setChosen}
+      />
+      {hasSeveral && fieldErrors.school && (
+        <p className="mt-1 text-sm text-[var(--color-danger)]">{fieldErrors.school}</p>
+      )}
+      {hasSeveral && targetSchool && (
+        <p className="mt-3 text-sm">
+          Votre message ira à{' '}
+          <SchoolLabel
+            schoolId={targetSchool}
+            name={schools.find((s) => s.id === targetSchool)?.name ?? ''}
+          />
+        </p>
+      )}
       <SchoolContact settings={settings} />
 
       {settings?.parents_can_write === false ? (
@@ -120,80 +149,64 @@ function NewRequestSheet({
           L’école ne reçoit pas de messages dans l’application. Contactez-la directement.
         </p>
       ) : (
-      <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-        {feedback && (
-          <Alert variant="success" onClose={() => setFeedback(null)}>
-            {feedback}
-          </Alert>
-        )}
-        {formError && <Alert variant="danger">{formError}</Alert>}
+        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+          {feedback && (
+            <Alert variant="success" onClose={() => setFeedback(null)}>
+              {feedback}
+            </Alert>
+          )}
+          {formError && <Alert variant="danger">{formError}</Alert>}
 
-        {childrenList.length > 0 && (
           <div>
-            <label htmlFor="support-student" className="block text-sm font-medium">
-              Au sujet de
+            <label htmlFor="support-subject" className="block text-sm font-medium">
+              Objet
             </label>
-            <select
-              id="support-student"
-              value={studentId}
-              onChange={(e) => setStudentId(e.target.value)}
+            <input
+              id="support-subject"
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              aria-invalid={fieldErrors.subject ? true : undefined}
+              aria-describedby={fieldErrors.subject ? 'support-subject-error' : undefined}
+              required
               className="writing-line min-h-11 w-full text-base"
-            >
-              <option value="">Demande générale</option>
-              {childrenList.map((c) => (
-                <option key={c.student_id} value={c.student_id}>
-                  {c.first_name} {c.last_name} ({c.classroom_name})
-                </option>
-              ))}
-            </select>
+            />
+            {fieldErrors.subject && (
+              <p id="support-subject-error" className="mt-1 text-sm text-[var(--color-danger)]">
+                {fieldErrors.subject}
+              </p>
+            )}
           </div>
-        )}
 
-        <div>
-          <label htmlFor="support-subject" className="block text-sm font-medium">
-            Objet
-          </label>
-          <input
-            id="support-subject"
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-            aria-invalid={fieldErrors.subject ? true : undefined}
-            aria-describedby={fieldErrors.subject ? 'support-subject-error' : undefined}
-            required
-            className="writing-line min-h-11 w-full text-base"
-          />
-          {fieldErrors.subject && (
-            <p id="support-subject-error" className="mt-1 text-sm text-[var(--color-danger)]">
-              {fieldErrors.subject}
-            </p>
-          )}
-        </div>
+          <div>
+            <label htmlFor="support-description" className="block text-sm font-medium">
+              Votre message
+            </label>
+            <textarea
+              id="support-description"
+              rows={5}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              aria-invalid={fieldErrors.description ? true : undefined}
+              aria-describedby={fieldErrors.description ? 'support-description-error' : undefined}
+              required
+              className="writing-lines w-full text-base"
+            />
+            {fieldErrors.description && (
+              <p id="support-description-error" className="mt-1 text-sm text-[var(--color-danger)]">
+                {fieldErrors.description}
+              </p>
+            )}
+          </div>
 
-        <div>
-          <label htmlFor="support-description" className="block text-sm font-medium">
-            Votre message
-          </label>
-          <textarea
-            id="support-description"
-            rows={5}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            aria-invalid={fieldErrors.description ? true : undefined}
-            aria-describedby={fieldErrors.description ? 'support-description-error' : undefined}
-            required
-            className="writing-lines w-full text-base"
-          />
-          {fieldErrors.description && (
-            <p id="support-description-error" className="mt-1 text-sm text-[var(--color-danger)]">
-              {fieldErrors.description}
-            </p>
-          )}
-        </div>
-
-        <Button type="submit" className="w-full" isLoading={createMutation.isPending}>
-          Envoyer la demande
-        </Button>
-      </form>
+          <Button
+            type="submit"
+            className="w-full"
+            isLoading={createMutation.isPending}
+            disabled={hasSeveral && !targetSchool}
+          >
+            Envoyer la demande
+          </Button>
+        </form>
       )}
 
       <ParentSupportList onOpen={openRequest} />

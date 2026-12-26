@@ -9,12 +9,15 @@ import { ReceiptSheet } from './ReceiptSheet'
 
 export function ReceiptModal({
   paymentId,
+  schoolId,
   onClose,
 }: {
   paymentId: string | null
+  /** École du reçu, pour un parent qui en a plusieurs. */
+  schoolId?: string
   onClose: () => void
 }) {
-  const detailQuery = usePaymentDetailQuery(paymentId ?? undefined, Boolean(paymentId))
+  const detailQuery = usePaymentDetailQuery(paymentId ?? undefined, Boolean(paymentId), schoolId)
   const receipt = detailQuery.data
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false)
   const [pdfError, setPdfError] = useState<string | null>(null)
@@ -24,7 +27,7 @@ export function ReceiptModal({
     setIsDownloadingPdf(true)
     setPdfError(null)
     try {
-      const { blob, filename } = await downloadPaymentReceiptPdf(receipt.id)
+      const { blob, filename } = await downloadPaymentReceiptPdf(receipt.id, schoolId)
       triggerBlobDownload(blob, filename)
     } catch (err) {
       setPdfError(getHumanErrorMessage(err))

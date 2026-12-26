@@ -19,9 +19,7 @@ describe('Espace parent mobile-first (360 px), bulletins publiés et cloisonneme
     const createObjectURLSpy = vi
       .spyOn(URL, 'createObjectURL')
       .mockImplementation(() => 'blob:parent-pdf')
-    const revokeObjectURLSpy = vi
-      .spyOn(URL, 'revokeObjectURL')
-      .mockImplementation(() => {})
+    const revokeObjectURLSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
 
     try {
       // Avant connexion (p.44) : la page de connexion n'affiche pas le nom d'école
@@ -35,8 +33,10 @@ describe('Espace parent mobile-first (360 px), bulletins publiés et cloisonneme
 
       // Après connexion : en-tête avec nom d'école + pastille notifications non lues + bandeau
       await screen.findByRole('heading', { name: 'Grace Kamga' })
-      expect(screen.getByText('[DEMO] École Les Palmiers')).toBeInTheDocument()
-      await screen.findByRole('link', { name: /Notifications \(2 non lues\)/i })
+      expect(screen.getAllByText('[DEMO] École Les Palmiers')[0]).toBeInTheDocument()
+      await screen.findByRole('link', {
+        name: /Notifications \(3 non lues\)/i,
+      })
       expect(await axe(container)).toHaveNoViolations()
 
       // Sélection d'enfant + séquence publiée (Séq. 1) vs non publiée (Séq. 6)
@@ -48,8 +48,12 @@ describe('Espace parent mobile-first (360 px), bulletins publiés et cloisonneme
       expect(childButtons[1]).toHaveAttribute('aria-pressed', 'true')
       await screen.findByRole('heading', { name: 'Patrick Fotso' })
 
-      const seq6 = mockDb.sequences.find((s) => s.school === '11111111-1111-4111-8111-111111111101' && s.number === 6)!
-      const seq1 = mockDb.sequences.find((s) => s.school === '11111111-1111-4111-8111-111111111101' && s.number === 1)!
+      const seq6 = mockDb.sequences.find(
+        (s) => s.school === '11111111-1111-4111-8111-111111111101' && s.number === 6,
+      )!
+      const seq1 = mockDb.sequences.find(
+        (s) => s.school === '11111111-1111-4111-8111-111111111101' && s.number === 1,
+      )!
       // L'accueil ne répète pas les résultats : il y renvoie
       await screen.findByText(/Les notes de la Séquence \d sont publiées/i)
       expect(screen.queryByText('Moyenne générale')).not.toBeInTheDocument()
@@ -68,7 +72,9 @@ describe('Espace parent mobile-first (360 px), bulletins publiés et cloisonneme
 
       // Le reçu s'ouvre aussi à l'écran
       await user.click(screen.getAllByRole('button', { name: /^Voir le reçu EDU-/ })[0]!)
-      const receipt = await screen.findByRole('dialog', { name: /Reçu de paiement EDU-/i })
+      const receipt = await screen.findByRole('dialog', {
+        name: /Reçu de paiement EDU-/i,
+      })
       await user.click(await within(receipt).findByRole('button', { name: 'Fermer' }))
 
       // Navigation au clavier entre onglets du bas (Résultats)
@@ -79,14 +85,21 @@ describe('Espace parent mobile-first (360 px), bulletins publiés et cloisonneme
 
       await screen.findByRole('heading', { name: 'Relevé de notes' })
       // L'enfant choisi à l'accueil reste sélectionné
-      expect(screen.getByRole('button', { name: 'Patrick' })).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByRole('button', { name: /^Patrick/ })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      )
       const resultsSeqSelect = await screen.findByLabelText('Séquence des résultats')
       await user.selectOptions(resultsSeqSelect, seq6.id)
       await screen.findByText('Résultats non publiés')
       await user.selectOptions(await screen.findByLabelText('Séquence des résultats'), seq1.id)
       await screen.findByText('Moyenne générale')
       // La courbe couvre les cinq séquences publiées
-      expect(await screen.findByRole('img', { name: /^Moyennes : Séq\. 1 .*Séq\. 5 / })).toBeInTheDocument()
+      expect(
+        await screen.findByRole('img', {
+          name: /^Moyennes : Séq\. 1 .*Séq\. 5 /,
+        }),
+      ).toBeInTheDocument()
       // Règle : un parent consulte ses résultats mais ne télécharge pas le bulletin
       expect(screen.queryByRole('button', { name: /bulletin/i })).not.toBeInTheDocument()
       expect(await axe(container)).toHaveNoViolations()
@@ -106,17 +119,27 @@ describe('Espace parent mobile-first (360 px), bulletins publiés et cloisonneme
       // Onglet Notifications : non lues en gras, marquer comme lu -> mise à jour de la pastille
       await user.click(screen.getByRole('link', { name: /Notifications/i }))
       await screen.findByRole('heading', { name: 'Notifications' })
-      const markReadBtns = await screen.findAllByRole('button', { name: 'Marquer comme lu' })
+      const markReadBtns = await screen.findAllByRole('button', {
+        name: 'Marquer comme lu',
+      })
       await user.click(markReadBtns[0]!)
-      await screen.findByRole('link', { name: /Notifications \(1 non lue\)/i })
+      await screen.findByRole('link', {
+        name: /Notifications \(2 non lues\)/i,
+      })
       await user.click(screen.getByRole('button', { name: 'Tout marquer comme lu' }))
       await screen.findByText('Toutes les notifications sont lues')
 
       // Onglet Profil : modification du nom et du téléphone via modale
       await user.click(screen.getByRole('link', { name: 'Profil' }))
       await screen.findByRole('heading', { name: 'Mon profil' })
-      await user.click(await screen.findByRole('button', { name: 'Modifier mes informations' }))
-      const identityModal = await screen.findByRole('dialog', { name: 'Modifier mes informations' })
+      await user.click(
+        await screen.findByRole('button', {
+          name: 'Modifier mes informations',
+        }),
+      )
+      const identityModal = await screen.findByRole('dialog', {
+        name: 'Modifier mes informations',
+      })
       const phoneInput = within(identityModal).getByLabelText('Téléphone')
       await user.clear(phoneInput)
       await user.type(phoneInput, '+237 677889900')
@@ -126,15 +149,25 @@ describe('Espace parent mobile-first (360 px), bulletins publiés et cloisonneme
 
       // Mot de passe : l'API ferme les sessions, donc retour à la connexion
       await user.click(screen.getByRole('button', { name: 'Changer le mot de passe' }))
-      const passwordModal = await screen.findByRole('dialog', { name: 'Changer le mot de passe' })
-      await user.type(within(passwordModal).getByLabelText('Mot de passe actuel'), 'DemoPassword2026!')
-      await user.type(within(passwordModal).getByLabelText('Nouveau mot de passe'), 'V!cto1reSoleil2026#')
+      const passwordModal = await screen.findByRole('dialog', {
+        name: 'Changer le mot de passe',
+      })
+      await user.type(
+        within(passwordModal).getByLabelText('Mot de passe actuel'),
+        'DemoPassword2026!',
+      )
+      await user.type(
+        within(passwordModal).getByLabelText('Nouveau mot de passe'),
+        'V!cto1reSoleil2026#',
+      )
       await user.type(
         within(passwordModal).getByLabelText('Confirmer le nouveau mot de passe'),
         'V!cto1reSoleil2026#',
       )
       await user.click(
-        within(passwordModal).getByRole('button', { name: 'Changer le mot de passe' }),
+        within(passwordModal).getByRole('button', {
+          name: 'Changer le mot de passe',
+        }),
       )
       await screen.findByRole('heading', { name: 'Connexion' })
     } finally {
@@ -152,7 +185,10 @@ describe('Espace parent mobile-first (360 px), bulletins publiés et cloisonneme
     const parentAuth = await fetch('/api/auth/login/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: 'parent@ecole-demo-a.test', password: 'DemoPassword2026!' }),
+      body: JSON.stringify({
+        email: 'parent@ecole-demo-a.test',
+        password: 'DemoPassword2026!',
+      }),
     })
     const parentJson = (await parentAuth.json()) as { access: string }
     const pHeaders = { Authorization: `Bearer ${parentJson.access}` }
@@ -160,21 +196,57 @@ describe('Espace parent mobile-first (360 px), bulletins publiés et cloisonneme
     const cp1 = mockDb.classrooms.find((c) => c.name === 'CP1')!
     const cp1Enrollments = mockDb.enrollments.filter((e) => e.classroom === cp1.id)
     const nonChildStudentId = cp1Enrollments[5]!.student
-    const schoolBStudentId = mockDb.students.find((s) => s.school === SCHOOL_B_ID)!.id
+    const schoolBStudentId = mockDb.students.filter((s) => s.school === SCHOOL_B_ID)[1]!.id
     const seq1 = mockDb.sequences.find((s) => s.school === cp1.school && s.number === 1)!
 
     // Autre élève de la même école -> 404
-    expect((await fetch(`/api/parent/children/${nonChildStudentId}/overview/`, { headers: pHeaders })).status).toBe(404)
-    expect((await fetch(`/api/parent/children/${nonChildStudentId}/results/`, { headers: pHeaders })).status).toBe(404)
-    expect((await fetch(`/api/students/${nonChildStudentId}/report-card.pdf?sequence=${seq1.id}`, { headers: pHeaders })).status).toBe(403)
+    expect(
+      (
+        await fetch(`/api/parent/children/${nonChildStudentId}/overview/`, {
+          headers: pHeaders,
+        })
+      ).status,
+    ).toBe(404)
+    expect(
+      (
+        await fetch(`/api/parent/children/${nonChildStudentId}/results/`, {
+          headers: pHeaders,
+        })
+      ).status,
+    ).toBe(404)
+    expect(
+      (
+        await fetch(`/api/students/${nonChildStudentId}/report-card.pdf?sequence=${seq1.id}`, {
+          headers: pHeaders,
+        })
+      ).status,
+    ).toBe(403)
 
     // Bulletin PDF interdit au parent, même pour son propre enfant
     const ownChildId = cp1Enrollments[0]!.student
-    expect((await fetch(`/api/parent/children/${ownChildId}/results/`, { headers: pHeaders })).status).toBe(200)
-    expect((await fetch(`/api/students/${ownChildId}/report-card.pdf?sequence=${seq1.id}`, { headers: pHeaders })).status).toBe(403)
+    expect(
+      (
+        await fetch(`/api/parent/children/${ownChildId}/results/`, {
+          headers: pHeaders,
+        })
+      ).status,
+    ).toBe(200)
+    expect(
+      (
+        await fetch(`/api/students/${ownChildId}/report-card.pdf?sequence=${seq1.id}`, {
+          headers: pHeaders,
+        })
+      ).status,
+    ).toBe(403)
 
-    // Élève d'une autre école -> 404
-    expect((await fetch(`/api/parent/children/${schoolBStudentId}/overview/`, { headers: pHeaders })).status).toBe(404)
+    // Élève d'une autre famille, dans l'autre école du parent -> 404
+    expect(
+      (
+        await fetch(`/api/parent/children/${schoolBStudentId}/overview/`, {
+          headers: pHeaders,
+        })
+      ).status,
+    ).toBe(404)
 
     // Un enseignant ne peut pas accéder à /api/parent/children/ -> 403
     const teacherAuth = await fetch('/api/auth/login/', {

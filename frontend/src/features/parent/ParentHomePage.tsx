@@ -2,25 +2,21 @@ import { Link } from 'react-router-dom'
 import { getHumanErrorMessage } from '../../api/errors'
 import type { ParentChildDto } from '../../api/types/parent'
 import { Alert, EmptyState } from '../../components/ui'
-import { formatDateFr } from '../../utils/formatters'
-import { useSchoolNoticesQuery } from '../notices/hooks'
 import { useParentChildOverviewQuery } from './hooks'
 import { ParentChildSelector } from './ParentChildSelector'
 import { ParentSheet, SheetLoading, SheetSection, SheetTitle } from './ParentSheet'
 import { useActiveChild } from './useActiveChild'
 import { Tuition } from './ParentMoney'
+import { SchoolLabel } from './SchoolLabel'
 import { SchoolNotes } from './SchoolNotes'
+import { SchoolNotices } from './SchoolNotices'
+import { SchoolRequests } from './SchoolRequests'
+import { useParentSchools } from './schools'
 import { LINK_CLASS } from './linkClass'
 
 /** L'essentiel du moment. Les notes, la moyenne et le rang sont dans « Résultats ». */
 export function ParentHomePage() {
   const { query, childrenList, activeChild, selectChild } = useActiveChild()
-  const noticesQuery = useSchoolNoticesQuery()
-  const notices = (noticesQuery.data?.results ?? []).filter((notice) =>
-    notice.student
-      ? notice.student === activeChild?.student_id
-      : notice.classroom === null || notice.classroom === activeChild?.classroom,
-  )
 
   if (query.isError) {
     return (
@@ -39,6 +35,7 @@ export function ParentHomePage() {
   if (!activeChild) {
     return (
       <ParentSheet>
+        <SchoolRequests />
         <EmptyState
           title="Aucun enfant rattaché"
           description="Contactez l’administration de l’école pour associer votre compte."
@@ -57,37 +54,8 @@ export function ParentHomePage() {
         />
       }
     >
-      {notices.length > 0 && (
-        <section
-          aria-labelledby="notices-title"
-          className="mb-5 border-l-4 border-[var(--color-accent)] pl-3"
-        >
-          <h2
-            id="notices-title"
-            className="font-cursive leading-loose text-[var(--color-brand-navy)]"
-          >
-            {notices.length > 1 ? 'Mots de l’école' : 'Mot de l’école'}
-          </h2>
-          <ul className="space-y-3 text-sm">
-            {notices.map((notice) => (
-              <li key={notice.id}>
-                <p className="break-words whitespace-pre-line">{notice.message}</p>
-                <p className="text-xs text-[var(--color-text-muted)]">
-                  {[
-                    formatDateFr(notice.published_at ?? notice.created_at),
-                    notice.author_name,
-                    notice.student_name
-                      ? `Pour les parents de ${notice.student_name}`
-                      : notice.classroom_name && `Classe ${notice.classroom_name}`,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <SchoolRequests />
+      <SchoolNotices child={activeChild} />
       <ChildHome key={activeChild.student_id} child={activeChild} />
     </ParentSheet>
   )
@@ -96,11 +64,17 @@ export function ParentHomePage() {
 function ChildHome({ child }: { child: ParentChildDto }) {
   const overviewQuery = useParentChildOverviewQuery(child.student_id)
   const overview = overviewQuery.data
+  const { hasSeveral } = useParentSchools()
   const published = (overview?.sequences ?? []).filter((s) => s.is_published)
   const lastPublished = published[published.length - 1]
 
   return (
     <>
+      {hasSeveral && (
+        <div className="mb-2">
+          <SchoolLabel schoolId={child.school} name={child.school_name} />
+        </div>
+      )}
       <SheetTitle note={`${child.classroom_name} · Année ${child.academic_year_label}`}>
         {child.first_name} {child.last_name}
       </SheetTitle>
@@ -121,7 +95,7 @@ function ChildHome({ child }: { child: ParentChildDto }) {
         </dl>
       )}
 
-      <SchoolNotes childId={child.student_id} />
+      <SchoolNotes child={child} />
 
       {overviewQuery.isError ? (
         <div className="mt-6">

@@ -20,6 +20,7 @@ import { seedWorkflows } from './seed/workflows'
 import { seedSalaries } from './seed/salaries'
 import { seedParentMessages } from './seed/parentMessages'
 import { seedNotices } from './seed/notices'
+import { seedParentSchools } from './seed/parentSchools'
 
 export function createInitialMockDb(): MockDatabaseState {
   const rng = mulberry32(20252026)
@@ -136,7 +137,7 @@ export function createInitialMockDb(): MockDatabaseState {
     studentGuardians,
   })
 
-  return {
+  const db: MockDatabaseState = {
     schools,
     schoolNotices,
     schoolSettings: new Map([
@@ -173,6 +174,7 @@ export function createInitialMockDb(): MockDatabaseState {
     documentExportJobs: new Map<string, MockDocumentExportJob>(),
     supportRequests,
     parentNotifications,
+    parentLinkRequests: [],
     gradeWorkflows,
     feeConfigsWithPayments,
     lockedSubjectSequences,
@@ -186,6 +188,8 @@ export function createInitialMockDb(): MockDatabaseState {
     activeRefreshUserByToken: new Map<string, string>(),
     passwordResetTokens,
   }
+  seedParentSchools(db)
+  return db
 }
 
 export type {

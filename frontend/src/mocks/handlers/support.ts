@@ -5,7 +5,7 @@ import { applySimulation, mockDb, nextMockUuid } from '../db'
 import { requireFeatureAccess } from '../helpers'
 import { getMockSchoolSettings } from '../schoolSettings'
 import type { MockSupportRecord, MockUserRecord } from '../seed'
-import { requireParentUser } from './parent/helpers'
+import { requireParentUser, schoolName } from './parent/helpers'
 import { getGuardianChildStudentIds } from './payments'
 
 const PAGE_SIZE = 20
@@ -28,6 +28,7 @@ function serialize(record: MockSupportRecord, side: SupportSide): SupportRequest
     last_message: record.messages.at(-1)!.body.slice(0, 160),
     created_at: record.created_at,
     updated_at: record.updated_at,
+    ...(side === 'parent' && { school: record.school, school_name: schoolName(record.school) }),
     ...(side === 'school' && {
       parent: record.parent_user,
       parent_name: fullName(parent),
@@ -50,14 +51,14 @@ function serializeThread(record: MockSupportRecord, side: SupportSide): SupportT
 }
 
 function authorize(request: Request, side: SupportSide) {
-  return side === 'parent'
-    ? requireParentUser(request)
-    : requireFeatureAccess(request, 'communications', 'A')
+  if (side === 'parent') return requireParentUser(request)
+  const auth = requireFeatureAccess(request, 'communications', 'A')
+  return 'error' in auth ? auth : { user: auth.user, schoolIds: [auth.schoolId] }
 }
 
-function visible(side: SupportSide, user: MockUserRecord, schoolId: string): MockSupportRecord[] {
+function visible(side: SupportSide, user: MockUserRecord, schoolIds: string[]): MockSupportRecord[] {
   return mockDb.supportRequests.filter(
-    (r) => r.school === schoolId && (side === 'school' || r.parent_user === user.id),
+    (r) => schoolIds.includes(r.school) && (side === 'school' || r.parent_user === user.id),
   )
 }
 
@@ -100,7 +101,7 @@ function handlersFor(side: SupportSide, base: string) {
     if (sim) return { error: sim }
     const auth = authorize(request, side)
     if ('error' in auth) return { error: auth.error }
-    const record = visible(side, auth.user, auth.schoolId).find((r) => r.id === id)
+    const record = visible(side, auth.user, auth.schoolIds).find((r) => r.id === id)
     if (!record) {
       return { error: HttpResponse.json({ detail: 'Demande introuvable.' }, { status: 404 }) }
     }
@@ -127,7 +128,7 @@ function handlersFor(side: SupportSide, base: string) {
       const status = side === 'school' ? params.get('status') : null
       const search = side === 'school' ? (params.get('search') ?? '').toLowerCase() : ''
       const page = Number(params.get('page') ?? 1)
-      const rows = visible(side, auth.user, auth.schoolId)
+      const rows = visible(side, auth.user, auth.schoolIds)
         .map((r) => serialize(r, side))
         .filter((r) => !status || r.status === status)
         .filter((r) => `${r.subject} ${r.parent_name ?? ''}`.toLowerCase().includes(search))
@@ -206,10 +207,8 @@ const createHandler = http.post('/api/parent/support-requests/', async ({ reques
   if (sim) return sim
   const auth = requireParentUser(request)
   if ('error' in auth) return auth.error
-  const refused = messagesDisabled(auth.schoolId)
-  if (refused) return refused
-
   const input = (await request.json()) as {
+    school?: string
     student?: string | null
     subject?: string
     description?: string
@@ -223,13 +222,21 @@ const createHandler = http.post('/api/parent/support-requests/', async ({ reques
     return badRequest('description', 'Décrivez votre demande (5 caractères minimum).')
   }
   const student = input.student || null
-  if (student && !getGuardianChildStudentIds(auth.user, auth.schoolId).has(student)) {
+  const school = student
+    ? auth.schoolIds.find((id) => getGuardianChildStudentIds(auth.user, id).has(student))
+    : (input.school ?? (auth.schoolIds.length === 1 ? auth.schoolIds[0] : undefined))
+  if (student && !school) {
     return HttpResponse.json({ detail: 'Élève introuvable.' }, { status: 404 })
   }
+  if (!school || !auth.schoolIds.includes(school)) {
+    return badRequest('school', 'Choisissez l’école à qui vous écrivez.')
+  }
+  const refused = messagesDisabled(school)
+  if (refused) return refused
   const now = new Date().toISOString()
   const record: MockSupportRecord = {
     id: nextMockUuid('b2000000'),
-    school: auth.schoolId,
+    school,
     parent_user: auth.user.id,
     student,
     subject,

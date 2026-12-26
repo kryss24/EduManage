@@ -13,6 +13,9 @@ export interface SupportRequestDto {
   last_message: string
   created_at: string
   updated_at: string
+  /** Seulement pour le parent, qui peut écrire à plusieurs écoles. */
+  school?: string
+  school_name?: string
   /** Seulement pour la direction. */
   parent?: string
   parent_name?: string
@@ -33,6 +36,8 @@ export interface SupportThreadDto extends SupportRequestDto {
 }
 
 export interface SupportCreateInput {
+  /** Obligatoire sans élève quand le parent a plusieurs écoles. */
+  school?: string
   student?: string | null
   subject: string
   description: string

@@ -4,8 +4,9 @@ import type { ReportCardExportJobDto } from '../types/documents'
 
 export function downloadPaymentReceiptPdf(
   paymentId: string,
+  schoolId?: string,
 ): Promise<{ blob: Blob; filename: string }> {
-  return apiDownload(`/payments/${paymentId}/receipt.pdf`)
+  return apiDownload(`/payments/${paymentId}/receipt.pdf`, { schoolId })
 }
 
 export function downloadStudentReportCardPdf(

@@ -1,7 +1,29 @@
 import type { SequenceEvolutionPointDto } from './grades'
 import type { StudentTuitionStatus } from './payments'
 
+/** École d'un des enfants du parent. */
+export interface ParentSchoolDto {
+  id: string
+  name: string
+}
+
+/** Une école a indiqué le parent ; rien n'est relié sans son accord. */
+export interface ParentSchoolRequestDto {
+  id: string
+  school_name: string
+  /** Prénom et initiale seulement, avant l'accord. */
+  student_names: string[]
+  created_at: string
+}
+
+export interface ParentSchoolsResponseDto {
+  results: ParentSchoolDto[]
+  requests: ParentSchoolRequestDto[]
+}
+
 export interface ParentChildDto {
+  school: string
+  school_name: string
   student_id: string
   matricule: string
   first_name: string
@@ -80,6 +102,8 @@ export type ParentNotificationCategory = 'GRADES' | 'PAYMENT' | 'GENERAL'
 
 export interface ParentNotificationDto {
   id: string
+  school: string
+  school_name: string
   title: string
   message: string
   category: ParentNotificationCategory
@@ -91,7 +115,9 @@ export interface ParentNotificationDto {
 }
 
 export interface ParentNotificationsResponseDto {
+  /** Toutes écoles confondues, même quand la liste est filtrée. */
   unread_count: number
+  unread_by_school: Record<string, number>
   results: ParentNotificationDto[]
 }
 

@@ -144,6 +144,14 @@ export async function applySimulation(skipErrorSimulation = false): Promise<Resp
   )
 }
 
+/** Écoles où ce compte est relié à une fiche de parent. */
+export function parentSchoolIds(user: MockUserRecord): string[] {
+  const linked = new Set(mockDb.guardians.filter((g) => g.user === user.id).map((g) => g.school))
+  return mockDb.schools
+    .filter((s) => s.is_active && (s.id === user.schoolId || linked.has(s.id)))
+    .map((s) => s.id)
+}
+
 export function buildMockAuthPayload(user: MockUserRecord) {
   const school = user.schoolId
     ? (mockDb.schools.find((s) => s.id === user.schoolId) ?? null)

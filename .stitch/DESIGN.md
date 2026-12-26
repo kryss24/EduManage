@@ -149,7 +149,9 @@ Exercise-book covers follow the school's level order: `#c2412d`, `#1f6b48`,
   contents with dotted leaders, one exercise book per role and a navy cover as the
   final call. Text sits on 32px lines (`.ruled-sheet`). Mockup: Stitch screen
   "EduManage - Page d'accueil (Cahier Ouvert)".
-- **Parent space:** phone-width column with five bottom tabs.
+- **Parent space:** phone-width column with five bottom tabs. When a parent has
+  several schools, each one keeps its own sticker color (blue, green, plum, ochre)
+  and its name is always written next to the color.
 
 ## 5. Layout Principles
 

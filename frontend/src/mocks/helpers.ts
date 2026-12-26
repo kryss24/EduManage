@@ -1,6 +1,6 @@
 import { HttpResponse } from 'msw'
 import type { FeatureKey } from '../types/auth'
-import { authenticateBearer, mockDb, userHasFeature } from './db'
+import { authenticateBearer, mockDb, parentSchoolIds, userHasFeature } from './db'
 import type { MockUserRecord } from './seed'
 
 export const PHONE_REGEX = /^\+?[0-9 ]{8,15}$/
@@ -38,6 +38,14 @@ export function resolveScopedSchool(
       }
     }
     return { schoolId: found.id }
+  }
+
+  const requested = request.headers.get('X-School-Id')
+  if (user.role === 'PARENT' && requested) {
+    // Même réponse pour une école inconnue et une école sans enfant de ce parent
+    return parentSchoolIds(user).includes(requested)
+      ? { schoolId: requested }
+      : { error: HttpResponse.json({ detail: 'École introuvable.' }, { status: 404 }) }
   }
 
   if (!user.schoolId) {

@@ -68,6 +68,7 @@ function Receipts({ child }: { child: ParentChildDto }) {
     child.student_id,
     child.academic_year || undefined,
     true,
+    child.school,
   )
   const payments = query.data?.payments ?? []
 
@@ -75,7 +76,7 @@ function Receipts({ child }: { child: ParentChildDto }) {
     setDownloadingId(paymentId)
     setDownloadError(null)
     try {
-      const { blob, filename } = await downloadPaymentReceiptPdf(paymentId)
+      const { blob, filename } = await downloadPaymentReceiptPdf(paymentId, child.school)
       triggerBlobDownload(blob, filename)
     } catch (err) {
       setDownloadError(getHumanErrorMessage(err))
@@ -135,7 +136,11 @@ function Receipts({ child }: { child: ParentChildDto }) {
           )
         })}
       </ul>
-      <ReceiptModal paymentId={openReceiptId} onClose={() => setOpenReceiptId(null)} />
+      <ReceiptModal
+        paymentId={openReceiptId}
+        schoolId={child.school}
+        onClose={() => setOpenReceiptId(null)}
+      />
     </>
   )
 }

@@ -238,6 +238,14 @@ export interface MockParentNotificationRecord {
   created_at: string
 }
 
+/** École qui a indiqué l'adresse du parent, sans son accord pour l'instant. */
+export interface MockParentLinkRequestRecord {
+  id: string
+  guardian: string
+  parent_user: string
+  created_at: string
+}
+
 export interface MockSchoolNoticeRecord {
   id: string
   school: string
@@ -281,6 +289,7 @@ export interface MockDatabaseState {
   documentExportJobs: Map<string, MockDocumentExportJob>
   supportRequests: MockSupportRecord[]
   parentNotifications: MockParentNotificationRecord[]
+  parentLinkRequests: MockParentLinkRequestRecord[]
   gradeWorkflows: MockGradeWorkflowRecord[]
   feeConfigsWithPayments: Set<string>
   lockedSubjectSequences: Set<string>

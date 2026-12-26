@@ -10,7 +10,10 @@ import {
   useParentProfileQuery,
   useUpdateParentProfileMutation,
 } from './hooks'
+import { ChildrenBySchool } from './ChildrenBySchool'
 import { ParentSheet, SheetLoading, SheetSection, SheetTitle } from './ParentSheet'
+import { SchoolRequests } from './SchoolRequests'
+import { useParentSchools } from './schools'
 
 const MIN_PASSWORD_LENGTH = 12
 
@@ -40,6 +43,7 @@ function IdentityLine({
 export function ParentProfilePage() {
   const profileQuery = useParentProfileQuery()
   const childrenQuery = useParentChildrenQuery()
+  const { hasSeveral } = useParentSchools()
   const [openForm, setOpenForm] = useState<'identity' | 'password' | null>(null)
   const [saved, setSaved] = useState(false)
 
@@ -48,6 +52,7 @@ export function ParentProfilePage() {
 
   return (
     <ParentSheet margin>
+      <SchoolRequests />
       <SheetTitle>Mon profil</SheetTitle>
       {saved && (
         <Alert variant="success" onClose={() => setSaved(false)}>
@@ -71,30 +76,15 @@ export function ParentProfilePage() {
             <IdentityLine label="Téléphone" value={profile.phone || 'Non renseigné'} />
           </dl>
 
-          <SheetSection title={`Mes enfants (${profile.children_count})`}>
+          <SheetSection
+            title={
+              hasSeveral ? 'Mes enfants, par école' : `Mes enfants (${profile.children_count})`
+            }
+          >
             {childrenQuery.isError ? (
               <Alert variant="danger">{getHumanErrorMessage(childrenQuery.error)}</Alert>
             ) : (
-              <ul className="divide-y divide-[var(--color-ruling)]">
-                {childrenList.map((child) => {
-                  const teachers = [
-                    child.fr_teacher_name && `Français : ${child.fr_teacher_name}`,
-                    child.en_teacher_name && `Anglais : ${child.en_teacher_name}`,
-                  ].filter(Boolean)
-                  return (
-                    <li key={child.student_id} className="py-2.5">
-                      <p className="text-base font-semibold">
-                        {child.first_name} {child.last_name}, {child.classroom_name}
-                      </p>
-                      {teachers.length > 0 && (
-                        <p className="text-xs text-[var(--color-text-muted)]">
-                          {teachers.join(' · ')}
-                        </p>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
+              <ChildrenBySchool childrenList={childrenList} />
             )}
           </SheetSection>
 
@@ -155,7 +145,11 @@ function IdentityModal({
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
     updateProfile.mutate(
-      { first_name: firstName.trim(), last_name: lastName.trim(), phone: phone.trim() },
+      {
+        first_name: firstName.trim(),
+        last_name: lastName.trim(),
+        phone: phone.trim(),
+      },
       { onSuccess: onSaved },
     )
   }
@@ -226,7 +220,9 @@ function PasswordModal({ onClose }: { onClose: () => void }) {
       return
     }
     if (newPassword !== confirmation) {
-      setFieldErrors({ confirmation: 'Les deux mots de passe ne correspondent pas.' })
+      setFieldErrors({
+        confirmation: 'Les deux mots de passe ne correspondent pas.',
+      })
       return
     }
 

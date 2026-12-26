@@ -1,9 +1,11 @@
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { getHumanErrorMessage } from '../../api/errors'
 import type { ParentNotificationCategory } from '../../api/types/parent'
 import { Alert, EmptyState } from '../../components/ui'
 import { useParentNotificationMutations, useParentNotificationsQuery } from './hooks'
 import { ParentSheet, SheetLoading, SheetTitle } from './ParentSheet'
+import { SchoolFilter } from './SchoolFilter'
+import { SchoolLabel } from './SchoolLabel'
 
 const CATEGORY_LABELS: Record<ParentNotificationCategory, string> = {
   GRADES: 'Notes',
@@ -20,12 +22,26 @@ function formatDay(iso: string): { day: string; month: string } {
 }
 
 export function ParentNotificationsPage() {
-  const query = useParentNotificationsQuery()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const school = searchParams.get('school') ?? undefined
+  const query = useParentNotificationsQuery(school)
   const { markRead, markAllRead } = useParentNotificationMutations()
 
   const notifications = query.data?.results ?? []
-  const unreadCount = query.data?.unread_count ?? 0
+  const unreadBySchool = query.data?.unread_by_school ?? {}
+  const unreadCount = (school ? unreadBySchool[school] : query.data?.unread_count) ?? 0
   const mutationError = markRead.error ?? markAllRead.error
+
+  const selectSchool = (next: string | undefined) =>
+    setSearchParams(
+      (prev) => {
+        const params = new URLSearchParams(prev)
+        if (next) params.set('school', next)
+        else params.delete('school')
+        return params
+      },
+      { replace: true },
+    )
 
   return (
     <ParentSheet>
@@ -43,12 +59,13 @@ export function ParentNotificationsPage() {
         <button
           type="button"
           disabled={markAllRead.isPending}
-          onClick={() => markAllRead.mutate()}
+          onClick={() => markAllRead.mutate(school)}
           className="text-action min-h-10 text-sm text-[var(--color-action)]"
         >
           Tout marquer comme lu
         </button>
       )}
+      <SchoolFilter selected={school} unreadBySchool={unreadBySchool} onSelect={selectSchool} />
       {mutationError && <Alert variant="danger">{getHumanErrorMessage(mutationError)}</Alert>}
 
       {query.isError ? (
@@ -83,7 +100,8 @@ export function ParentNotificationsPage() {
                     />
                   )}
                 </time>
-                <div className="py-4 pl-3">
+                <div className="min-w-0 py-4 pl-3">
+                  <SchoolLabel schoolId={notif.school} name={notif.school_name} />
                   <h2 className={`text-base ${notif.is_read ? 'font-medium' : 'font-bold'}`}>
                     {notif.link ? (
                       <Link

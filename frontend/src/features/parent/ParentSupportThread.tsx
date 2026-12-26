@@ -2,10 +2,13 @@ import { useState, type FormEvent } from 'react'
 import { extractFieldErrors, getHumanErrorMessage } from '../../api/errors'
 import type { SupportThreadDto } from '../../api/types/support'
 import { Alert, Button, StatusText } from '../../components/ui'
+import { useSchoolSettingsQuery } from '../settings/schoolSettingsHooks'
 import { useSupportMutations, useSupportThreadQuery } from '../support/hooks'
 import { formatDay, parentStatus } from '../support/labels'
 import { SupportAgreements, SupportMessages } from '../support/SupportExchange'
 import { ParentSheet, SheetLoading, SheetTitle } from './ParentSheet'
+import { SchoolLabel } from './SchoolLabel'
+import { useParentSchools } from './schools'
 
 function ContinueForm({ thread }: { thread: SupportThreadDto }) {
   const { send } = useSupportMutations('parent')
@@ -51,12 +54,20 @@ function ContinueForm({ thread }: { thread: SupportThreadDto }) {
   )
 }
 
-function OpenRequest({ thread, canWrite }: { thread: SupportThreadDto; canWrite: boolean }) {
+function OpenRequest({ thread }: { thread: SupportThreadDto }) {
+  const { hasSeveral } = useParentSchools()
+  const { data: settings } = useSchoolSettingsQuery(thread.school)
+  const canWrite = settings?.parents_can_write !== false
   const { resolve } = useSupportMutations('parent')
   const status = parentStatus(thread)
 
   return (
     <>
+      {hasSeveral && thread.school && (
+        <div className="mb-2">
+          <SchoolLabel schoolId={thread.school} name={thread.school_name ?? ''} />
+        </div>
+      )}
       <SheetTitle
         note={
           <>
@@ -104,11 +115,9 @@ function OpenRequest({ thread, canWrite }: { thread: SupportThreadDto; canWrite:
 
 export function ParentSupportThread({
   requestId,
-  canWrite,
   onBack,
 }: {
   requestId: string
-  canWrite: boolean
   onBack: () => void
 }) {
   const query = useSupportThreadQuery('parent', requestId)
@@ -122,7 +131,7 @@ export function ParentSupportThread({
         ← Mes demandes
       </button>
       {query.data ? (
-        <OpenRequest key={query.data.id} thread={query.data} canWrite={canWrite} />
+        <OpenRequest key={query.data.id} thread={query.data} />
       ) : query.isError ? (
         <Alert variant="danger">{getHumanErrorMessage(query.error)}</Alert>
       ) : (

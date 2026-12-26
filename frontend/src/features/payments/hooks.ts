@@ -41,20 +41,28 @@ export function useStudentTuitionStatusQuery(
   studentId: string | undefined,
   academicYearId?: string,
   enabled = true,
+  /** École de l'enfant, pour un parent qui en a plusieurs. */
+  childSchoolId?: string,
 ) {
-  const { effectiveSchoolId } = useAuth()
+  const { effectiveSchoolId: ownSchoolId } = useAuth()
+  const effectiveSchoolId = childSchoolId ?? ownSchoolId
   return useQuery({
     queryKey: queryKeys.payments.studentStatus(effectiveSchoolId, studentId ?? '', academicYearId),
-    queryFn: () => paymentsApi.getStudentTuitionStatus(studentId!, academicYearId),
+    queryFn: () => paymentsApi.getStudentTuitionStatus(studentId!, academicYearId, childSchoolId),
     enabled: Boolean(effectiveSchoolId && studentId) && enabled,
   })
 }
 
-export function usePaymentDetailQuery(paymentId: string | undefined, enabled = true) {
-  const { effectiveSchoolId } = useAuth()
+export function usePaymentDetailQuery(
+  paymentId: string | undefined,
+  enabled = true,
+  childSchoolId?: string,
+) {
+  const { effectiveSchoolId: ownSchoolId } = useAuth()
+  const effectiveSchoolId = childSchoolId ?? ownSchoolId
   return useQuery({
     queryKey: queryKeys.payments.detail(effectiveSchoolId, paymentId ?? ''),
-    queryFn: () => paymentsApi.getPaymentDetail(paymentId!),
+    queryFn: () => paymentsApi.getPaymentDetail(paymentId!, childSchoolId),
     enabled: Boolean(effectiveSchoolId && paymentId) && enabled,
   })
 }

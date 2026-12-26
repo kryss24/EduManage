@@ -3,9 +3,12 @@ import { Alert, StatusText } from '../../components/ui'
 import { useSupportRequestsQuery } from '../support/hooks'
 import { formatDay, parentStatus } from '../support/labels'
 import { SheetLoading, SheetSection } from './ParentSheet'
+import { SchoolLabel } from './SchoolLabel'
+import { useParentSchools } from './schools'
 
 export function ParentSupportList({ onOpen }: { onOpen: (id: string) => void }) {
   const query = useSupportRequestsQuery('parent')
+  const { hasSeveral } = useParentSchools()
   const requests = query.data?.results ?? []
 
   return (
@@ -29,6 +32,9 @@ export function ParentSupportList({ onOpen }: { onOpen: (id: string) => void }) 
                   onClick={() => onOpen(request.id)}
                   className="block w-full cursor-pointer py-4 text-left focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
                 >
+                  {hasSeveral && request.school && (
+                    <SchoolLabel schoolId={request.school} name={request.school_name ?? ''} />
+                  )}
                   <span className="block text-base font-bold break-words underline-offset-4 hover:underline">
                     {request.subject}
                   </span>

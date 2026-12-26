@@ -8,6 +8,8 @@ import { EvolutionSketch } from './EvolutionSketch'
 import { useParentChildOverviewQuery, useParentChildResultsQuery } from './hooks'
 import { ParentChildSelector } from './ParentChildSelector'
 import { ParentSheet, SheetLoading, SheetSection, SheetTitle } from './ParentSheet'
+import { SchoolLabel } from './SchoolLabel'
+import { useParentSchools } from './schools'
 import { useActiveChild } from './useActiveChild'
 
 function formatRank(rank: number): string {
@@ -17,6 +19,7 @@ function formatRank(rank: number): string {
 /** Consultation seule : le bulletin PDF est réservé à l'école, un parent ne le télécharge pas. */
 export function ParentResultsPage() {
   const { query, childrenList, activeChild, selectChild } = useActiveChild()
+  const { hasSeveral } = useParentSchools()
 
   return (
     <ParentSheet
@@ -31,6 +34,11 @@ export function ParentResultsPage() {
         )
       }
     >
+      {activeChild && hasSeveral && (
+        <div className="mb-2">
+          <SchoolLabel schoolId={activeChild.school} name={activeChild.school_name} />
+        </div>
+      )}
       <SheetTitle
         note={
           activeChild &&
