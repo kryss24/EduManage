@@ -11,6 +11,7 @@ Tout ce qui s'ajoute au périmètre de départ, ou le contredit, est noté ici :
 | Départ | Maintenant | Pourquoi | Ticket, détail |
 |---|---|---|---|
 | Un compte appartient à une seule école | Un parent a **un seul compte pour toutes ses écoles**. Il accepte ou refuse chaque nouvelle école | Une famille peut avoir des enfants dans plusieurs écoles | SCRUM-38, [`api-parent.md`](api-parent.md#10-plusieurs-écoles) |
+| Un enseignant a un compte par école | Il a **un seul compte**, accepte chaque nouvelle école et travaille dans **une école à la fois**. *Écrans et données simulées ; backend à faire* | Un enseignant peut être embauché dans plusieurs écoles | SCRUM-39, [`teacher-schools.md`](api-contracts/teacher-schools.md) |
 | Une école désactive un compte parent | Elle ne coupe que **son** accès ; le compte se ferme quand plus aucune école n'en laisse un | Une école ne doit pas décider pour une autre | SCRUM-38, [`api-tenants-users.md`](api-tenants-users.md) |
 | Demande d'assistance : question, réponse, clôture par l'école | **Échange suivi jusqu'à l'accord des deux parties** | Demande du porteur du projet | SCRUM-21, [`api-parent.md`](api-parent.md#4-demandes-dassistance) |
 | API hébergée chez Render ou Railway | Un seul serveur (VPS) avec Docker | Coût et maîtrise des données. **À valider** | SCRUM-36, [`deploiement-vps.md`](deploiement-vps.md) |
@@ -42,6 +43,6 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 
 | Sujet | État |
 |---|---|
-| Un enseignant dans plusieurs écoles, une école à la fois | SCRUM-39. La base (`SchoolAccess`) est posée par SCRUM-38 ; aujourd'hui il lui faut encore un compte par école |
+| Un enseignant dans plusieurs écoles : partie backend | SCRUM-39. Les écrans sont faits avec des données simulées et la base (`SchoolAccess`) est posée par SCRUM-38. Dans l'API, il lui faut encore un compte par école |
 | Établissements secondaires et universités | Après l'analyse du porteur du projet. La limite de deux enseignants par classe ne vaudra que pour le primaire |
 | Branchement du frontend sur la vraie API | Après la validation de la démonstration par les écoles testeuses |
