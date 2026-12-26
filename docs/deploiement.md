@@ -54,6 +54,8 @@ docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d edumanage_restauree
 
 **Ne pas oublier `ANALYZE`** : une base restaurée n'a pas de statistiques, et PostgreSQL choisit alors de très mauvais plans. Une requête mesurée à 16 ms en prenait 16 000.
 
+Ces commandes sont rejouées chaque semaine sur des données de démonstration : voir [`ci.md`](ci.md).
+
 1. Vérifier : `DATABASE_URL=…/edumanage_restauree python manage.py migrate --check`, puis comparer le nombre d'écoles, d'élèves, de notes et de paiements.
 2. Avec la Row-Level Security : si le serveur est neuf, créer le rôle `edumanage_app` **avant** de restaurer, puis relancer `docs/rls/roles.sql` et `check_rls`.
 3. Arrêter l'API et le worker, faire pointer `DATABASE_URL` et `DATABASE_MIGRATE_URL` vers la base restaurée, redémarrer, vérifier `/api/ready/`.

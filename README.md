@@ -27,7 +27,8 @@ docker compose up --build
 - Admin Django (dev uniquement, désactivé en production) : http://localhost:8000/admin/
 - Schéma OpenAPI (dev uniquement, `DEBUG=True`) : http://localhost:8000/api/schema/docs/
 - Authentification : voir [`docs/api-auth.md`](docs/api-auth.md) (frontend) et
-  [`docs/securite.md`](docs/securite.md) (règles, décisions de sécurité).
+  [`docs/securite.md`](docs/securite.md) (règles, décisions de sécurité),
+  [`docs/ci.md`](docs/ci.md) (contrôles automatiques de chaque PR).
 
 Le frontend React n'est pas encore branché sur l'API (voir [`frontend/README.md`](frontend/README.md)).
 
