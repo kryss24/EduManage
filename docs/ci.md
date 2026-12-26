@@ -11,6 +11,7 @@ Le dépôt est public et les contrôles tournent à chaque PR. Un contrôle roug
 | `backend-tests` | Migration dangereuse sans explication (`tests/core/test_migration_safety.py`), en plus des tests habituels | `ACCEPTED`, dans ce fichier | PR du backend |
 | `backend-image` | L'image de production ne se construit pas, ne migre pas, ne répond pas, tourne en administrateur, ou contient une faille critique déjà corrigée en amont | `.trivyignore` | PR du backend |
 | `backend-upgrade` | La mise à jour d'une base remplie échoue ou change le nombre de lignes ; l'ancienne ou la nouvelle version ne fonctionne plus dessus | — | PR du backend |
+| `production-server` | L'installation complète d'un serveur échoue : HTTPS, isolation des écoles, retour arrière après une version cassée, sauvegarde et restauration ([`deploiement-vps.md`](deploiement-vps.md)) | — | PR qui touche `deploy/`, l'image ou les réglages ; étiquette `v…` |
 | `backup-restore` | La base restaurée diffère de l'originale | — | Le lundi, à la main, et si `ci/` change |
 
 ## Une clé secrète a été trouvée

@@ -83,3 +83,6 @@ Thumbs.db
 AGENT.md
 prompts-frontend-edumanage.md
 docs/visily-multiscreens.pdf
+
+# ---- Serveur de production ----
+.deploy.lock

@@ -1,6 +1,6 @@
 # Déployer le processus d'export (`run_worker`)
 
-Les archives de bulletins sont créées par un processus séparé de l'API. **Il n'existe pas encore dans le déploiement** : sans lui, tout fonctionne sauf l'export d'une classe, qui reste « en attente ».
+Les archives de bulletins sont créées par un processus séparé de l'API. Il est inclus dans `deploy/production/compose.yml` ([`deploiement-vps.md`](deploiement-vps.md)) ; pour un autre hébergement, voir ci-dessous. Sans lui, tout fonctionne sauf l'export d'une classe, qui reste « en attente ».
 
 ## Service à ajouter au fichier compose de production
 

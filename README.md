@@ -88,6 +88,11 @@ créée automatiquement au démarrage en développement
 python manage.py createcachetable
 ```
 
+### Installer sur un serveur
+
+Voir [`docs/deploiement-vps.md`](docs/deploiement-vps.md). Le
+`docker-compose.yml` de la racine est réservé au développement.
+
 ### Topologie de déploiement et cookies (important)
 
 Le cahier des charges prévoit le frontend sur **Vercel** et l'API sur

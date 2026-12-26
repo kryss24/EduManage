@@ -1,6 +1,6 @@
 # Déploiement : serveur d'application, sauvegardes et restauration
 
-Ce document complète [`deploiement-cron.md`](deploiement-cron.md), [`deploiement-worker.md`](deploiement-worker.md), [`rls.md`](rls.md) et [`observabilite.md`](observabilite.md).
+Installation pas à pas sur un serveur : [`deploiement-vps.md`](deploiement-vps.md). Ce document explique les réglages et complète [`deploiement-cron.md`](deploiement-cron.md), [`deploiement-worker.md`](deploiement-worker.md), [`rls.md`](rls.md) et [`observabilite.md`](observabilite.md).
 
 ## 1. Ordre d'un déploiement
 
@@ -28,7 +28,7 @@ Les index volumineux doivent être créés par `AddIndexConcurrently` dans une m
 
 ## 3. Sauvegardes
 
-Règle du cahier des charges : **une sauvegarde par jour, gardée 30 jours**. Rien n'est encore installé sur le serveur : à demander, avec les autres changements de déploiement.
+Règle du cahier des charges : **une sauvegarde par jour, gardée 30 jours**. Sur le serveur, `deploy/production/backup.sh` le fait chaque nuit, avec chiffrement et copie ailleurs. À la main, sans ce script :
 
 ```sh
 umask 077
