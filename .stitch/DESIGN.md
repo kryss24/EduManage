@@ -145,6 +145,10 @@ Exercise-book covers follow the school's level order: `#c2412d`, `#1f6b48`,
   text; hover turns navy.
 - **Cards and modals:** white, 12px corners, hairline border.
 - **Badges:** pale pills with a text status, never color alone.
+- **Public home page:** an open spiral notebook with slipped-in papers, a table of
+  contents with dotted leaders, one exercise book per role and a navy cover as the
+  final call. Text sits on 32px lines (`.ruled-sheet`). Mockup: Stitch screen
+  "EduManage - Page d'accueil (Cahier Ouvert)".
 - **Parent space:** phone-width column with five bottom tabs.
 
 ## 5. Layout Principles

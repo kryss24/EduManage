@@ -94,6 +94,30 @@ body {
     linear-gradient(to right, var(--color-surface) 50%, var(--color-bg) 50%);
 }
 
+/* Page d'accueil publique : le texte, en lignes de 32px, est posé sur les lignes. */
+.ruled-sheet {
+  background: linear-gradient(transparent 31px, var(--color-ruling) 31px) 0 -6px / 100% 32px
+    var(--color-surface);
+}
+
+.ruled-margin {
+  border-left: 1.5px solid var(--color-accent);
+}
+
+.landing-spiral {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='32'%3E%3Cg fill='%23c4cfde'%3E%3Ccircle cx='4' cy='18' r='3'/%3E%3Ccircle cx='24' cy='18' r='3'/%3E%3C/g%3E%3Cpath d='M4 18C6 7 22 7 24 18M4 15C7 4 21 4 24 15' fill='none' stroke='%23032b61' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")
+      0 0 / 28px 32px repeat-y,
+    linear-gradient(90deg, transparent 13px, #c3cddd 13px 14px, transparent 14px);
+}
+
+.receipt-edge {
+  border-left: 0;
+  background-image: radial-gradient(circle, #9fb0c8 0 2px, transparent 2.5px);
+  background-position: 6px 4px;
+  background-repeat: repeat-y;
+  background-size: 8px 11px;
+}
+
 .text-action {
   display: inline-flex;
   align-items: center;

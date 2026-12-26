@@ -1,44 +1,24 @@
-import { Link } from 'react-router-dom'
+import { DemoLink, type DemoTarget } from './DemoLink'
 
-interface CallToActionProps {
-  primaryDestination: string
-  primaryLabel: 'Accéder à mon espace' | 'Tester la démo'
-}
-
-export function CallToAction({ primaryDestination, primaryLabel }: CallToActionProps) {
+/** Couverture de cahier et sa grande étiquette. */
+export function CallToAction({ target }: { target: DemoTarget }) {
   return (
-    <section className="py-14 bg-[var(--color-surface)]">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="rounded-2xl bg-[#032b61] text-white p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-xl">
-            <h2 className="text-2xl sm:text-3xl font-bold">
-              Prêt à moderniser la gestion de votre école ?
-            </h2>
-            <p className="text-sm sm:text-base text-blue-100">
-              Accédez dès maintenant à l’environnement de démonstration complet avec données
-              réalistes et tous les profils utilisateurs.
-            </p>
-          </div>
-          <Link
-            to={primaryDestination}
-            className="shrink-0 inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold bg-white text-[#032b61] hover:bg-blue-50 transition-colors"
+    <section
+      aria-labelledby="essai-title"
+      className="flex justify-center rounded-l-sm rounded-r-xl border-l-[20px] border-[#021d42] bg-[var(--color-brand-navy)] px-4 py-10 shadow-md sm:border-l-[32px] sm:py-16"
+    >
+      <div className="w-full max-w-xl rounded-md bg-white p-2">
+        <div className="rounded-sm border border-[#9fb0c8] px-4 py-8 text-center sm:px-10">
+          <h2
+            id="essai-title"
+            className="font-cursive text-xl leading-[1.9] text-[var(--color-primary)] sm:text-[1.7rem] sm:leading-[1.9]"
           >
-            <span>{primaryLabel}</span>
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M13 7l5 5m0 0l-5 5m5-5H6"
-              />
-            </svg>
-          </Link>
+            Essayez avec une école fictive
+          </h2>
+          <p className="mb-6 mt-3 text-[#374151]">
+            Choisissez un rôle : direction, caisse, enseignant ou parent.
+          </p>
+          <DemoLink target={target} />
         </div>
       </div>
     </section>
