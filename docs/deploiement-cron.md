@@ -1,6 +1,6 @@
 # Tâches quotidiennes (`cron`)
 
-Une seule pour l'instant : `delete_old_notifications` supprime les notifications de plus de 180 jours, chaque nuit à 2 h 15.
+La sauvegarde de la base à 1 h 30 ([`deploiement-vps.md`](deploiement-vps.md)), et `delete_old_notifications`, qui supprime les notifications de plus de 180 jours, chaque nuit à 2 h 15.
 
 | Fichier | Rôle |
 |---|---|

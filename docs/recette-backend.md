@@ -29,7 +29,7 @@ Tests relatifs à `backend/tests/`. « Couvert » : un test automatique échoue 
 | Aucun téléchargement de bulletin par un parent | `reports/test_api_report_card_pdf.py::test_a_parent_never_downloads_the_report_card_of_their_child` | Couvert |
 | Aucune donnée personnelle envoyée à l'extérieur | `core/test_monitoring.py`, `core/test_request_log.py` | Couvert |
 | 200 utilisateurs en même temps | [`performance.md`](performance.md) | Voir le rapport |
-| Sauvegardes quotidiennes gardées 30 jours, restauration | [`deploiement.md`](deploiement.md) | **Partiel** : restauration vérifiée en local ; la sauvegarde automatique reste à installer sur le serveur |
+| Sauvegardes quotidiennes gardées 30 jours, restauration | [`deploiement.md`](deploiement.md) | **Partiel** : restauration vérifiée en local ; la sauvegarde automatique est prête et essayée en CI, reste à installer sur le serveur |
 
 ## Essais manuels avant l'ouverture
 
