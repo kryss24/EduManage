@@ -1,0 +1,54 @@
+name: Production files
+
+on:
+  pull_request:
+    paths:
+      - "deploy/**"
+      - "docs/rls/**"
+      - "backend/Dockerfile"
+      - "backend/gunicorn.conf.py"
+      - "backend/requirements/**"
+      - "backend/config/**"
+      - "ci/production.sh"
+      - ".github/workflows/production.yml"
+  # Publier une version : git tag v1.0.0 && git push origin v1.0.0
+  # Construit l'image et l'essaie ; ne touche jamais au serveur (docs/deploiement-vps.md).
+  push:
+    tags: ["v[0-9]*"]
+
+permissions:
+  contents: read
+
+jobs:
+  production-server:
+    name: production-server
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write # seule l'étape « Publish », sur une étiquette de version, s'en sert
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the backup tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age rclone
+
+      - name: Build the production image
+        run: docker build --pull --build-arg REQUIREMENTS_FILE=requirements/base.txt -t edumanage-backend:ci backend
+
+      - name: Install, break, back up and restore a whole server
+        run: ci/production.sh edumanage-backend:ci
+
+      - name: Publish the image that was just tested
+        if: github.event_name == 'push'
+        env:
+          TOKEN: ${{ github.token }}
+          TARGET: ghcr.io/${{ github.repository_owner }}/edumanage-backend:${{ github.ref_name }}
+        run: |
+          docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<< "$TOKEN"
+          docker tag edumanage-backend:ci "${TARGET,,}"
+          docker push "${TARGET,,}"

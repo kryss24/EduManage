@@ -90,7 +90,7 @@ jobs:
           "https://github.com/rhysd/actionlint/releases/download/v$ACTIONLINT_VERSION/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
 
       - name: Mistakes in the workflows and in their scripts
-        run: actionlint && shellcheck -x ci/*.sh
+        run: actionlint && shellcheck -x ci/*.sh deploy/production/*.sh deploy/cron/*.sh
 
       - name: Security of the workflows
         run: pipx run zizmor==1.33.1 --offline .github/workflows .github/dependabot.yml
