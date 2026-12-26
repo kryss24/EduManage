@@ -5,7 +5,20 @@ import uuid
 from django.conf import settings
 from django.db import migrations, models
 
-from apps.core.rls_policies import extra_policy, in_current_schools, isolate_table
+from apps.core.rls_policies import extra_policy, isolate_table
+
+READ_LINKED_ACCOUNTS = """
+    FOR SELECT USING (
+        id IN (
+            SELECT user_id FROM accounts_schoolaccess
+            WHERE school_id = ANY (
+                (SELECT string_to_array(
+                    NULLIF(current_setting('app.current_school_id', true), ''), ','
+                )::uuid[])::uuid[]
+            )
+        )
+    )
+"""
 
 
 class Migration(migrations.Migration):
@@ -70,10 +83,5 @@ class Migration(migrations.Migration):
         isolate_table("accounts_schoolaccess"),
         # Une école lit les comptes qui lui sont reliés, même créés par une autre.
         # Lecture seule : elle ne modifie que son accès et sa propre fiche.
-        extra_policy(
-            "accounts_user",
-            "linked_accounts",
-            "FOR SELECT USING (id IN (SELECT user_id FROM accounts_schoolaccess "
-            f"WHERE {in_current_schools('school_id')}))",
-        ),
+        extra_policy("accounts_user", "linked_accounts", READ_LINKED_ACCOUNTS),
     ]
