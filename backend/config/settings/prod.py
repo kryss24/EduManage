@@ -7,8 +7,10 @@ crash au démarrage qu'un déploiement silencieusement non sécurisé.
 
 from django.core.exceptions import ImproperlyConfigured
 
+from config.monitoring import init_sentry
+
 from .base import *  # noqa: F401,F403
-from .base import EMAIL_BACKEND_PATH, JWT_SIGNING_KEY, LOGGING, SECRET_KEY, env
+from .base import DATABASES, EMAIL_BACKEND_PATH, JWT_SIGNING_KEY, LOGGING, SECRET_KEY, env
 
 # Lu depuis l'environnement (pas de simple "False" en dur) : une valeur
 # DEBUG=True mal positionnée doit faire échouer le démarrage ci-dessous
@@ -36,6 +38,12 @@ CSRF_COOKIE_SECURE = True
 
 X_FRAME_OPTIONS = "DENY"
 
+# Une connexion gardée une minute évite d'en ouvrir une à chaque requête. L'école
+# (RLS) est posée dans la transaction : elle ne passe jamais à la requête suivante.
+for _database in DATABASES.values():
+    _database["CONN_MAX_AGE"] = env.int("DB_CONN_MAX_AGE", default=60)
+    _database["CONN_HEALTH_CHECKS"] = True
+
 # Interface d'administration Django : jamais exposée en production.
 ADMIN_ENABLED = False
 
@@ -46,7 +54,7 @@ LOGGING = {
     **LOGGING,
     "handlers": {
         **LOGGING["handlers"],
-        "console": {"class": "logging.StreamHandler", "formatter": "json"},
+        "console": {**LOGGING["handlers"]["console"], "formatter": "json"},
     },
 }
 
@@ -101,3 +109,6 @@ if not _cookie_secure and not env.bool("AUTH_COOKIE_ALLOW_INSECURE", default=Fal
         "AUTH_COOKIE_ALLOW_INSECURE=True explicite (topologie de développement uniquement)."
     )
 AUTH_COOKIE_SECURE = _cookie_secure
+
+# En dernier : inutile de surveiller une configuration refusée ci-dessus.
+init_sentry(env)

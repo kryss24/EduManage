@@ -10,6 +10,8 @@ from collections import defaultdict
 from apps.academics.models import Classroom, Sequence
 from apps.grades.models import ClassroomSequence, WorkflowStatus
 
+SEQUENCE_LOCKED = "sequence_locked"
+
 
 def workflow_statuses(classrooms, sequence: Sequence) -> dict:
     """`{id de classe: statut}` en une requête ; `OPEN` par défaut."""
@@ -38,5 +40,5 @@ def grading_lock(
             "Les notes ne se saisissent que pour l'année scolaire en cours.",
         )
     if (status or workflow_status(classroom, sequence)) != WorkflowStatus.OPEN:
-        return "sequence_locked", "Cette séquence est déjà soumise, validée ou publiée."
+        return SEQUENCE_LOCKED, "Cette séquence est déjà soumise, validée ou publiée."
     return None

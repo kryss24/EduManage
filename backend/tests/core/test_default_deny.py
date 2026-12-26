@@ -11,6 +11,7 @@ from apps.accounts.permissions import HasFeatureAccess
 
 WHITELIST = {
     "api/health/",
+    "api/ready/",
     "api/auth/login/",
     "api/auth/refresh/",
     "api/auth/password-reset/",

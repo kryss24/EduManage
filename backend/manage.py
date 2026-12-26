@@ -5,7 +5,7 @@ import os
 import sys
 
 # Lancées avec le propriétaire des tables (`DATABASE_MIGRATE_URL`) : voir docs/rls.md.
-OWNER_COMMANDS = {"migrate", "createcachetable", "seed_demo_data"}
+OWNER_COMMANDS = {"migrate", "createcachetable", "seed_demo_data", "seed_load_data"}
 
 
 def main():

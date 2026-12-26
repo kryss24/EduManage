@@ -59,6 +59,7 @@ INSTALLED_APPS = [
 AUTH_USER_MODEL = "accounts.User"
 
 MIDDLEWARE = [
+    "apps.core.request_log.RequestLogMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
@@ -288,17 +289,20 @@ AUTH_COOKIE_SECURE = env.bool("AUTH_COOKIE_SECURE", default=True)
 # ---------------------------------------------------------------------------
 CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=[])
 CORS_ALLOW_CREDENTIALS = True
-# Nom des fichiers téléchargés, lisible par l'interface.
-CORS_EXPOSE_HEADERS = ["Content-Disposition"]
+# Nom des fichiers téléchargés et identifiant de requête, lisibles par l'interface.
+CORS_EXPOSE_HEADERS = ["Content-Disposition", "X-Request-ID"]
 CORS_ALLOW_HEADERS = [
     "accept",
     "accept-encoding",
     "authorization",
     "content-type",
     "dnt",
+    # Sans lui, le navigateur bloque les paiements et les notes hors connexion.
+    "idempotency-key",
     "origin",
     "user-agent",
     "x-csrftoken",
+    "x-request-id",
     "x-requested-with",
     "x-school-id",
 ]
@@ -377,14 +381,19 @@ LOGGING = {
         "console": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"},
         "json": {"()": "apps.core.logging.JSONFormatter"},
     },
+    "filters": {"request_context": {"()": "apps.core.request_log.RequestContextFilter"}},
     "handlers": {
         "console": {
             "class": "logging.StreamHandler",
             "formatter": "console",
+            "filters": ["request_context"],
         },
     },
     "loggers": {
         "django": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        # Les refus (4xx) sont déjà dans "request", avec leur durée.
+        "django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False},
+        "request": {"handlers": ["console"], "level": "INFO", "propagate": False},
         "security": {"handlers": ["console"], "level": "INFO", "propagate": False},
     },
     "root": {"handlers": ["console"], "level": "WARNING"},

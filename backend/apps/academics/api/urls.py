@@ -1,7 +1,7 @@
 """Routage des endpoints /api/academics/."""
 
 from django.urls import include, path
-from rest_framework.routers import DefaultRouter
+from rest_framework.routers import SimpleRouter
 
 from .views import (
     AcademicContextView,
@@ -11,7 +11,7 @@ from .views import (
     SequenceViewSet,
 )
 
-router = DefaultRouter()
+router = SimpleRouter()
 router.register("years", AcademicYearViewSet, basename="academic-year")
 router.register("sequences", SequenceViewSet, basename="sequence")
 router.register("levels", LevelViewSet, basename="level")

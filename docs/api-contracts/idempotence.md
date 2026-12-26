@@ -1,6 +1,6 @@
 # Contrat — Enregistrement idempotent des notes et conflits
 
-- **Statut** : proposé (`SCRUM-27`), à implémenter côté backend.
+- **Statut** : implémenté côté backend (`SCRUM-27`). Écarts : [`idempotence-ecarts.md`](idempotence-ecarts.md).
 - **Complète** : [`grades.md`](grades.md), § 4.3. Un appel sans les champs ci-dessous garde le comportement déjà décrit.
 - **But** : une grille saisie sans réseau part plus tard, parfois deux fois, alors que l'école a pu modifier les mêmes notes entre-temps.
 

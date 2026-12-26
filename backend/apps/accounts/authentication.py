@@ -3,6 +3,7 @@
 from drf_spectacular.contrib.rest_framework_simplejwt import SimpleJWTScheme
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
+from apps.core.request_log import bind_request_context
 from apps.core.rls import AdminReason, activate_admin, activate_school
 
 
@@ -21,6 +22,7 @@ class TenantJWTAuthentication(JWTAuthentication):
             school_id = user.school_id
         finally:
             activate_school(school_id)
+        bind_request_context(user=user.pk, school=school_id)
         return user
 
 
