@@ -1,5 +1,6 @@
 """Serializers des paiements, des reçus et de la situation des élèves."""
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.finance.dues import TUITION_STATUSES
@@ -30,17 +31,24 @@ class CancelSerializer(serializers.Serializer):
     )
 
 
+@extend_schema_field({"type": "string", "description": "UUID, vide pour un salaire."})
+class PensionIdField(serializers.UUIDField):
+    """L'historique mêle pensions et salaires, qui n'ont ni élève ni classe."""
+
+
 class PaymentSerializer(serializers.ModelSerializer):
     """Attend un queryset de `payment_queries.payments_visible_to`."""
 
     receipt_number = serializers.CharField(source="receipt.number")
     entry_type = serializers.SerializerMethodField()
-    academic_year = serializers.UUIDField(source="installment.fee_config.academic_year_id")
+    academic_year = PensionIdField(source="installment.fee_config.academic_year_id")
     academic_year_label = serializers.CharField(source="installment.fee_config.academic_year.label")
+    student = PensionIdField(source="student_id")
     student_matricule = serializers.CharField(source="student.matricule")
     student_name = serializers.SerializerMethodField()
-    classroom = serializers.UUIDField(source="installment.fee_config.classroom_id")
+    classroom = PensionIdField(source="installment.fee_config.classroom_id")
     classroom_name = serializers.CharField(source="installment.fee_config.classroom.name")
+    installment = PensionIdField(source="installment_id")
     installment_label = serializers.CharField(source="installment.label")
     recorded_by_name = serializers.SerializerMethodField()
     cancelled_by_name = serializers.SerializerMethodField()

@@ -17,7 +17,7 @@ from apps.academics.photo_storage import photo_storage
 from apps.accounts.features import AccessLevel
 from apps.accounts.permissions import HasFeatureAccess
 from apps.accounts.scoping import students_visible_to
-from apps.core.files import ImageRenderer, image_response
+from apps.core.files import ImageRenderer, JsonErrorsMixin, image_response
 from apps.core.filters import StrictOrderingFilter
 from apps.core.pagination import StandardPagination
 from apps.core.tenancy import SchoolIsActive, TenantScopedViewSetMixin
@@ -59,7 +59,7 @@ _WRITE_ACTIONS = [
     list=extend_schema(summary="Lister les élèves", responses=StudentListSerializer(many=True)),
     retrieve=extend_schema(summary="Fiche d'un élève", responses=StudentDetailSerializer),
 )
-class StudentViewSet(TenantScopedViewSetMixin, ReadOnlyModelViewSet):
+class StudentViewSet(JsonErrorsMixin, TenantScopedViewSetMixin, ReadOnlyModelViewSet):
     """Élèves : la direction gère tout, l'enseignant voit ses classes, le parent
     ses enfants."""
 
@@ -167,7 +167,7 @@ class StudentViewSet(TenantScopedViewSetMixin, ReadOnlyModelViewSet):
     @extend_schema(
         summary="Envoyer la photo (PNG ou JPEG, 2 Mo au plus)",
         request={"multipart/form-data": PhotoUploadSerializer},
-        responses=PhotoUrlSerializer,
+        responses={(200, "application/json"): PhotoUrlSerializer},
     )
     @photo.mapping.post
     def upload_photo(self, request, pk=None):

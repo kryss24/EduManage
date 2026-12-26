@@ -40,6 +40,8 @@ def exception_handler(exc, context):
     """
     response = drf_exception_handler(exc, context)
     if response is not None:
+        if isinstance(response.data, list):
+            response.data = {"non_field_errors": response.data}
         return response
 
     if isinstance(exc, DjangoValidationError):

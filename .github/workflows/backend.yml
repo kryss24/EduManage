@@ -24,6 +24,8 @@ jobs:
               - "backend/**"
               - "docs/rls/**"
               - "docs/routes.md"
+              - "docs/openapi.yaml"
+              - "docs/api-contracts/**"
               - ".github/workflows/backend.yml"
 
   backend-tests:
@@ -148,6 +150,61 @@ jobs:
         # Chaque requête HTTP des tests passe par le rôle applicatif restreint
         # (docs/rls/roles.sql) : un super-utilisateur échapperait aux politiques.
         run: pytest --no-cov
+
+  backend-contract:
+    name: backend-contract
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # Non bloquant pour commencer (docs/tests-contrat.md) : retirer cette ligne ensuite.
+    continue-on-error: true
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ecole_test
+          POSTGRES_USER: ecole
+          POSTGRES_PASSWORD: ecole
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ecole -d ecole_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      SENTRY_AGENT_HINTS: "0"
+      DJANGO_SETTINGS_MODULE: config.settings.test
+      SECRET_KEY: ci-test-secret-key
+      DEBUG: "False"
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      DATABASE_URL: postgres://ecole:ecole@localhost:5432/ecole_test
+      CORS_ALLOWED_ORIGINS: http://localhost:3000
+      JWT_SIGNING_KEY: ci-only-jwt-signing-key-distinct-from-secret-key-32c
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements/dev.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements/dev.txt
+
+      - name: Generated requests on every operation, for every role
+        run: pytest -m contract --no-cov tests/contract
 
   backend-security:
     name: backend-security

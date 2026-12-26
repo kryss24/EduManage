@@ -8,7 +8,7 @@ Aucun de ces serializers n'expose `role`, `school`, `is_superuser` ou
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
-from apps.accounts.features import permissions_for_role
+from apps.accounts.features import AccessLevel, permissions_for_role
 from apps.accounts.models import User
 from apps.tenants.models import School
 
@@ -46,6 +46,25 @@ class ChangePasswordSerializer(serializers.Serializer):
         user = self.context["request"].user
         validate_password(value, user=user)
         return value
+
+
+class SessionSerializer(serializers.Serializer):
+    """Forme de `build_auth_payload`, pour la documentation."""
+
+    user = UserSummarySerializer()
+    permissions = serializers.DictField(
+        child=serializers.ChoiceField(choices=AccessLevel.choices),
+        help_text="Niveau d'accès par fonctionnalité : L lecture, E écriture, A administration.",
+    )
+    school = SchoolSummarySerializer(allow_null=True)
+
+
+class AccessTokenSerializer(serializers.Serializer):
+    access = serializers.CharField(help_text="Jeton d'accès, à garder en mémoire seulement.")
+
+
+class LoginResponseSerializer(SessionSerializer, AccessTokenSerializer):
+    """Le jeton de renouvellement part en cookie `HttpOnly`, jamais ici."""
 
 
 def build_auth_payload(user):

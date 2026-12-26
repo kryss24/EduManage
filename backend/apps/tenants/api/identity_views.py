@@ -1,6 +1,7 @@
 """Logo, cachet et signature d'une école."""
 
 from django.http import Http404
+from drf_spectacular.helpers import forced_singular_serializer
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import serializers, status
@@ -70,7 +71,10 @@ class SchoolImageViewSet(JsonErrorsMixin, ViewSet):
             raise Http404
         return kind
 
-    @extend_schema(summary="Images de l'école", responses=SchoolImagesSerializer)
+    @extend_schema(
+        summary="Images de l'école",
+        responses=forced_singular_serializer(SchoolImagesSerializer),
+    )
     def list(self, request):
         return Response(_images(get_request_school(request)))
 

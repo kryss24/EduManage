@@ -7,6 +7,7 @@ import unicodedata
 
 from django.http import HttpResponse
 from rest_framework.renderers import JSONRenderer
+from rest_framework.response import Response
 
 
 class ImageRenderer(JSONRenderer):
@@ -27,12 +28,13 @@ class ZipRenderer(JSONRenderer):
 
 
 class JsonErrorsMixin:
-    """Une erreur reste du JSON, même si le client a demandé un PDF."""
+    """Tout ce qui n'est pas le fichier reste du JSON, même si le client a demandé
+    un PDF ou une image : une erreur, ou la réponse à un envoi."""
 
-    def handle_exception(self, exc):
-        response = super().handle_exception(exc)
-        response.content_type = "application/json"
-        return response
+    def finalize_response(self, request, response, *args, **kwargs):
+        if isinstance(response, Response):
+            response.content_type = "application/json"
+        return super().finalize_response(request, response, *args, **kwargs)
 
 
 def safe_name(text: str) -> str:

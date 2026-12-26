@@ -26,7 +26,7 @@ class NoticeRejectSerializer(NoticeReviewSerializer):
 class SchoolNoticeSerializer(serializers.ModelSerializer):
     """Contexte : `today`, et `audience` pour le personnel (`None` pour un parent)."""
 
-    classroom_name = serializers.CharField(source="classroom.name", default=None)
+    classroom_name = serializers.CharField(source="classroom.name", default=None, allow_null=True)
     student_name = serializers.SerializerMethodField()
     is_expired = serializers.SerializerMethodField()
     author_name = serializers.SerializerMethodField()

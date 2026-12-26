@@ -1,5 +1,6 @@
 """Vues de l'espace parent : enfants, résultats, pension et profil."""
 
+from drf_spectacular.helpers import forced_singular_serializer
 from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 from rest_framework.viewsets import ViewSet
@@ -12,6 +13,7 @@ from .access import PARENT_PERMISSIONS, validated
 from .parent_queries import child_overview, child_results, child_tuition
 from .parent_serializers import (
     ChildOverviewSerializer,
+    ChildrenSerializer,
     ChildResultsSerializer,
     ChildSerializer,
     ChildTuitionSerializer,
@@ -31,7 +33,7 @@ class ParentChildViewSet(TenantScopedViewSetMixin, ViewSet):
     def _sequence_id(self):
         return validated(SequenceQuerySerializer, self.request.query_params).get("sequence")
 
-    @extend_schema(summary="Mes enfants", responses=ChildSerializer(many=True))
+    @extend_schema(summary="Mes enfants", responses=forced_singular_serializer(ChildrenSerializer))
     def list(self, request):
         return Response({"results": ChildSerializer(list_children(request.user), many=True).data})
 

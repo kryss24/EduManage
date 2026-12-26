@@ -30,6 +30,10 @@ class ChildSerializer(serializers.Serializer):
         return child.teachers.get("EN")
 
 
+class ChildrenSerializer(serializers.Serializer):
+    results = ChildSerializer(many=True)
+
+
 class SequenceQuerySerializer(serializers.Serializer):
     sequence = serializers.UUIDField(required=False)
 

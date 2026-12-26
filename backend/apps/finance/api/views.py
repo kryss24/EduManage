@@ -2,9 +2,8 @@
 
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
-from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
-from rest_framework import filters, serializers, status
+from drf_spectacular.utils import extend_schema, extend_schema_view
+from rest_framework import filters, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ReadOnlyModelViewSet
@@ -26,6 +25,7 @@ from .serializers import (
     FeeConfigWriteSerializer,
     FeeCopyResultSerializer,
     FeeCopySerializer,
+    FeeOverviewQuerySerializer,
     FeeOverviewSerializer,
     FeeYearSerializer,
     StaffFeeConfigSerializer,
@@ -128,7 +128,7 @@ class FeeConfigViewSet(TenantScopedViewSetMixin, ReadOnlyModelViewSet):
 
     @extend_schema(
         summary="Classes d'une année et leur pension",
-        parameters=[OpenApiParameter("academic_year", OpenApiTypes.UUID)],
+        parameters=[FeeOverviewQuerySerializer],
         responses=FeeOverviewSerializer,
     )
     def overview(self, request):
@@ -151,11 +151,12 @@ class FeeConfigViewSet(TenantScopedViewSetMixin, ReadOnlyModelViewSet):
         return list(years)
 
     def _selected_year(self, years):
-        requested = self.request.query_params.get("academic_year")
+        query = FeeOverviewQuerySerializer(data=self.request.query_params)
+        query.is_valid(raise_exception=True)
+        requested = query.validated_data.get("academic_year")
         if not requested:
             return next((year for year in years if year.is_active), years[0] if years else None)
-        year_id = serializers.UUIDField().run_validation(requested)
-        return get_object_or_404(AcademicYear, pk=year_id, id__in=[year.id for year in years])
+        return get_object_or_404(AcademicYear, pk=requested, id__in=[year.id for year in years])
 
     def _overview_row(self, classroom):
         config = getattr(classroom, "fee_config", None)

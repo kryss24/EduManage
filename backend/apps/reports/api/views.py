@@ -14,6 +14,7 @@ from apps.accounts.permissions import HasFeatureAccess
 from apps.core.audit import record_audit
 from apps.core.exceptions import BusinessError
 from apps.core.files import JsonErrorsMixin, PdfRenderer, ZipRenderer, download_response
+from apps.core.openapi import ERROR_BODY
 from apps.core.tenancy import SchoolIsActive, TenantScopedViewSetMixin
 from apps.finance.api.payment_queries import payments_visible_to
 from apps.grades.api.access import get_classroom, get_sequence
@@ -30,7 +31,10 @@ from .services import (
     start_export,
 )
 
-PDF, ZIP = "application/pdf", "application/zip"
+PDF, ZIP, JSON = "application/pdf", "application/zip", "application/json"
+
+
+NOT_AVAILABLE = {409: OpenApiResponse(ERROR_BODY, "Pas encore disponible, voir `code`")}
 
 
 def _file(media_type):
@@ -81,7 +85,7 @@ class ReportCardDocumentViewSet(DocumentViewSet):
     @extend_schema(
         summary="Bulletin en PDF",
         parameters=[ReportCardQuerySerializer],
-        responses=_file(PDF),
+        responses=_file(PDF) | NOT_AVAILABLE,
     )
     def report_card(self, request, student_id=None):
         school = self.get_scoped_school()
@@ -107,7 +111,7 @@ class ReportCardDocumentViewSet(DocumentViewSet):
     @extend_schema(
         summary="Demander l'archive des bulletins d'une classe",
         request=ExportRequestSerializer,
-        responses={202: ExportJobSerializer},
+        responses={(202, JSON): ExportJobSerializer},
     )
     def export(self, request, classroom_id=None):
         data = self._validated(ExportRequestSerializer, request.data)
@@ -124,12 +128,14 @@ class ExportViewSet(DocumentViewSet):
     feature = "report_cards"
     renderer_classes = [JSONRenderer, ZipRenderer]
 
-    @extend_schema(summary="Avancement d'un export", responses=ExportJobSerializer)
+    @extend_schema(summary="Avancement d'un export", responses={(200, JSON): ExportJobSerializer})
     def retrieve(self, request, pk=None):
         job = get_export(request.user, self.get_scoped_school(), pk)
         return Response(ExportJobSerializer(job).data)
 
-    @extend_schema(summary="Télécharger l'archive d'un export", responses=_file(ZIP))
+    @extend_schema(
+        summary="Télécharger l'archive d'un export", responses=_file(ZIP) | NOT_AVAILABLE
+    )
     def download(self, request, pk=None):
         job = get_export(request.user, self.get_scoped_school(), pk)
         if job.status != ExportStatus.COMPLETED:
