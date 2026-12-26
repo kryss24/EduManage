@@ -196,6 +196,12 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
 > parent ne modifie pas sa fiche tuteur, dont le téléphone sert à rattacher les
 > élèves. Le mot d'un enseignant n'atteint les parents qu'après l'accord de la
 > direction, sur le texte exact qu'elle a lu. Voir [`api-parent.md`](api-parent.md).
+>
+> **Tableaux de bord** : celui de la direction réunit notes et finances ; il est
+> réservé à `SCHOOL_ADMIN` et `SUPER_ADMIN` (`IsDirection`), celui de
+> l'enseignant à `TEACHER` (`IsTeacher`). Le fil d'activités ne montre que les
+> actions d'une liste blanche, sans adresse IP ni `metadata`, et jamais celles
+> du super administrateur ([`api-dashboards.md`](api-dashboards.md#3-fil-dactivités)).
 
 ## 3. Authentification JWT
 
