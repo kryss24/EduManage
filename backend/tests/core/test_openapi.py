@@ -64,6 +64,7 @@ def test_examples_use_real_fields(generated):
         assert set(schema["required"]) <= example.keys() <= schema["properties"].keys(), path
 
 
-def test_unknown_address_and_bare_message_are_json(client):
+@pytest.mark.django_db
+def test_unknown_address_is_json(client):
     response = client.get("/api/inconnu/")
     assert (response.status_code, response.json()) == (404, {"detail": "Introuvable."})
