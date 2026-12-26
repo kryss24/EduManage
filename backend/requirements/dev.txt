@@ -9,3 +9,4 @@ factory_boy==3.3.*
 Faker==40.43.*
 time-machine==3.5.*
 pypdf==7.4.*
+schemathesis==4.*

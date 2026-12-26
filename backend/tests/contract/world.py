@@ -1,0 +1,134 @@
+"""Deux écoles de démonstration, leurs identifiants et un compte par rôle."""
+
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+
+from django.apps import apps
+from django.core.signals import request_finished, request_started
+from django.db import close_old_connections, connection, transaction
+from rest_framework.test import APIClient
+
+from apps.academics import models as academics
+from apps.accounts.models import User
+from apps.communications import models as communications
+from apps.core.demo.seed import seed_demo_data
+from apps.finance import models as finance
+from apps.grades import models as grades
+from apps.reports.models import ExportJob
+from apps.tenants.models import School
+from tests.conftest import login
+from tests.factories import SuperAdminFactory
+
+PASSWORD = "Contrat-de-test-2026"
+SAMPLE = 6
+
+# Nom d'un champ ou d'un paramètre de requête : la table où prendre ses valeurs.
+FIELDS = {
+    "academic_year": academics.AcademicYear,
+    "classroom": academics.Classroom,
+    "classroom_id": academics.Classroom,
+    "classroom_ids": academics.Classroom,
+    "source_classroom": academics.Classroom,
+    "target_classrooms": academics.Classroom,
+    "level": academics.Level,
+    "sequence": academics.Sequence,
+    "student": academics.Student,
+    "student_id": academics.Student,
+    "subject": academics.Subject,
+    "teacher": academics.Teacher,
+    "teacher_id": academics.Teacher,
+    "guardian_id": academics.Guardian,
+    "assignment_id": academics.ClassroomTeacher,
+    "installment": finance.FeeInstallment,
+    "parent": User,
+}
+# Début d'une route : la table de son `{id}`.
+PATHS = {
+    "/api/academics/classrooms/": academics.Classroom,
+    "/api/academics/levels/": academics.Level,
+    "/api/academics/sequences/": academics.Sequence,
+    "/api/academics/years/": academics.AcademicYear,
+    "/api/documents/exports/": ExportJob,
+    "/api/fees/configs/": finance.FeeConfig,
+    "/api/guardians/": academics.Guardian,
+    "/api/parent/notifications/": communications.Notification,
+    "/api/parent/support-requests/": communications.SupportRequest,
+    "/api/payments/": finance.Payment,
+    "/api/report-cards/": grades.ReportCard,
+    "/api/salaries/payments/": finance.SalaryPayment,
+    "/api/school-notices/": communications.SchoolNotice,
+    "/api/schools/": School,
+    "/api/students/": academics.Student,
+    "/api/subjects/": academics.Subject,
+    "/api/support-requests/": communications.SupportRequest,
+    "/api/teachers/": academics.Teacher,
+    "/api/users/": User,
+}
+
+
+@contextmanager
+def undone():
+    """Annule la requête, et garde la connexion que sa fin fermerait."""
+    signals = (request_started, request_finished)
+    for signal in signals:
+        signal.disconnect(close_old_connections)
+    try:
+        with transaction.atomic():
+            yield
+            transaction.set_rollback(True)
+    finally:
+        for signal in signals:
+            signal.connect(close_old_connections)
+
+
+@dataclass
+class World:
+    school: School
+    other: School
+    users: dict
+    foreign_ids: frozenset = field(default_factory=frozenset)
+
+    def headers(self, role: str) -> dict:
+        """Connexion réelle, comme l'interface."""
+        response = login(APIClient(), self.users[role].email, PASSWORD)
+        headers = {"Authorization": f"Bearer {response.json()['access']}"}
+        if role == User.Role.SUPER_ADMIN:
+            headers["X-School-Id"] = str(self.school.pk)
+        return headers
+
+    def ids(self, model) -> list[str]:
+        """Quelques identifiants de l'école, puis un de l'autre."""
+        if model is School:
+            return [str(self.school.pk), str(self.other.pk)]
+        rows = model.objects.order_by("created_at" if model is not User else "date_joined", "pk")
+        own = rows.filter(school=self.school).values_list("pk", flat=True)
+        foreign = rows.filter(school=self.other).values_list("pk", flat=True)[:1]
+        # Le début et la fin : les objets récents ont souvent un autre statut.
+        chosen = [*own[: SAMPLE // 2], *own.reverse()[: SAMPLE // 2], *foreign]
+        return [str(pk) for pk in dict.fromkeys(chosen)]
+
+
+def _ids_of(school: School) -> frozenset:
+    models = [m for m in apps.get_models() if any(f.name == "school" for f in m._meta.fields)]
+    rows = (pk for m in models for pk in m.objects.filter(school=school).values_list("pk"))
+    return frozenset({str(school.pk), *(str(pk) for (pk,) in rows)})
+
+
+def create_world() -> World:
+    seed_demo_data(PASSWORD)
+    with connection.cursor() as cursor:
+        # Sans statistiques, PostgreSQL choisit de très mauvais plans. Nos tables
+        # seulement : les catalogues communs resteraient verrouillés pour les autres bases.
+        tables = connection.introspection.django_table_names(only_existing=True)
+        cursor.execute(f"ANALYZE {', '.join(tables)}")
+    school, other = School.objects.order_by("created_at")
+    staff = User.objects.filter(school=school, is_active=True).order_by("date_joined")
+    guardians = academics.StudentGuardian.objects.filter(school=school)
+    users = {
+        User.Role.SCHOOL_ADMIN: staff.filter(role=User.Role.SCHOOL_ADMIN).first(),
+        User.Role.CASHIER: staff.filter(role=User.Role.CASHIER).first(),
+        User.Role.TEACHER: staff.filter(teacher_profile__subjects__isnull=False).first(),
+        User.Role.PARENT: staff.filter(guardian_profile__in=guardians.values("guardian")).first(),
+        User.Role.SUPER_ADMIN: SuperAdminFactory(password=PASSWORD),
+    }
+    return World(school, other, users, _ids_of(other))

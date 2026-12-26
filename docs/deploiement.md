@@ -49,7 +49,10 @@ Toujours dans une base **neuve**, puis basculer : la base d'origine reste intact
 ```sh
 docker compose exec -T db sh -c 'createdb -U "$POSTGRES_USER" edumanage_restauree'
 docker compose exec -T db sh -c 'pg_restore --exit-on-error --no-owner -U "$POSTGRES_USER" -d edumanage_restauree' < edumanage-AAAA-MM-JJ.dump
+docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d edumanage_restauree -c ANALYZE'
 ```
+
+**Ne pas oublier `ANALYZE`** : une base restaurée n'a pas de statistiques, et PostgreSQL choisit alors de très mauvais plans. Une requête mesurée à 16 ms en prenait 16 000.
 
 1. Vérifier : `DATABASE_URL=…/edumanage_restauree python manage.py migrate --check`, puis comparer le nombre d'écoles, d'élèves, de notes et de paiements.
 2. Avec la Row-Level Security : si le serveur est neuf, créer le rôle `edumanage_app` **avant** de restaurer, puis relancer `docs/rls/roles.sql` et `check_rls`.
