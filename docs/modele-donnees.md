@@ -240,7 +240,7 @@ jamais d'école (`school` nul) ; tous les autres rôles en ont une
 unicité est **globale** et insensible à la casse (contrainte sur
 `Lower(email)`).
 
-Pour un `PARENT`, `school` n'est que l'école qui a créé le compte. Ses accès
+Pour un `PARENT` ou un `TEACHER`, `school` n'est que l'école qui a créé le compte. Ses accès
 sont dans `SchoolAccess`.
 
 ### `accounts.SchoolAccess`
@@ -248,8 +248,9 @@ sont dans `SchoolAccess`.
 Accès d'un compte partagé à une école, un par couple (contrainte). `PENDING`
 tant que le titulaire n'a pas répondu, puis `ACCEPTED` ; `is_active` permet à
 chaque école de ne couper que le sien. `User.is_active` devient faux quand plus
-aucune école ne laisse d'accès. Seul le rôle `PARENT` est partagé
-(`SHARED_ROLES`) ; `TEACHER` suivra (SCRUM-39).
+aucune école ne laisse d'accès. Seuls les rôles `PARENT` et `TEACHER` sont
+partagés (`SHARED_ROLES`). `first_name`, `last_name` et `phone` sont ceux que
+l'école a saisis : elle ne voit qu'eux quand le compte a été créé ailleurs.
 
 ### `core.AuditLog`
 
@@ -278,7 +279,7 @@ jamais stockée.
 - `Classroom` : une classe pour une année scolaire et un niveau donnés, avec
   une capacité facultative (au moins 1), appliquée aux inscriptions.
 - `Teacher` : profil enseignant, avec un compte `User` optionnel
-  (`role=TEACHER`, même école) et une section linguistique (FR/EN).
+  (`role=TEACHER`, relié à cette école ; une fiche par école) et une section linguistique (FR/EN).
   `email` est l'adresse de contact, unique dans l'école ; l'adresse de
   connexion est celle du compte.
 - `ClassroomTeacher` : affectation d'un enseignant à une classe pour une
@@ -391,7 +392,7 @@ répété soit sans effet. Donnée technique, sans lien avec le métier.
   pour éviter de fuiter un ordre/volume d'inscription et simplifier une
   éventuelle réplication multi-région plus tard.
 - **Email unique globalement** (pas par école) : une adresse, un compte. Depuis
-  SCRUM-38, un compte parent est relié à plusieurs écoles par `SchoolAccess` ;
+  SCRUM-38 et SCRUM-39, un compte parent ou enseignant est relié à plusieurs écoles par `SchoolAccess` ;
   les autres comptes n'en ont qu'une.
 - **Montants en entiers FCFA** (`Teacher.monthly_salary`) : pas de
   décimales pour une devise qui n'en utilise pas.

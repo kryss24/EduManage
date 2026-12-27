@@ -10020,6 +10020,164 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/teacher/school-requests/{id}/accept/:
+    post:
+      operationId: teacher_school_requests_accept_create
+      description: |-
+        Ne tient pas compte de `X-School-Id` : l'école ouverte vient peut-être d'être
+        retirée. Ouvert même à l'enseignant sans école, pour répondre à une demande.
+      summary: Accepter une école
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SchoolAnswer'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/teacher/school-requests/{id}/refuse/:
+    post:
+      operationId: teacher_school_requests_refuse_create
+      description: |-
+        Ne tient pas compte de `X-School-Id` : l'école ouverte vient peut-être d'être
+        retirée. Ouvert même à l'enseignant sans école, pour répondre à une demande.
+      summary: Refuser une école
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SchoolAnswer'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/teacher/schools/:
+    get:
+      operationId: teacher_schools_retrieve
+      description: |-
+        Ne tient pas compte de `X-School-Id` : l'école ouverte vient peut-être d'être
+        retirée. Ouvert même à l'enseignant sans école, pour répondre à une demande.
+      summary: Mes écoles et leurs demandes
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherSchools'
+          description: ''
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/teachers/:
     get:
       operationId: teachers_list
@@ -15508,6 +15666,13 @@ components:
       - id
       - name
       - updated_at
+    SchoolAnswer:
+      type: object
+      properties:
+        ok:
+          type: boolean
+      required:
+      - ok
     SchoolChoice:
       type: object
       properties:
@@ -17164,9 +17329,9 @@ components:
           title: Compte utilisateur
         account_is_active:
           type: boolean
-          nullable: true
           readOnly: true
-          description: '`null` si l''enseignant n''a pas de compte.'
+          nullable: true
+          description: Accès à cette école ; `null` si l'enseignant n'a pas de compte.
         first_name:
           type: string
           readOnly: true
@@ -17288,6 +17453,61 @@ components:
       - month_status
       - monthly_salary
       - teacher
+    TeacherSchool:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        city:
+          type: string
+        currency:
+          type: string
+        timezone:
+          type: string
+        classrooms:
+          type: array
+          items:
+            type: string
+          description: Ses classes de l'année active.
+      required:
+      - city
+      - classrooms
+      - currency
+      - id
+      - name
+      - timezone
+    TeacherSchoolRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        school_name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - id
+      - school_name
+    TeacherSchools:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeacherSchool'
+        requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeacherSchoolRequest'
+      required:
+      - requests
+      - results
     TeacherSubject:
       type: object
       properties:
@@ -17333,9 +17553,9 @@ components:
           title: Compte utilisateur
         account_is_active:
           type: boolean
-          nullable: true
           readOnly: true
-          description: '`null` si l''enseignant n''a pas de compte.'
+          nullable: true
+          description: Accès à cette école ; `null` si l'enseignant n'a pas de compte.
         first_name:
           type: string
           readOnly: true
@@ -17840,5 +18060,6 @@ components:
       schema:
         type: string
         format: uuid
-      description: École visée. Obligatoire pour un `SUPER_ADMIN`, ignoré pour les
+      description: École visée. Obligatoire pour un `SUPER_ADMIN`. Un `PARENT` ou
+        un `TEACHER` choisit une de ses écoles (sinon la première). Ignoré pour les
         autres.
