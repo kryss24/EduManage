@@ -21,6 +21,7 @@ import { seedSalaries } from './seed/salaries'
 import { seedParentMessages } from './seed/parentMessages'
 import { seedNotices } from './seed/notices'
 import { seedParentSchools } from './seed/parentSchools'
+import { seedParentTeacher } from './seed/parentTeacher'
 import { seedTeacherSchools } from './seed/teacherSchools'
 
 export function createInitialMockDb(): MockDatabaseState {
@@ -192,6 +193,7 @@ export function createInitialMockDb(): MockDatabaseState {
   }
   seedParentSchools(db)
   seedTeacherSchools(db)
+  seedParentTeacher(db)
   return db
 }
 
@@ -223,7 +225,9 @@ export {
   DEMO_VALID_RESET_TOKEN,
   SCHOOL_A_ID,
   SCHOOL_B_ID,
+  SCHOOL_C_ID,
   STANDARD_SUBJECT_CATALOG,
   DEMO_ACCOUNT_PRESETS,
+  DEMO_PARENT_TEACHER,
   DEMO_TEACHER_TWO_SCHOOLS,
 } from './seed/constants'

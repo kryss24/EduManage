@@ -101,6 +101,9 @@ export const SEQUENCE_DATES: ReadonlyArray<readonly [string, string]> = [
 /** Travaille dans deux écoles, et une troisième attend sa réponse. */
 export const DEMO_TEACHER_TWO_SCHOOLS = 'enseignant.ce1.fr@ecole-demo-a.test'
 
+/** Enseigne aux Palmiers et a deux enfants, l'un aux Palmiers, l'autre à Horizon. */
+export const DEMO_PARENT_TEACHER = 'enseignant.cm1.fr@ecole-demo-a.test'
+
 export const DEMO_ACCOUNT_PRESETS: ReadonlyArray<{
   role: UserRole
   label: string
@@ -136,5 +139,11 @@ export const DEMO_ACCOUNT_PRESETS: ReadonlyArray<{
     label: 'Parent',
     email: 'parent@ecole-demo-a.test',
     schoolName: '[DEMO] École Les Palmiers',
+  },
+  {
+    role: 'TEACHER',
+    label: 'Parent et enseignant',
+    email: DEMO_PARENT_TEACHER,
+    schoolName: '[DEMO] École Les Palmiers et École Horizon',
   },
 ]

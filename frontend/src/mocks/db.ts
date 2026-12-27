@@ -1,5 +1,6 @@
 import { delay, HttpResponse } from 'msw'
 import type { FeatureKey, PermissionsMap, UserRole } from '../types/auth'
+import { inSpace, pendingSpacesOf, spacesOf } from './spaces'
 import { createInitialMockDb, type MockDatabaseState, type MockUserRecord } from './seed'
 
 export type ErrorSimulationMode = 'none' | 'server-500' | 'forbidden-403' | 'network-error'
@@ -183,6 +184,8 @@ export function buildMockAuthPayload(user: MockUserRecord) {
         }
       : null,
     permissions: FEATURE_MATRIX[user.role],
+    spaces: spacesOf(user.id),
+    pending_spaces: pendingSpacesOf(user.id),
   }
 }
 
@@ -198,8 +201,9 @@ export function authenticateBearer(request: Request): MockUserRecord | null {
   const parts = token.split('::')
   const userId = parts[1]
   if (!userId) return null
-  const user = mockDb.users.find((u) => u.id === userId)
-  if (!user || !user.isActive) return null
+  const account = mockDb.users.find((u) => u.id === userId)
+  if (!account || !account.isActive) return null
+  const user = inSpace(account, request.headers.get('X-Space'))
   if (user.role !== 'SUPER_ADMIN') {
     const school = user.schoolId ? mockDb.schools.find((s) => s.id === user.schoolId) : null
     if (!school || !school.is_active) return null

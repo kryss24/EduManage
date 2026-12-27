@@ -5,6 +5,7 @@ import {
   buildMockAuthPayload,
   mockDb,
 } from '../db'
+import { accountOf, inSpace } from '../spaces'
 import { invalidateUserRefreshTokens, isValidEmail, validatePasswordRules } from '../helpers'
 
 const REFRESH_COOKIE_NAME = 'edumanage_mock_refresh'
@@ -76,7 +77,8 @@ export const authHandlers = [
     return HttpResponse.json(
       {
         access,
-        ...buildMockAuthPayload(user),
+        // L'espace demandé ne compte pas ici : le compte se connecte, il choisit ensuite
+        ...buildMockAuthPayload(inSpace(user, null)),
       },
       {
         status: 200,
@@ -175,7 +177,7 @@ export const authHandlers = [
       return HttpResponse.json({ new_password: errors }, { status: 400 })
     }
 
-    user.password = next
+    accountOf(user).password = next
     invalidateUserRefreshTokens(user.id)
     setBrowserCookie('', 0)
 

@@ -33,18 +33,21 @@ function answerHandler(action: 'accept' | 'refuse') {
   return http.post(`/api/teacher/school-requests/:id/${action}/`, async ({ request, params }) => {
     const sim = await applySimulation()
     if (sim) return sim
-    const auth = requireTeacher(request)
-    if ('error' in auth) return auth.error
+    // Quel que soit l'espace ouvert : la demande est peut-être la première de cet espace
+    const user = authenticateBearer(request)
+    if (!user) {
+      return HttpResponse.json({ detail: 'Authentification invalide.' }, { status: 401 })
+    }
 
     const index = mockDb.teacherLinkRequests.findIndex(
-      (r) => r.id === params.id && r.teacher_user === auth.user.id,
+      (r) => r.id === params.id && r.teacher_user === user.id,
     )
     const [answered] = index < 0 ? [] : mockDb.teacherLinkRequests.splice(index, 1)
     if (!answered) {
       return HttpResponse.json({ detail: 'Demande introuvable.' }, { status: 404 })
     }
     if (action === 'accept') {
-      mockDb.teachers.find((t) => t.id === answered.teacher)!.user = auth.user.id
+      mockDb.teachers.find((t) => t.id === answered.teacher)!.user = user.id
     }
     return HttpResponse.json({ ok: true })
   })

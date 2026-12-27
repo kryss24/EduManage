@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { applySimulation, mockDb } from '../../db'
 import { isValidPhone } from '../../helpers'
+import { accountOf } from '../../spaces'
 import { buildParentChildrenList, requireParentUser, schoolName } from './helpers'
 
 export const parentMessageHandlers = [
@@ -121,9 +122,10 @@ export const parentMessageHandlers = [
       return HttpResponse.json({ phone: ['Numéro de téléphone invalide.'] }, { status: 400 })
     }
 
-    auth.user.first_name = firstName
-    auth.user.last_name = lastName
-    auth.user.phone = phone
+    const account = accountOf(auth.user)
+    account.first_name = firstName
+    account.last_name = lastName
+    account.phone = phone
 
     for (const guardian of mockDb.guardians.filter((g) => g.user === auth.user.id)) {
       guardian.first_name = firstName
@@ -132,11 +134,11 @@ export const parentMessageHandlers = [
     }
 
     return HttpResponse.json({
-      id: auth.user.id,
-      first_name: auth.user.first_name,
-      last_name: auth.user.last_name,
-      email: auth.user.email,
-      phone: auth.user.phone ?? '',
+      id: account.id,
+      first_name: account.first_name,
+      last_name: account.last_name,
+      email: account.email,
+      phone: account.phone ?? '',
       children_count: buildParentChildrenList(auth.user).length,
     })
   }),
