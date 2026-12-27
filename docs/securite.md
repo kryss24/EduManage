@@ -241,11 +241,15 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
     connexion/déconnexion par session), ce qui est à la fois inutile et
     indésirable pour une API JWT sans état. Le verrouillage lui-même
     (`AccessAttempt`) n'en dépend pas.
-- **Throttling DRF** (login 5/min/IP, refresh 30/min, anonyme 20/min,
-  authentifié 120/min, 5 demandes d'assistance par heure) sur un cache **partagé** entre workers (base de
+- **Throttling DRF** (par IP : connexion 60/min, renouvellement et anonyme
+  600/min ; par compte visé : 10 connexions/min ; authentifié 120/min, 5 demandes d'assistance par heure) sur un cache **partagé** entre workers (base de
   données, voir `createcachetable` dans le README) : indispensable dès
   qu'il y a plus d'un worker gunicorn, sans quoi chaque worker aurait son
   propre compteur.
+- Les limites **par IP sont larges** : toute une école, ou les abonnés d'un
+  opérateur mobile, partagent une adresse. Les limites basses d'origine (5
+  connexions, 20 demandes anonymes par minute) les auraient déconnectés
+  ensemble. La protection d'un compte repose sur axes et sur la limite par compte.
 - Message de connexion **strictement identique** (`"Identifiants
   invalides."`, même code HTTP) que le compte n'existe pas, que le mot de
   passe soit faux, ou que le compte/l'école soit désactivé. Voir
@@ -264,7 +268,7 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
   même chose. La recherche du compte, l'audit et l'envoi se font dans un fil
   séparé (`apps.core.background`) : la requête elle-même fait un travail
   identique que le compte existe ou non.
-- Limites : 5/min par IP et 5/heure par adresse visée, connue ou non.
+- Limites : 30/min par IP et 5/heure par adresse visée, connue ou non.
 - Les liens et adresses ne sont jamais journalisés : en cas d'échec d'envoi,
   seul le type de l'erreur l'est.
 - Désactiver un compte ou une école révoque ses refresh tokens.

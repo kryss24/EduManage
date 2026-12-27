@@ -190,18 +190,22 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.UserRateThrottle",
     ),
     "DEFAULT_THROTTLE_RATES": {
-        "anon": "20/min",
+        # Par adresse IP, donc larges : toute une école, ou les abonnés d'un opérateur
+        # mobile, partagent la même. Une limite basse les déconnecterait ensemble.
+        "anon": "600/min",
+        "login": "60/min",
+        "refresh": "600/min",
+        # Par compte visé, d'où que vienne la demande.
+        "login_email": "10/min",
         "user": "120/min",
-        "login": "5/min",
-        "refresh": "30/min",
         # Une page de liste peut afficher cent photos.
         "student_photo": "600/min",
         # Demandes d'un parent à l'école.
         "support_request": "5/hour",
         "support_message": "20/hour",
-        "password_reset": "5/min",
+        "password_reset": "30/min",
         "password_reset_email": "5/hour",
-        "password_reset_confirm": "10/min",
+        "password_reset_confirm": "30/min",
     },
     # Nombre de proxys en amont de l'application (load balancer...) : utilisé
     # pour déterminer la vraie IP cliente depuis X-Forwarded-For.

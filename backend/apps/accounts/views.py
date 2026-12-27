@@ -20,6 +20,7 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.settings import api_settings as jwt_settings
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from apps.accounts.api.throttles import LoginEmailThrottle
 from apps.accounts.models import User
 from apps.accounts.school_access import can_sign_in, linked_schools, open_space
 from apps.accounts.serializers import (
@@ -116,6 +117,11 @@ class LoginView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
     throttle_scope = "login"
+
+    def get_throttles(self):
+        throttles = super().get_throttles()
+        # Suit le réglage global : aucune limitation si elle est désactivée (tests).
+        return [*throttles, LoginEmailThrottle()] if throttles else []
 
     @extend_schema(
         summary="Se connecter",
