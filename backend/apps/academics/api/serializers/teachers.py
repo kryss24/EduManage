@@ -35,8 +35,11 @@ class TeacherAssignmentSerializer(serializers.ModelSerializer):
 class TeacherSerializer(TenantModelSerializer):
     """Enseignant en lecture. Attend un queryset de `with_teacher_details`."""
 
-    account_is_active = serializers.SerializerMethodField(
-        help_text="`null` si l'enseignant n'a pas de compte."
+    account_is_active = serializers.BooleanField(
+        source="shown_account_is_active",
+        read_only=True,
+        allow_null=True,
+        help_text="Accès à cette école ; `null` si l'enseignant n'a pas de compte.",
     )
     assignments = TeacherAssignmentSerializer(source="shown_assignments", many=True, read_only=True)
     subjects_count = serializers.SerializerMethodField()
@@ -60,9 +63,6 @@ class TeacherSerializer(TenantModelSerializer):
             "updated_at",
         ]
         read_only_fields = fields
-
-    def get_account_is_active(self, obj) -> bool | None:
-        return obj.user.is_active if obj.user_id else None
 
     def get_subjects_count(self, obj) -> int:
         return len(obj.shown_subjects)

@@ -69,7 +69,7 @@ def _check_role_change(actor: User, user: User, new_role: str) -> None:
         )
     _check_can_manage_role(actor, new_role)
     # `is_shared` : même refus, pour ne pas dire que le compte sert aussi ailleurs.
-    if hasattr(user, "teacher_profile") or user.guardian_profiles.exists() or is_shared(user):
+    if user.teacher_profiles.exists() or user.guardian_profiles.exists() or is_shared(user):
         raise BusinessError(
             "Ce compte est lié à une fiche enseignant ou parent : son rôle ne peut pas changer.",
             code="role_linked_to_profile",
@@ -108,21 +108,22 @@ def _apply(user: User, changes: dict, access: SchoolAccess | None) -> None:
 
 
 def _update_guest(user: User, school: School, data: dict, request) -> User:
-    """Compte créé par une autre école : celle-ci ne change que son accès et sa fiche."""
-    from apps.academics.api.services.guardians import update_guardian  # évite un cycle
-
+    """Compte créé par une autre école : celle-ci ne change que son propre accès."""
     _check_can_manage(request.user, user)
     access = access_of(user, school)
-    if data.get("role", user.role) != user.role:
-        _check_role_change(request.user, user, data["role"])
-    contact = {key: data[key] for key in ("first_name", "last_name", "phone") if key in data}
-    guardian = user.guardian_profiles.filter(school=school).first()
-    if contact and guardian:
-        update_guardian(guardian, contact, request)
-    is_active = data.get("is_active", access.is_active)
-    if is_active != access.is_active:
-        set_access_active(access, is_active)
-        _audit_update(request, user, school, {"is_active": (not is_active, is_active)})
+    current = {key: user.role if key == "role" else getattr(access, key) for key in data}
+    changes = {key: value for key, value in data.items() if current[key] != value}
+    if not changes:
+        return user
+    if "role" in changes:
+        _check_role_change(request.user, user, changes["role"])
+    if "is_active" in changes:
+        set_access_active(access, changes["is_active"])
+    contact = {key: value for key, value in changes.items() if key != "is_active"}
+    if contact:
+        SchoolAccess.objects.filter(pk=access.pk).update(**contact)
+    history = {key: (current[key], value) for key, value in changes.items()}
+    _audit_update(request, user, school, history)
     return user
 
 

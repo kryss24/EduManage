@@ -24,6 +24,7 @@ from .subjects import (
     SubjectSerializer,
     SubjectWriteSerializer,
 )
+from .teacher_schools import SchoolAnswerSerializer, TeacherSchoolsSerializer
 from .teachers import (
     TeacherDetailSerializer,
     TeacherDetailWithSalarySerializer,
@@ -41,6 +42,8 @@ __all__ = [
     "ClassroomTeachersResponseSerializer",
     "SubjectSerializer",
     "SubjectWriteSerializer",
+    "SchoolAnswerSerializer",
+    "TeacherSchoolsSerializer",
     "TeacherDetailSerializer",
     "TeacherDetailWithSalarySerializer",
     "TeacherSerializer",

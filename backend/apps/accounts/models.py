@@ -119,7 +119,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 
 # Rôles dont un même compte peut être relié à plusieurs écoles. `User.school` n'y
 # désigne que l'école qui a créé le compte : les accès sont dans `SchoolAccess`.
-SHARED_ROLES = frozenset({User.Role.PARENT})
+SHARED_ROLES = frozenset({User.Role.PARENT, User.Role.TEACHER})
 
 
 class SchoolAccess(TenantModel):
@@ -139,6 +139,16 @@ class SchoolAccess(TenantModel):
         "statut", max_length=8, choices=Status.choices, default=Status.ACCEPTED
     )
     is_active = models.BooleanField("actif", default=True)
+    # Pour un compte créé ailleurs : le compte tel que cette école l'a saisi. Elle voit
+    # et modifie ceci, jamais les coordonnées connues des autres écoles.
+    # `db_default` : l'ancienne version du code peut encore créer des accès.
+    first_name = models.CharField(
+        "prénom saisi", max_length=150, blank=True, default="", db_default=""
+    )
+    last_name = models.CharField("nom saisi", max_length=150, blank=True, default="", db_default="")
+    phone = models.CharField(
+        "téléphone saisi", max_length=20, blank=True, default="", db_default=""
+    )
 
     class Meta:
         verbose_name = "accès à une école"

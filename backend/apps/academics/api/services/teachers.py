@@ -59,7 +59,7 @@ def _deactivate_account(teacher: Teacher, request) -> None:
             {"deactivate_account": ["Désactivez aussi l'enseignant pour couper son compte."]}
         )
     if teacher.user_id:
-        update_school_user(teacher.user, {"is_active": False}, request)
+        update_school_user(teacher.user, {"is_active": False}, request, teacher.school)
 
 
 @transaction.atomic
@@ -128,7 +128,11 @@ def delete_teacher(teacher: Teacher, request) -> None:
         teacher.classroom_teachers.exists()
         or teacher.subjects.exists()
         or teacher.salary_payments.exists()
-        or (teacher.user_id and Grade.objects.filter(entered_by=teacher.user_id).exists())
+        or (
+            teacher.user_id
+            # Les notes saisies dans une autre école ne regardent pas celle-ci.
+            and Grade.objects.for_school(teacher.school).filter(entered_by=teacher.user_id).exists()
+        )
     )
     if has_dependencies:
         raise AcademicConflictError(

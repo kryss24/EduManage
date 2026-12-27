@@ -1,7 +1,7 @@
 """Écoles d'un compte : la seule réponse à « où ce compte a-t-il accès ? ».
 
-Un parent a un seul compte pour toutes ses écoles. Les autres rôles n'ont que
-celle de leur compte. Une école désactivée ne compte pas.
+Un parent ou un enseignant a un seul compte pour toutes ses écoles. Les autres
+rôles n'ont que celle de leur compte. Une école désactivée ne compte pas.
 """
 
 from __future__ import annotations

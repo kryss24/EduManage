@@ -8,6 +8,7 @@ from .views import (
     GuardianViewSet,
     StudentViewSet,
     SubjectViewSet,
+    TeacherSchoolViewSet,
     TeacherViewSet,
 )
 
@@ -18,6 +19,21 @@ router.register("teachers", TeacherViewSet, basename="teacher")
 router.register("subjects", SubjectViewSet, basename="subject")
 
 urlpatterns = [
+    path(
+        "teacher/schools/",
+        TeacherSchoolViewSet.as_view({"get": "retrieve"}),
+        name="teacher-schools",
+    ),
+    path(
+        "teacher/school-requests/<uuid:pk>/accept/",
+        TeacherSchoolViewSet.as_view({"post": "accept"}),
+        name="teacher-school-request-accept",
+    ),
+    path(
+        "teacher/school-requests/<uuid:pk>/refuse/",
+        TeacherSchoolViewSet.as_view({"post": "refuse"}),
+        name="teacher-school-request-refuse",
+    ),
     path(
         "classrooms/<uuid:classroom_id>/teachers/",
         ClassroomTeacherViewSet.as_view({"get": "list", "post": "create"}),

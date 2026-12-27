@@ -42,6 +42,9 @@ OTHER_ROUTES = {
     "/api/dashboards/activities/": "Réservée à la direction",
     "/api/dashboards/teacher/": "Réservée aux enseignants",
     "/api/teachers/me/salaries/": "Ses propres versements",
+    "/api/teacher/schools/": "Ses propres écoles",
+    "/api/teacher/school-requests/{pk}/accept/": "Demandes adressées à cet enseignant",
+    "/api/teacher/school-requests/{pk}/refuse/": "Demandes adressées à cet enseignant",
     "/api/parent/": "Réservées aux parents, pour leurs enfants",
 }
 

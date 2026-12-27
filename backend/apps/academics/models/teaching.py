@@ -16,13 +16,14 @@ class LanguageSection(models.TextChoices):
 
 
 class Teacher(TenantModel):
-    user = models.OneToOneField(
+    # Une fiche par école : un même enseignant peut travailler dans plusieurs.
+    user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         verbose_name="compte utilisateur",
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name="teacher_profile",
+        related_name="teacher_profiles",
     )
     last_name = models.CharField("nom", max_length=150)
     first_name = models.CharField("prénom", max_length=150)
@@ -48,6 +49,7 @@ class Teacher(TenantModel):
                 name="teacher_school_email_unique",
                 violation_error_message="Un enseignant de cette école a déjà cette adresse e-mail.",
             ),
+            models.UniqueConstraint(fields=["user", "school"], name="teacher_user_school_unique"),
         ]
 
     def clean(self):
@@ -56,8 +58,8 @@ class Teacher(TenantModel):
             errors = {}
             if self.user.role != User.Role.TEACHER:
                 errors["user"] = "Le compte associé doit avoir le rôle Enseignant."
-            elif self.user.school_id != self.school_id:
-                errors["user"] = "Le compte associé doit appartenir à la même école."
+            elif not self.user.school_accesses.filter(school=self.school_id).exists():
+                errors["user"] = "Le compte associé doit être relié à la même école."
             if errors:
                 raise ValidationError(errors)
 

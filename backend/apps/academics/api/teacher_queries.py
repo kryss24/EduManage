@@ -1,8 +1,9 @@
 """Chargement des enseignants avec leurs classes et leurs matières."""
 
-from django.db.models import Prefetch
+from django.db.models import OuterRef, Prefetch, Subquery
 
 from apps.academics.models import ClassroomTeacher, Subject
+from apps.accounts.models import SchoolAccess
 from apps.accounts.scoping import classrooms_visible_to
 
 
@@ -23,7 +24,10 @@ def with_teacher_details(queryset, user, school):
         .select_related("classroom", "teacher")
         .order_by("-classroom__academic_year__start_date", "classroom__name", "name")
     )
-    return queryset.select_related("user").prefetch_related(
+    # L'accès à cette école seulement : l'état du compte ailleurs ne la regarde pas.
+    access = SchoolAccess.objects.filter(user=OuterRef("user"), school=OuterRef("school"))
+    queryset = queryset.annotate(shown_account_is_active=Subquery(access.values("is_active")[:1]))
+    return queryset.prefetch_related(
         Prefetch("classroom_teachers", queryset=assignments, to_attr="shown_assignments"),
         Prefetch("subjects", queryset=subjects, to_attr="shown_subjects"),
     )

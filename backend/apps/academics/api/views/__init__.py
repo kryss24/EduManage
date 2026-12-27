@@ -8,12 +8,14 @@ from .levels import LevelViewSet
 from .sequences import SequenceViewSet
 from .students import StudentViewSet
 from .subjects import SubjectViewSet
+from .teacher_schools import TeacherSchoolViewSet
 from .teachers import TeacherViewSet
 from .years import AcademicYearViewSet
 
 __all__ = [
     "ClassroomTeacherViewSet",
     "SubjectViewSet",
+    "TeacherSchoolViewSet",
     "TeacherViewSet",
     "GuardianViewSet",
     "StudentViewSet",

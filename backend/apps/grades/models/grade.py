@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from apps.academics.models import Enrollment
 from apps.accounts.models import User
+from apps.accounts.school_access import has_access
 from apps.core.models import TenantModel
 
 
@@ -66,7 +67,9 @@ class Grade(TenantModel):
                 errors["student"] = "L'élève doit être inscrit dans la classe de cette matière."
         if self.entered_by_id:
             entered_by = self.entered_by
-            if entered_by.role != User.Role.SUPER_ADMIN and entered_by.school_id != self.school_id:
+            if entered_by.role != User.Role.SUPER_ADMIN and not has_access(
+                entered_by, self.school_id
+            ):
                 errors["entered_by"] = "L'auteur de la saisie doit appartenir à la même école."
         if errors:
             raise ValidationError(errors)

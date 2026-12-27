@@ -51,7 +51,7 @@ def get_request_school(request):
 
     - Pour le personnel d'une école : toujours `request.user.school`. Aucune
       autre source (en-tête, paramètre, corps) n'est jamais prise en compte.
-    - Pour un compte partagé (parent) : une de ses écoles acceptées, désignée
+    - Pour un compte partagé (parent, enseignant) : une de ses écoles acceptées, désignée
       par `X-School-Id`. Jamais une autre (404).
     - Pour un SUPER_ADMIN : l'école est désignée par l'en-tête
       `X-School-Id` (UUID d'une école existante et active). Chaque accès
@@ -108,7 +108,7 @@ class SchoolIsActive(permissions.BasePermission):
     même avec un token d'accès encore valide : `request.user` est rechargé
     depuis la base à chaque requête par `JWTAuthentication` (jamais depuis
     les claims du token), donc `linked_schools` reflète toujours l'état réel.
-    Un parent garde l'accès tant qu'il lui reste une école.
+    Un compte partagé garde l'accès tant qu'il lui reste une école.
     """
 
     message = "Ce compte n'a plus accès à l'application."
@@ -123,8 +123,8 @@ class SchoolIsActive(permissions.BasePermission):
 
 
 class CanSignIn(SchoolIsActive):
-    """Pour son propre compte : ouvert aussi au parent qui n'a plus d'école, mais
-    qu'une autre attend. Il lui faut une session pour répondre."""
+    """Pour son propre compte : ouvert aussi au compte partagé qui n'a plus
+    d'école, mais qu'une autre attend. Il lui faut une session pour répondre."""
 
     def has_permission(self, request, view):
         user = request.user
