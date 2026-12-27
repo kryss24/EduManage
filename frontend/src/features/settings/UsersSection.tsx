@@ -20,6 +20,7 @@ import { UsersFilters } from './UsersFilters'
 import { UsersTable } from './UsersTable'
 import { UserFormModal } from './UserFormModal'
 import { ToggleUserModal } from './ToggleUserModal'
+import { UserAccessModal } from './UserAccessModal'
 
 const PAGE_SIZE = 10
 
@@ -36,6 +37,7 @@ export function UsersSection() {
   const [actionError, setActionError] = useState<string | null>(null)
   const [importOpen, setImportOpen] = useState(false)
 
+  const [accessTarget, setAccessTarget] = useState<SchoolUserDto | null>(null)
   const [toggleTarget, setToggleTarget] = useState<SchoolUserDto | null>(null)
   const [toggleError, setToggleError] = useState<string | null>(null)
 
@@ -57,8 +59,9 @@ export function UsersSection() {
     queryFn: () => usersApi.listUsers(listParams),
     enabled: Boolean(effectiveSchoolId),
   })
-  const { updateMutation, createMutation, deactivateMutation, activateMutation, resetPwdMutation } =
-    useUserMutations({ queryClient, effectiveSchoolId })
+  const mutations = useUserMutations({ queryClient, effectiveSchoolId })
+  const { updateMutation, createMutation, deactivateMutation, activateMutation } = mutations
+  const { resetPwdMutation } = mutations
 
   const users = usersQuery.data?.results ?? []
   const totalCount = usersQuery.data?.count ?? 0
@@ -161,6 +164,7 @@ export function UsersSection() {
             <UsersTable
               users={users}
               canManageTarget={canManageTarget}
+              onManageAccess={setAccessTarget}
               resetPwdMutation={resetPwdMutation}
               handleResetPassword={handleResetPassword}
               form={form}
@@ -196,6 +200,17 @@ export function UsersSection() {
           setFeedback(`${count} compte${count > 1 ? 's créés' : ' créé'} et invitations envoyées.`)
         }
       />
+
+      {accessTarget && (
+        <UserAccessModal
+          key={accessTarget.id}
+          target={accessTarget}
+          canCloseAccount={canManageTarget(accessTarget) && accessTarget.id !== currentUser?.id}
+          canChangeDirection={isSuperAdmin}
+          mutations={mutations}
+          onClose={() => setAccessTarget(null)}
+        />
+      )}
 
       <ToggleUserModal
         toggleTarget={toggleTarget}
