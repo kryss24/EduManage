@@ -95,6 +95,10 @@ class GradeWorkflowEvent(ImmutableMixin, TenantModel):
     )
     comment = models.CharField("commentaire", max_length=500, blank=True)
     occurred_at = models.DateTimeField("date")
+    # Figé à la validation : l'enseignant de la matière peut changer ensuite.
+    own_grades = models.BooleanField(
+        "validait ses propres notes", default=False, db_default=False, editable=False
+    )
 
     class Meta:
         verbose_name = "étape de validation"
