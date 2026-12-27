@@ -182,6 +182,9 @@ describe('Une personne à la caisse, parent dans la même école', () => {
     expect(await axe(container)).toHaveNoViolations()
 
     await user.click(screen.getByRole('button', { name: 'Voir son dossier dans l’espace parent' }))
+    // Première visite de ce compte dans l'espace parent
+    await user.click(await screen.findByRole('checkbox', { name: /j’accepte les conditions/ }))
+    await user.click(screen.getByRole('button', { name: 'Continuer' }))
     await screen.findByRole('navigation', PARENT_NAV)
   })
 

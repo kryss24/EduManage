@@ -17,6 +17,8 @@ const CONFLICT_MESSAGES: Record<string, string> = {
   student_has_dependencies:
     'Impossible de supprimer cet élève car des notes, paiements ou inscriptions y sont associés.',
   guardian_already_linked: 'Ce tuteur est déjà rattaché à cet élève.',
+  photo_refused: 'Un parent a refusé la photo de cet élève.',
+  terms_outdated: 'Les conditions ont changé. Relisez-les avant de continuer.',
   last_guardian_required: 'Un élève doit conserver au moins un tuteur rattaché.',
   section_already_assigned:
     'Cette classe possède déjà un enseignant affecté pour cette section linguistique.',

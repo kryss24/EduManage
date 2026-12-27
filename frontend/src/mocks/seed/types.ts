@@ -1,3 +1,5 @@
+import type { PublisherDto } from '../../api/types/legal'
+import type { MockConsentRecord } from '../legal'
 import type {
   AcademicYearDto,
   SequenceDto,
@@ -272,6 +274,9 @@ export interface MockSchoolNoticeRecord {
 
 export interface MockDatabaseState {
   schoolNotices: MockSchoolNoticeRecord[]
+  publisher: PublisherDto
+  /** Par compte ; absent : le parent ne s'est pas encore connecté. */
+  parentConsents: Map<string, MockConsentRecord>
   schools: SchoolDto[]
   /** Réglages modifiés ; le reste vient des valeurs par défaut */
   schoolSettings: Map<string, Partial<SchoolSettingsValues> & { updated_at?: string }>

@@ -5,6 +5,7 @@ export const ACCOUNTS = {
   admin: 'admin@ecole-demo-a.test',
   teacher: 'enseignant.cp1.fr@ecole-demo-a.test',
   cashier: 'caisse@ecole-demo-a.test',
+  cashierParent: 'caisse.parent@ecole-demo-a.test',
   parent: 'parent@ecole-demo-a.test',
 }
 

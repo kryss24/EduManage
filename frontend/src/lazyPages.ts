@@ -42,6 +42,30 @@ export const LandingPage = lazy(() =>
   })),
 )
 
+export const PrivacyPage = lazy(() =>
+  import('./features/legal/PrivacyPage').then((m) => ({
+    default: m.PrivacyPage,
+  })),
+)
+
+export const CookiesPage = lazy(() =>
+  import('./features/legal/CookiesPage').then((m) => ({
+    default: m.CookiesPage,
+  })),
+)
+
+export const TermsPage = lazy(() =>
+  import('./features/legal/TermsPage').then((m) => ({
+    default: m.TermsPage,
+  })),
+)
+
+export const LegalNoticePage = lazy(() =>
+  import('./features/legal/LegalNoticePage').then((m) => ({
+    default: m.LegalNoticePage,
+  })),
+)
+
 export const ForgotPasswordPage = lazy(() =>
   import('./features/auth/ForgotPasswordPage').then((m) => ({
     default: m.ForgotPasswordPage,

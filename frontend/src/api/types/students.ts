@@ -56,6 +56,8 @@ export interface StudentListItemDto {
   birth_date: string
   gender: StudentGender
   photo_url: string | null
+  /** Un parent a refusé la photo : l'école ne peut pas en ajouter. */
+  photo_refused: boolean
   is_active?: boolean
   current_enrollment: StudentEnrollmentSummaryDto | null
   guardians: StudentGuardianDto[]

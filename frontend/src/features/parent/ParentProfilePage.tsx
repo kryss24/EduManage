@@ -10,6 +10,7 @@ import {
   useParentProfileQuery,
   useUpdateParentProfileMutation,
 } from './hooks'
+import { PhotoConsentSection } from '../consents/PhotoConsentSection'
 import { ChildrenBySchool } from './ChildrenBySchool'
 import { ParentSheet, SheetLoading, SheetSection, SheetTitle } from './ParentSheet'
 import { SchoolRequests } from './SchoolRequests'
@@ -87,6 +88,8 @@ export function ParentProfilePage() {
               <ChildrenBySchool childrenList={childrenList} />
             )}
           </SheetSection>
+
+          <PhotoConsentSection />
 
           <div className="mt-6 space-y-3">
             <Button

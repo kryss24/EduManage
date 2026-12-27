@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { applySimulation, mockDb } from '../../db'
 import { requireFeatureAccess } from '../../helpers'
+import { isPhotoRefused } from '../../legal'
 import {
   extractMultipartFileBytes,
   MAX_PHOTO_BYTES,
@@ -20,6 +21,13 @@ export const studentPhotoHandlers = [
     const student = mockDb.students.find((s) => s.id === params.id && s.school === schoolId)
     if (!student) {
       return HttpResponse.json({ detail: 'Élève introuvable.' }, { status: 404 })
+    }
+
+    if (isPhotoRefused(student.id)) {
+      return HttpResponse.json(
+        { detail: 'Un parent a refusé la photo de cet élève.', code: 'photo_refused' },
+        { status: 409 },
+      )
     }
 
     const rawBuffer = await request.arrayBuffer()

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import logoUrl from '../../assets/logo.webp'
+import { LEGAL_PAGES } from '../../features/legal/pages'
 
 export function LandingFooter() {
   return (
@@ -9,13 +10,18 @@ export function LandingFooter() {
           <img src={logoUrl} alt="" className="h-9 w-auto" />
           <span>Gestion des écoles primaires</span>
         </div>
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
           <Link to="/login" className="hover:underline">
             Connexion
           </Link>
           <a href="#questions" className="hover:underline">
             Questions
           </a>
+          {LEGAL_PAGES.map(({ to, label }) => (
+            <Link key={to} to={to} className="hover:underline">
+              {label}
+            </Link>
+          ))}
         </div>
       </div>
     </footer>
