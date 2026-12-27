@@ -113,20 +113,32 @@ class User(AbstractBaseUser, PermissionsMixin):
             self.email = self.__class__.objects.normalize_email(self.email).lower()
         is_new = self._state.adding
         super().save(*args, **kwargs)
-        if is_new and self.role in SHARED_ROLES:
-            SchoolAccess.objects.create(user=self, school=self.school, is_active=self.is_active)
+        if is_new and self.role in SCHOOL_ROLES:
+            # `get_or_create` : un déclencheur l'a déjà créé pour la direction et la
+            # caisse, au profit de l'ancienne version du code (accounts.0006).
+            SchoolAccess.objects.get_or_create(
+                user=self,
+                school=self.school,
+                role=self.role,
+                defaults={"is_active": self.is_active},
+            )
 
 
-# Rôles dont un même compte peut être relié à plusieurs écoles, et qu'il peut réunir.
-# `User.school` et `User.role` n'y disent que l'origine du compte : les accès sont
-# dans `SchoolAccess`, et `request.user.role` est l'espace ouvert par la requête.
-SHARED_ROLES = frozenset({User.Role.PARENT, User.Role.TEACHER})
-SPACE_CHOICES = [(role.value, role.label) for role in (User.Role.PARENT, User.Role.TEACHER)]
+# Rôles donnés par une école ; un même compte peut les réunir, dans plusieurs écoles.
+# `User.school` et `User.role` ne disent que l'origine du compte : les accès sont
+# dans `SchoolAccess`, et `request.user.role` est le rôle ouvert par la requête.
+# Dans l'ordre où ils se montrent : les postes de travail, puis l'espace parent.
+WORK_ROLES = (User.Role.SCHOOL_ADMIN, User.Role.TEACHER, User.Role.CASHIER)
+SCHOOL_ROLES = (*WORK_ROLES, User.Role.PARENT)
+# Sans fiche dans l'école : le poste se propose depuis la page des comptes.
+STAFF_ROLES = (User.Role.SCHOOL_ADMIN, User.Role.CASHIER)
+SPACE_CHOICES = [(role.value, role.label) for role in SCHOOL_ROLES]
+WORK_ROLE_CHOICES = [(role.value, role.label) for role in WORK_ROLES]
 
 
 class SchoolAccess(TenantModel):
-    """Accès d'un compte partagé à une école, dans un rôle. Chaque école ne coupe
-    que ce qu'elle a donné ; un parent qui enseigne a un accès par rôle.
+    """Accès d'un compte à une école, dans un rôle. Chaque école ne coupe que ce
+    qu'elle a donné ; une personne qui y a deux rôles a deux accès.
 
     Un accès en attente ne donne aucun droit : le titulaire doit l'accepter.
     """
@@ -165,7 +177,7 @@ class SchoolAccess(TenantModel):
                 fields=["user", "school", "role"], name="schoolaccess_user_school_role"
             ),
             models.CheckConstraint(
-                condition=Q(role__in=sorted(SHARED_ROLES)), name="schoolaccess_shared_role"
+                condition=Q(role__in=sorted(SCHOOL_ROLES)), name="schoolaccess_school_role"
             ),
         ]
 
@@ -173,6 +185,6 @@ class SchoolAccess(TenantModel):
         return f"{self.user_id} → {self.school_id} ({self.role})"
 
     def save(self, *args, **kwargs):
-        if self._state.adding and self.role not in SHARED_ROLES:
+        if self._state.adding and self.role not in SCHOOL_ROLES:
             self.role = self.user.role
         super().save(*args, **kwargs)

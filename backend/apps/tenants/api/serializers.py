@@ -4,6 +4,7 @@ import zoneinfo
 
 from rest_framework import serializers
 
+from apps.accounts.lookups import user_by_email
 from apps.accounts.models import User
 from apps.tenants.models import School
 
@@ -50,6 +51,12 @@ class FirstAdminSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ["email", "first_name", "last_name", "phone"]
+
+    def validate_email(self, value):
+        """Une adresse connue recevrait une proposition : l'école naîtrait sans direction."""
+        if user_by_email(value) is not None:
+            raise serializers.ValidationError("Cette adresse e-mail est déjà utilisée.")
+        return value
 
 
 class SchoolCreateSerializer(SchoolSerializer):

@@ -53,16 +53,15 @@ def test_read_only(direction, method):
 def test_schools_never_mix(auth_client, scene, school, other_school):
     """Même en demandant l'autre école, on ne voit que la sienne."""
     header = {"X-School-Id": str(school.id)}
-    teacher = auth_client(UserFactory(school=other_school, role="TEACHER"))
-    # L'enseignant choisit parmi ses écoles : une autre n'existe pas pour lui.
-    assert teacher.get(TEACHER, headers=header).status_code == 404
-    for role, url, headers in [
-        ("SCHOOL_ADMIN", ADMIN, header),
-        ("SCHOOL_ADMIN", ACTIVITIES, header),
-        ("TEACHER", TEACHER, {}),
+    for role, url in [
+        ("SCHOOL_ADMIN", ADMIN),
+        ("SCHOOL_ADMIN", ACTIVITIES),
+        ("TEACHER", TEACHER),
     ]:
         client = auth_client(UserFactory(school=other_school, role=role))
-        response = client.get(url, headers=headers)
+        # Chacun choisit parmi ses écoles : une autre n'existe pas pour lui.
+        assert client.get(url, headers=header).status_code == 404
+        response = client.get(url)
         text = json.dumps(response.json())
         assert response.status_code == 200
         for hidden in (scene.year.id, scene.first.id, scene.maths.id, "CP1"):

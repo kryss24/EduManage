@@ -1,4 +1,4 @@
-"""Comptes partagés entre écoles : accès de chacune, demande et réponse du titulaire.
+"""Accès donnés par chaque école à un compte, demande et réponse du titulaire.
 
 Aucune école n'apprend qu'un compte existe ailleurs : elle reçoit la même
 réponse, la même trace d'audit et la même ligne que pour un compte neuf.
@@ -10,8 +10,8 @@ from django.conf import settings
 from django.db import transaction
 from rest_framework.exceptions import NotFound
 
-from apps.accounts.models import SHARED_ROLES, SchoolAccess, User
-from apps.accounts.school_access import forget_linked_schools, pending_accesses
+from apps.accounts.models import SchoolAccess, User
+from apps.accounts.school_access import SPACES, forget_linked_schools, pending_accesses
 from apps.accounts.token_utils import revoke_refresh_tokens
 from apps.core.audit import record_audit
 from apps.core.background import run_in_background
@@ -23,11 +23,10 @@ Status = SchoolAccess.Status
 
 
 def accesses_of(user: User, school: School, role: str | None = None) -> list[SchoolAccess]:
-    """Accès de ce compte à cette école, un par rôle ; aucun s'il n'est pas partageable."""
-    if user.role not in SHARED_ROLES:
-        return []
+    """Accès de ce compte à cette école, un par rôle, dans l'ordre où ils se montrent."""
     accesses = SchoolAccess.objects.select_for_update().filter(user=user, school=school)
-    return list(accesses.filter(role=role) if role else accesses)
+    accesses = accesses.filter(role=role) if role else accesses
+    return sorted(accesses, key=lambda access: SPACES.index(access.role))
 
 
 def _keep_account_in_step(user: User) -> None:
@@ -59,7 +58,7 @@ def set_accesses_active(user: User, accesses: list[SchoolAccess], is_active: boo
 @admin_context(AdminReason.SCHOOL_ACCESS)
 def is_shared(user: User) -> bool:
     """Compte relié à plus d'une école, ou dans deux rôles. Ne jamais le dire à une école."""
-    return user.role in SHARED_ROLES and user.school_accesses.count() > 1
+    return user.school_accesses.count() > 1
 
 
 def request_access(user: User, school: School, role: str, typed: dict, request) -> None:
@@ -92,33 +91,49 @@ def queue_access_request(access: SchoolAccess) -> None:
     run_in_background(send_access_request, access.pk)
 
 
-REQUEST_SUBJECTS = {
-    User.Role.PARENT: "Une école souhaite vous relier à ses élèves",
-    User.Role.TEACHER: "Une école souhaite vous compter parmi ses enseignants",
+# Rôle : (objet, ce que l'école souhaite)
+REQUEST_TEXTS = {
+    User.Role.PARENT: (
+        "Une école souhaite vous relier à ses élèves",
+        "relier votre compte EduManage à ses élèves",
+    ),
+    User.Role.TEACHER: (
+        "Une école souhaite vous compter parmi ses enseignants",
+        "vous compter parmi ses enseignants avec votre compte EduManage",
+    ),
+    User.Role.CASHIER: (
+        "Une école souhaite vous confier sa caisse",
+        "vous confier sa caisse avec votre compte EduManage",
+    ),
+    User.Role.SCHOOL_ADMIN: (
+        "Une école souhaite vous confier sa direction",
+        "vous confier un poste de direction avec votre compte EduManage",
+    ),
 }
 
 
 def send_access_request(access_id) -> None:
     with admin_context(AdminReason.SCHOOL_ACCESS):
         access = SchoolAccess.objects.select_related("user", "school").get(pk=access_id)
+    subject, wish = REQUEST_TEXTS[access.role]
     Notifier().send(
         access.user,
         Message(
-            subject=REQUEST_SUBJECTS[access.role],
+            subject=subject,
             template="accounts/email/school_request",
             context={
                 "user": access.user,
                 "school": access.school,
-                "is_teacher": access.role == User.Role.TEACHER,
+                "wish": wish,
                 "url": f"{settings.FRONTEND_BASE_URL}/login",
             },
         ),
     )
 
 
-def _pending(user: User, role: str, access_id) -> SchoolAccess:
+def _pending(user: User, roles: tuple[str, ...], access_id) -> SchoolAccess:
     access = (
-        pending_accesses(user, role)
+        pending_accesses(user, *roles)
         .select_for_update(of=("self",))
         .select_related("school")
         .filter(pk=access_id)
@@ -141,8 +156,9 @@ def _audit_answer(request, action: str, access: SchoolAccess) -> None:
 
 @transaction.atomic
 @admin_context(AdminReason.SCHOOL_ACCESS)
-def accept_school(user: User, role: str, access_id, request) -> None:
-    access = _pending(user, role, access_id)
+def accept_school(user: User, roles: tuple[str, ...], access_id, request) -> None:
+    """`roles` : ceux auxquels la route appelée permet de répondre."""
+    access = _pending(user, roles, access_id)
     access.status = Status.ACCEPTED
     access.save(update_fields=["status", "updated_at"])
     forget_linked_schools(user)
@@ -151,12 +167,16 @@ def accept_school(user: User, role: str, access_id, request) -> None:
 
 @transaction.atomic
 @admin_context(AdminReason.SCHOOL_ACCESS)
-def refuse_school(user: User, role: str, access_id, request) -> None:
-    """La fiche de l'école reste, sans compte."""
+def refuse_school(user: User, roles: tuple[str, ...], access_id, request) -> None:
+    """La fiche de l'école, s'il y en a une, reste sans compte."""
     _lock_account(user)
-    access = _pending(user, role, access_id)
-    records = user.teacher_profiles if role == User.Role.TEACHER else user.guardian_profiles
-    records.filter(school=access.school).update(user=None)
+    access = _pending(user, roles, access_id)
+    records = {
+        User.Role.TEACHER: user.teacher_profiles,
+        User.Role.PARENT: user.guardian_profiles,
+    }
+    if access.role in records:
+        records[access.role].filter(school=access.school).update(user=None)
     _audit_answer(request, "refuse_school_access", access)
     access.delete()
     _keep_account_in_step(user)

@@ -14,6 +14,7 @@ from apps.accounts.features import AccessLevel
 from apps.accounts.models import User
 from apps.accounts.permissions import HasFeatureAccess
 from apps.accounts.scoping import students_visible_to
+from apps.core.exceptions import BusinessError
 from apps.core.idempotency import HEADER, get_idempotency_key, run_idempotent
 from apps.core.pagination import StandardPagination
 from apps.core.tenancy import SchoolIsActive, TenantScopedViewSetMixin
@@ -25,6 +26,7 @@ from .ledger import LedgerMixin, load_entries
 from .payment_queries import (
     check_classroom,
     financial_summary,
+    is_reserved_to_direction,
     payments_visible_to,
     school_years,
     select_year,
@@ -114,6 +116,13 @@ class PaymentViewSet(LedgerMixin, PaymentAccessMixin, ReadOnlyModelViewSet):
         key = get_idempotency_key(request)
         data = self._validated(PaymentWriteSerializer, request.data)
         school = self.get_scoped_school()
+        # Avant l'idempotence : une clé déjà utilisée ne contourne pas la règle.
+        if is_reserved_to_direction(request.user, school, data["student"]):
+            raise BusinessError(
+                "Vous ne pouvez pas encaisser pour votre propre enfant : la direction le fait.",
+                code="own_child_payment",
+                status_code=403,
+            )
 
         def operation():
             return 201, self._shown(record_payment(school, data, key, request))
@@ -218,6 +227,7 @@ class TuitionAccountViewSet(PaymentAccessMixin, GenericViewSet):
             "school": school,
             "year": year,
             "today": school_today(school),
+            "reserved_to_direction": is_reserved_to_direction(request.user, school, student.id),
             "payments": payments.order_by("-paid_at", "id"),
         }
         return Response(AccountDetailSerializer(accounts[0], context=context).data)

@@ -2152,7 +2152,8 @@ paths:
   /api/auth/me/:
     get:
       operationId: auth_me_retrieve
-      description: '`GET /api/auth/me/` : même contenu que `login`, sans jeton.'
+      description: '`GET /api/auth/me/` : même contenu que `login`, pour le poste
+        ouvert, sans jeton.'
       summary: Mon compte et mes droits
       tags:
       - auth
@@ -5041,8 +5042,8 @@ paths:
       description: |-
         Ouvert même au parent qui n'a plus d'école : il peut répondre à une demande.
 
-        La réponse se donne depuis l'un ou l'autre espace : la demande ouvre peut-être
-        le premier accès de celui-ci.
+        La réponse se donne quel que soit le rôle ouvert : la demande ouvre peut-être le
+        premier accès de celui-ci.
       summary: Accepter une école
       parameters:
       - in: path
@@ -5104,8 +5105,8 @@ paths:
       description: |-
         Ouvert même au parent qui n'a plus d'école : il peut répondre à une demande.
 
-        La réponse se donne depuis l'un ou l'autre espace : la demande ouvre peut-être
-        le premier accès de celui-ci.
+        La réponse se donne quel que soit le rôle ouvert : la demande ouvre peut-être le
+        premier accès de celui-ci.
       summary: Refuser une école
       parameters:
       - in: path
@@ -5167,8 +5168,8 @@ paths:
       description: |-
         Ouvert même au parent qui n'a plus d'école : il peut répondre à une demande.
 
-        La réponse se donne depuis l'un ou l'autre espace : la demande ouvre peut-être
-        le premier accès de celui-ci.
+        La réponse se donne quel que soit le rôle ouvert : la demande ouvre peut-être le
+        premier accès de celui-ci.
       summary: Mes écoles et leurs demandes
       tags:
       - parent
@@ -6203,6 +6204,130 @@ paths:
                 $ref: '#/components/schemas/Error'
         '404':
           description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/post-requests/{id}/accept/:
+    post:
+      operationId: post_requests_accept_create
+      description: |-
+        Répond quel que soit le rôle ouvert. L'enseignant et le parent ont une fiche dans
+        l'école : leurs demandes ont leurs propres routes.
+      summary: Accepter un poste
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - post-requests
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostAnswer'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/post-requests/{id}/refuse/:
+    post:
+      operationId: post_requests_refuse_create
+      description: |-
+        Répond quel que soit le rôle ouvert. L'enseignant et le parent ont une fiche dans
+        l'école : leurs demandes ont leurs propres routes.
+      summary: Refuser un poste
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - post-requests
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostAnswer'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
           content:
             application/json:
               schema:
@@ -8433,8 +8558,8 @@ paths:
   /api/spaces/:
     get:
       operationId: spaces_retrieve
-      description: Un espace que le compte n'a pas vaut `null`.
-      summary: Mes espaces et les demandes d'école
+      description: '`parent` vaut `null` pour qui n''a pas d''enfant relié.'
+      summary: Mes postes, mes enfants et les demandes d'école
       tags:
       - spaces
       security:
@@ -10084,8 +10209,8 @@ paths:
         Ne tient pas compte de `X-School-Id` : l'école ouverte vient peut-être d'être
         retirée. Ouvert même à l'enseignant sans école, pour répondre à une demande.
 
-        La réponse se donne depuis l'un ou l'autre espace : la demande ouvre peut-être
-        le premier accès de celui-ci.
+        La réponse se donne quel que soit le rôle ouvert : la demande ouvre peut-être le
+        premier accès de celui-ci.
       summary: Accepter une école
       parameters:
       - in: path
@@ -10148,8 +10273,8 @@ paths:
         Ne tient pas compte de `X-School-Id` : l'école ouverte vient peut-être d'être
         retirée. Ouvert même à l'enseignant sans école, pour répondre à une demande.
 
-        La réponse se donne depuis l'un ou l'autre espace : la demande ouvre peut-être
-        le premier accès de celui-ci.
+        La réponse se donne quel que soit le rôle ouvert : la demande ouvre peut-être le
+        premier accès de celui-ci.
       summary: Refuser une école
       parameters:
       - in: path
@@ -10212,8 +10337,8 @@ paths:
         Ne tient pas compte de `X-School-Id` : l'école ouverte vient peut-être d'être
         retirée. Ouvert même à l'enseignant sans école, pour répondre à une demande.
 
-        La réponse se donne depuis l'un ou l'autre espace : la demande ouvre peut-être
-        le premier accès de celui-ci.
+        La réponse se donne quel que soit le rôle ouvert : la demande ouvre peut-être le
+        premier accès de celui-ci.
       summary: Mes écoles et leurs demandes
       tags:
       - teacher
@@ -11158,6 +11283,144 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/users/{id}/roles/{role}/activate/:
+    post:
+      operationId: users_roles_activate_create
+      description: |-
+        Comptes de l'école de la requête. Aucune suppression : un compte se
+        désactive.
+      summary: Rouvrir un seul rôle
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) utilisateur.
+        required: true
+      - in: path
+        name: role
+        schema:
+          type: string
+          pattern: ^[A-Z_]+$
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SchoolUser'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/users/{id}/roles/{role}/deactivate/:
+    post:
+      operationId: users_roles_deactivate_create
+      description: |-
+        Comptes de l'école de la requête. Aucune suppression : un compte se
+        désactive.
+      summary: Couper un seul rôle
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) utilisateur.
+        required: true
+      - in: path
+        name: role
+        schema:
+          type: string
+          pattern: ^[A-Z_]+$
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SchoolUser'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 components:
   schemas:
     AcademicContext:
@@ -11285,6 +11548,10 @@ components:
         reference_date:
           type: string
           format: date
+        reserved_to_direction:
+          type: boolean
+          description: 'Son propre enfant : la caisse ne peut pas encaisser, la direction
+            le fait.'
         installments:
           type: array
           items:
@@ -11307,6 +11574,7 @@ components:
       - overall_status
       - payments
       - reference_date
+      - reserved_to_direction
       - school_name
       - school_timezone
       - student
@@ -13272,12 +13540,17 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SpaceEnum'
-          description: Espaces du compte ; `user.role` est celui qui est ouvert.
+          description: Rôles du compte ; `user.role` est celui qui est ouvert.
         pending_spaces:
           type: array
           items:
             $ref: '#/components/schemas/SpaceEnum'
-          description: Espaces qu'une demande d'école en attente ouvrirait.
+          description: Rôles qu'une demande d'école en attente ouvrirait.
+        posts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Post'
+          description: Postes de travail du compte, sans les enfants.
         access:
           type: string
           description: Jeton d'accès, à garder en mémoire seulement.
@@ -13285,6 +13558,7 @@ components:
       - access
       - pending_spaces
       - permissions
+      - posts
       - school
       - spaces
       - user
@@ -14793,9 +15067,15 @@ components:
         roles:
           type: array
           items:
-            type: string
+            $ref: '#/components/schemas/SpaceEnum'
           readOnly: true
-          description: 'Rôles donnés par cette école : deux pour un parent qui y enseigne.'
+          description: Rôles donnés par cette école.
+        closed_roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpaceEnum'
+          readOnly: true
+          description: Parmi `roles`, ceux qu'elle a coupés.
         school:
           type: string
           format: uuid
@@ -15118,6 +15398,46 @@ components:
         * `STARTER` - Starter
         * `STANDARD` - Standard
         * `PREMIUM` - Premium
+    Post:
+      type: object
+      description: 'Un poste : un rôle de travail dans une école.'
+      properties:
+        role:
+          $ref: '#/components/schemas/WorkRoleEnum'
+        school:
+          $ref: '#/components/schemas/SchoolSummary'
+      required:
+      - role
+      - school
+    PostAnswer:
+      type: object
+      properties:
+        ok:
+          type: boolean
+      required:
+      - ok
+    PostSummary:
+      type: object
+      description: 'Un poste : un rôle de travail dans une école.'
+      properties:
+        role:
+          $ref: '#/components/schemas/WorkRoleEnum'
+        school:
+          $ref: '#/components/schemas/SchoolSummary'
+        classrooms:
+          type: array
+          items:
+            type: string
+          description: Classes de l'enseignant ; vide sinon.
+        grades_to_enter:
+          type: integer
+          description: Notes qui manquent à la séquence en cours, dans ses matières
+            ; 0 sinon.
+      required:
+      - classrooms
+      - grades_to_enter
+      - role
+      - school
     Publish:
       type: object
       properties:
@@ -16335,9 +16655,15 @@ components:
         roles:
           type: array
           items:
-            type: string
+            $ref: '#/components/schemas/SpaceEnum'
           readOnly: true
-          description: 'Rôles donnés par cette école : deux pour un parent qui y enseigne.'
+          description: Rôles donnés par cette école.
+        closed_roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpaceEnum'
+          readOnly: true
+          description: Parmi `roles`, ceux qu'elle a coupés.
         school:
           type: string
           format: uuid
@@ -16353,6 +16679,7 @@ components:
           readOnly: true
           title: Inscrit le
       required:
+      - closed_roles
       - date_joined
       - email
       - first_name
@@ -16396,9 +16723,15 @@ components:
         roles:
           type: array
           items:
-            type: string
+            $ref: '#/components/schemas/SpaceEnum'
           readOnly: true
-          description: 'Rôles donnés par cette école : deux pour un parent qui y enseigne.'
+          description: Rôles donnés par cette école.
+        closed_roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpaceEnum'
+          readOnly: true
+          description: Parmi `roles`, ceux qu'elle a coupés.
         school:
           type: string
           format: uuid
@@ -16415,6 +16748,7 @@ components:
           readOnly: true
           title: Inscrit le
       required:
+      - closed_roles
       - date_joined
       - email
       - first_name
@@ -16546,15 +16880,21 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SpaceEnum'
-          description: Espaces du compte ; `user.role` est celui qui est ouvert.
+          description: Rôles du compte ; `user.role` est celui qui est ouvert.
         pending_spaces:
           type: array
           items:
             $ref: '#/components/schemas/SpaceEnum'
-          description: Espaces qu'une demande d'école en attente ouvrirait.
+          description: Rôles qu'une demande d'école en attente ouvrirait.
+        posts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Post'
+          description: Postes de travail du compte, sans les enfants.
       required:
       - pending_spaces
       - permissions
+      - posts
       - school
       - spaces
       - user
@@ -16574,12 +16914,16 @@ components:
       - student_id
     SpaceEnum:
       enum:
-      - PARENT
+      - SCHOOL_ADMIN
       - TEACHER
+      - CASHIER
+      - PARENT
       type: string
       description: |-
-        * `PARENT` - Parent
+        * `SCHOOL_ADMIN` - Administrateur d'école
         * `TEACHER` - Enseignant
+        * `CASHIER` - Caissier
+        * `PARENT` - Parent
     SpaceRequest:
       type: object
       description: Le strict nécessaire pour reconnaître l'école, avant tout accord.
@@ -16612,18 +16956,18 @@ components:
           allOf:
           - $ref: '#/components/schemas/ParentSpace'
           nullable: true
-        teacher:
-          allOf:
-          - $ref: '#/components/schemas/TeacherSpace'
-          nullable: true
+        posts:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostSummary'
         requests:
           type: array
           items:
             $ref: '#/components/schemas/SpaceRequest'
       required:
       - parent
+      - posts
       - requests
-      - teacher
     StaffFeeConfig:
       type: object
       description: Avec l'effectif et le total attendu, que les parents ne voient
@@ -17696,15 +18040,6 @@ components:
       required:
       - requests
       - results
-    TeacherSpace:
-      type: object
-      properties:
-        schools:
-          type: array
-          items:
-            type: string
-      required:
-      - schools
     TeacherSubject:
       type: object
       properties:
@@ -18025,6 +18360,16 @@ components:
       required:
       - payment
       - valid
+    WorkRoleEnum:
+      enum:
+      - SCHOOL_ADMIN
+      - TEACHER
+      - CASHIER
+      type: string
+      description: |-
+        * `SCHOOL_ADMIN` - Administrateur d'école
+        * `TEACHER` - Enseignant
+        * `CASHIER` - Caissier
     WorkflowDetail:
       type: object
       properties:
@@ -18078,6 +18423,10 @@ components:
         created_at:
           type: string
           format: date-time
+        own_grades:
+          type: boolean
+          readOnly: true
+          title: Validait ses propres notes
       required:
       - action
       - actor_name
@@ -18085,6 +18434,7 @@ components:
       - created_at
       - from_status
       - id
+      - own_grades
       - to_status
     WorkflowItem:
       type: object
@@ -18150,6 +18500,9 @@ components:
           type: string
           format: date-time
           nullable: true
+        own_grades:
+          type: boolean
+          description: La personne enseigne dans cette classe.
       required:
       - academic_year
       - academic_year_label
@@ -18161,6 +18514,7 @@ components:
       - last_return_comment
       - level_name
       - missing_grades
+      - own_grades
       - published_at
       - published_by_name
       - sequence
@@ -18216,11 +18570,15 @@ components:
           type: integer
         teacher_name:
           type: string
+        own_grades:
+          type: boolean
+          description: La personne enseigne cette matière.
       required:
       - class_average
       - coefficient
       - entry_status
       - graded_count
+      - own_grades
       - subject
       - subject_name
       - teacher_name

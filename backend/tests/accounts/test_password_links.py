@@ -15,6 +15,7 @@ from apps.accounts.api.links import (
     password_reset_tokens,
     queue_access_link,
 )
+from apps.accounts.models import SchoolAccess
 from apps.core.models import AuditLog
 from apps.core.notifications import Message, SmsChannel
 from tests.accounts.test_throttling import _enable_throttles
@@ -218,8 +219,7 @@ def test_admin_sends_the_right_kind_of_link(
 ):
     client = auth_client(UserFactory(school=invited.school))
     teacher = UserFactory(school=invited.school, role="TEACHER")
-    invited.role = "CASHIER"
-    invited.save()
+    SchoolAccess.objects.filter(user=invited).update(role="CASHIER")
     with django_capture_on_commit_callbacks(execute=True):
         for user in (invited, teacher):
             assert client.post(f"/api/users/{user.id}/reset-password/").status_code == 200

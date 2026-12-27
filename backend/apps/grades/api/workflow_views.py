@@ -57,7 +57,7 @@ class GradeWorkflowViewSet(TenantScopedViewSetMixin, GenericViewSet):
         return classroom, get_sequence(school, data["sequence"], classroom.academic_year)
 
     def _detail(self, classroom, sequence):
-        detail = workflow_detail(self.get_scoped_school(), classroom, sequence)
+        detail = workflow_detail(self.request.user, self.get_scoped_school(), classroom, sequence)
         return Response(WorkflowDetailSerializer(detail).data)
 
     def _run(self, action, serializer_class=ClassSequenceSerializer):

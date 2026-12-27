@@ -155,6 +155,9 @@ def apply_transition(
     if action != Action.RETURNED:
         book, subjects = Gradebook.load(classroom, sequence), class_subjects(classroom)
         _check_complete(book, subjects)
+    own_grades = action == Action.VALIDATED and any(s.teacher.user_id == user.id for s in subjects)
+    if action == Action.VALIDATED:
+        metadata["own_grades"] = own_grades
     now = now or timezone.now()
     _stamp(state, action, user, comment, now)
     GradeWorkflowEvent.objects.create(
@@ -166,6 +169,7 @@ def apply_transition(
         actor=user,
         comment=comment,
         occurred_at=now,
+        own_grades=own_grades,
     )
     if action == Action.PUBLISHED:
         policy = school_policy(school)

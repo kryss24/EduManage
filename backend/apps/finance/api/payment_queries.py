@@ -9,7 +9,7 @@ from django.db.models import Count, Q, Sum
 from rest_framework.exceptions import NotFound
 
 from apps.academics.api.services.context import school_midnight, school_today
-from apps.academics.models import AcademicYear, Classroom, Enrollment, Student
+from apps.academics.models import AcademicYear, Classroom, Enrollment, Student, StudentGuardian
 from apps.accounts.models import User
 from apps.accounts.scoping import students_visible_to
 from apps.finance.dues import OVERDUE, installment_status, overall_status
@@ -38,6 +38,16 @@ def payments_visible_to(user: User, school: School):
     if user.role == User.Role.PARENT:
         return payments.filter(student__in=students_visible_to(user, school))
     return payments
+
+
+def is_reserved_to_direction(user: User, school: School, student_id) -> bool:
+    """Personne n'encaisse à la caisse pour son propre enfant : la direction le fait."""
+    return (
+        user.role == User.Role.CASHIER
+        and StudentGuardian.objects.filter(
+            school=school, student=student_id, guardian__user=user
+        ).exists()
+    )
 
 
 def school_years(school: School) -> list[AcademicYear]:

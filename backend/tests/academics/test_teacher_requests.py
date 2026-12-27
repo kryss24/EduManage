@@ -132,7 +132,7 @@ def test_only_the_owner_answers(user, invited, direction):
     stranger = client_of(UserFactory(role="TEACHER"))
     for action in ("accept", "refuse"):
         assert answer(stranger, request["id"], action).status_code == 404
-        assert direction.post(f"{REQUESTS}{request['id']}/{action}/").status_code == 403
+        assert direction.post(f"{REQUESTS}{request['id']}/{action}/").status_code == 404
     assert SchoolAccess.objects.get(pk=request["id"]).status == "PENDING"
 
 

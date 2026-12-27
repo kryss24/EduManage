@@ -34,7 +34,8 @@ def visible_notices(user: User, school: School):
     if is_direction(user):
         return notices
     if user.role == User.Role.TEACHER:
-        return notices.filter(author=user)
+        # Pas ceux qu'il a écrits depuis son poste de direction.
+        return notices.filter(author=user).exclude(from_direction=True)
     if user.role != User.Role.PARENT:
         return notices.none()
     children = children_of(user)
@@ -112,6 +113,7 @@ def create_notice(user: User, school: School, data: dict, request) -> SchoolNoti
     notice = SchoolNotice.objects.create(
         school=school,
         author=user,
+        from_direction=published,
         message=data["message"],
         visible_until=data["visible_until"],
         status=NoticeStatus.PUBLISHED if published else NoticeStatus.PENDING,

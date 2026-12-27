@@ -32,6 +32,7 @@ from .services import (
     process_password_reset_request,
     send_access_link,
     set_password_from_token,
+    set_role_active,
     update_school_user,
 )
 from .throttles import PasswordResetEmailThrottle
@@ -66,6 +67,8 @@ class SchoolUserViewSet(
             "activate",
             "deactivate",
             "reset_password",
+            "activate_role",
+            "deactivate_role",
         ],
         AccessLevel.ADMIN,
     )
@@ -90,8 +93,9 @@ class SchoolUserViewSet(
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = create_school_user(school, serializer.validated_data, request)
+        shown = self.get_queryset().get(pk=user.pk)
         return Response(
-            {**SchoolUserSerializer(user).data, "invitation_sent": True},
+            {**SchoolUserSerializer(shown).data, "invitation_sent": True},
             status=status.HTTP_201_CREATED,
         )
 
@@ -116,6 +120,21 @@ class SchoolUserViewSet(
     @action(detail=True, methods=["post"])
     def deactivate(self, request, pk=None):
         return self._set_active(False)
+
+    def _set_role_active(self, role, is_active):
+        user, school = self.get_object(), self.get_scoped_school()
+        set_role_active(user, role, is_active, self.request, school)
+        return Response(self.get_serializer(self.get_queryset().get(pk=user.pk)).data)
+
+    @extend_schema(summary="Rouvrir un seul rôle", request=None, responses=SchoolUserSerializer)
+    @action(detail=True, methods=["post"], url_path="roles/(?P<role>[A-Z_]+)/activate")
+    def activate_role(self, request, pk=None, role=None):
+        return self._set_role_active(role, True)
+
+    @extend_schema(summary="Couper un seul rôle", request=None, responses=SchoolUserSerializer)
+    @action(detail=True, methods=["post"], url_path="roles/(?P<role>[A-Z_]+)/deactivate")
+    def deactivate_role(self, request, pk=None, role=None):
+        return self._set_role_active(role, False)
 
     @extend_schema(
         summary="Envoyer un nouveau lien d'accès par e-mail",

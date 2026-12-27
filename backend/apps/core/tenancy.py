@@ -11,7 +11,7 @@ from rest_framework import permissions, serializers
 from rest_framework.exceptions import APIException, NotFound
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
-from apps.accounts.models import SHARED_ROLES, User
+from apps.accounts.models import User
 from apps.accounts.school_access import can_sign_in, linked_schools
 from apps.core.audit import record_audit
 from apps.core.request_log import bind_request_context
@@ -27,7 +27,7 @@ class SchoolScopeError(APIException):
 
 
 def _linked_school(request):
-    """Une des écoles de ce compte : celle de l'en-tête, sinon la première.
+    """Une des écoles du rôle ouvert : celle de l'en-tête, sinon la première.
 
     Une école non reliée répond 404, comme une école inconnue.
     """
@@ -46,13 +46,22 @@ def _linked_school(request):
     return school
 
 
+def opened_school(request):
+    """École du poste ouvert, pour décrire la session.
+
+    Un poste retiré entre-temps ne fait pas échouer la description : l'école par défaut
+    du rôle est alors rendue. Toute autre route répond 404.
+    """
+    wanted = (request.headers.get(SCHOOL_HEADER) or "").lower()
+    schools = linked_schools(request.user)
+    return next((item for item in schools if str(item.pk) == wanted), next(iter(schools), None))
+
+
 def get_request_school(request):
     """Retourne l'école (`tenants.School`) sur laquelle porte la requête.
 
-    - Pour le personnel d'une école : toujours `request.user.school`. Aucune
-      autre source (en-tête, paramètre, corps) n'est jamais prise en compte.
-    - Pour un compte partagé (parent, enseignant) : une de ses écoles acceptées, désignée
-      par `X-School-Id`. Jamais une autre (404).
+    - Pour un compte d'école : une de celles où il a le rôle ouvert, désignée par
+      `X-School-Id`. Jamais une autre (404).
     - Pour un SUPER_ADMIN : l'école est désignée par l'en-tête
       `X-School-Id` (UUID d'une école existante et active). Chaque accès
       réussi est journalisé (`superadmin_tenant_access`).
@@ -66,12 +75,8 @@ def get_request_school(request):
     if not getattr(user, "is_authenticated", False):
         raise SchoolScopeError("Authentification requise.")
 
-    if user.role in SHARED_ROLES:
-        return _linked_school(request)
     if user.role != User.Role.SUPER_ADMIN:
-        if not user.school_id:
-            raise SchoolScopeError("Aucune école n'est associée à ce compte.")
-        return user.school
+        return _linked_school(request)
 
     header_value = request.headers.get(SCHOOL_HEADER)
     if not header_value:
@@ -108,7 +113,7 @@ class SchoolIsActive(permissions.BasePermission):
     même avec un token d'accès encore valide : `request.user` est rechargé
     depuis la base à chaque requête par `JWTAuthentication` (jamais depuis
     les claims du token), donc `linked_schools` reflète toujours l'état réel.
-    Un compte partagé garde l'accès tant qu'il lui reste une école.
+    Un compte garde l'accès tant qu'il lui reste une école dans le rôle ouvert.
     """
 
     message = "Ce compte n'a plus accès à l'application."
@@ -123,7 +128,7 @@ class SchoolIsActive(permissions.BasePermission):
 
 
 class CanSignIn(SchoolIsActive):
-    """Pour son propre compte : ouvert aussi au compte partagé qui n'a plus
+    """Pour son propre compte : ouvert aussi au compte qui n'a plus
     d'école, mais qu'une autre attend. Il lui faut une session pour répondre."""
 
     def has_permission(self, request, view):

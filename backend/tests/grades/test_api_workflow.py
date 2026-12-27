@@ -201,6 +201,7 @@ def test_list(direction, school, classroom, subject, sequence, complete):
         "validated_at": None,
         "published_by_name": None,
         "published_at": None,
+        "own_grades": False,
     }
     assert (last["workflow_status"], last["completed_subjects"], last["missing_grades"]) == (
         "OPEN",

@@ -135,18 +135,18 @@ Un parent a **un seul compte**. `SchoolAccess` (`apps/accounts/models.py`) relie
 - **Routes partagées avec l'école** (`/school-settings/`, `/school-notices/`, `/payments/…`, reçu PDF) : une école à la fois, désignée par `X-School-Id`, sinon la première. Une école non reliée répond `404`, comme une école inconnue.
 - **Avant l'accord, rien n'est partagé** : le parent ne voit que le nom de l'école, le prénom et l'initiale de l'élève. Aucune notification ne part.
 - Un parent dont toutes les écoles ont coupé l'accès peut encore se connecter si une école attend sa réponse. `school` vaut alors `null` et seules les trois routes ci-dessus lui répondent.
-- **Un parent qui enseigne** garde le même compte et change d'espace avec [`X-Space`](api-auth.md#en-tête-x-space). Il répond à une demande depuis l'un ou l'autre.
+- **Un parent qui travaille dans une école** (direction, enseignant, caisse) garde le même compte et change de rôle avec [`X-Space`](api-auth.md#en-tête-x-space). Il répond à une demande depuis n'importe lequel.
 
 ### Ce que l'école ne sait pas
 
-Une école qui saisit l'adresse d'un parent ou d'un enseignant connu ailleurs reçoit **la même réponse, la même trace d'audit et la même ligne** dans ses comptes que pour une adresse nouvelle. Un test compare les deux.
+Une école qui saisit une adresse connue ailleurs reçoit **la même réponse, la même trace d'audit et la même ligne** dans ses comptes que pour une adresse nouvelle. Un test compare les deux.
 
 - Dans ses comptes et ses fiches, elle voit le nom et le téléphone **qu'elle a saisis**. Les modifier dans l'écran des comptes change ce qu'elle voit, jamais le compte ni la fiche du tuteur.
 - Après l'accord seulement, une demande d'assistance porte le nom et le téléphone du compte.
 - L'e-mail envoyé au parent ne nomme que l'école qui demande.
 - Après un refus, sa fiche redevient sans compte. Elle peut donc comprendre que le parent a refusé.
 
-**Limite** : une adresse qui appartient à la direction ou à la caisse d'une école, ou saisie dans l'écran des comptes (`POST /api/users/`), répond toujours « déjà utilisée ». Passer par la fiche du tuteur pour rattacher un parent.
+**Limite** : une adresse connue, saisie pour un parent ou un enseignant dans l'écran des comptes (`POST /api/users/`), répond « déjà utilisée ». Passer par la fiche du tuteur ou de l'enseignant. La direction et la caisse n'ont pas de fiche : elles passent par cet écran, avec la même réponse que pour une adresse nouvelle.
 
 ## 11. À valider par l'école
 

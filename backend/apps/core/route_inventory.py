@@ -47,7 +47,9 @@ OTHER_ROUTES = {
     "/api/teacher/school-requests/{pk}/refuse/": "Demandes adressées à ce compte",
     "/api/parent/school-requests/{pk}/accept/": "Demandes adressées à ce compte",
     "/api/parent/school-requests/{pk}/refuse/": "Demandes adressées à ce compte",
-    "/api/spaces/": "Ses propres espaces",
+    "/api/post-requests/{pk}/accept/": "Demandes adressées à ce compte",
+    "/api/post-requests/{pk}/refuse/": "Demandes adressées à ce compte",
+    "/api/spaces/": "Ses propres rôles et postes",
     "/api/parent/": "Réservées aux parents, pour leurs enfants",
 }
 

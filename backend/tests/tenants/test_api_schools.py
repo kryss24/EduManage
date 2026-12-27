@@ -172,7 +172,6 @@ def test_direction_edits_its_school_but_not_plan_nor_state(auth_client, school, 
         "/api/school/",
         {"city": "Kribi", "plan": "PREMIUM", "is_active": False, "id": str(other_school.id)},
         format="json",
-        headers={"X-School-Id": str(other_school.id)},
     )
     assert response.status_code == 200
     school.refresh_from_db()
@@ -185,6 +184,15 @@ def test_direction_rename_does_not_reveal_other_schools(auth_client, school, oth
     client = auth_client(UserFactory(school=school))
     response = client.patch("/api/school/", {"name": other_school.name}, format="json")
     assert response.status_code == 200
+
+
+def test_the_first_admin_needs_a_new_address(root):
+    """Un compte existant devrait d'abord accepter : l'école naîtrait sans direction."""
+    known = UserFactory(role="TEACHER")
+    admin = {"email": known.email.upper(), "first_name": "A", "last_name": "B"}
+    refused = root.post(URL, {**VALID, "admin": admin}, format="json")
+    assert (refused.status_code, list(refused.json())) == (400, ["admin"])
+    assert not School.objects.filter(name=VALID["name"]).exists()
 
 
 @pytest.mark.parametrize("url", ["/api/school/", "/api/users/", "/api/academics/context/"])

@@ -102,8 +102,9 @@ def test_SEC_01_normal_user_cannot_choose_school_via_header(auth_client):
     client = auth_client(user)
     response = client.get(LEVELS_URL, headers={"X-School-Id": str(other_school.id)})
 
-    assert response.status_code == 200
-    assert response.json() == []  # toujours scopé sur sa propre école, en-tête ignoré.
+    assert response.status_code == 404  # comme une école inconnue
+    own = client.get(LEVELS_URL, headers={"X-School-Id": str(own_school.id)})
+    assert (own.status_code, own.json()) == (200, [])
 
 
 def test_SEC_01_superadmin_without_header_returns_400(auth_client):

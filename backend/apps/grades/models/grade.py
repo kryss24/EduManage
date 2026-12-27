@@ -68,7 +68,7 @@ class Grade(TenantModel):
         if self.entered_by_id:
             entered_by = self.entered_by
             if entered_by.role != User.Role.SUPER_ADMIN and not has_access(
-                entered_by, self.school_id, User.Role.TEACHER
+                entered_by, self.school_id, User.Role.TEACHER, User.Role.SCHOOL_ADMIN
             ):
                 errors["entered_by"] = "L'auteur de la saisie doit appartenir à la même école."
         if errors:

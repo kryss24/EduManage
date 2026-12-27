@@ -34,7 +34,7 @@ from apps.accounts.token_utils import blacklist_all_outstanding_tokens, register
 from apps.core.audit import log_security_event, mask_email, record_audit
 from apps.core.openapi import ERROR_BODY
 from apps.core.rls import AdminReason, activate_schools, admin_context
-from apps.core.tenancy import CanSignIn
+from apps.core.tenancy import CanSignIn, opened_school
 
 GENERIC_LOGIN_ERROR = {"detail": "Identifiants invalides."}
 GENERIC_AUTH_ERROR = {"detail": "Authentification invalide."}
@@ -255,13 +255,13 @@ class LogoutView(APIView):
 
 
 class MeView(APIView):
-    """`GET /api/auth/me/` : même contenu que `login`, sans jeton."""
+    """`GET /api/auth/me/` : même contenu que `login`, pour le poste ouvert, sans jeton."""
 
     permission_classes = [IsAuthenticated, CanSignIn]
 
     @extend_schema(summary="Mon compte et mes droits", responses=SessionSerializer)
     def get(self, request):
-        return Response(build_auth_payload(request.user))
+        return Response(build_auth_payload(request.user, opened_school(request)))
 
 
 class ChangePasswordView(APIView):

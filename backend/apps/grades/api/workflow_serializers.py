@@ -69,6 +69,7 @@ class WorkflowItemSerializer(serializers.Serializer):
     validated_at = serializers.DateTimeField(source="state.validated_at", allow_null=True)
     published_by_name = serializers.SerializerMethodField()
     published_at = serializers.DateTimeField(source="state.published_at", allow_null=True)
+    own_grades = serializers.BooleanField(help_text="La personne enseigne dans cette classe.")
 
     def get_last_return_comment(self, item) -> str | None:
         return item["state"].last_return_comment or None
@@ -92,6 +93,7 @@ class WorkflowSubjectSerializer(ProgressSerializer):
     subject_name = serializers.CharField()
     coefficient = serializers.IntegerField()
     teacher_name = serializers.CharField()
+    own_grades = serializers.BooleanField(help_text="La personne enseigne cette matière.")
 
 
 class WorkflowEventSerializer(serializers.ModelSerializer):
@@ -109,6 +111,7 @@ class WorkflowEventSerializer(serializers.ModelSerializer):
             "actor_name",
             "comment",
             "created_at",
+            "own_grades",
         ]
         read_only_fields = fields
 

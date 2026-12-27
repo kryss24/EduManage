@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Collection
 
 from django.db.models import Count
 
@@ -66,7 +67,15 @@ def _published_progress(classrooms, sequences) -> dict:
     return {(c, s): (subjects, subjects, notes, notes) for c, s, subjects, notes in rows}
 
 
-def workflow_items(classrooms: list[Classroom], sequences: list[Sequence]) -> list[dict]:
+def _own_subjects(user, classrooms: list[Classroom]) -> dict:
+    """`{matière: classe}` de celles que cette personne enseigne, quel que soit son poste."""
+    subjects = Subject.objects.filter(classroom__in=classrooms, teacher__user=user)
+    return dict(subjects.order_by().values_list("id", "classroom"))
+
+
+def workflow_items(
+    classrooms: list[Classroom], sequences: list[Sequence], own_classrooms: Collection
+) -> list[dict]:
     """Une ligne par classe et séquence, en cinq requêtes."""
     states = {
         (state.classroom_id, state.sequence_id): state
@@ -90,6 +99,7 @@ def workflow_items(classrooms: list[Classroom], sequences: list[Sequence]) -> li
                     "entered_grades": entered,
                     "total_expected_grades": expected,
                     "missing_grades": expected - entered,
+                    "own_grades": classroom.id in own_classrooms,
                 }
             )
     return items
@@ -112,7 +122,7 @@ def workflow_list(user, school: School, query: dict) -> list[dict]:
     classrooms = list(
         classrooms.select_related("level", "academic_year").order_by("level__order", "name")
     )
-    items = workflow_items(classrooms, sequences)
+    items = workflow_items(classrooms, sequences, _own_subjects(user, classrooms).values())
     wanted = query.get("status")
     return [item for item in items if wanted in (None, item["state"].status)]
 
@@ -139,11 +149,14 @@ def _subject_rows(classroom: Classroom, sequence: Sequence, status: str) -> list
     return rows
 
 
-def workflow_detail(school: School, classroom: Classroom, sequence: Sequence) -> dict:
+def workflow_detail(user, school: School, classroom: Classroom, sequence: Sequence) -> dict:
     """Tout ce qu'il faut pour relire une classe avant de décider."""
-    item = workflow_items([classroom], [sequence])[0]
+    own_subjects = _own_subjects(user, [classroom])
+    item = workflow_items([classroom], [sequence], own_subjects.values())[0]
     state = item["state"]
     subjects = _subject_rows(classroom, sequence, state.status)
+    for row in subjects:
+        row["own_grades"] = row["subject"] in own_subjects
     students = class_standings(
         classroom, sequence, state.status, school_policy(school), len(subjects)
     )

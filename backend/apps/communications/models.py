@@ -197,6 +197,9 @@ class SchoolNotice(TenantModel):
     status = models.CharField("statut", max_length=9, choices=NoticeStatus.choices)
     rejection_reason = models.CharField("motif du refus", max_length=200, blank=True)
     published_at = models.DateTimeField("publié le", null=True, blank=True)
+    # Une même personne peut diriger et enseigner : son rôle au moment d'écrire est figé.
+    # `NULL` : écrit avant SCRUM-41, quand un compte n'avait qu'un de ces deux rôles.
+    from_direction = models.BooleanField("écrit par la direction", null=True, editable=False)
 
     class Meta:
         verbose_name = "mot aux parents"

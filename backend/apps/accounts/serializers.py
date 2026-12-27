@@ -9,8 +9,8 @@ from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
 from apps.accounts.features import AccessLevel, permissions_for_role
-from apps.accounts.models import SPACE_CHOICES, User
-from apps.accounts.school_access import current_school, pending_spaces, spaces_of
+from apps.accounts.models import SPACE_CHOICES, WORK_ROLE_CHOICES, User
+from apps.accounts.school_access import current_school, pending_spaces, posts_of, spaces_of
 from apps.tenants.models import School
 
 
@@ -54,6 +54,13 @@ class SpaceField(serializers.ChoiceField):
         super().__init__(choices=SPACE_CHOICES, **kwargs)
 
 
+class PostSerializer(serializers.Serializer):
+    """Un poste : un rôle de travail dans une école."""
+
+    role = serializers.ChoiceField(choices=WORK_ROLE_CHOICES)
+    school = SchoolSummarySerializer()
+
+
 class SessionSerializer(serializers.Serializer):
     """Forme de `build_auth_payload`, pour la documentation."""
 
@@ -64,11 +71,12 @@ class SessionSerializer(serializers.Serializer):
     )
     school = SchoolSummarySerializer(allow_null=True)
     spaces = serializers.ListField(
-        child=SpaceField(), help_text="Espaces du compte ; `user.role` est celui qui est ouvert."
+        child=SpaceField(), help_text="Rôles du compte ; `user.role` est celui qui est ouvert."
     )
     pending_spaces = serializers.ListField(
-        child=SpaceField(), help_text="Espaces qu'une demande d'école en attente ouvrirait."
+        child=SpaceField(), help_text="Rôles qu'une demande d'école en attente ouvrirait."
     )
+    posts = PostSerializer(many=True, help_text="Postes de travail du compte, sans les enfants.")
 
 
 class AccessTokenSerializer(serializers.Serializer):
@@ -79,15 +87,16 @@ class LoginResponseSerializer(SessionSerializer, AccessTokenSerializer):
     """Le jeton de renouvellement part en cookie `HttpOnly`, jamais ici."""
 
 
-def build_auth_payload(user):
+def build_auth_payload(user, school=None):
     """Corps commun aux réponses de login et `/me/` : utilisateur, école (absente
-    pour un SUPER_ADMIN) et permissions de l'espace ouvert, espaces du compte."""
+    pour un SUPER_ADMIN) et permissions du rôle ouvert, rôles et postes du compte."""
     payload = {
         "user": UserSummarySerializer(user).data,
         "permissions": permissions_for_role(user.role),
     }
-    school = current_school(user)
+    school = school or current_school(user)
     payload["school"] = school and SchoolSummarySerializer(school).data
     payload["spaces"] = spaces_of(user)
     payload["pending_spaces"] = pending_spaces(user)
+    payload["posts"] = PostSerializer(posts_of(user), many=True).data
     return payload

@@ -1,6 +1,6 @@
 # Contrat d'API : un compte par personne, plusieurs rôles (`SCRUM-40`, `SCRUM-41`)
 
-- **Statut** : écrans prêts avec les données simulées. Backend prêt pour parent et enseignant (`SCRUM-40`) ; direction et caisse à faire (`SCRUM-41`), voir [`spaces-ecarts.md`](spaces-ecarts.md). Pas encore reliés.
+- **Statut** : écrans prêts avec les données simulées. Backend prêt, précisions dans [`spaces-ecarts.md`](spaces-ecarts.md). Pas encore reliés.
 - **Rôles autorisés** : tous sauf `SUPER_ADMIN` (`403`), qui garde un compte à part.
 - S'ajoute à [`parent.md`](parent.md), [`teacher-schools.md`](teacher-schools.md) et [`schools-users.md`](schools-users.md).
 
