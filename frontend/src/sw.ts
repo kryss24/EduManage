@@ -28,7 +28,27 @@ self.addEventListener('install', (event) => {
 })
 self.addEventListener('activate', (event) => void precache.activate(event))
 
+/** Garde les fichiers qui manquent encore. Workbox ne le fait que pour un évènement « install ». */
+let filling: Promise<unknown> | null = null
+function fillCache(event: ExtendableEvent) {
+  filling ??= precache
+    .install({
+      type: 'install',
+      waitUntil: (work: Promise<unknown>) => event.waitUntil(work),
+    } as ExtendableEvent)
+    .finally(() => (filling = null))
+  return filling
+}
+
 self.addEventListener('message', (event) => {
+  if ((event.data as { type?: string } | null)?.type === 'KEEP_FILES') {
+    event.waitUntil(
+      fillCache(event).then(
+        () => event.ports[0]?.postMessage(true),
+        () => event.ports[0]?.postMessage(false),
+      ),
+    )
+  }
   if ((event.data as { type?: string } | null)?.type === 'SKIP_WAITING') void self.skipWaiting()
   // À l'ouverture de l'application : un autre onglet a peut-être une saisie en cours
   if ((event.data as { type?: string } | null)?.type === 'SKIP_WAITING_IF_ALONE') {
@@ -57,11 +77,7 @@ if (isDemo) {
     if (event.data === 'MOCK_ACTIVATE') {
       event.waitUntil(
         new Promise((resolve) => setTimeout(resolve, DEMO_CACHE_DELAY_MS)).then(() =>
-          // Workbox ne remplit le cache que pour un évènement « install »
-          precache.install({
-            type: 'install',
-            waitUntil: (work: Promise<unknown>) => event.waitUntil(work),
-          } as ExtendableEvent),
+          fillCache(event),
         ),
       )
     }
