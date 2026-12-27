@@ -31,6 +31,7 @@ Tout ce qui s'ajoute au périmètre de départ, ou le contredit, est noté ici :
 | Quatre documents légaux publics et message sur les cookies | Informer les visiteurs et les familles avant la mise en ligne | SCRUM-42, [`site-public.md`](site-public.md#documents-légaux) |
 | Fiche « Éditeur du site » dans les paramètres du super administrateur | Remplir les documents légaux sans modifier le code. Demande du porteur du projet | SCRUM-42, [`legal.md`](api-contracts/legal.md) |
 | Première connexion d'un parent : conditions à accepter, et choix pour la photo, **enfant par enfant** | Garder la preuve de l'accord. **Un refus supprime la photo de cet enfant** et empêche l'école d'en ajouter | SCRUM-42, [`legal.md`](api-contracts/legal.md) |
+| Page « Licences » : composer les offres en glissant des modules, avec « Contient tout de la licence X » | Préparer la vente par licence. Demande du porteur du projet. **Rien n'est encore appliqué aux écoles** | SCRUM-43, [`licences.md`](api-contracts/licences.md) |
 | Taille maximale des fichiers, classes et fonctions, vérifiée par les tests | Garder un code lisible | [`regles-de-code.md`](regles-de-code.md) |
 | Contrôles automatiques renforcés (secrets, migrations, mise à jour d'une base remplie, restauration) | Consolider la livraison | SCRUM-35, [`ci.md`](ci.md) |
 
@@ -52,4 +53,7 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 | Sujet | État |
 |---|---|
 | Établissements secondaires et universités | Après l'analyse du porteur du projet. La limite de deux enseignants par classe ne vaudra que pour le primaire |
+| Application des licences aux écoles | Après les offres du porteur du projet. Les limites actuelles ([`plans.md`](plans.md)) restent appliquées |
+| Modèles de bulletin et de carte d'élève importés par l'école, zones placées par elle | SCRUM-44 |
+| Tableaux d'honneur : moyenne minimale par école ou par classe, par trimestre ou selon le choix de l'école | SCRUM-45 |
 | Branchement du frontend sur la vraie API | Après la validation de la démonstration par les écoles testeuses |

@@ -8,6 +8,8 @@ Source unique : `backend/apps/tenants/plans.py` (`PLAN_LIMITS`).
 | `STANDARD` | 15 | 600 | oui | 200 | oui |
 | `PREMIUM` | illimité | illimité | oui | illimité | oui |
 
+> **SCRUM-43** : le super administrateur prépare ses propres licences dans les paramètres ([contrat](api-contracts/licences.md)). Elles ne remplacent pas encore ce tableau, qui **reste appliqué**.
+
 ## Utilisation
 
 - `ensure_quota(school, "classrooms" | "students", academic_year=None)` : à appeler **dans la transaction** de la création. Verrouille l'école, compte, puis lève `409 plan_quota_exceeded` si la limite est atteinte.
