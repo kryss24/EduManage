@@ -11,6 +11,10 @@ from .school_view import as_seen
 class SchoolUserSerializer(serializers.ModelSerializer):
     """Aucun mot de passe, `is_staff`, `is_superuser` ni `school` en écriture."""
 
+    roles = serializers.SerializerMethodField(
+        help_text="Rôles donnés par cette école : deux pour un parent qui y enseigne."
+    )
+
     class Meta:
         model = User
         fields = [
@@ -20,11 +24,15 @@ class SchoolUserSerializer(serializers.ModelSerializer):
             "last_name",
             "phone",
             "role",
+            "roles",
             "school",
             "is_active",
             "date_joined",
         ]
         read_only_fields = ["id", "email", "school", "date_joined"]
+
+    def get_roles(self, user) -> list[str]:
+        return sorted(getattr(user, "roles", None) or [user.role])
 
     def to_representation(self, instance):
         return super().to_representation(as_seen(instance))

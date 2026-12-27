@@ -6,6 +6,7 @@ from .notice_views import SchoolNoticeViewSet
 from .notification_views import NotificationViewSet
 from .parent_views import ParentChildViewSet, ParentProfileViewSet
 from .school_views import ParentSchoolViewSet
+from .space_views import SpacesView
 from .support_views import ParentSupportViewSet, SchoolSupportViewSet
 
 
@@ -24,6 +25,7 @@ def _post(prefix, viewset, action, name):
 
 
 urlpatterns = [
+    path("spaces/", SpacesView.as_view(), name="spaces"),
     path("parent/children/", ParentChildViewSet.as_view({"get": "list"}), name="parent-children"),
     _child("overview"),
     _child("results"),

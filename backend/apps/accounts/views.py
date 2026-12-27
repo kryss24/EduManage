@@ -21,7 +21,7 @@ from rest_framework_simplejwt.settings import api_settings as jwt_settings
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.accounts.models import User
-from apps.accounts.school_access import can_sign_in, linked_schools
+from apps.accounts.school_access import can_sign_in, linked_schools, open_space
 from apps.accounts.serializers import (
     AccessTokenSerializer,
     ChangePasswordSerializer,
@@ -78,6 +78,7 @@ def _delete_refresh_cookie(response):
 
 
 def _activate_own_schools(user) -> None:
+    open_space(user)
     activate_schools(school.pk for school in linked_schools(user))
 
 
@@ -229,6 +230,7 @@ class LogoutView(APIView):
     """
 
     permission_classes = [IsAuthenticated, CanSignIn]
+    ignores_space = True
 
     @extend_schema(
         summary="Se déconnecter",
@@ -266,6 +268,7 @@ class ChangePasswordView(APIView):
     """`POST /api/auth/change-password/` : invalide tous les refresh existants."""
 
     permission_classes = [IsAuthenticated, CanSignIn]
+    ignores_space = True
 
     @extend_schema(
         summary="Changer mon mot de passe",

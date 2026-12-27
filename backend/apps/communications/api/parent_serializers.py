@@ -205,5 +205,12 @@ class ParentProfileSerializer(serializers.ModelSerializer):
         fields = ["id", "first_name", "last_name", "email", "phone", "children_count"]
         read_only_fields = ["id", "email"]
 
+    def update(self, instance, validated_data):
+        """Ces champs seulement : `role` est ici l'espace ouvert, pas celui à enregistrer."""
+        for field, value in validated_data.items():
+            setattr(instance, field, value)
+        instance.save(update_fields=list(validated_data))
+        return instance
+
     def get_children_count(self, user) -> int:
         return self.context["children_count"]
