@@ -59,7 +59,9 @@ def _deactivate_account(teacher: Teacher, request) -> None:
             {"deactivate_account": ["Désactivez aussi l'enseignant pour couper son compte."]}
         )
     if teacher.user_id:
-        update_school_user(teacher.user, {"is_active": False}, request, teacher.school)
+        update_school_user(
+            teacher.user, {"is_active": False}, request, teacher.school, User.Role.TEACHER
+        )
 
 
 @transaction.atomic

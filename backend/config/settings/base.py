@@ -212,6 +212,8 @@ REST_FRAMEWORK = {
 SPECTACULAR_SETTINGS = {
     # Un seul nom pour ces choix, présents sous `section` et `language_section`.
     "ENUM_NAME_OVERRIDES": {
+        "RoleEnum": "apps.accounts.models.User.Role",
+        "SpaceEnum": "apps.accounts.models.SPACE_CHOICES",
         "LanguageSectionEnum": "apps.academics.models.LanguageSection",
         "WorkflowStatusEnum": "apps.grades.models.WorkflowStatus",
         "GradeProgressStatusEnum": "apps.dashboards.api.admin_queries.PROGRESS_STATUSES",
@@ -309,6 +311,7 @@ CORS_ALLOW_HEADERS = [
     "x-request-id",
     "x-requested-with",
     "x-school-id",
+    "x-space",
 ]
 
 # ---------------------------------------------------------------------------

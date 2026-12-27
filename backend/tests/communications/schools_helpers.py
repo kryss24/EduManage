@@ -38,7 +38,7 @@ def invite(direction, classroom, email, phone="+237 677889900", **fields):
 
 def link(user: User, student) -> None:
     """Relie un élève au compte comme si le parent avait déjà accepté."""
-    access, _ = SchoolAccess.objects.get_or_create(user=user, school=student.school)
+    access, _ = SchoolAccess.objects.get_or_create(user=user, school=student.school, role="PARENT")
     assert access.status == SchoolAccess.Status.ACCEPTED
     record = student.student_guardians.get().guardian
     record.user = user

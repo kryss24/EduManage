@@ -21,7 +21,7 @@
 | [`school-notices`](school-notices.md) | 6 | 1 | Conforme |
 | [`school-settings`](school-settings.md) | 6 | 0 | **1 écart(s)** |
 | [`schools-users`](schools-users.md) | 14 | 6 | Conforme |
-| [`spaces`](spaces.md) | 4 | 1 | **1 écart(s)** |
+| [`spaces`](spaces.md) | 4 | 1 | Conforme |
 | [`students`](students.md) | 10 | 4 | Conforme |
 | [`support-requests`](support-requests.md) | 9 | 0 | Conforme |
 | [`teacher-schools`](teacher-schools.md) | 4 | 1 | Conforme |
@@ -89,15 +89,8 @@
 | Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
 |---|---|---|---|
 | POST /api/schools/ | `SchoolCreate` | — | `admin`, `created_at`, `id`, `updated_at` |
-| POST /api/users/ | `SchoolUserCreate` | — | `date_joined`, `id`, `is_active`, `school` |
-
-## spaces
-
-- **Route absente de l'API** : `GET /api/spaces/`
-
-| Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
-|---|---|---|---|
-| 4.1 GET /api/spaces/ | aucun ne ressemble | — | — |
+| 3.3 Modèle SchoolUserDTO | `SchoolUser` | — | `roles` |
+| POST /api/users/ | `SchoolUserCreate` | — | `date_joined`, `id`, `is_active`, `roles`, `school` |
 
 ## students
 

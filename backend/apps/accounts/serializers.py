@@ -9,8 +9,8 @@ from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
 from apps.accounts.features import AccessLevel, permissions_for_role
-from apps.accounts.models import User
-from apps.accounts.school_access import current_school
+from apps.accounts.models import SPACE_CHOICES, User
+from apps.accounts.school_access import current_school, pending_spaces, spaces_of
 from apps.tenants.models import School
 
 
@@ -49,6 +49,11 @@ class ChangePasswordSerializer(serializers.Serializer):
         return value
 
 
+class SpaceField(serializers.ChoiceField):
+    def __init__(self, **kwargs):
+        super().__init__(choices=SPACE_CHOICES, **kwargs)
+
+
 class SessionSerializer(serializers.Serializer):
     """Forme de `build_auth_payload`, pour la documentation."""
 
@@ -58,6 +63,12 @@ class SessionSerializer(serializers.Serializer):
         help_text="Niveau d'accès par fonctionnalité : L lecture, E écriture, A administration.",
     )
     school = SchoolSummarySerializer(allow_null=True)
+    spaces = serializers.ListField(
+        child=SpaceField(), help_text="Espaces du compte ; `user.role` est celui qui est ouvert."
+    )
+    pending_spaces = serializers.ListField(
+        child=SpaceField(), help_text="Espaces qu'une demande d'école en attente ouvrirait."
+    )
 
 
 class AccessTokenSerializer(serializers.Serializer):
@@ -69,13 +80,14 @@ class LoginResponseSerializer(SessionSerializer, AccessTokenSerializer):
 
 
 def build_auth_payload(user):
-    """Corps commun aux réponses de login, `/me/` et rafraîchissement de
-    session : utilisateur, école (absente pour un SUPER_ADMIN) et
-    permissions du rôle."""
+    """Corps commun aux réponses de login et `/me/` : utilisateur, école (absente
+    pour un SUPER_ADMIN) et permissions de l'espace ouvert, espaces du compte."""
     payload = {
         "user": UserSummarySerializer(user).data,
         "permissions": permissions_for_role(user.role),
     }
     school = current_school(user)
     payload["school"] = school and SchoolSummarySerializer(school).data
+    payload["spaces"] = spaces_of(user)
+    payload["pending_spaces"] = pending_spaces(user)
     return payload

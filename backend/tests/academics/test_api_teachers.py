@@ -266,9 +266,8 @@ def test_create_account_reuses_only_a_free_teacher_account(direction, school):
     UserFactory(school=school, role="CASHIER", email="caisse@ecole.test")
     refused = create(direction, email="caisse@ecole.test", create_account=True)
     assert refused.status_code == 400 and "email" in refused.json()
-    # Celui d'une autre école se relie, sous réserve de son accord (test_teacher_requests).
-    parent = UserFactory(role="PARENT")
-    assert create(direction, email=parent.email, create_account=True).status_code == 400
+    # Celui d'un parent ou d'une autre école se relie, sous réserve de son accord
+    # (test_spaces, test_teacher_requests).
     assert Teacher.objects.for_school(school).count() == 1
 
 

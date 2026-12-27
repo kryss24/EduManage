@@ -25,7 +25,7 @@ def hire(direction, email, **fields):
 
 def teach(user, classroom, **fields):
     """Fiche, classe et matière dans l'école de cette classe, déjà acceptée."""
-    SchoolAccess.objects.get_or_create(user=user, school=classroom.school)
+    SchoolAccess.objects.get_or_create(user=user, school=classroom.school, role="TEACHER")
     teacher = TeacherFactory(school=classroom.school, user=user, **fields)
     ClassroomTeacherFactory(classroom=classroom, teacher=teacher)
     SubjectFactory(classroom=classroom, teacher=teacher)

@@ -56,9 +56,10 @@ class Teacher(TenantModel):
         super().clean()
         if self.user_id:
             errors = {}
-            if self.user.role != User.Role.TEACHER:
+            accesses = self.user.school_accesses.filter(role=User.Role.TEACHER)
+            if not accesses.exists():
                 errors["user"] = "Le compte associé doit avoir le rôle Enseignant."
-            elif not self.user.school_accesses.filter(school=self.school_id).exists():
+            elif not accesses.filter(school=self.school_id).exists():
                 errors["user"] = "Le compte associé doit être relié à la même école."
             if errors:
                 raise ValidationError(errors)

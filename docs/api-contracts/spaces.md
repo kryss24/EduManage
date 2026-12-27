@@ -1,6 +1,6 @@
 # Contrat d'API : un parent qui enseigne, deux espaces (`SCRUM-40`)
 
-- **Statut** : `proposé`. Écrans prêts avec les données simulées, backend à écrire.
+- **Statut** : écrans prêts avec les données simulées, backend prêt. Pas encore reliés.
 - **Rôles autorisés** : `PARENT` et `TEACHER` uniquement (`403` pour les autres).
 - S'ajoute à [`parent.md`](parent.md) et [`teacher-schools.md`](teacher-schools.md), sans changer leurs routes.
 
@@ -18,15 +18,15 @@
 
 - Valeurs : `PARENT` ou `TEACHER`. Envoyé seulement par un compte qui a un choix à faire, et toujours avec `PUT /api/grades/grid/`.
 - Il **choisit** parmi les espaces du compte, relus en base ; il n'en donne jamais un nouveau. Espace absent du compte : `403`.
-- Sans l'en-tête : l'espace unique du compte, ou le premier des deux.
+- Sans l'en-tête : l'espace d'origine du compte s'il est encore ouvert, sinon l'autre.
+- Ignoré pour la direction et la caisse, qui n'ont qu'un rôle, ainsi que par la déconnexion et le changement de mot de passe.
 - **Notes saisies hors connexion** : elles partent avec `X-Space: TEACHER` et l'école de la grille, même si l'espace parent est ouvert à l'écran.
-- À ajouter à `CORS_ALLOW_HEADERS`.
 
 ## 3. Connexion et `GET /api/auth/me/`
 
 Deux champs de plus dans la réponse :
 
-- `spaces` : espaces ouverts au compte, vide pour les autres rôles.
+- `spaces` : espaces ouverts au compte, vide pour les autres rôles. Un compte sans aucune école garde l'espace de son rôle d'origine, vide.
 - `pending_spaces` : espaces qu'une demande d'école, pas encore acceptée, ouvrirait.
 
 `user.role`, `school` et `permissions` décrivent l'espace ouvert. La connexion ignore `X-Space` ; `me` en tient compte.

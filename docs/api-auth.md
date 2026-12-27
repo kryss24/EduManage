@@ -68,6 +68,8 @@ Réponse `200` (et pose le cookie `edumanage_refresh`) :
 - `school` est `null` pour un `SUPER_ADMIN` (aucune école de rattachement), et pour un
   parent ou un enseignant dont aucune école n'est active mais qu'une autre attend.
   S'il a plusieurs écoles, il y trouve la première.
+- `spaces` et `pending_spaces` : espaces parent et enseignant du compte, et ceux qu'une
+  demande d'école ouvrirait. `user.role` est l'espace ouvert ([`X-Space`](#en-tête-x-space)).
 - `permissions` est le dictionnaire `{fonctionnalité: niveau}` du rôle de
   l'utilisateur (`-`/`L`/`E`/`A`, voir [`docs/securite.md`](securite.md)) :
   utilisez-le pour afficher/masquer les sections de l'interface, en plus des
@@ -134,6 +136,23 @@ serveur, sinon `403`.
 - **Un client comme Postman/Insomnia doit envoyer l'en-tête `Origin` à la
   main** (ex. `Origin: http://localhost:3000`), sinon ces deux routes
   renverront systématiquement `403`.
+
+## En-tête `X-Space`
+
+Un parent qui enseigne a un seul compte et deux espaces. `X-Space: PARENT` ou
+`X-Space: TEACHER` choisit celui de la requête : rôle, écoles et permissions sont alors
+les siens, et l'autre espace n'est pas accessible.
+
+- Les espaces sont relus en base à chaque requête : l'en-tête choisit, il ne donne jamais
+  un droit. Un espace que le compte n'a pas → `403`.
+- Sans en-tête : l'espace d'origine du compte s'il est encore ouvert, sinon l'autre.
+- Ignoré pour la direction, la caisse et le super administrateur, et par
+  `GET /api/spaces/`, la déconnexion et le changement de mot de passe.
+- `GET /api/spaces/` résume les deux espaces et les demandes d'école, pour choisir.
+
+Dans le code, `request.user.role` est l'espace ouvert, jamais enregistré ; le rôle en base
+n'est que celui d'origine. Un compte relu hors requête n'a donc pas d'espace ouvert :
+interroger `SchoolAccess`, pas `role`.
 
 ## En-tête `X-School-Id`
 

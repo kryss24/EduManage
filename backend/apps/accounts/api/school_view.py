@@ -1,13 +1,14 @@
 """Comptes tels qu'une école doit les voir.
 
 Un compte créé ailleurs s'affiche avec ce que cette école a saisi elle-même :
-ni le nom, ni le téléphone, ni l'ancienneté connus d'une autre école.
+ni le nom, ni le téléphone, ni le rôle, ni l'ancienneté connus d'une autre école.
 """
 
 from __future__ import annotations
 
 from copy import copy
 
+from django.contrib.postgres.expressions import ArraySubquery
 from django.db.models import Case, DateTimeField, F, OuterRef, Q, Subquery, Value, When
 from django.db.models.functions import Coalesce
 
@@ -33,7 +34,12 @@ def accounts_seen_by(school: School):
         .select_related("school")
         .annotate(
             **shown,
-            shown_is_active=Coalesce(Subquery(access.values("is_active")[:1]), F("is_active")),
+            shown_role=Coalesce(Subquery(access.values("role")[:1]), F("role")),
+            shown_roles=ArraySubquery(access.values("role")),
+            # Deux espaces donnés par cette école : actif tant qu'il en reste un.
+            shown_is_active=Coalesce(
+                Subquery(access.order_by("-is_active").values("is_active")[:1]), F("is_active")
+            ),
             shown_date_joined=Case(
                 When(school=school, then=F("date_joined")),
                 default=Subquery(access.values("created_at")[:1]),

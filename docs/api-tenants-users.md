@@ -49,6 +49,8 @@ Personne ne crée de `SUPER_ADMIN` par l'API.
 
 **Compte `PARENT` ou `TEACHER` relié à plusieurs écoles** ([parent](api-parent.md#10-plusieurs-écoles), [enseignant](api-teachers-subjects.md#7-plusieurs-écoles)) : chaque école ne voit et ne change que ce qui la concerne. `is_active` est l'état **dans cette école** ; nom et téléphone sont ceux qu'elle a saisis si le compte vient d'ailleurs. Son rôle ne change plus (`409 role_linked_to_profile`).
 
+**Parent qui enseigne** ([`api-auth.md`](api-auth.md#en-tête-x-space)) : `roles` liste les rôles donnés par **cette** école, jamais ceux donnés ailleurs. Désactiver le compte ici coupe tout ce que l'école a donné ; pour ne couper que l'espace enseignant, utiliser `deactivate_account` sur sa fiche.
+
 ## 4. Liens par e-mail (routes publiques)
 
 | Route | Corps | Limite |

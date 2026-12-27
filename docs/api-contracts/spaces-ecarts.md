@@ -1,8 +1,8 @@
 # Écarts entre le contrat `spaces.md` et le backend (SCRUM-40)
 
-Le backend n'est pas encore écrit : tout le contrat est absent de l'API.
+**Aucun écart de routes ni de champs.** Deux précisions :
 
 | Sujet | Backend | Raison |
 |---|---|---|
-| `GET /api/spaces/`, `X-Space`, `spaces` et `pending_spaces` | Absents | Écrans livrés d'abord, avec les données simulées |
-| Demandes d'école | Chaque route est réservée à son rôle | À ouvrir aux deux espaces avec le backend de SCRUM-40 |
+| Page des comptes de la direction | `/api/users/` montre une ligne par compte, avec un champ de plus, `roles` : les rôles donnés par **cette** école. `role` reste le premier | L'identifiant de la ligne est celui du compte |
+| Désactiver un compte | `/api/users/{id}/deactivate/` coupe tout ce que l'école a donné ; `deactivate_account` sur la fiche de l'enseignant ne coupe que l'espace enseignant | La page des comptes n'a qu'un bouton |

@@ -43,8 +43,11 @@ OTHER_ROUTES = {
     "/api/dashboards/teacher/": "Réservée aux enseignants",
     "/api/teachers/me/salaries/": "Ses propres versements",
     "/api/teacher/schools/": "Ses propres écoles",
-    "/api/teacher/school-requests/{pk}/accept/": "Demandes adressées à cet enseignant",
-    "/api/teacher/school-requests/{pk}/refuse/": "Demandes adressées à cet enseignant",
+    "/api/teacher/school-requests/{pk}/accept/": "Demandes adressées à ce compte",
+    "/api/teacher/school-requests/{pk}/refuse/": "Demandes adressées à ce compte",
+    "/api/parent/school-requests/{pk}/accept/": "Demandes adressées à ce compte",
+    "/api/parent/school-requests/{pk}/refuse/": "Demandes adressées à ce compte",
+    "/api/spaces/": "Ses propres espaces",
     "/api/parent/": "Réservées aux parents, pour leurs enfants",
 }
 
@@ -96,7 +99,7 @@ def _user(role):
     # Offre la plus complète : l'inventaire décrit les droits, pas les abonnements.
     school = School(name="Inventaire", plan=School.Plan.PREMIUM)
     user = User(role=role, school=school)
-    user._linked_schools = [school]  # comme lues en base : l'inventaire n'y accède pas
+    user._schools_by_space = {role: [school]}  # comme lues en base : l'inventaire n'y accède pas
     return user
 
 

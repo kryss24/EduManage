@@ -201,10 +201,10 @@ def test_the_access_follows_the_role(school, direction):
     assert user.school_accesses.count() == 0
 
 
-def test_an_address_of_another_role_or_family_is_refused(parent_user, invited, elsewhere):
-    teacher = UserFactory(school=SchoolFactory(), role="TEACHER")
+def test_an_address_of_the_staff_or_another_family_is_refused(parent_user, invited, elsewhere):
+    cashier = UserFactory(school=SchoolFactory(), role="CASHIER")
     assert (
-        invite(elsewhere[1], elsewhere[2], teacher.email, phone="+237 600000001").status_code == 400
+        invite(elsewhere[1], elsewhere[2], cashier.email, phone="+237 600000001").status_code == 400
     )
     contact = {"last_name": "Autre", "phone": "+237 600112233", "email": parent_user.email}
     student = make_student(elsewhere[2])

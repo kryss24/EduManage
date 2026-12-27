@@ -2,7 +2,7 @@
 
 from rest_framework import serializers
 
-from apps.accounts.models import User
+from apps.accounts.models import SHARED_ROLES
 from apps.communications.models import SchoolNotice
 
 
@@ -62,7 +62,9 @@ class SchoolNoticeSerializer(serializers.ModelSerializer):
         return notice.visible_until is not None and notice.visible_until < self.context["today"]
 
     def get_author_name(self, notice) -> str | None:
-        is_teacher = notice.author.role == User.Role.TEACHER
+        # Seuls la direction et les enseignants écrivent : un auteur au compte partagé
+        # enseigne, même si son compte a d'abord été celui d'un parent.
+        is_teacher = notice.author.role in SHARED_ROLES
         return notice.author.get_full_name() if is_teacher else None
 
     def get_rejection_reason(self, notice) -> str | None:

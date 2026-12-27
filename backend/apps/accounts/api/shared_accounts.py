@@ -22,11 +22,12 @@ from apps.tenants.models import School
 Status = SchoolAccess.Status
 
 
-def access_of(user: User, school: School) -> SchoolAccess | None:
-    """Accès de ce compte à cette école ; `None` si le compte n'est pas partageable."""
+def accesses_of(user: User, school: School, role: str | None = None) -> list[SchoolAccess]:
+    """Accès de ce compte à cette école, un par rôle ; aucun s'il n'est pas partageable."""
     if user.role not in SHARED_ROLES:
-        return None
-    return SchoolAccess.objects.select_for_update().filter(user=user, school=school).first()
+        return []
+    accesses = SchoolAccess.objects.select_for_update().filter(user=user, school=school)
+    return list(accesses.filter(role=role) if role else accesses)
 
 
 def _keep_account_in_step(user: User) -> None:
@@ -45,30 +46,32 @@ def _lock_account(user: User) -> None:
 
 
 @transaction.atomic
-def set_access_active(access: SchoolAccess, is_active: bool) -> None:
-    """Coupe ou rend l'accès d'une seule école ; les autres ne changent pas."""
+def set_accesses_active(user: User, accesses: list[SchoolAccess], is_active: bool) -> None:
+    """Coupe ou rend les accès donnés par une seule école ; les autres ne changent pas."""
     with admin_context(AdminReason.SCHOOL_ACCESS):
-        _lock_account(access.user)
-        access.is_active = is_active
-        access.save(update_fields=["is_active", "updated_at"])
-        _keep_account_in_step(access.user)
+        _lock_account(user)
+        for access in accesses:
+            access.is_active = is_active
+            access.save(update_fields=["is_active", "updated_at"])
+        _keep_account_in_step(user)
 
 
 @admin_context(AdminReason.SCHOOL_ACCESS)
 def is_shared(user: User) -> bool:
-    """Compte relié à plus d'une école. Ne jamais renvoyer cette réponse à une école."""
+    """Compte relié à plus d'une école, ou dans deux rôles. Ne jamais le dire à une école."""
     return user.role in SHARED_ROLES and user.school_accesses.count() > 1
 
 
-def request_access(user: User, school: School, typed: dict, request) -> None:
-    """Demande au titulaire d'un compte existant s'il accepte cette école.
+def request_access(user: User, school: School, role: str, typed: dict, request) -> None:
+    """Demande au titulaire d'un compte existant s'il accepte cette école dans ce rôle.
 
-    `typed` : le nom et le téléphone saisis par l'école, les seuls qu'elle verra.
+    Sans effet s'il l'y a déjà. `typed` : le nom et le téléphone saisis par l'école,
+    les seuls qu'elle verra.
     """
     with admin_context(AdminReason.SCHOOL_ACCESS):
         _lock_account(user)
         access, created = SchoolAccess.objects.get_or_create(
-            user=user, school=school, defaults={"status": Status.PENDING, **typed}
+            user=user, school=school, role=role, defaults={"status": Status.PENDING, **typed}
         )
         _keep_account_in_step(user)
     if not created:
@@ -79,7 +82,7 @@ def request_access(user: User, school: School, typed: dict, request) -> None:
         action="create_user",
         entity_type="User",
         entity_id=user.id,
-        metadata={"role": user.role},
+        metadata={"role": role},
         school=school,
     )
     transaction.on_commit(lambda: queue_access_request(access))
@@ -101,21 +104,21 @@ def send_access_request(access_id) -> None:
     Notifier().send(
         access.user,
         Message(
-            subject=REQUEST_SUBJECTS[access.user.role],
+            subject=REQUEST_SUBJECTS[access.role],
             template="accounts/email/school_request",
             context={
                 "user": access.user,
                 "school": access.school,
-                "is_teacher": access.user.role == User.Role.TEACHER,
+                "is_teacher": access.role == User.Role.TEACHER,
                 "url": f"{settings.FRONTEND_BASE_URL}/login",
             },
         ),
     )
 
 
-def _pending(user: User, access_id) -> SchoolAccess:
+def _pending(user: User, role: str, access_id) -> SchoolAccess:
     access = (
-        pending_accesses(user)
+        pending_accesses(user, role)
         .select_for_update(of=("self",))
         .select_related("school")
         .filter(pk=access_id)
@@ -138,8 +141,8 @@ def _audit_answer(request, action: str, access: SchoolAccess) -> None:
 
 @transaction.atomic
 @admin_context(AdminReason.SCHOOL_ACCESS)
-def accept_school(user: User, access_id, request) -> None:
-    access = _pending(user, access_id)
+def accept_school(user: User, role: str, access_id, request) -> None:
+    access = _pending(user, role, access_id)
     access.status = Status.ACCEPTED
     access.save(update_fields=["status", "updated_at"])
     forget_linked_schools(user)
@@ -148,12 +151,12 @@ def accept_school(user: User, access_id, request) -> None:
 
 @transaction.atomic
 @admin_context(AdminReason.SCHOOL_ACCESS)
-def refuse_school(user: User, access_id, request) -> None:
+def refuse_school(user: User, role: str, access_id, request) -> None:
     """La fiche de l'école reste, sans compte."""
     _lock_account(user)
-    access = _pending(user, access_id)
-    for records in (user.guardian_profiles, user.teacher_profiles):
-        records.filter(school=access.school).update(user=None)
+    access = _pending(user, role, access_id)
+    records = user.teacher_profiles if role == User.Role.TEACHER else user.guardian_profiles
+    records.filter(school=access.school).update(user=None)
     _audit_answer(request, "refuse_school_access", access)
     access.delete()
     _keep_account_in_step(user)

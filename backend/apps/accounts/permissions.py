@@ -3,7 +3,7 @@
 from rest_framework.permissions import BasePermission
 
 from apps.accounts.features import AccessLevel, access_level_for, level_satisfies
-from apps.accounts.models import User
+from apps.accounts.models import SHARED_ROLES, User
 
 _WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
@@ -47,6 +47,15 @@ class IsTeacher(BasePermission):
 
     def has_permission(self, request, view):
         return getattr(request.user, "role", None) == User.Role.TEACHER
+
+
+class IsSharedAccount(BasePermission):
+    """Parent ou enseignant, quel que soit l'espace ouvert."""
+
+    message = "Accès réservé aux parents et aux enseignants."
+
+    def has_permission(self, request, view):
+        return getattr(request.user, "role", None) in SHARED_ROLES
 
 
 class IsDirection(BasePermission):

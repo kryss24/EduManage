@@ -117,13 +117,16 @@ class User(AbstractBaseUser, PermissionsMixin):
             SchoolAccess.objects.create(user=self, school=self.school, is_active=self.is_active)
 
 
-# Rôles dont un même compte peut être relié à plusieurs écoles. `User.school` n'y
-# désigne que l'école qui a créé le compte : les accès sont dans `SchoolAccess`.
+# Rôles dont un même compte peut être relié à plusieurs écoles, et qu'il peut réunir.
+# `User.school` et `User.role` n'y disent que l'origine du compte : les accès sont
+# dans `SchoolAccess`, et `request.user.role` est l'espace ouvert par la requête.
 SHARED_ROLES = frozenset({User.Role.PARENT, User.Role.TEACHER})
+SPACE_CHOICES = [(role.value, role.label) for role in (User.Role.PARENT, User.Role.TEACHER)]
 
 
 class SchoolAccess(TenantModel):
-    """Accès d'un compte partagé à une école. Chaque école ne coupe que le sien.
+    """Accès d'un compte partagé à une école, dans un rôle. Chaque école ne coupe
+    que ce qu'elle a donné ; un parent qui enseigne a un accès par rôle.
 
     Un accès en attente ne donne aucun droit : le titulaire doit l'accepter.
     """
@@ -135,6 +138,9 @@ class SchoolAccess(TenantModel):
     user = models.ForeignKey(
         User, verbose_name="compte", on_delete=models.CASCADE, related_name="school_accesses"
     )
+    # `db_default` : l'ancienne version du code peut encore créer des accès ; un
+    # déclencheur PostgreSQL y met alors le rôle du compte (accounts.0005).
+    role = models.CharField("rôle", max_length=20, choices=SPACE_CHOICES, db_default="")
     status = models.CharField(
         "statut", max_length=8, choices=Status.choices, default=Status.ACCEPTED
     )
@@ -155,8 +161,18 @@ class SchoolAccess(TenantModel):
         verbose_name_plural = "accès aux écoles"
         ordering = ["created_at", "id"]
         constraints = [
-            models.UniqueConstraint(fields=["user", "school"], name="schoolaccess_user_school")
+            models.UniqueConstraint(
+                fields=["user", "school", "role"], name="schoolaccess_user_school_role"
+            ),
+            models.CheckConstraint(
+                condition=Q(role__in=sorted(SHARED_ROLES)), name="schoolaccess_shared_role"
+            ),
         ]
 
     def __str__(self):
-        return f"{self.user_id} → {self.school_id}"
+        return f"{self.user_id} → {self.school_id} ({self.role})"
+
+    def save(self, *args, **kwargs):
+        if self._state.adding and self.role not in SHARED_ROLES:
+            self.role = self.user.role
+        super().save(*args, **kwargs)

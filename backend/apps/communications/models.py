@@ -9,6 +9,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
 
+from apps.accounts.models import User
 from apps.accounts.school_access import has_access
 from apps.core.models import TenantModel
 
@@ -61,7 +62,7 @@ class Notification(TenantModel):
 
     def clean(self):
         super().clean()
-        if self.user_id and not has_access(self.user, self.school_id):
+        if self.user_id and not has_access(self.user, self.school_id, User.Role.PARENT):
             raise ValidationError({"user": "Ce compte appartient à une autre école."})
 
     def __str__(self):
@@ -125,7 +126,7 @@ class SupportRequest(TenantModel):
 
     def clean(self):
         super().clean()
-        if self.parent_id and not has_access(self.parent, self.school_id):
+        if self.parent_id and not has_access(self.parent, self.school_id, User.Role.PARENT):
             raise ValidationError({"parent": "Ce compte appartient à une autre école."})
 
     def __str__(self):

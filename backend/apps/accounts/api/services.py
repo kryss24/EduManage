@@ -1,5 +1,7 @@
 """Services métier des comptes d'une école et du mot de passe oublié."""
 
+from functools import partial
+
 from axes.utils import reset as reset_axes_attempts
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -16,7 +18,7 @@ from apps.tenants.models import School
 from apps.tenants.plans import ensure_feature
 
 from .links import get_user_for_token, queue_access_link
-from .shared_accounts import access_of, is_shared, queue_access_request, set_access_active
+from .shared_accounts import accesses_of, is_shared, queue_access_request, set_accesses_active
 
 Role = User.Role
 
@@ -89,39 +91,58 @@ def _check_not_last_admin(user: User) -> None:
         )
 
 
-def _apply(user: User, changes: dict, access: SchoolAccess | None) -> None:
+def _apply(user: User, changes: dict, accesses: list[SchoolAccess]) -> None:
     """Enregistre les changements ; l'accès d'un compte partagé est tenu par école."""
     fields = dict(changes)
-    if access and "is_active" in fields:
-        set_access_active(access, fields.pop("is_active"))
-        user.is_active = access.user.is_active
+    if accesses and "is_active" in fields:
+        set_accesses_active(user, accesses, fields.pop("is_active"))
     was_shared_role = user.role in SHARED_ROLES
     for field, value in fields.items():
         setattr(user, field, value)
     user.save(update_fields=list(fields))
-    if "role" in fields and was_shared_role != (user.role in SHARED_ROLES):
-        SchoolAccess.objects.filter(user=user).delete()
-        if user.role in SHARED_ROLES:
+    if "role" in fields:
+        # Un seul accès au plus : `_check_role_change` a refusé les comptes partagés.
+        if user.role not in SHARED_ROLES:
+            SchoolAccess.objects.filter(user=user).delete()
+        elif was_shared_role:
+            SchoolAccess.objects.filter(user=user).update(role=user.role)
+        else:
             SchoolAccess.objects.create(user=user, school=user.school, is_active=user.is_active)
-    if changes.get("is_active") is False and access is None:
+    if changes.get("is_active") is False and not accesses:
         revoke_refresh_tokens(User.objects.filter(pk=user.pk))
 
 
-def _update_guest(user: User, school: School, data: dict, request) -> User:
+def _seen_values(user: User, accesses: list[SchoolAccess], data: dict) -> dict:
+    """Valeurs actuelles du compte dans cette école, pour les champs demandés."""
+    current = {field: getattr(user, field) for field in data}
+    if accesses and "role" in data:
+        current["role"] = accesses[0].role
+    if accesses and "is_active" in data:
+        # Deux espaces dans des états différents : la demande change toujours l'un d'eux.
+        is_done = all(access.is_active == data["is_active"] for access in accesses)
+        current["is_active"] = data["is_active"] if is_done else not data["is_active"]
+    return current
+
+
+def _update_guest(
+    user: User, school: School, accesses: list[SchoolAccess], data: dict, request
+) -> User:
     """Compte créé par une autre école : celle-ci ne change que son propre accès."""
     _check_can_manage(request.user, user)
-    access = access_of(user, school)
-    current = {key: user.role if key == "role" else getattr(access, key) for key in data}
+    current = _seen_values(user, accesses, data)
+    typed = [key for key in data if key not in ("role", "is_active")]
+    current |= {key: getattr(accesses[0], key) for key in typed}
     changes = {key: value for key, value in data.items() if current[key] != value}
     if not changes:
         return user
     if "role" in changes:
         _check_role_change(request.user, user, changes["role"])
     if "is_active" in changes:
-        set_access_active(access, changes["is_active"])
+        set_accesses_active(user, accesses, changes["is_active"])
     contact = {key: value for key, value in changes.items() if key != "is_active"}
     if contact:
-        SchoolAccess.objects.filter(pk=access.pk).update(**contact)
+        ids = [access.pk for access in accesses]
+        SchoolAccess.objects.filter(pk__in=ids).update(**contact)
     history = {key: (current[key], value) for key, value in changes.items()}
     _audit_update(request, user, school, history)
     return user
@@ -146,10 +167,16 @@ def _audit_update(request, user: User, school: School, changes: dict) -> None:
 
 
 @transaction.atomic
-def update_school_user(user: User, data: dict, request, school: School | None = None) -> User:
-    """Modifie un compte en appliquant les garde-fous de rôle et d'état."""
+def update_school_user(
+    user: User, data: dict, request, school: School | None = None, space: str | None = None
+) -> User:
+    """Modifie un compte en appliquant les garde-fous de rôle et d'état.
+
+    `space` limite l'activation à un seul des accès donnés par l'école.
+    """
     if school is not None and school.pk != user.school_id:
-        return _update_guest(user, school, data, request)
+        accesses = accesses_of(user, school, space)
+        return _update_guest(user, school, accesses, data, request)
     actor = request.user
     # Verrou sur l'école : deux retraits d'administrateur simultanés ne peuvent
     # pas la laisser sans administrateur.
@@ -157,10 +184,8 @@ def update_school_user(user: User, data: dict, request, school: School | None = 
     user = User.objects.select_related("school").get(pk=user.pk)
     _check_can_manage(actor, user)
 
-    access = access_of(user, user.school)
-    current = {field: getattr(user, field) for field in data}
-    if access and "is_active" in data:
-        current["is_active"] = access.is_active
+    accesses = accesses_of(user, user.school, space)
+    current = _seen_values(user, accesses, data)
     changes = {field: value for field, value in data.items() if current[field] != value}
     if not changes:
         return user
@@ -175,7 +200,7 @@ def update_school_user(user: User, data: dict, request, school: School | None = 
     if user.role == Role.SCHOOL_ADMIN and user.is_active and ("role" in changes or deactivated):
         _check_not_last_admin(user)
 
-    _apply(user, changes, access)
+    _apply(user, changes, accesses)
     history = {field: (current[field], value) for field, value in changes.items()}
     _audit_update(request, user, user.school, history)
     return user
@@ -185,8 +210,8 @@ def update_school_user(user: User, data: dict, request, school: School | None = 
 def send_access_link(user: User, school: School, request) -> None:
     """Envoi d'un nouveau lien à la demande d'un administrateur."""
     _check_can_manage(request.user, user)
-    access = access_of(user, school)
-    if not (access.is_active if access else user.is_active):
+    accesses = [access for access in accesses_of(user, school) if access.is_active]
+    if not accesses and (user.role in SHARED_ROLES or not user.is_active):
         raise BusinessError(
             "Ce compte est désactivé : réactivez-le avant d'envoyer un lien.",
             code="account_inactive",
@@ -198,9 +223,10 @@ def send_access_link(user: User, school: School, request) -> None:
         entity_id=user.id,
         school=school,
     )
-    if access and access.status == SchoolAccess.Status.PENDING:
-        transaction.on_commit(lambda: queue_access_request(access))
-    else:
+    pending = [access for access in accesses if access.status == SchoolAccess.Status.PENDING]
+    for access in pending:
+        transaction.on_commit(partial(queue_access_request, access))
+    if not pending:
         transaction.on_commit(lambda: queue_access_link(user))
 
 

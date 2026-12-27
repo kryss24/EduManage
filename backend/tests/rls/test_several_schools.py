@@ -66,3 +66,16 @@ def test_the_rule_is_computed_once_per_query(schools):
             cursor.execute("EXPLAIN SELECT * FROM academics_level")
             plan = "\n".join(row[0] for row in cursor.fetchall())
     assert "InitPlan" in plan and "SubPlan" not in plan
+
+
+def test_an_older_version_still_creates_accesses(schools):
+    """Elle ne connaît pas la colonne `role` : la base y met celui du compte."""
+    user = UserFactory(school=schools[0], role="TEACHER")
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO accounts_schoolaccess (id, user_id, school_id, status, is_active, "
+            "created_at, updated_at) "
+            "VALUES (gen_random_uuid(), %s, %s, 'PENDING', true, now(), now())",
+            [user.pk, schools[1].pk],
+        )
+    assert SchoolAccess.objects.get(school=schools[1]).role == "TEACHER"
