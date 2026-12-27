@@ -72,7 +72,7 @@ export function useSalaryPayment({ month, payMutation, setFeedback }: SalaryPaym
       return
     }
     if (!idempotencyKeyRef.current) {
-      idempotencyKeyRef.current = createIdempotencyKey('sal')
+      idempotencyKeyRef.current = createIdempotencyKey()
     }
 
     lockRef.current = true

@@ -6,7 +6,7 @@ import { OfflineBanner } from '../components/OfflineBanner'
 import { PageOutlet } from '../components/PageOutlet'
 import { NavIcon } from '../components/NavIcon'
 import { PARENT_TABS } from '../config/navigation'
-import { useParentNotificationsQuery } from '../features/parent/hooks'
+import { useNotificationPolling, useParentNotificationsQuery } from '../features/parent/hooks'
 import { shortSchoolName, useParentSchools } from '../features/parent/schools'
 import { useActiveChild } from '../features/parent/useActiveChild'
 import { SpaceTabs } from '../features/spaces/SpaceTabs'
@@ -29,6 +29,7 @@ export function ParentLayout() {
     : showsChild
       ? activeChild?.school_name
       : 'Mes écoles'
+  useNotificationPolling()
   const notificationsQuery = useParentNotificationsQuery()
   const [dismissedBannerId, setDismissedBannerId] = useState<string | null>(null)
 

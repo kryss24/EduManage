@@ -2,6 +2,7 @@ import { apiFetch } from '../client'
 import { buildQueryString, type PaginatedResponse, type PaginationParams } from '../pagination'
 import type {
   AttachGuardianInput,
+  GuardianInput,
   GuardianOptionDto,
   PhotoUploadResponse,
   StudentCreateInput,
@@ -101,4 +102,12 @@ export function detachStudentGuardian(studentId: string, guardianId: string): Pr
   return apiFetch<void>(`/students/${studentId}/guardians/${guardianId}/`, {
     method: 'DELETE',
   })
+}
+
+/** Corrige la fiche d'un tuteur, pour tous ses enfants dans l'école. */
+export function updateGuardian(
+  id: string,
+  payload: Partial<Omit<GuardianInput, 'guardian_id' | 'relationship'>>,
+): Promise<GuardianOptionDto> {
+  return apiFetch<GuardianOptionDto>(`/guardians/${id}/`, { method: 'PATCH', body: payload })
 }

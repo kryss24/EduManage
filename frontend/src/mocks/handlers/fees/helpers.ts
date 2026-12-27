@@ -32,13 +32,13 @@ export function validateFeePayload(
   if (
     typeof totalAmountRaw !== 'number' ||
     !Number.isInteger(totalAmountRaw) ||
-    totalAmountRaw < 0
+    totalAmountRaw <= 0
   ) {
     return {
       error: HttpResponse.json(
         {
           total_amount: [
-            'Le montant total de la pension doit être un entier positif ou nul en FCFA.',
+            'Le montant total de la pension doit être un entier supérieur à 0, en FCFA.',
           ],
         },
         { status: 400 },
@@ -75,7 +75,7 @@ export function validateFeePayload(
     if (
       typeof amount !== 'number' ||
       !Number.isInteger(amount) ||
-      (totalAmountRaw > 0 ? amount <= 0 : amount < 0)
+      amount <= 0
     ) {
       return {
         error: HttpResponse.json(

@@ -14,9 +14,12 @@ export interface SalaryPaymentDto {
   amount: number
   payment_method: PaymentMethod
   note: string
-  status: 'PAID'
+  status: 'VALID' | 'CANCELLED'
   paid_at: string
   recorded_by_name: string
+  cancelled_at: string | null
+  cancelled_by_name: string | null
+  cancellation_reason: string | null
 }
 
 export interface TeacherSalarySummaryDto {

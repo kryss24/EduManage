@@ -231,6 +231,8 @@ export interface GradeWorkflowItemDto {
   published_at: string | null
   /** La personne qui consulte enseigne une matière de cette classe. */
   own_grades?: boolean
+  /** Un enseignant de cette classe y a son propre enfant. */
+  own_child?: boolean
 }
 
 export interface GradeWorkflowListResponseDto {
@@ -247,6 +249,7 @@ export interface GradeWorkflowSubjectItemDto {
   entry_status: EntryStatus
   class_average: number | null
   own_grades?: boolean
+  own_child?: boolean
 }
 
 export interface GradeWorkflowHistoryEntryDto {

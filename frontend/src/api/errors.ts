@@ -57,6 +57,15 @@ const CONFLICT_MESSAGES: Record<string, string> = {
     'Le bulletin ne peut être téléchargé qu’après publication définitive des notes de cette séquence.',
   export_not_ready:
     'L’export groupé est encore en cours de préparation.',
+  idempotency_key_reused:
+    'Cet envoi a déjà servi à un autre enregistrement. Fermez la fenêtre et recommencez.',
+  student_has_payments:
+    'Cet élève a déjà payé dans sa classe : il ne peut plus en changer cette année.',
+  student_has_grades:
+    'Cet élève a déjà des notes dans sa classe : il ne peut plus en changer cette année.',
+  notice_changed: 'Ce mot a été modifié entre-temps. Relisez-le avant de décider.',
+  notice_already_published: 'Ce mot est déjà publié.',
+  notice_expired: 'La date de fin de ce mot est passée. Son auteur doit la corriger.',
   salary_already_paid:
     'Le salaire de cet enseignant a déjà été enregistré pour le mois sélectionné.',
 }
@@ -134,4 +143,22 @@ export function extractMissingGradeItems(error: unknown): GradeWorkflowMissingSu
     return []
   }
   return items as GradeWorkflowMissingSubjectDto[]
+}
+
+/** Tous les messages d'une liste envoyée d'un coup : tranches, matières. */
+export function extractListErrors(error: unknown, field: string): string[] {
+  const found = error instanceof ApiError ? error.data?.[field] : undefined
+  return Array.isArray(found) ? found.filter((item) => typeof item === 'string') : []
+}
+
+/** Erreurs d'un objet contenu dans l'envoi : `{ admin: { email: [...] } }` → `admin.email`. */
+export function extractNestedErrors(error: unknown, field: string): Record<string, string> {
+  const nested = error instanceof ApiError ? error.data?.[field] : undefined
+  if (!nested || typeof nested !== 'object' || Array.isArray(nested)) return {}
+  return Object.fromEntries(
+    Object.entries(nested).map(([key, messages]) => [
+      `${field}.${key}`,
+      String(Array.isArray(messages) ? messages[0] : messages),
+    ]),
+  )
 }

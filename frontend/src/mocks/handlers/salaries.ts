@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw'
 import type { PaymentMethod } from '../../api/types/payments'
 import type { SalaryPaymentDto, TeacherSalarySummaryDto } from '../../api/types/salaries'
 import { applySimulation, mockDb, nextMockUuid } from '../db'
+import { MIN_CANCEL_REASON } from '../../utils/paymentStatus'
 import { paginate, requireFeatureAccess } from '../helpers'
 import type { MockSalaryPaymentRecord } from '../seed'
 
@@ -27,6 +28,9 @@ function serializeSalaryPayment(record: MockSalaryPaymentRecord): SalaryPaymentD
     status: record.status,
     paid_at: record.paid_at,
     recorded_by_name: record.recorded_by_name,
+    cancelled_at: record.cancelled_at ?? null,
+    cancelled_by_name: record.cancelled_by_name ?? null,
+    cancellation_reason: record.cancellation_reason ?? null,
   }
 }
 
@@ -47,7 +51,11 @@ export const salariesHandlers = [
 
     let items: TeacherSalarySummaryDto[] = schoolTeachers.map((t) => {
       const payment = mockDb.salaryPayments.find(
-        (sp) => sp.school === auth.schoolId && sp.teacher === t.id && sp.month === monthParam,
+        (sp) =>
+          sp.school === auth.schoolId &&
+          sp.teacher === t.id &&
+          sp.month === monthParam &&
+          sp.status === 'VALID',
       )
       return {
         teacher: t.id,
@@ -171,7 +179,7 @@ export const salariesHandlers = [
       if (existingIdem.payloadHash !== payloadHash) {
         return HttpResponse.json(
           {
-            code: 'idempotency_conflict',
+            code: 'idempotency_key_reused',
             detail: "Cette clé d'idempotence a déjà été utilisée pour un autre versement.",
           },
           { status: 409 },
@@ -186,6 +194,12 @@ export const salariesHandlers = [
     const teacher = mockDb.teachers.find((t) => t.id === teacherId && t.school === auth.schoolId)
     if (!teacher) {
       return HttpResponse.json({ detail: 'Enseignant introuvable.' }, { status: 404 })
+    }
+    if (auth.user.role === 'CASHIER' && teacher.user === auth.user.id) {
+      return HttpResponse.json(
+        { code: 'own_salary', detail: 'La direction enregistre votre propre salaire.' },
+        { status: 403 },
+      )
     }
 
     if (!/^\d{4}-\d{2}$/.test(month)) {
@@ -214,7 +228,11 @@ export const salariesHandlers = [
     }
 
     const duplicate = mockDb.salaryPayments.find(
-      (sp) => sp.school === auth.schoolId && sp.teacher === teacher.id && sp.month === month,
+      (sp) =>
+        sp.school === auth.schoolId &&
+        sp.teacher === teacher.id &&
+        sp.month === month &&
+        sp.status === 'VALID',
     )
     if (duplicate) {
       return HttpResponse.json(
@@ -241,7 +259,7 @@ export const salariesHandlers = [
       amount: body.amount,
       payment_method: paymentMethod,
       note: note || `Salaire ${month}`,
-      status: 'PAID',
+      status: 'VALID',
       paid_at: nowIso,
       recorded_by_name: `${auth.user.first_name} ${auth.user.last_name}`.trim() || auth.user.email,
     }
@@ -249,5 +267,39 @@ export const salariesHandlers = [
     mockDb.salaryIdempotencyRecords.set(scopedKey, { payloadHash, paymentId: record.id })
 
     return HttpResponse.json(serializeSalaryPayment(record), { status: 201 })
+  }),
+
+  http.post('/api/salaries/payments/:id/cancel/', async ({ request, params }) => {
+    const sim = await applySimulation()
+    if (sim) return sim
+
+    const auth = requireFeatureAccess(request, 'teacher_salaries', 'A')
+    if ('error' in auth) return auth.error
+
+    const record = mockDb.salaryPayments.find(
+      (sp) => sp.id === params.id && sp.school === auth.schoolId,
+    )
+    if (!record) {
+      return HttpResponse.json({ detail: 'Versement introuvable.' }, { status: 404 })
+    }
+    if (record.status === 'CANCELLED') {
+      return HttpResponse.json(
+        { code: 'payment_already_cancelled', detail: 'Ce paiement a déjà été annulé.' },
+        { status: 409 },
+      )
+    }
+    const reason = (((await request.json()) as { reason?: string }).reason ?? '').trim()
+    if (reason.length < MIN_CANCEL_REASON) {
+      return HttpResponse.json(
+        { reason: [`Le motif doit contenir au moins ${MIN_CANCEL_REASON} caractères.`] },
+        { status: 400 },
+      )
+    }
+    record.status = 'CANCELLED'
+    record.cancelled_at = new Date().toISOString()
+    record.cancelled_by_name =
+      `${auth.user.first_name} ${auth.user.last_name}`.trim() || auth.user.email
+    record.cancellation_reason = reason
+    return HttpResponse.json(serializeSalaryPayment(record))
   }),
 ]

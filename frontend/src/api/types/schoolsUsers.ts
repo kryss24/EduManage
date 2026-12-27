@@ -23,6 +23,15 @@ export interface SchoolInput {
   is_active?: boolean
 }
 
+/** Invité à la création : l'école naît avec une direction. */
+export interface FirstAdminInput {
+  email: string
+  first_name: string
+  last_name: string
+}
+
+export type SchoolCreateInput = SchoolInput & { admin?: FirstAdminInput }
+
 export type ManageableUserRole = Exclude<UserRole, 'SUPER_ADMIN'>
 
 export interface SchoolUserDto {

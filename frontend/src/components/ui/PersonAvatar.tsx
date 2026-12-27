@@ -1,3 +1,5 @@
+import { useProtectedImage } from './useProtectedImage'
+
 export interface PersonAvatarProps {
   firstName: string
   lastName: string
@@ -19,10 +21,12 @@ export function PersonAvatar({
 }: PersonAvatarProps) {
   const initials = `${firstName[0] ?? ''}${lastName[0] ?? ''}`.toUpperCase() || '?'
 
-  if (photoUrl) {
+  const source = useProtectedImage(photoUrl)
+
+  if (source) {
     return (
       <img
-        src={photoUrl}
+        src={source}
         alt={`Photo de ${firstName} ${lastName}`}
         className={`${SIZE_CLASSES[size]} rounded-full object-cover border border-[var(--color-border)] bg-[var(--color-surface-muted)] shrink-0`}
       />

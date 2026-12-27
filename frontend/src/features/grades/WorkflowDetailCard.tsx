@@ -57,6 +57,12 @@ export function WorkflowDetailCard({
           </p>
         )}
 
+        {detail.summary.own_child && detail.summary.workflow_status !== 'PUBLISHED' && (
+          <Alert variant="info" title="Un enseignant note son propre enfant">
+            C’est permis. Relisez les notes de la matière signalée avant de valider.
+          </Alert>
+        )}
+
         <div>
           <h3 className="text-sm font-semibold text-[var(--color-text)] mb-2">
             Classement, moyennes et appréciations (à valider)

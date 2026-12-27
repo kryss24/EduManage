@@ -20,8 +20,3 @@
 - `warnings` dans les réponses d'écriture, `create_account` pour un tuteur.
 - `GET` et `PATCH /api/guardians/{id}/`, `has_account`.
 - Codes `classroom_full`, `plan_quota_exceeded`, `guardian_phone_exists`, `image_dimensions_too_large`.
-
-## À faire côté frontend au moment du branchement
-- Télécharger les photos avec le jeton, puis les afficher (`URL.createObjectURL`).
-- Afficher `warnings` et les nouveaux codes `409`.
-- Corriger le nom d'un tuteur par `PATCH /api/guardians/{id}/` : dans `PATCH /api/students/{id}/`, un tuteur connu garde son nom.

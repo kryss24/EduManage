@@ -76,29 +76,35 @@ function ChildResults({ child }: { child: ParentChildDto }) {
   if (!results) return <SheetLoading>Chargement des résultats...</SheetLoading>
 
   const sequence = results.selected_sequence
+  if (results.sequences.length === 0) {
+    return (
+      <EmptyState
+        title="Aucun résultat publié pour l’instant"
+        description="Les notes apparaîtront ici dès que l’école les aura publiées."
+      />
+    )
+  }
 
   return (
     <>
-      {results.sequences.length > 0 && (
-        <div className="mt-3">
-          <label htmlFor="parent-results-seq" className="sr-only">
-            Séquence des résultats
-          </label>
-          <select
-            id="parent-results-seq"
-            value={sequence?.id ?? ''}
-            onChange={(e) => setSequenceId(e.target.value)}
-            className="min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm"
-          >
-            {results.sequences.map((seq) => (
-              <option key={seq.id} value={seq.id}>
-                Séquence {seq.number}, trimestre {seq.trimester}
-                {seq.is_published ? '' : ' (non publiée)'}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
+      <div className="mt-3">
+        <label htmlFor="parent-results-seq" className="sr-only">
+          Séquence des résultats
+        </label>
+        <select
+          id="parent-results-seq"
+          value={sequence?.id ?? ''}
+          onChange={(e) => setSequenceId(e.target.value)}
+          className="min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm"
+        >
+          {results.sequences.map((seq) => (
+            <option key={seq.id} value={seq.id}>
+              Séquence {seq.number}, trimestre {seq.trimester}
+              {seq.is_published ? '' : ' (non publiée)'}
+            </option>
+          ))}
+        </select>
+      </div>
 
       {!results.is_published ? (
         <div className="mt-5">

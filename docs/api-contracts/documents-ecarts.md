@@ -12,7 +12,6 @@
 - `/api/school-settings/images/` : logo, cachet et signature.
 - En-tête `Content-Disposition` lisible par l'interface (CORS).
 
-## À faire côté frontend au moment du branchement
-- Prévoir le cas d'un export qui reste `PENDING`.
-- Écran d'envoi du logo, du cachet et de la signature ; l'interface n'en a pas encore.
-- Télécharger avec le jeton (`Blob`) : un lien direct ne l'envoie pas.
+## À faire côté frontend
+Maquette à valider d'abord (SCRUM-47) :
+- Écran d'envoi du logo, du cachet et de la signature.

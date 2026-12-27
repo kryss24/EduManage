@@ -38,6 +38,7 @@ Tout ce qui s'ajoute au périmètre de départ, ou le contredit, est noté ici :
 | Export du journal de caisse en CSV | Remettre les chiffres au comptable | SCRUM-47, [`reports-ecarts.md`](api-contracts/reports-ecarts.md) |
 | Premier administrateur invité dès la création d'une école | L'école naît avec une direction | SCRUM-47, [`schools-users.md`](api-contracts/schools-users.md) |
 | Contrôles automatiques renforcés (secrets, migrations, mise à jour d'une base remplie, restauration) | Consolider la livraison | SCRUM-35, [`ci.md`](ci.md) |
+| Deux projets Vercel : démo simulée publiée depuis une machine, application publiée par la CI | Garder la démo pour les écoles testeuses sans la mêler aux vraies données. Demande du porteur du projet | SCRUM-47, [`ci.md`](ci.md#publication-sur-vercel) |
 
 ## Points précisés
 
@@ -64,4 +65,5 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 | Application des licences aux écoles | Après les offres du porteur du projet. Les limites actuelles ([`plans.md`](plans.md)) restent appliquées |
 | Modèles de bulletin et de carte d'élève importés par l'école, zones placées par elle | SCRUM-44 |
 | Tableaux d'honneur : moyenne minimale par école ou par classe, par trimestre ou selon le choix de l'école | SCRUM-45 |
-| Branchement du frontend sur la vraie API | Après la validation de la démonstration par les écoles testeuses |
+| Branchement du frontend sur la vraie API | Prêt : la CI construit l'application sans données simulées. Attend le serveur et le nom de domaine ([`ci.md`](ci.md#publication-sur-vercel)) |
+| Envoi du logo, du cachet et de la signature ; page « Mes salaires » ; écran du solde | L'API est prête ; maquettes à valider (SCRUM-47) |

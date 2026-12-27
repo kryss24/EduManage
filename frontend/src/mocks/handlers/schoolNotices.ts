@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw'
 import type { SchoolNoticeDto, SchoolNoticeInput } from '../../api/types/schoolNotices'
 import { getLocalDateInTimezone } from '../../utils/paymentStatus'
 import { applySimulation, mockDb, nextMockUuid, userHasFeature } from '../db'
-import { getTeacherAssignedClassroomIds, requireFeatureAccess } from '../helpers'
+import { getTeacherAssignedClassroomIds, paginate, requireFeatureAccess } from '../helpers'
 import type { MockSchoolNoticeRecord, MockUserRecord } from '../seed'
 import { getGuardianChildStudentIds } from './payments'
 
@@ -107,9 +107,10 @@ function findForReview(id: unknown, schoolId: string, updatedAt: string | undefi
   const notice = mockDb.schoolNotices.find((n) => n.id === id && n.school === schoolId)
   if (!notice) return { error: notFound() }
   if (notice.status === 'PUBLISHED' || notice.updated_at !== updatedAt) {
+    const code = notice.status === 'PUBLISHED' ? 'notice_already_published' : 'notice_changed'
     return {
       error: HttpResponse.json(
-        { detail: 'Ce mot a changé entre-temps. Relisez-le avant de décider.' },
+        { code, detail: 'Ce mot a changé entre-temps. Relisez-le avant de décider.' },
         { status: 409 },
       ),
     }
@@ -153,7 +154,10 @@ export const schoolNoticesHandlers = [
     }
     const date = (n: SchoolNoticeDto) => n.published_at ?? n.created_at
     notices.sort((a, b) => date(b).localeCompare(date(a)))
-    return HttpResponse.json({ results: notices })
+    const url = new URL(request.url)
+    const status = url.searchParams.get('status')
+    if (status) notices = notices.filter((n) => n.status === status)
+    return HttpResponse.json(paginate(notices, url))
   }),
 
   http.post('/api/school-notices/', async ({ request }) => {

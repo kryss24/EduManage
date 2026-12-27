@@ -48,7 +48,7 @@ export function GradeImportModal({
             sequence: grid.sequence.id,
             grades: validRows.map((r) => r.payload),
           },
-          idempotencyKey: createIdempotencyKey('grade'),
+          idempotencyKey: createIdempotencyKey(),
         })
         const outcomeMap = new Map(response.results.map((r) => [r.student, r]))
         return validRows.map((row) => {

@@ -11,6 +11,8 @@ export interface StudentGuardianDto {
 }
 
 export interface GuardianInput {
+  /** Fiche déjà connue de l'école ; ne part pas dans l'envoi de l'élève. */
+  guardian_id?: string
   first_name?: string
   last_name: string
   phone: string
@@ -66,6 +68,8 @@ export interface StudentListItemDto {
 }
 
 export interface StudentDetailDto extends StudentListItemDto {
+  /** Après un enregistrement : ce qui n'a pas pu être fait, en français. */
+  warnings?: string[]
   classroom_teachers: StudentClassroomTeachersDto
 }
 

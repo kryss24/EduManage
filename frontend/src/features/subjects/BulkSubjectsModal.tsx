@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { getHumanErrorMessage } from '../../api/errors'
+import { extractListErrors, getHumanErrorMessage } from '../../api/errors'
 import type { ClassroomDto } from '../../api/generated/schema'
 import { Alert, Badge, Button, Input, Modal } from '../../components/ui'
 import { useClassroomTeachersQuery } from '../teachers/hooks'
@@ -95,13 +95,17 @@ function BulkSubjectsBody({
       onSaved?.(`${result.count} matière${result.count > 1 ? 's ajoutées' : ' ajoutée'} à la classe.`)
       onClose()
     } catch (err) {
-      setError(getHumanErrorMessage(err))
+      setError(extractListErrors(err, 'items').join('\n') || getHumanErrorMessage(err))
     }
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {error && <Alert variant="danger">{error}</Alert>}
+      {error && (
+        <Alert variant="danger">
+          <span className="whitespace-pre-line">{error}</span>
+        </Alert>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>

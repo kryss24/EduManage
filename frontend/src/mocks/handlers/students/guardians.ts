@@ -44,6 +44,46 @@ export const guardianHandlers = [
     return HttpResponse.json(paginate(items, url))
   }),
 
+  http.patch('/api/guardians/:id/', async ({ request, params }) => {
+    const sim = await applySimulation()
+    if (sim) return sim
+
+    const auth = requireFeatureAccess(request, 'students', 'A')
+    if ('error' in auth) return auth.error
+
+    const guardian = mockDb.guardians.find(
+      (g) => g.id === params.id && g.school === auth.schoolId,
+    )
+    if (!guardian) {
+      return HttpResponse.json({ detail: 'Tuteur introuvable.' }, { status: 404 })
+    }
+    const body = (await request.json()) as Partial<GuardianInput>
+    const phone = body.phone?.trim()
+    if (body.last_name !== undefined && !body.last_name.trim()) {
+      return HttpResponse.json({ last_name: ['Le nom est obligatoire.'] }, { status: 400 })
+    }
+    if (
+      phone &&
+      mockDb.guardians.some(
+        (g) => g.id !== guardian.id && g.school === auth.schoolId && g.phone === phone,
+      )
+    ) {
+      return HttpResponse.json(
+        {
+          code: 'guardian_phone_exists',
+          detail: 'Un autre tuteur de l’école a déjà ce numéro.',
+        },
+        { status: 409 },
+      )
+    }
+    guardian.first_name = body.first_name?.trim() ?? guardian.first_name
+    guardian.last_name = body.last_name?.trim() ?? guardian.last_name
+    guardian.phone = phone ?? guardian.phone
+    guardian.email = body.email?.trim() ?? guardian.email
+    const { id, school, first_name, last_name, email } = guardian
+    return HttpResponse.json({ id, school, first_name, last_name, phone: guardian.phone, email })
+  }),
+
   http.post('/api/students/:id/guardians/', async ({ request, params }) => {
     const sim = await applySimulation()
     if (sim) return sim

@@ -14,12 +14,15 @@ import {
 } from '../../components/ui'
 import { formatDateTimeFr, formatMoney } from '../../utils/formatters'
 import { PAYMENT_METHOD_LABELS } from '../../utils/paymentStatus'
+import { PaymentRecordStatusBadge } from '../payments/PaymentStatusBadges'
 
 interface SalariesHistoryCardProps {
   historyQuery: UseQueryResult<PaginatedResponse<SalaryPaymentDto>, Error>
   historyRows: SalaryPaymentDto[]
   historyPage: number
   setHistoryPage: Dispatch<SetStateAction<number>>
+  /** Absent quand la personne ne peut pas annuler. */
+  onCancel?: (payment: SalaryPaymentDto) => void
 }
 
 export function SalariesHistoryCard({
@@ -27,6 +30,7 @@ export function SalariesHistoryCard({
   historyRows,
   historyPage,
   setHistoryPage,
+  onCancel,
 }: SalariesHistoryCardProps) {
   return (
     <Card>
@@ -74,8 +78,11 @@ export function SalariesHistoryCard({
                     <th scope="col" className="py-2 pr-3 text-right">
                       Montant
                     </th>
-                    <th scope="col" className="py-2">
+                    <th scope="col" className="py-2 pr-3">
                       Auteur
+                    </th>
+                    <th scope="col" className="py-2">
+                      Statut
                     </th>
                   </tr>
                 </thead>
@@ -93,11 +100,35 @@ export function SalariesHistoryCard({
                       <td className="py-2 pr-3 text-xs text-[var(--color-text-muted)]">
                         {PAYMENT_METHOD_LABELS[row.payment_method]}
                       </td>
-                      <td className="py-2 pr-3 text-right font-semibold">
+                      <td
+                        className={`py-2 pr-3 text-right font-semibold ${
+                          row.status === 'CANCELLED'
+                            ? 'line-through text-[var(--color-danger)]'
+                            : ''
+                        }`}
+                      >
                         {formatMoney(row.amount)}
                       </td>
-                      <td className="py-2 text-xs text-[var(--color-text-muted)]">
+                      <td className="py-2 pr-3 text-xs text-[var(--color-text-muted)]">
                         {row.recorded_by_name}
+                      </td>
+                      <td className="py-2">
+                        <PaymentRecordStatusBadge status={row.status} />
+                        {row.cancellation_reason && (
+                          <p className="mt-1 text-xs text-[var(--color-danger)]">
+                            {row.cancellation_reason}
+                          </p>
+                        )}
+                        {onCancel && row.status === 'VALID' && (
+                          <button
+                            type="button"
+                            aria-label={`Annuler le versement ${row.reference}`}
+                            className="text-action ml-3 text-[var(--color-danger)]"
+                            onClick={() => onCancel(row)}
+                          >
+                            Annuler
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}

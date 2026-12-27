@@ -13,9 +13,6 @@
 - `level_averages`, `tuition.today_collected`, `entry_status` par matière.
 - `GET /api/dashboards/activities/`, paginé ; `recent_activities` en donne les 8 premières.
 
-## À faire côté frontend au moment du branchement
-- Accepter `academic_year: null` sur le tableau de bord de la direction.
-
 ## Vue globale du super administrateur (SCRUM-47)
 
 | Sujet | Backend | Raison |

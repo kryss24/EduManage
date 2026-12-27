@@ -48,3 +48,11 @@ export function payTeacherSalary(
     headers: { 'Idempotency-Key': idempotencyKey },
   })
 }
+
+/** Direction seulement : le versement reste visible, avec le motif. */
+export function cancelSalaryPayment(id: string, reason: string): Promise<SalaryPaymentDto> {
+  return apiFetch<SalaryPaymentDto>(`/salaries/payments/${id}/cancel/`, {
+    method: 'POST',
+    body: { reason },
+  })
+}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { SalaryPaymentStatus, TeacherSalarySummaryDto } from '../../api/types/salaries'
+import type { SalaryPaymentDto, SalaryPaymentStatus, TeacherSalarySummaryDto } from '../../api/types/salaries'
 import { hasFeatureAccess, useAuth } from '../../auth'
 import { Alert, SummaryStrip } from '../../components/ui'
 import { formatMoney } from '../../utils/formatters'
@@ -10,10 +10,12 @@ import { SalariesFilters } from './SalariesFilters'
 import { SalariesTeachersCard } from './SalariesTeachersCard'
 import { SalariesHistoryCard } from './SalariesHistoryCard'
 import { PaySalaryModal } from './PaySalaryModal'
+import { CancelSalaryModal } from './CancelSalaryModal'
 
 export function SalariesPanel() {
   const { permissions } = useAuth()
   const canPaySalary = hasFeatureAccess(permissions, 'teacher_salaries', 'E')
+  const canCancelSalary = hasFeatureAccess(permissions, 'teacher_salaries', 'A')
 
   const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7))
   const [statusFilter, setStatusFilter] = useState<'' | SalaryPaymentStatus>('')
@@ -21,6 +23,7 @@ export function SalariesPanel() {
   const [page, setPage] = useState(1)
   const [historyPage, setHistoryPage] = useState(1)
   const [historyTarget, setHistoryTarget] = useState<TeacherSalarySummaryDto | null>(null)
+  const [cancelTarget, setCancelTarget] = useState<SalaryPaymentDto | null>(null)
   const [feedback, setFeedback] = useState<string | null>(null)
 
   const teachersQuery = useTeacherSalariesQuery({
@@ -99,7 +102,19 @@ export function SalariesPanel() {
         historyRows={historyRows}
         historyPage={historyPage}
         setHistoryPage={setHistoryPage}
+        onCancel={canCancelSalary ? setCancelTarget : undefined}
       />
+
+      {cancelTarget && (
+        <CancelSalaryModal
+          payment={cancelTarget}
+          onClose={() => setCancelTarget(null)}
+          onDone={(message) => {
+            setCancelTarget(null)
+            setFeedback(message)
+          }}
+        />
+      )}
 
       {historyTarget && (
         <TeacherSalaryHistoryModal teacher={historyTarget} onClose={() => setHistoryTarget(null)} />

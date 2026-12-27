@@ -1,8 +1,16 @@
 import type { UseMutationResult } from '@tanstack/react-query'
 import { useState, type FormEvent, type Dispatch, type SetStateAction } from 'react'
-import { extractFieldErrors, getHumanErrorMessage } from '../../api/errors'
-import type { SchoolDto, SchoolPlan, SchoolInput } from '../../api/types/schoolsUsers'
+import { extractFieldErrors, extractNestedErrors, getHumanErrorMessage } from '../../api/errors'
+import type {
+  FirstAdminInput,
+  SchoolCreateInput,
+  SchoolDto,
+  SchoolInput,
+  SchoolPlan,
+} from '../../api/types/schoolsUsers'
 import type { AuthSchool } from '../../types/auth'
+
+const NO_ADMIN: FirstAdminInput = { email: '', first_name: '', last_name: '' }
 
 interface SchoolFormParams {
   updateSchool: UseMutationResult<
@@ -14,7 +22,7 @@ interface SchoolFormParams {
   selectedSchool: AuthSchool | null
   setSelectedSchool: (school: AuthSchool | null) => void
   setFeedback: Dispatch<SetStateAction<string | null>>
-  createSchool: UseMutationResult<SchoolDto, Error, SchoolInput, unknown>
+  createSchool: UseMutationResult<SchoolDto, Error, SchoolCreateInput, unknown>
 }
 
 /** Formulaire de création et de modification d’une école. */
@@ -33,11 +41,13 @@ export function useSchoolForm({
   const [plan, setPlan] = useState<SchoolPlan>('STANDARD')
   const [currency, setCurrency] = useState('XAF')
   const [timezone, setTimezone] = useState('Africa/Douala')
+  const [admin, setAdmin] = useState(NO_ADMIN)
   const [formError, setFormError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
   const openCreateModal = () => {
     setEditing(null)
+    setAdmin(NO_ADMIN)
     setName('')
     setCity('')
     setPlan('STANDARD')
@@ -84,12 +94,26 @@ export function useSchoolForm({
         }
         setFeedback(`L'école « ${updated.name} » a été mise à jour.`)
       } else {
-        const created = await createSchool.mutateAsync(payload)
-        setFeedback(`L'école « ${created.name} » a été créée.`)
+        const created = await createSchool.mutateAsync({
+          ...payload,
+          // Une adresse vide : l'école est créée sans direction, à inviter plus tard
+          admin: admin.email.trim()
+            ? {
+                email: admin.email.trim(),
+                first_name: admin.first_name.trim(),
+                last_name: admin.last_name.trim(),
+              }
+            : undefined,
+        })
+        setFeedback(
+          admin.email.trim()
+            ? `L'école « ${created.name} » a été créée. Une invitation part à ${admin.email.trim()}.`
+            : `L'école « ${created.name} » a été créée.`,
+        )
       }
       setFormOpen(false)
     } catch (err) {
-      setFieldErrors(extractFieldErrors(err))
+      setFieldErrors({ ...extractFieldErrors(err), ...extractNestedErrors(err, 'admin') })
       setFormError(getHumanErrorMessage(err))
     }
   }
@@ -113,6 +137,8 @@ export function useSchoolForm({
     setCurrency,
     timezone,
     setTimezone,
+    admin,
+    setAdmin,
   }
 }
 

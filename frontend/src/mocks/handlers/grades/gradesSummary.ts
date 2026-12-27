@@ -7,7 +7,7 @@ import {
 } from '../../../utils/gradeCalculations'
 import { applySimulation, mockDb } from '../../db'
 import { requireFeatureAccess, getTeacherAssignedClassroomIds } from '../../helpers'
-import { getMockSchoolSettings } from '../../schoolSettings'
+import { bandsFor, getMockSchoolSettings } from '../../schoolSettings'
 import { resolveCurrentSequenceForSchool, getEffectiveWorkflowStatus } from './helpers'
 
 export const gradesSummaryHandlers = [
@@ -103,7 +103,9 @@ export const gradesSummaryHandlers = [
       rank: rankByStudentId.get(row.student_id) ?? null,
       appreciation: getProvisionalAppreciation(
         row.average,
-        getMockSchoolSettings(auth.schoolId).appreciation_bands,
+        targetSeq
+          ? bandsFor(auth.schoolId, classroom.id, targetSeq.id)
+          : getMockSchoolSettings(auth.schoolId).appreciation_bands,
       ),
     }))
 

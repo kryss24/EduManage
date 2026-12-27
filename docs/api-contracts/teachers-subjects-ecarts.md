@@ -20,7 +20,3 @@
 - Matière : `is_mine`, `GET /api/subjects/{id}/`.
 - Maître d'une classe : `is_active`, et `POST /api/classrooms/{id}/teachers/{assignment_id}/replace/` pour remplacer un enseignant avec ses matières.
 - Classe : `staffing`, `staffing_complete`.
-
-## À faire côté frontend au moment du branchement
-- Afficher les messages de `items` après un ajout groupé refusé.
-- À la désactivation d'un enseignant qui a un compte, demander s'il faut aussi couper ce compte.

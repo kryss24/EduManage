@@ -18,7 +18,3 @@
 - `GET` et `PATCH /api/school/` : la direction gère sa propre école.
 - `POST /api/auth/invitation/accept/` : n'accepte que les invitations. La page actuelle `/reset-password` fonctionne sans changement, car `password-reset/confirm/` accepte les deux types de lien.
 - Codes `cannot_change_own_role`, `last_school_admin`, `role_linked_to_profile`, `account_inactive`, `plan_quota_exceeded` (création d'une classe).
-
-## À faire côté frontend au moment du branchement
-- Afficher le `detail` des nouveaux codes 403 et 409.
-- Proposer les champs du premier administrateur dans la création d'une école.

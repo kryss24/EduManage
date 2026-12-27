@@ -2,49 +2,55 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useEffect, useState } from 'react'
 import { queryKeys } from '../../api/queryKeys'
 import * as parentApi from '../../api/resources/parent'
-import type { ParentProfileUpdateInput } from '../../api/types/parent'
+import type { ParentNotificationsResponseDto, ParentProfileUpdateInput } from '../../api/types/parent'
 import { useAuth } from '../../auth'
 
+/** Un parent peut n'avoir aucune école ouverte : ses demandes en attente restent lisibles. */
+function useParentAccount() {
+  const { user, effectiveSchoolId } = useAuth()
+  return { effectiveSchoolId, isParent: user?.role === 'PARENT' || Boolean(effectiveSchoolId) }
+}
+
 export function useParentChildrenQuery() {
-  const { effectiveSchoolId } = useAuth()
+  const { effectiveSchoolId, isParent } = useParentAccount()
   return useQuery({
     queryKey: queryKeys.parent.children(effectiveSchoolId),
     queryFn: () => parentApi.listParentChildren(),
-    enabled: Boolean(effectiveSchoolId),
+    enabled: isParent,
   })
 }
 
 export function useParentChildOverviewQuery(studentId: string | undefined, sequenceId?: string) {
-  const { effectiveSchoolId } = useAuth()
+  const { effectiveSchoolId, isParent } = useParentAccount()
   return useQuery({
     queryKey: queryKeys.parent.overview(effectiveSchoolId, studentId ?? '', sequenceId),
     queryFn: () => parentApi.getParentChildOverview(studentId!, sequenceId),
-    enabled: Boolean(effectiveSchoolId && studentId),
+    enabled: isParent && Boolean(studentId),
   })
 }
 
 export function useParentChildResultsQuery(studentId: string | undefined, sequenceId?: string) {
-  const { effectiveSchoolId } = useAuth()
+  const { effectiveSchoolId, isParent } = useParentAccount()
   return useQuery({
     queryKey: queryKeys.parent.results(effectiveSchoolId, studentId ?? '', sequenceId),
     queryFn: () => parentApi.getParentChildResults(studentId!, sequenceId),
-    enabled: Boolean(effectiveSchoolId && studentId),
+    enabled: isParent && Boolean(studentId),
   })
 }
 
 export function useParentSchoolsQuery() {
-  const { effectiveSchoolId } = useAuth()
+  const { effectiveSchoolId, isParent } = useParentAccount()
   return useQuery({
     queryKey: queryKeys.parent.schools(effectiveSchoolId),
     queryFn: () => parentApi.listParentSchools(),
-    enabled: Boolean(effectiveSchoolId),
+    enabled: isParent,
   })
 }
 
 /** Accepter relie l'école : enfants, notifications et profil changent ensemble. */
 export function useAnswerSchoolRequestMutation() {
   const queryClient = useQueryClient()
-  const { effectiveSchoolId } = useAuth()
+  const { effectiveSchoolId } = useParentAccount()
   return useMutation({
     mutationFn: ({ id, accept }: { id: string; accept: boolean }) =>
       parentApi.answerParentSchoolRequest(id, accept),
@@ -55,9 +61,13 @@ export function useAnswerSchoolRequestMutation() {
   })
 }
 
-/** `school` : ne garde que les notifications de cette école. */
-export function useParentNotificationsQuery(school?: string) {
-  const { effectiveSchoolId } = useAuth()
+/**
+ * Demande le nombre de notifications non lues toutes les 60 s, sauf onglet masqué.
+ * La liste, plus lourde, n'est relue que si ce nombre a changé.
+ */
+export function useNotificationPolling() {
+  const { effectiveSchoolId, isParent } = useParentAccount()
+  const queryClient = useQueryClient()
   const [isVisible, setIsVisible] = useState(
     () => typeof document === 'undefined' || !document.hidden,
   )
@@ -70,19 +80,36 @@ export function useParentNotificationsQuery(school?: string) {
     return () => document.removeEventListener('visibilitychange', handleVisibility)
   }, [])
 
+  const count = useQuery({
+    queryKey: [...queryKeys.parent.all(effectiveSchoolId), 'unread-count'],
+    queryFn: parentApi.getUnreadNotificationCount,
+    enabled: isParent,
+    refetchInterval: isVisible ? 60_000 : false,
+  }).data?.unread_count
+
+  useEffect(() => {
+    const listKey = [...queryKeys.parent.all(effectiveSchoolId), 'notifications']
+    const lists = queryClient.getQueriesData<ParentNotificationsResponseDto>({ queryKey: listKey })
+    if (lists.some(([, list]) => list && list.unread_count !== count) && count !== undefined) {
+      void queryClient.invalidateQueries({ queryKey: listKey })
+    }
+  }, [count, effectiveSchoolId, queryClient])
+}
+
+/** `school` : ne garde que les notifications de cette école. */
+export function useParentNotificationsQuery(school?: string) {
+  const { effectiveSchoolId, isParent } = useParentAccount()
   return useQuery({
     queryKey: queryKeys.parent.notifications(effectiveSchoolId, school),
     queryFn: () => parentApi.listParentNotifications(school),
     placeholderData: keepPreviousData,
-    enabled: Boolean(effectiveSchoolId),
-    // Interrogation périodique toutes les 60 s, suspendue quand l'onglet est masqué
-    refetchInterval: isVisible ? 60_000 : false,
+    enabled: isParent,
   })
 }
 
 export function useParentNotificationMutations() {
   const queryClient = useQueryClient()
-  const { effectiveSchoolId } = useAuth()
+  const { effectiveSchoolId } = useParentAccount()
 
   const invalidate = () => {
     void queryClient.invalidateQueries({
@@ -104,17 +131,17 @@ export function useParentNotificationMutations() {
 }
 
 export function useParentProfileQuery() {
-  const { effectiveSchoolId } = useAuth()
+  const { effectiveSchoolId, isParent } = useParentAccount()
   return useQuery({
     queryKey: queryKeys.parent.profile(effectiveSchoolId),
     queryFn: () => parentApi.getParentProfile(),
-    enabled: Boolean(effectiveSchoolId),
+    enabled: isParent,
   })
 }
 
 export function useUpdateParentProfileMutation() {
   const queryClient = useQueryClient()
-  const { effectiveSchoolId } = useAuth()
+  const { effectiveSchoolId } = useParentAccount()
   return useMutation({
     mutationFn: (payload: ParentProfileUpdateInput) => parentApi.updateParentProfile(payload),
     onSuccess: () => {

@@ -147,7 +147,7 @@ describe('Effet des réglages côté serveur simulé', () => {
     expect(await status()).not.toBe('OVERDUE')
   })
 
-  it('cache le rang et la moyenne de classe aux parents, et applique le barème', async () => {
+  it('cache le rang et la moyenne de classe aux parents, sans changer un résultat déjà publié', async () => {
     await updateSchoolSettings({
       parents_see_rank: false,
       parents_see_class_average: false,
@@ -162,7 +162,9 @@ describe('Effet des réglages côté serveur simulé', () => {
     expect(results.is_published).toBe(true)
     expect(results.rank).toBeNull()
     expect(results.subjects.every((s) => s.class_average === null)).toBe(true)
-    expect(results.appreciation).toBe('Acquis')
+    // Publié avec l'ancien barème : la nouvelle échelle n'y touche pas
+    expect(results.appreciation).not.toBeNull()
+    expect(['Acquis', 'À encourager']).not.toContain(results.appreciation)
   })
 
   it('réserve la modification à la direction et contrôle les valeurs', async () => {

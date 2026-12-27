@@ -1,5 +1,6 @@
 import type { SchoolPlan } from '../../api/types/schoolsUsers'
 import { Modal, Alert, Input, Button } from '../../components/ui'
+import { FirstAdminFields } from './FirstAdminFields'
 import type { SchoolForm } from './useSchoolForm'
 
 interface SchoolFormModalProps {
@@ -74,6 +75,8 @@ export function SchoolFormModal({ form, saving }: SchoolFormModalProps) {
           error={form.fieldErrors.timezone}
           required
         />
+
+        {!form.editing && <FirstAdminFields form={form} />}
 
         <div className="flex justify-end gap-2 pt-2">
           <Button type="button" variant="secondary" onClick={() => form.setFormOpen(false)}>

@@ -6,9 +6,18 @@ import {
   getProvisionalAppreciation,
 } from '../../../utils/gradeCalculations'
 import { mockDb } from '../../db'
-import { getMockSchoolSettings } from '../../schoolSettings'
+import { bandsFor, getMockSchoolSettings } from '../../schoolSettings'
 import type { MockSubjectRecord } from '../../seed'
 import { resolveWorkflowRecord, getEffectiveWorkflowStatus } from './helpers'
+
+/** L'enseignant est-il aussi le parent d'un élève de la classe ? */
+function hasOwnChildIn(teacherUser: string | null | undefined, students: { id: string }[]) {
+  if (!teacherUser) return false
+  const guardians = mockDb.guardians.filter((g) => g.user === teacherUser).map((g) => g.id)
+  return mockDb.studentGuardians.some(
+    (sg) => guardians.includes(sg.guardian) && students.some((s) => s.id === sg.student),
+  )
+}
 
 export function buildWorkflowDetail(
   schoolId: string,
@@ -52,12 +61,13 @@ export function buildWorkflowDetail(
       entry_status: classifyEntryStatus(gradedCount, enrolledStudents.length),
       class_average: computeProvisionalSubjectAverage(subjGrades.map((g) => g.value)),
       own_grades: Boolean(viewerId && teacher?.user === viewerId),
+      own_child: hasOwnChildIn(teacher?.user, enrolledStudents),
     }
   })
 
   const subjectIds = new Set(classSubjects.map((s) => s.id))
   const subjectCoeff = new Map(classSubjects.map((s) => [s.id, s.coefficient]))
-  const { appreciation_bands } = getMockSchoolSettings(schoolId)
+  const appreciation_bands = bandsFor(schoolId, classroom.id, sequence.id)
   const rawStudents = enrolledStudents.map((st) => {
     const stGrades = mockDb.grades.filter(
       (g) =>
@@ -128,6 +138,7 @@ export function buildWorkflowDetail(
     published_by_name: wf?.published_by_name ?? null,
     published_at: wf?.published_at ?? null,
     own_grades: subjectsSummary.some((s) => s.own_grades),
+    own_child: subjectsSummary.some((s) => s.own_child),
   }
 
   return {

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { getHumanErrorMessage } from '../../api/errors'
+import type { LedgerFilterParams } from '../../api/resources/payments'
 import type { PaymentTransactionDto } from '../../api/types/payments'
 import { hasFeatureAccess, useAuth } from '../../auth'
 import { Alert, EmptyState, PaginationBar, SummaryStrip } from '../../components/ui'
@@ -9,6 +10,7 @@ import { CancelPaymentModal } from './PaymentActionModals'
 import { ReceiptModal } from './ReceiptModal'
 import { useLedgerFilters } from './useLedgerFilters'
 import { LedgerFilters } from './LedgerFilters'
+import { LedgerExportButton } from './LedgerExportButton'
 import { LedgerTable } from './LedgerTable'
 
 export function FinancialCenterPanel({
@@ -18,6 +20,7 @@ export function FinancialCenterPanel({
 }) {
   const { permissions } = useAuth()
   const canAdminPayments = hasFeatureAccess(permissions, 'tuition_payments', 'A')
+  const canExport = hasFeatureAccess(permissions, 'financial_reports', 'L')
   const filters = useLedgerFilters()
 
   const [receiptPaymentId, setReceiptPaymentId] = useState<string | null>(null)
@@ -30,19 +33,18 @@ export function FinancialCenterPanel({
   const summary = summaryQuery.data
   const effectiveYearId = filters.yearId || summary?.academic_year || ''
 
+  const ledgerParams: LedgerFilterParams = {
+    academic_year: effectiveYearId || undefined,
+    classroom: filters.classroomId || undefined,
+    status: filters.statusFilter || undefined,
+    entry_type: filters.entryTypeFilter || undefined,
+    date_from: filters.dateFrom || undefined,
+    date_to: filters.dateTo || undefined,
+    search: filters.search.trim() || undefined,
+    ordering: '-paid_at',
+  }
   const paymentsQuery = usePaymentsQuery(
-    {
-      page: filters.page,
-      page_size: 15,
-      academic_year: effectiveYearId || undefined,
-      classroom: filters.classroomId || undefined,
-      status: filters.statusFilter || undefined,
-      entry_type: filters.entryTypeFilter || undefined,
-      date_from: filters.dateFrom || undefined,
-      date_to: filters.dateTo || undefined,
-      search: filters.search.trim() || undefined,
-      ordering: '-paid_at',
-    },
+    { ...ledgerParams, page: filters.page, page_size: 15 },
     Boolean(effectiveYearId),
   )
 
@@ -96,13 +98,16 @@ export function FinancialCenterPanel({
 
       {/* Livre de caisse */}
       <section>
-        <div className="px-4 py-3">
-          <h2 className="text-base font-bold text-[var(--color-brand-navy)]">
-            Historique des transactions ({totalCount})
-          </h2>
-          <p className="text-xs text-[var(--color-text-muted)]">
-            Les paiements annulés restent visibles pour audit.
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div>
+            <h2 className="text-base font-bold text-[var(--color-brand-navy)]">
+              Historique des transactions ({totalCount})
+            </h2>
+            <p className="text-xs text-[var(--color-text-muted)]">
+              Les paiements annulés restent visibles pour audit.
+            </p>
+          </div>
+          {canExport && totalCount > 0 && <LedgerExportButton params={ledgerParams} />}
         </div>
         {paymentsQuery.isError ? (
           <div className="p-4">

@@ -12,7 +12,3 @@
 ## Ajouts
 - `students_count` et `expected_total` dans une pension, absents pour un parent.
 - `GET /api/fees/configs/{id}/`.
-
-## À faire côté frontend au moment du branchement
-- Afficher les messages de `installments` (plusieurs erreurs possibles à la fois).
-- Refuser un total à 0 dans le formulaire et dans l'import Excel.

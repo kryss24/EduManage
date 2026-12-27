@@ -29,6 +29,12 @@ export function useStudentReportCardDownload() {
   return { download, isDownloading, error, clearError: () => setError(null) }
 }
 
+/** Attente entre deux questions : rapide au début, puis toutes les 3 s. */
+const POLL_DELAYS_MS = [200, 500, 1000, 2000]
+const SLOW_POLL_MS = 3000
+/** Au-delà, la file du serveur est sans doute arrêtée. */
+const MAX_POLLS = 100
+
 export function useBatchReportCardsExport() {
   const [job, setJob] = useState<ReportCardExportJobDto | null>(null)
   const [isStarting, setIsStarting] = useState(false)
@@ -36,6 +42,7 @@ export function useBatchReportCardsExport() {
   const [error, setError] = useState<string | null>(null)
   const timerRef = useRef<number | null>(null)
   const activeJobIdRef = useRef<string | null>(null)
+  const pollCountRef = useRef(0)
 
   const stopPolling = useCallback(() => {
     if (timerRef.current !== null) {
@@ -65,13 +72,20 @@ export function useBatchReportCardsExport() {
   useEffect(() => {
     if (!jobId || error) return
     if (jobStatus !== 'PENDING' && jobStatus !== 'RUNNING') return
+    const count = pollCountRef.current
     timerRef.current = window.setTimeout(() => {
+      if (count >= MAX_POLLS) {
+        setError('La préparation prend plus de temps que prévu. Réessayez dans quelques minutes.')
+        return
+      }
+      pollCountRef.current += 1
       void pollOnce(jobId)
-    }, 200)
+    }, POLL_DELAYS_MS[count] ?? SLOW_POLL_MS)
     return () => {
       stopPolling()
     }
-  }, [jobId, jobStatus, error, pollOnce, stopPolling])
+    // `job` change à chaque réponse, même si son état reste le même
+  }, [job, jobId, jobStatus, error, pollOnce, stopPolling])
 
   const start = useCallback(
     async (classroomId: string, sequenceId: string) => {
@@ -82,6 +96,7 @@ export function useBatchReportCardsExport() {
       try {
         const created = await startClassroomReportCardsExport(classroomId, sequenceId)
         activeJobIdRef.current = created.job_id
+        pollCountRef.current = 0
         setJob(created)
       } catch (err) {
         setError(getHumanErrorMessage(err))
@@ -95,6 +110,7 @@ export function useBatchReportCardsExport() {
   const retryPoll = useCallback(() => {
     if (!job?.job_id) return
     setError(null)
+    pollCountRef.current = 0
     void pollOnce(job.job_id)
   }, [job, pollOnce])
 

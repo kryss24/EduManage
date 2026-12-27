@@ -145,8 +145,8 @@ export function parseFeeConfigExcelRow(
   }
 
   const totalAmount = Number(rawTotal)
-  if (!rawTotal || !Number.isInteger(totalAmount) || totalAmount < 0) {
-    errors.push('Montant total invalide (entier FCFA >= 0 requis).')
+  if (!rawTotal || !Number.isInteger(totalAmount) || totalAmount <= 0) {
+    errors.push('Montant total invalide (entier supérieur à 0 requis, en FCFA).')
   }
 
   const installments: FeeInstallmentInput[] = []
@@ -161,7 +161,7 @@ export function parseFeeConfigExcelRow(
     if (!label) {
       errors.push(`Tranche ${i} : libellé manquant.`)
     }
-    if (!rawAmount || !Number.isInteger(amount) || (totalAmount > 0 ? amount <= 0 : amount < 0)) {
+    if (!rawAmount || !Number.isInteger(amount) || amount <= 0) {
       errors.push(`Tranche ${i} : montant entier invalide.`)
     }
     if (!dueDate) {

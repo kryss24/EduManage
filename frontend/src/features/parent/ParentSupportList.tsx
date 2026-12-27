@@ -1,13 +1,18 @@
+import { useState } from 'react'
 import { getHumanErrorMessage } from '../../api/errors'
-import { Alert, StatusText } from '../../components/ui'
+import { Alert, PaginationBar, StatusText } from '../../components/ui'
 import { useSupportRequestsQuery } from '../support/hooks'
 import { formatDay, parentStatus } from '../support/labels'
 import { SheetLoading, SheetSection } from './ParentSheet'
 import { SchoolLabel } from './SchoolLabel'
 import { useParentSchools } from './schools'
 
+/** Taille d'une page du serveur. */
+const PAGE_SIZE = 20
+
 export function ParentSupportList({ onOpen }: { onOpen: (id: string) => void }) {
-  const query = useSupportRequestsQuery('parent')
+  const [page, setPage] = useState(1)
+  const query = useSupportRequestsQuery('parent', { page })
   const { hasSeveral } = useParentSchools()
   const requests = query.data?.results ?? []
 
@@ -51,6 +56,16 @@ export function ParentSupportList({ onOpen }: { onOpen: (id: string) => void }) 
             )
           })}
         </ul>
+      )}
+      {(query.data?.count ?? 0) > PAGE_SIZE && (
+        <PaginationBar
+        page={page}
+        totalCount={query.data?.count ?? 0}
+        pageSize={PAGE_SIZE}
+        hasNext={Boolean(query.data?.next)}
+        hasPrevious={Boolean(query.data?.previous)}
+        onPageChange={setPage}
+      />
       )}
     </SheetSection>
   )

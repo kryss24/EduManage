@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { getHumanErrorMessage } from '../../api/errors'
+import { extractMissingGradeItems, getHumanErrorMessage } from '../../api/errors'
 import type { GradeWorkflowStatus } from '../../api/types/grades'
 import { Alert, Card, CardContent, EmptyState } from '../../components/ui'
 import {
@@ -9,6 +9,7 @@ import {
 } from './hooks'
 import { useReturnWorkflow } from './useReturnWorkflow'
 import { usePublishWorkflow } from './usePublishWorkflow'
+import { MissingGrades } from './MissingGrades'
 import { WorkflowList } from './WorkflowList'
 import { WorkflowDetailCard } from './WorkflowDetailCard'
 import { WorkflowHistoryCard } from './WorkflowHistoryCard'
@@ -74,7 +75,12 @@ export function GradeWorkflowAdminPanel({
   return (
     <div className="space-y-4">
       {feedback && <Alert variant="success">{feedback}</Alert>}
-      {actionError && <Alert variant="danger">{actionError}</Alert>}
+      {actionError && (
+        <Alert variant="danger">
+          {actionError}
+          <MissingGrades items={extractMissingGradeItems(validateWorkflow.error)} />
+        </Alert>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <WorkflowList

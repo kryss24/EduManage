@@ -3,6 +3,7 @@ import { queryKeys } from '../../api/queryKeys'
 import * as studentsApi from '../../api/resources/students'
 import type {
   AttachGuardianInput,
+  GuardianInput,
   StudentCreateInput,
   StudentUpdateInput,
 } from '../../api/types/students'
@@ -59,6 +60,11 @@ export function useStudentMutations() {
     updateStudent: useMutation({
       mutationFn: ({ id, payload }: { id: string; payload: StudentUpdateInput }) =>
         studentsApi.updateStudent(id, payload),
+      onSuccess: invalidateAll,
+    }),
+    updateGuardian: useMutation({
+      mutationFn: ({ id, payload }: { id: string; payload: Omit<GuardianInput, 'relationship'> }) =>
+        studentsApi.updateGuardian(id, payload),
       onSuccess: invalidateAll,
     }),
     deleteStudent: useMutation({

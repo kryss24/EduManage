@@ -132,7 +132,7 @@ export const tuitionHandlers = [
       }))
 
     const monthExpenses = mockDb.salaryPayments
-      .filter((sp) => sp.school === auth.schoolId)
+      .filter((sp) => sp.school === auth.schoolId && sp.status === 'VALID')
       .filter(
         (sp) =>
           getLocalDateInTimezone(school.timezone, new Date(sp.paid_at)).slice(0, 7) ===

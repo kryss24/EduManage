@@ -9,6 +9,7 @@ import {
   serializeTeacher,
   syncTeacherUserClassroomIds,
 } from './helpers'
+import { setRolesActive } from '../schoolsUsers/members'
 
 export const teacherChangeHandlers = [
   http.post('/api/teachers/', async ({ request }) => {
@@ -125,6 +126,7 @@ export const teacherChangeHandlers = [
       monthly_salary?: number | null
       classroom_ids?: string[]
       is_active?: boolean
+      deactivate_account?: boolean
     }
 
     const nextFirst = (body.first_name ?? teacher.first_name).trim()
@@ -228,6 +230,10 @@ export const teacherChangeHandlers = [
     }
     if (typeof body.is_active === 'boolean') {
       teacher.is_active = body.is_active
+    }
+    const account = mockDb.users.find((u) => u.id === teacher.user)
+    if (body.deactivate_account && account) {
+      setRolesActive(account, schoolId, false, ['TEACHER'])
     }
     teacher.updated_at = new Date().toISOString()
     syncTeacherUserClassroomIds(teacher)

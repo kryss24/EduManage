@@ -6,7 +6,7 @@ import {
   getProvisionalAppreciation,
 } from '../../../utils/gradeCalculations'
 import { authenticateBearer, mockDb, parentSchoolIds } from '../../db'
-import { getMockSchoolSettings } from '../../schoolSettings'
+import { bandsFor, getMockSchoolSettings } from '../../schoolSettings'
 import type { MockUserRecord } from '../../seed'
 import { getGuardianChildStudentIds } from '../payments'
 
@@ -144,6 +144,7 @@ export function computePublishedSequenceStats(
   })
 
   const settings = getMockSchoolSettings(schoolId)
+  const bands = bandsFor(schoolId, classroomId, sequenceId)
   const targetAvg = studentAverages.find((s) => s.student_id === studentId)?.average ?? null
   const targetRank = rankMap.get(studentId) ?? null
 
@@ -162,7 +163,7 @@ export function computePublishedSequenceStats(
       class_average: settings.parents_see_class_average
         ? computeProvisionalSubjectAverage(subjGrades.map((g) => g.value))
         : null,
-      appreciation: getProvisionalAppreciation(stGrade?.value ?? null, settings.appreciation_bands),
+      appreciation: getProvisionalAppreciation(stGrade?.value ?? null, bands),
     }
   })
 
@@ -170,7 +171,7 @@ export function computePublishedSequenceStats(
     overall_average: targetAvg,
     rank: settings.parents_see_rank ? targetRank : null,
     class_size: enrolledIds.length,
-    appreciation: getProvisionalAppreciation(targetAvg, settings.appreciation_bands),
+    appreciation: getProvisionalAppreciation(targetAvg, bands),
     subjects,
   }
 }

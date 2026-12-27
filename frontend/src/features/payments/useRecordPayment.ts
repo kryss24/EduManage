@@ -103,7 +103,7 @@ export function useRecordPayment({
     }
 
     if (!idempotencyKeyRef.current) {
-      idempotencyKeyRef.current = createIdempotencyKey('pay')
+      idempotencyKeyRef.current = createIdempotencyKey()
     }
 
     submitLockRef.current = true

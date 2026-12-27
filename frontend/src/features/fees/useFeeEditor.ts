@@ -1,6 +1,6 @@
 import type { UseMutationResult } from '@tanstack/react-query'
 import { useState, type FormEvent, type Dispatch, type SetStateAction } from 'react'
-import { getHumanErrorMessage } from '../../api/errors'
+import { extractListErrors, getHumanErrorMessage } from '../../api/errors'
 import type {
   FeeInstallmentInput,
   FeeClassroomOverviewDto,
@@ -54,12 +54,12 @@ export function useFeeEditor({
   }
 
   const parsedTotal = /^\d+$/.test(totalAmountRaw.trim()) ? Number(totalAmountRaw.trim()) : NaN
-  const isTotalValid = Number.isInteger(parsedTotal) && parsedTotal >= 0
+  const isTotalValid = Number.isInteger(parsedTotal) && parsedTotal > 0
 
   const installmentAmounts = installments.map((inst) => {
     const raw = inst.amount.trim()
     const num = /^\d+$/.test(raw) ? Number(raw) : NaN
-    return Number.isInteger(num) && (parsedTotal === 0 ? num >= 0 : num > 0) ? num : null
+    return Number.isInteger(num) && num > 0 ? num : null
   })
   const installmentsSum = installmentAmounts.reduce<number>((acc, val) => acc + (val ?? 0), 0)
   const allInstallmentsValid =
@@ -143,7 +143,7 @@ export function useFeeEditor({
         `La configuration de pension pour ${selectedClassroom.classroom_name} a été enregistrée.`,
       )
     } catch (err) {
-      setFormError(getHumanErrorMessage(err))
+      setFormError(extractListErrors(err, 'installments').join('\n') || getHumanErrorMessage(err))
     }
   }
 

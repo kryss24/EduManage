@@ -67,8 +67,9 @@ export interface DashboardActivityDto {
 }
 
 export interface AdminDashboardDto {
-  academic_year: string
-  academic_year_label: string
+  /** `null` : école neuve, sans année scolaire. */
+  academic_year: string | null
+  academic_year_label: string | null
   available_years: FeeYearSummaryDto[]
   students_count: number
   girls_count: number

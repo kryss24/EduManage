@@ -16,7 +16,6 @@
 ## Ajout (SCRUM-47)
 - Un caissier qui enseigne ne peut pas enregistrer son propre salaire : `403`, `code: "own_salary"`. La direction le fait.
 
-## À faire côté frontend au moment du branchement
-- Bouton et fenêtre d'annulation d'un salaire, pour la direction.
+## À faire côté frontend
+Maquette à valider d'abord (SCRUM-47) :
 - Page « Mes salaires » dans l'espace enseignant.
-- Traduire `payment_already_cancelled` et `idempotency_key_reused`.

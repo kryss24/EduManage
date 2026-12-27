@@ -35,6 +35,8 @@ function TeacherFormBody({
     teacher ? teacher.assignments.map((a) => a.classroom) : [],
   )
   const [isActive, setIsActive] = useState(teacher?.is_active ?? true)
+  const [closeAccount, setCloseAccount] = useState(true)
+  const canCloseAccount = Boolean(teacher?.is_active && teacher.account_is_active && !isActive)
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
@@ -64,7 +66,10 @@ function TeacherFormBody({
         is_active: isActive,
       }
       if (teacher) {
-        const updated = await updateTeacher.mutateAsync({ id: teacher.id, payload })
+        const updated = await updateTeacher.mutateAsync({
+          id: teacher.id,
+          payload: canCloseAccount ? { ...payload, deactivate_account: closeAccount } : payload,
+        })
         onSaved?.(`La fiche de ${updated.first_name} ${updated.last_name} a été mise à jour.`)
       } else {
         const created = await createTeacher.mutateAsync(payload)
@@ -192,6 +197,23 @@ function TeacherFormBody({
         />
         Enseignant actif
       </label>
+
+      {canCloseAccount && (
+        <label className="flex items-start gap-2 text-sm text-[var(--color-text)]">
+          <input
+            type="checkbox"
+            checked={closeAccount}
+            onChange={(e) => setCloseAccount(e.target.checked)}
+            className="mt-1 rounded border-[var(--color-border)]"
+          />
+          <span>
+            Couper aussi son accès d’enseignant à cette école
+            <span className="block text-xs text-[var(--color-text-muted)]">
+              Ses autres rôles et ses autres écoles ne changent pas.
+            </span>
+          </span>
+        </label>
+      )}
 
       <div className="flex justify-end gap-2 pt-2">
         <Button type="button" variant="secondary" onClick={onClose}>

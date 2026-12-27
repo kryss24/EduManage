@@ -83,7 +83,9 @@ export function buildCashFlow(
   const payments = mockDb.payments.filter(
     (p) => p.school === schoolId && p.academic_year === year.id && p.status === 'VALID',
   )
-  const salaries = mockDb.salaryPayments.filter((p) => p.school === schoolId)
+  const salaries = mockDb.salaryPayments.filter(
+    (p) => p.school === schoolId && p.status === 'VALID',
+  )
   return months.map((month) => ({
     month,
     tuition_collected: total(payments, month),

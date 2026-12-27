@@ -51,7 +51,11 @@ export function FeeEditorCard({
 
       <CardContent>
         <form onSubmit={editor.handleSave} className="space-y-5">
-          {editor.formError && <Alert variant="danger">{editor.formError}</Alert>}
+          {editor.formError && (
+            <Alert variant="danger">
+              <span className="whitespace-pre-line">{editor.formError}</span>
+            </Alert>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <Input
@@ -69,7 +73,7 @@ export function FeeEditorCard({
               }
               helperText="Entier en FCFA sans décimale."
               error={
-                !editor.isTotalValid ? 'Saisissez un entier positif ou nul en FCFA.' : undefined
+                !editor.isTotalValid ? 'Saisissez un entier supérieur à 0, en FCFA.' : undefined
               }
             />
 

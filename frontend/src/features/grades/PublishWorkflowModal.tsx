@@ -1,6 +1,8 @@
 import type { UseMutationResult } from '@tanstack/react-query'
 import type { GradeWorkflowDetailDto, GradeWorkflowPublishInput } from '../../api/types/grades'
 import { Modal, Alert, Button } from '../../components/ui'
+import { extractMissingGradeItems } from '../../api/errors'
+import { MissingGrades } from './MissingGrades'
 import type { PublishWorkflow } from './usePublishWorkflow'
 
 interface PublishWorkflowModalProps {
@@ -34,7 +36,12 @@ export function PublishWorkflowModal({
           Une fois publiés, les notes, moyennes et classements de cette séquence ne peuvent plus
           être modifiés ni renvoyés (sauf procédure exceptionnelle validée par la direction).
         </Alert>
-        {publishing.publishError && <Alert variant="danger">{publishing.publishError}</Alert>}
+        {publishing.publishError && (
+          <Alert variant="danger">
+            {publishing.publishError}
+            <MissingGrades items={extractMissingGradeItems(publishWorkflow.error)} />
+          </Alert>
+        )}
 
         <label className="flex items-start gap-2 text-sm text-[var(--color-text)] cursor-pointer">
           <input
