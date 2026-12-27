@@ -15,6 +15,7 @@
 | [`grades`](grades.md) | 6 | 6 | Conforme |
 | [`idempotence`](idempotence.md) | 1 | 2 | Conforme |
 | [`legal`](legal.md) | 5 | 2 | **4 écart(s)** |
+| [`licences`](licences.md) | 4 | 1 | **5 écart(s)** |
 | [`parent`](parent.md) | 9 | 1 | Conforme |
 | [`payments`](payments.md) | 8 | 3 | Conforme |
 | [`reports`](reports.md) | 3 | 1 | Conforme |
@@ -80,6 +81,17 @@
 |---|---|---|---|
 | 1. Éditeur du site | aucun ne ressemble | — | — |
 | 2. Accords du parent | aucun ne ressemble | — | — |
+
+## licences
+
+- **Route absente de l'API** : `GET /api/licences/`
+- **Route absente de l'API** : `POST /api/licences/`
+- **Route absente de l'API** : `DELETE /api/licences/{id}/`
+- **Route absente de l'API** : `PATCH /api/licences/{id}/`
+
+| Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
+|---|---|---|---|
+| Routes | `LinkedSchool` | `includes`, `modules`, `updated_at` | — |
 
 ## parent
 
