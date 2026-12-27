@@ -137,42 +137,54 @@ jobs:
             frontend/test-results
           retention-days: 7
 
+  # Vraie application, branchée sur l'API. La démo se publie depuis une machine :
+  # `npm run deploy:demo`, sur un autre projet Vercel. Voir docs/ci.md.
   deploy-vercel:
     name: deploy-vercel
     needs: [changes, frontend-build, frontend-e2e]
+    # « Skipped » est normal sur une PR : on ne publie qu'après la fusion
     if: >
       needs.changes.outputs.frontend == 'true' &&
       github.event_name == 'push' &&
       (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-vercel-${{ github.ref }}
     defaults:
       run:
         working-directory: frontend
     env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_APP_PROJECT_ID }}
+      API_ORIGIN: ${{ vars.API_ORIGIN }}
+      APP_ORIGIN: ${{ vars.APP_ORIGIN }}
     steps:
-      - name: Check Vercel secrets
-        id: vercel_secrets
+      - name: Check configuration
+        id: config
         # Avant le checkout, le dossier frontend n'existe pas encore
         working-directory: .
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
-            echo "Secrets Vercel (VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID) manquants — déploiement CD ignoré."
-            echo "configured=false" >> "$GITHUB_OUTPUT"
+          missing=""
+          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID API_ORIGIN APP_ORIGIN; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning title=Application non publiée::Il manque :$missing (VERCEL_PROJECT_ID vient du secret VERCEL_APP_PROJECT_ID). Voir docs/ci.md."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
           else
-            echo "configured=true" >> "$GITHUB_OUTPUT"
+            echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Checkout
-        if: steps.vercel_secrets.outputs.configured == 'true'
+        if: steps.config.outputs.ready == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup Node LTS
-        if: steps.vercel_secrets.outputs.configured == 'true'
+        if: steps.config.outputs.ready == 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: lts/*
@@ -180,32 +192,22 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
-        if: steps.vercel_secrets.outputs.configured == 'true'
+        if: steps.config.outputs.ready == 'true'
         run: npm ci
 
-      - name: Build bundle for Vercel
-        if: steps.vercel_secrets.outputs.configured == 'true'
-        env:
-          DEMO_MOCKS: ${{ vars.VERCEL_DEMO_MOCKS }}
+      - name: Build without mocks
+        if: steps.config.outputs.ready == 'true'
         run: |
-          if [ "$GITHUB_REF" = "refs/heads/develop" ] || [ "$DEMO_MOCKS" = "true" ]; then
-            echo "Construction du bundle démo avec mocks MSW..."
-            npm run build:demo
-          else
-            echo "Construction du bundle de production sans mocks..."
-            npm run build
-            npm run verify:prod
-          fi
-          mkdir -p .vercel/output
-          rm -rf .vercel/output/static
-          cp -r dist .vercel/output/static
-          cp vercel-output.json .vercel/output/config.json
+          export VITE_API_BASE_URL="$API_ORIGIN/api" VITE_SITE_URL="$APP_ORIGIN"
+          npm run build
+          npm run verify:prod
+          node scripts/vercel-output.mjs "$API_ORIGIN"
 
+      # main : mise en ligne. develop : aperçu, sans accès aux données (l'API refuse son adresse)
       - name: Deploy to Vercel
-        if: steps.vercel_secrets.outputs.configured == 'true'
+        if: steps.config.outputs.ready == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
-            npx vercel@latest deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN"
-          else
-            npx vercel@latest deploy --prebuilt --yes --token="$VERCEL_TOKEN"
-          fi
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then production="--prod"; fi
+          npx vercel@latest deploy --prebuilt --yes ${production:-} --token="$VERCEL_TOKEN"

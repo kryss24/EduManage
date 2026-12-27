@@ -14,6 +14,33 @@ Le dépôt est public et les contrôles tournent à chaque PR. Un contrôle roug
 | `production-server` | L'installation complète d'un serveur échoue : HTTPS, isolation des écoles, retour arrière après une version cassée, sauvegarde et restauration ([`deploiement-vps.md`](deploiement-vps.md)) | — | PR qui touche `deploy/`, l'image ou les réglages ; étiquette `v…` |
 | `backup-restore` | La base restaurée diffère de l'originale | — | Le lundi, à la main, et si `ci/` change |
 
+## Publication sur Vercel
+
+Deux projets Vercel, pour ne jamais mélanger de fausses et de vraies données.
+
+| | Démo | Application |
+|---|---|---|
+| Projet Vercel | `edumanage` | `edumanage-app` |
+| Données | Simulées | Vraies, par l'API |
+| Publiée par | Une machine : `npm run deploy:demo`, dans `frontend/` | La CI, après une fusion |
+| `develop` | — | Aperçu. L'API refuse son adresse : il ne touche pas aux données |
+| `main` | — | Mise en ligne |
+
+- **`deploy-vercel` est « skipped » sur une PR : c'est voulu.** Le code n'est publié qu'une fois fusionné.
+- S'il manque un réglage, le contrôle reste vert, ne publie rien et affiche un avertissement qui le nomme.
+
+Réglages à créer dans GitHub (*Settings → Secrets and variables → Actions*) :
+
+| Nom | Type | Valeur |
+|---|---|---|
+| `VERCEL_APP_PROJECT_ID` | Secret | Identifiant du projet `edumanage-app` (*Settings → General* dans Vercel) |
+| `API_ORIGIN` | Variable | `https://api.mondomaine.com`, sans `/` à la fin |
+| `APP_ORIGIN` | Variable | `https://app.mondomaine.com`, sans `/` à la fin |
+
+`VERCEL_TOKEN` et `VERCEL_ORG_ID` existent déjà. `VERCEL_PROJECT_ID` et `VERCEL_DEMO_MOCKS` ne servent plus.
+
+**Même domaine racine pour les deux adresses** : sinon le navigateur bloque la connexion. L'adresse en `.vercel.app` ne permet donc pas de se connecter. L'API est appelée en direct, sans passer par Vercel : elle voit la vraie adresse IP de chacun, dont dépend la limite de tentatives de connexion.
+
 ## Une clé secrète a été trouvée
 
 La supprimer du code **ne suffit pas** : elle reste lisible dans l'historique public.
