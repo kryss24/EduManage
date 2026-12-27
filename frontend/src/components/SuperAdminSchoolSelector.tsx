@@ -43,7 +43,7 @@ export function SuperAdminSchoolSelector() {
           }}
           className="border border-[var(--color-border)] rounded-lg px-2.5 py-1.5 text-xs bg-[var(--color-surface)] text-[var(--color-text)] max-w-52"
         >
-          <option value="">Choisir une école...</option>
+          <option value="">Toutes les écoles</option>
           {schools.map((option) => (
             <option key={option.id} value={option.id}>
               {option.name}

@@ -25,6 +25,7 @@ import { seedParentTeacher } from './seed/parentTeacher'
 import { seedSeveralRoles } from './seed/severalRoles'
 import { seedTeacherSchools } from './seed/teacherSchools'
 import { EMPTY_PUBLISHER, seedConsents } from './seed/legal'
+import { seedNewSchools } from './seed/newSchools'
 import { seedLicences } from './seed/licences'
 
 export function createInitialMockDb(): MockDatabaseState {
@@ -205,6 +206,7 @@ export function createInitialMockDb(): MockDatabaseState {
   seedParentTeacher(db)
   seedSeveralRoles(db)
   seedConsents(db)
+  seedNewSchools(db)
   return db
 }
 

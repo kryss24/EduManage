@@ -27,7 +27,6 @@ function plural(count: number, one: string, many: string) {
 
 /** Page du jour du cahier de bord de la direction. */
 export function AdminDashboard() {
-  const { effectiveSchoolId } = useAuth()
   const [yearId, setYearId] = useState('')
   const query = useAdminDashboardQuery(yearId || undefined)
   const data = query.data
@@ -65,9 +64,7 @@ export function AdminDashboard() {
         )}
       </div>
 
-      {!effectiveSchoolId ? (
-        <Alert variant="info">Choisissez une école en haut de la page pour voir sa synthèse.</Alert>
-      ) : query.isError ? (
+      {query.isError ? (
         <Alert variant="danger">
           {getHumanErrorMessage(query.error)}{' '}
           <button

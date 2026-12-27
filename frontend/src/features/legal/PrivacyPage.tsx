@@ -65,11 +65,18 @@ const SECTIONS: LegalSection[] = [
   {
     title: 'Pourquoi',
     content: (
-      <p>
-        Ces informations servent uniquement à faire fonctionner l’école : inscrire les élèves,
-        enregistrer les notes, préparer les bulletins, informer les parents et suivre les paiements.
-        Elles ne sont ni vendues, ni utilisées pour de la publicité.
-      </p>
+      <>
+        <p>
+          Ces informations servent à faire fonctionner l’école : inscrire les élèves, enregistrer
+          les notes, préparer les bulletins, informer les parents et suivre les paiements. Elles ne
+          sont ni vendues, ni utilisées pour de la publicité.
+        </p>
+        <p>
+          EduManage compte aussi les actions faites dans chaque école, pour améliorer
+          l’application et aider les écoles en difficulté. Ces statistiques n’affichent aucun nom de
+          personne.
+        </p>
+      </>
     ),
   },
   {
@@ -149,7 +156,7 @@ export function PrivacyPage() {
       title="Politique de confidentialité"
       brief={[
         'Nous ne vendons aucune donnée.',
-        'Aucune publicité, aucun suivi.',
+        'Aucune publicité, aucun suivi publicitaire.',
         'Chaque école ne voit que ses propres données.',
         'Vous pouvez demander à voir ou corriger vos informations.',
       ]}
