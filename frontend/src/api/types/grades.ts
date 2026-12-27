@@ -229,6 +229,8 @@ export interface GradeWorkflowItemDto {
   validated_at: string | null
   published_by_name: string | null
   published_at: string | null
+  /** La personne qui consulte enseigne une matière de cette classe. */
+  own_grades?: boolean
 }
 
 export interface GradeWorkflowListResponseDto {
@@ -244,6 +246,7 @@ export interface GradeWorkflowSubjectItemDto {
   total_students: number
   entry_status: EntryStatus
   class_average: number | null
+  own_grades?: boolean
 }
 
 export interface GradeWorkflowHistoryEntryDto {
@@ -254,6 +257,8 @@ export interface GradeWorkflowHistoryEntryDto {
   actor_name: string
   comment: string | null
   created_at: string
+  /** Validation par une personne qui enseigne dans la classe : le journal le mentionne. */
+  own_grades?: boolean
 }
 
 export interface GradeWorkflowDetailDto {

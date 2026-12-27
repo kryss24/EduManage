@@ -1,6 +1,6 @@
 import { delay, HttpResponse } from 'msw'
 import type { FeatureKey, PermissionsMap, UserRole } from '../types/auth'
-import { inSpace, pendingSpacesOf, spacesOf } from './spaces'
+import { inSpace, pendingSpacesOf, postsOf, spacesOf } from './spaces'
 import { createInitialMockDb, type MockDatabaseState, type MockUserRecord } from './seed'
 
 export type ErrorSimulationMode = 'none' | 'server-500' | 'forbidden-403' | 'network-error'
@@ -134,10 +134,7 @@ export async function applySimulation(skipErrorSimulation = false): Promise<Resp
     return HttpResponse.error()
   }
   if (simulationConfig.errorMode === 'forbidden-403') {
-    return HttpResponse.json(
-      { detail: 'Accès refusé (simulation 403).' },
-      { status: 403 },
-    )
+    return HttpResponse.json({ detail: 'Accès refusé (simulation 403).' }, { status: 403 })
   }
   return HttpResponse.json(
     { detail: 'Erreur interne du serveur (simulation 500).' },
@@ -163,9 +160,7 @@ export function teacherSchoolIds(user: MockUserRecord): string[] {
 }
 
 export function buildMockAuthPayload(user: MockUserRecord) {
-  const school = user.schoolId
-    ? (mockDb.schools.find((s) => s.id === user.schoolId) ?? null)
-    : null
+  const school = user.schoolId ? (mockDb.schools.find((s) => s.id === user.schoolId) ?? null) : null
   return {
     user: {
       id: user.id,
@@ -186,6 +181,7 @@ export function buildMockAuthPayload(user: MockUserRecord) {
     permissions: FEATURE_MATRIX[user.role],
     spaces: spacesOf(user.id),
     pending_spaces: pendingSpacesOf(user.id),
+    posts: postsOf(user.id),
   }
 }
 

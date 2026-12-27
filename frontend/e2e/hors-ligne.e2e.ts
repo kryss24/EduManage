@@ -66,9 +66,10 @@ test('la déconnexion prévient puis efface les données de l’appareil', async
   await saveFirstGrade(page, '16')
   await expect(page.getByText(/1 note gardée/)).toBeVisible()
   expect(await readLocalGrids(page)).toHaveLength(1)
-  await context.setOffline(false)
+  // Coupure simulée avant le retour du vrai réseau : sinon la note peut partir entre les deux
   await page.getByRole('button', { name: 'Panneau simulation' }).click()
   await page.getByLabel('Couper le réseau').check()
+  await context.setOffline(false)
   await saveFirstGrade(page, '15')
   await expect(page.getByText(/1 note gardée/)).toBeVisible()
 

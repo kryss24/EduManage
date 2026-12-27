@@ -19,14 +19,18 @@ function requireTeacher(request: Request): { user: MockUserRecord } | { error: R
   return { user }
 }
 
-function serializeSchool(user: MockUserRecord, schoolId: string) {
-  const { id, name, city, currency, timezone } = mockDb.schools.find((s) => s.id === schoolId)!
+/** Classes de l'enseignant pour l'année active de cette école. */
+export function activeClassroomNames(user: MockUserRecord, id: string): string[] {
   const mine = new Set(getTeacherAssignedClassroomIds(user, id))
   const year = mockDb.years.find((y) => y.school === id && y.is_active)?.id
-  const classrooms = mockDb.classrooms
+  return mockDb.classrooms
     .filter((c) => mine.has(c.id) && c.academic_year === year)
     .map((c) => c.name)
-  return { id, name, city, currency, timezone, classrooms }
+}
+
+function serializeSchool(user: MockUserRecord, schoolId: string) {
+  const { id, name, city, currency, timezone } = mockDb.schools.find((s) => s.id === schoolId)!
+  return { id, name, city, currency, timezone, classrooms: activeClassroomNames(user, id) }
 }
 
 function answerHandler(action: 'accept' | 'refuse') {

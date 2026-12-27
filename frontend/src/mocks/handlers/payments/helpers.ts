@@ -37,6 +37,11 @@ export function getGuardianChildStudentIds(user: MockUserRecord, schoolId: strin
   )
 }
 
+/** Personne n'encaisse à la caisse pour son propre enfant : la direction s'en charge. */
+export function isReservedToDirection(user: MockUserRecord, schoolId: string, student: string) {
+  return user.role === 'CASHIER' && getGuardianChildStudentIds(user, schoolId).has(student)
+}
+
 export function serializePayment(record: MockPaymentRecord): PaymentTransactionDto {
   const year = mockDb.years.find((y) => y.id === record.academic_year)
   const student = mockDb.students.find((s) => s.id === record.student)

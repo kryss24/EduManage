@@ -26,7 +26,8 @@ export function UserFormModal({ form, creatableRoles, saving }: UserFormModalPro
         {!form.editing && (
           <Alert variant="info">
             Aucun mot de passe n’est défini ici : un lien d’invitation sera envoyé à cette adresse
-            e-mail.
+            e-mail. Une personne qui a déjà un compte EduManage garde le sien et accepte le poste à
+            sa prochaine connexion.
           </Alert>
         )}
 

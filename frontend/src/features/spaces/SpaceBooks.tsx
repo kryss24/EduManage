@@ -1,4 +1,5 @@
-import type { SpacesResponseDto } from '../../api/types/spaces'
+import type { PostSummaryDto, SpacesResponseDto } from '../../api/types/spaces'
+import { POST_COVERS, POST_LABELS } from './posts'
 
 const list = new Intl.ListFormat('fr')
 
@@ -6,11 +7,6 @@ function childrenText(children: { first_name: string; classroom_name: string }[]
   if (children.length === 0) return 'Aucun enfant relié pour le moment'
   const names = children.map((c) => `${c.first_name}, ${c.classroom_name}`)
   return `${names.length > 1 ? 'Vos enfants' : 'Votre enfant'} : ${list.format(names)}`
-}
-
-function schoolsText(names: string[]) {
-  if (names.length === 0) return 'Aucune école ne vous donne accès pour le moment'
-  return `${names.length > 1 ? 'Vos écoles' : 'Votre école'} : ${list.format(names)}`
 }
 
 const BOOK =
@@ -39,7 +35,7 @@ interface BookProps {
   onOpen: () => void
 }
 
-/** Carnet de correspondance : souple, plus petit que le registre. */
+/** Carnet de correspondance : souple, plus étroit que les registres. */
 export function ParentBook({
   space,
   isLast,
@@ -52,9 +48,12 @@ export function ParentBook({
       disabled={isBusy}
       onClick={onOpen}
       aria-label="Ouvrir le carnet : Espace parent"
-      className={`${BOOK} min-h-55 flex-col rounded-2xl border-[#a9b8cf] bg-[#eff4ff] p-5 sm:p-6 md:min-h-65`}
+      className={`${BOOK} flex-col rounded-2xl border-[#a9b8cf] bg-[#eff4ff] p-5 sm:p-6`}
     >
       {isLast && <LastOpened />}
+      <span className="mb-4 text-xs font-medium tracking-wide text-[var(--color-primary)] uppercase">
+        Carnet de correspondance
+      </span>
       <span className="register-label block w-full rounded-lg border border-[#a9b8cf] px-5 pt-3 pb-4">
         <span className="block text-lg leading-7 font-semibold text-[var(--color-brand-navy)]">
           Espace parent
@@ -73,31 +72,40 @@ export function ParentBook({
   )
 }
 
-/** Registre d'enseignant : couverture rigide et dos foncé. */
-export function TeacherBook({
-  space,
+/** Registre de travail, à plat : un par rôle et par école. */
+export function PostRegister({
+  post: { role, school, classrooms },
   isLast,
   isBusy,
   onOpen,
-}: BookProps & { space: NonNullable<SpacesResponseDto['teacher']> }) {
+}: BookProps & { post: PostSummaryDto }) {
+  const { cover, spine } = POST_COVERS[role]
+  const place = [school.name, ...(classrooms.length > 0 ? [classrooms.join(', ')] : [])].join(' · ')
   return (
     <button
       type="button"
       disabled={isBusy}
       onClick={onOpen}
-      aria-label="Ouvrir le registre : Espace enseignant"
-      className={`${BOOK} min-h-55 rounded-r-xl border-[#8ea6d3] bg-[#d8e2ff] md:min-h-74`}
+      aria-label={`Ouvrir le poste : ${POST_LABELS[role]}, ${school.name}`}
+      className={`${BOOK} overflow-hidden rounded-lg border-transparent`}
+      style={{ backgroundColor: cover }}
     >
-      {isLast && <LastOpened />}
-      <span aria-hidden="true" className="w-4 shrink-0 bg-[var(--color-brand-navy)]" />
-      <span className="flex min-w-0 flex-1 flex-col p-5 pt-7 sm:p-6 sm:pt-8">
-        <span className="register-label block rounded border border-[#a9b8cf] px-5 pt-3 pb-4">
-          <span className="block text-lg leading-7 font-semibold text-[var(--color-brand-navy)]">
-            Espace enseignant
+      <span aria-hidden="true" className="w-4 shrink-0 sm:w-5" style={{ backgroundColor: spine }} />
+      <span className="flex min-w-0 flex-1 flex-col gap-2 p-3 sm:flex-row sm:items-center sm:gap-6 sm:p-4 sm:pr-6">
+        <span className="register-label block min-w-0 flex-1 rounded border border-[#a9b8cf] px-4 py-2">
+          <span className="flex flex-wrap items-center gap-x-3 text-lg leading-7 font-semibold text-[var(--color-brand-navy)]">
+            {POST_LABELS[role]}
+            {isLast && (
+              <span className="rounded-full border border-[#a9b8cf] bg-[#eff4ff] px-3 text-xs leading-5 font-medium text-[var(--color-primary)]">
+                Dernier poste ouvert
+              </span>
+            )}
           </span>
-          <span className="block text-sm leading-7 break-words">{schoolsText(space.schools)}</span>
+          <span className="block text-sm leading-7 break-words">{place}</span>
         </span>
-        <OpenAction label="Ouvrir le registre" />
+        <span className="shrink-0 self-end text-sm font-medium text-white group-hover:underline sm:self-auto">
+          Ouvrir <span aria-hidden="true">→</span>
+        </span>
       </span>
     </button>
   )

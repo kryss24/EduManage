@@ -4,17 +4,19 @@ import { useAuth } from '../../auth/AuthContext'
 import { PaperPage } from '../../components/PaperPage'
 import { Alert, Button } from '../../components/ui'
 import { getDefaultHomeRoute } from '../../config/navigation'
+import { CHOOSE_POST_PATH } from '../spaces/hooks'
 import { useLastSchoolId, useOpenSchool, useTeacherSchoolsQuery } from './hooks'
 import { SchoolRegister } from './SchoolRegister'
 import { TeacherSchoolRequests } from './TeacherSchoolRequests'
 
 export function ChooseSchoolPage() {
-  const { user } = useAuth()
+  const { user, openedSpace } = useAuth()
   const { data, error, isPending, refetch } = useTeacherSchoolsQuery()
   const lastSchoolId = useLastSchoolId()
   const openSchool = useOpenSchool()
   const schools = data?.results ?? []
 
+  if (openedSpace) return <Navigate to={CHOOSE_POST_PATH} replace />
   if (user && user.role !== 'TEACHER') {
     return <Navigate to={getDefaultHomeRoute(user.role)} replace />
   }

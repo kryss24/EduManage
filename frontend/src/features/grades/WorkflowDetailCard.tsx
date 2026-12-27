@@ -51,6 +51,12 @@ export function WorkflowDetailCard({
           </Alert>
         )}
 
+        {detail.summary.own_grades && detail.summary.workflow_status === 'SUBMITTED' && (
+          <p className="text-sm text-[var(--color-text-muted)]">
+            Vous pouvez valider vos propres notes. Le journal de l’école le mentionne.
+          </p>
+        )}
+
         <div>
           <h3 className="text-sm font-semibold text-[var(--color-text)] mb-2">
             Classement, moyennes et appréciations (à valider)

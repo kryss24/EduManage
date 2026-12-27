@@ -33,6 +33,11 @@ export function WorkflowHistoryCard({ detail }: WorkflowHistoryCardProps) {
                     {formatDateTimeFr(evt.created_at)} · {evt.actor_name}
                   </span>
                 </div>
+                {evt.own_grades && (
+                  <p className="mt-1 text-xs text-[#853300]">
+                    {evt.actor_name} a validé aussi ses propres notes.
+                  </p>
+                )}
                 {evt.comment && (
                   <p className="text-xs text-[var(--color-text-muted)] mt-1">
                     Commentaire : {evt.comment}

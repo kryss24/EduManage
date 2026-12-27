@@ -7,6 +7,7 @@ import type {
   GradeWorkflowListResponseDto,
 } from '../../api/types/grades'
 import { Card, CardHeader, CardTitle, CardContent, Alert, EmptyState } from '../../components/ui'
+import { OwnGrades } from './OwnGrades'
 import { WorkflowStatusBadge } from './WorkflowStatusBadge'
 
 interface WorkflowListProps {
@@ -88,7 +89,8 @@ export function WorkflowList({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold text-sm text-[var(--color-text)]">
-                        {item.classroom_name} — Séq. {item.sequence_number}
+                        {item.classroom_name} — Séq. {item.sequence_number}{' '}
+                        {item.own_grades && <OwnGrades />}
                       </span>
                       <WorkflowStatusBadge status={item.workflow_status} />
                     </div>

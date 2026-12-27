@@ -10,6 +10,7 @@ import {
   SummaryStrip,
 } from '../../components/ui'
 import { formatMoney, formatDateFr } from '../../utils/formatters'
+import { OwnChildBalance, OwnChildNotice } from './OwnChildNotice'
 import { StudentTuitionStatusBadge, InstallmentStatusBadge } from './PaymentStatusBadges'
 
 interface TuitionDetailCardProps {
@@ -48,6 +49,7 @@ export function TuitionDetailCard({
       </CardHeader>
 
       <CardContent className="space-y-4">
+        {detail.reserved_to_direction && <OwnChildNotice detail={detail} />}
         {detail.is_year_archived && (
           <Alert variant="warning">
             Année scolaire archivée : les encaissements et annulations sont bloqués.
@@ -61,21 +63,25 @@ export function TuitionDetailCard({
           </Alert>
         ) : (
           <>
-            <SummaryStrip
-              framed
-              items={[
-                { label: 'Total dû', value: formatMoney(detail.total_due) },
-                { label: 'Total payé', value: formatMoney(detail.total_paid) },
-                {
-                  label: 'Reste à payer',
-                  value: (
-                    <span className="text-[var(--color-danger)]">
-                      {formatMoney(detail.total_remaining)}
-                    </span>
-                  ),
-                },
-              ]}
-            />
+            {detail.reserved_to_direction ? (
+              <OwnChildBalance detail={detail} />
+            ) : (
+              <SummaryStrip
+                framed
+                items={[
+                  { label: 'Total dû', value: formatMoney(detail.total_due) },
+                  { label: 'Total payé', value: formatMoney(detail.total_paid) },
+                  {
+                    label: 'Reste à payer',
+                    value: (
+                      <span className="text-[var(--color-danger)]">
+                        {formatMoney(detail.total_remaining)}
+                      </span>
+                    ),
+                  },
+                ]}
+              />
+            )}
 
             <div
               className="overflow-x-auto"
@@ -104,9 +110,11 @@ export function TuitionDetailCard({
                     <th scope="col" className="py-2 pr-3">
                       Statut
                     </th>
-                    <th scope="col" className="py-2 text-right">
-                      Action
-                    </th>
+                    {canWritePayment && (
+                      <th scope="col" className="py-2 text-right">
+                        Action
+                      </th>
+                    )}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--color-ruling)]">
@@ -128,10 +136,9 @@ export function TuitionDetailCard({
                       <td className="py-2.5 pr-3">
                         <InstallmentStatusBadge status={inst.status} />
                       </td>
-                      <td className="py-2.5 text-right">
-                        {canWritePayment &&
-                          !detail.is_year_archived &&
-                          inst.remaining_amount > 0 && (
+                      {canWritePayment && (
+                        <td className="py-2.5 text-right">
+                          {!detail.is_year_archived && inst.remaining_amount > 0 && (
                             <button
                               type="button"
                               className="text-action text-[var(--color-primary)]"
@@ -145,7 +152,8 @@ export function TuitionDetailCard({
                               Encaisser
                             </button>
                           )}
-                      </td>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>

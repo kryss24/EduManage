@@ -1,31 +1,59 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import type { SpacesResponseDto } from '../../api/types/spaces'
 import { useAuth } from '../../auth/AuthContext'
+import { ProtectedRoute } from '../../auth/ProtectedRoute'
 import { getDefaultHomeRoute } from '../../config/navigation'
+import type { OpenedSpace } from '../../types/auth'
 import { ChooseSpacePage } from './ChooseSpacePage'
-import { useSpacesQuery } from './hooks'
+import { CHOOSE_POST_PATH, useOpenSpaceMutation, useSpacesQuery } from './hooks'
+
+function openable({ parent, posts }: SpacesResponseDto): OpenedSpace[] {
+  const work = posts.map(({ role, school }) => ({ space: role, school }))
+  return parent ? [{ space: 'PARENT', school: null }, ...work] : work
+}
 
 /**
- * Un parent qui enseigne ouvre un espace à la fois : leurs droits ne se mélangent pas.
+ * Une personne qui a plusieurs rôles en ouvre un à la fois : leurs droits ne se mélangent pas.
  * Rien ne change pour les autres comptes.
  */
 export function SpaceGate() {
-  const { user, spaces, pendingSpaces, openedSpace, openSpace } = useAuth()
+  const { user, hasSpaceChoice, openedSpace, effectiveSchoolId, closeSpace } = useAuth()
   const { pathname } = useLocation()
   const { data } = useSpacesQuery()
+  const { mutateAsync: open } = useOpenSpaceMutation()
 
-  // L'espace ouvert vient d'être retiré par sa dernière école : l'autre prend le relais
-  const isOpen = { PARENT: Boolean(data?.parent), TEACHER: Boolean(data?.teacher) }
-  const other = openedSpace === 'PARENT' ? 'TEACHER' : 'PARENT'
-  const wasRemoved = openedSpace !== null && data !== undefined && !isOpen[openedSpace]
-  const fallback = wasRemoved && isOpen[other] ? other : null
+  // Ce qui est ouvert vient d'être retiré par l'école : ce qui reste, si c'est ainsi, s'ouvre
+  const left = useMemo(() => {
+    if (!data || !openedSpace) return null
+    const all = openable(data)
+    const isOpen = (o: OpenedSpace) =>
+      o.space === openedSpace && (o.space === 'PARENT' || o.school.id === effectiveSchoolId)
+    return all.some(isOpen) ? null : all
+  }, [data, openedSpace, effectiveSchoolId])
 
   useEffect(() => {
-    if (fallback) void openSpace(fallback).catch(() => undefined)
-  }, [fallback, openSpace])
+    if (!left) return
+    closeSpace()
+      .then(() => (left.length === 1 ? open(left[0]!) : undefined))
+      .catch(() => undefined)
+  }, [left, closeSpace, open])
 
-  if (user?.role !== 'PARENT' && user?.role !== 'TEACHER') return <Outlet />
-  if (spaces.length + pendingSpaces.length > 1 && !openedSpace) return <ChooseSpacePage />
+  if (pathname === CHOOSE_POST_PATH) {
+    return (
+      <ProtectedRoute>
+        {hasSpaceChoice ? (
+          <ChooseSpacePage />
+        ) : (
+          user && <Navigate to={getDefaultHomeRoute(user.role)} replace />
+        )}
+      </ProtectedRoute>
+    )
+  }
+  if (!user || (!hasSpaceChoice && user.role !== 'PARENT' && user.role !== 'TEACHER')) {
+    return <Outlet />
+  }
+  if (hasSpaceChoice && !openedSpace) return <ChooseSpacePage />
 
   // Page de l'autre espace : adresse gardée en favori, ou accès retiré depuis
   const isParentPage = pathname === '/parent' || pathname.startsWith('/parent/')

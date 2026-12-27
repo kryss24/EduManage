@@ -43,7 +43,7 @@ export function TuitionPaymentsCard({
                     Tranche
                   </th>
                   <th scope="col" className="py-2 pr-3">
-                    Mode
+                    {detail.reserved_to_direction ? 'Encaissé par' : 'Mode'}
                   </th>
                   <th scope="col" className="py-2 pr-3 text-right">
                     Montant
@@ -67,7 +67,9 @@ export function TuitionPaymentsCard({
                     </td>
                     <td className="py-2 pr-3">{p.installment_label}</td>
                     <td className="py-2 pr-3 text-xs text-[var(--color-text-muted)]">
-                      {PAYMENT_METHOD_LABELS[p.payment_method]}
+                      {detail.reserved_to_direction
+                        ? p.recorded_by_name
+                        : PAYMENT_METHOD_LABELS[p.payment_method]}
                     </td>
                     <td
                       className={`py-2 pr-3 text-right font-semibold ${

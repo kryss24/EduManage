@@ -1,5 +1,5 @@
 import type { GradeStep } from '../../api/types/schoolSettings'
-import type { AuthSchool, AuthSession, SpaceRole } from '../../types/auth'
+import type { AuthSchool, AuthSession, OpenedSpace } from '../../types/auth'
 
 /** Durée de vie des données d'élèves sur l'appareil. */
 export const OFFLINE_TTL_MS = 24 * 60 * 60 * 1000
@@ -150,10 +150,10 @@ export async function deleteGrid(key: string): Promise<void> {
 
 /** Session de l'enseignant, pour rouvrir l'application sans réseau. Aucun jeton. */
 export async function saveOfflineSession(session: AuthSession, now = Date.now()): Promise<void> {
-  const { user, school, permissions, spaces } = session
+  const { user, school, permissions, spaces, posts } = session
   const profile: OfflineProfile = {
     id: 'current',
-    session: { user, school, permissions, spaces },
+    session: { user, school, permissions, spaces, posts },
     expires_at: now + OFFLINE_TTL_MS,
   }
   await withStore('profile', 'readwrite', (store) => request(store.put(profile)))
@@ -190,22 +190,28 @@ export async function loadLastSchool(owner: string): Promise<AuthSchool | null> 
 }
 
 const lastSpaceKey = (owner: string) => `last-space:${owner}`
+const lastPostKey = (owner: string) => `last-post:${owner}`
 
-/** Dernier espace ouvert sur cet appareil, pour un compte qui en a plusieurs. */
-export async function saveLastSpace(owner: string, space: SpaceRole): Promise<void> {
+/** Dernier espace ouvert sur cet appareil, et dernier poste, retrouvé en quittant l'espace parent. */
+export async function saveLastSpace(owner: string, opened: OpenedSpace): Promise<void> {
   if (typeof indexedDB === 'undefined') return
-  await withStore('profile', 'readwrite', (store) =>
-    request(store.put({ id: lastSpaceKey(owner), space })),
-  )
+  await withStore('profile', 'readwrite', async (store) => {
+    await request(store.put({ id: lastSpaceKey(owner), opened }))
+    if (opened.space !== 'PARENT') await request(store.put({ id: lastPostKey(owner), opened }))
+  })
 }
 
-export async function loadLastSpace(owner: string): Promise<SpaceRole | null> {
+async function loadOpened(id: string): Promise<OpenedSpace | null> {
   if (typeof indexedDB === 'undefined') return null
   const record = await withStore('profile', 'readonly', (store) =>
-    request(store.get(lastSpaceKey(owner)) as IDBRequest<{ space: SpaceRole } | undefined>),
+    request(store.get(id) as IDBRequest<{ opened?: OpenedSpace } | undefined>),
   )
-  return record?.space ?? null
+  return record?.opened ?? null
 }
+
+export const loadLastSpace = (owner: string) => loadOpened(lastSpaceKey(owner))
+
+export const loadLastPost = (owner: string) => loadOpened(lastPostKey(owner))
 
 /** Déconnexion : efface la session locale et les grilles de cette personne. */
 export async function purgeOfflineData(

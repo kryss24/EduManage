@@ -60,7 +60,9 @@ export function UsersTable({
                     {item.email}
                   </div>
                 </th>
-                <td className="py-3 pr-4">{ROLE_LABELS[item.role]}</td>
+                <td className="py-3 pr-4">
+                  {(item.roles ?? [item.role]).map((role) => ROLE_LABELS[role]).join(', ')}
+                </td>
                 <td className="py-3 pr-4">
                   <StatusText tone={item.is_active ? 'success' : 'neutral'}>
                     {item.is_active ? 'Actif' : 'Désactivé'}

@@ -104,6 +104,12 @@ export const DEMO_TEACHER_TWO_SCHOOLS = 'enseignant.ce1.fr@ecole-demo-a.test'
 /** Enseigne aux Palmiers et a deux enfants, l'un aux Palmiers, l'autre à Horizon. */
 export const DEMO_PARENT_TEACHER = 'enseignant.cm1.fr@ecole-demo-a.test'
 
+/** Dirige et enseigne aux Palmiers, tient la caisse à Horizon, et a deux enfants. */
+export const DEMO_DIRECTOR_TEACHER = 'directeur@ecole-demo-a.test'
+
+/** Tient la caisse des Palmiers, où son enfant est inscrit. */
+export const DEMO_CASHIER_PARENT = 'caisse.parent@ecole-demo-a.test'
+
 export const DEMO_ACCOUNT_PRESETS: ReadonlyArray<{
   role: UserRole
   label: string
@@ -145,5 +151,17 @@ export const DEMO_ACCOUNT_PRESETS: ReadonlyArray<{
     label: 'Parent et enseignant',
     email: DEMO_PARENT_TEACHER,
     schoolName: '[DEMO] École Les Palmiers et École Horizon',
+  },
+  {
+    role: 'SCHOOL_ADMIN',
+    label: 'Direction, enseignant et caisse',
+    email: DEMO_DIRECTOR_TEACHER,
+    schoolName: '[DEMO] École Les Palmiers et École Horizon',
+  },
+  {
+    role: 'CASHIER',
+    label: 'Caisse et parent',
+    email: DEMO_CASHIER_PARENT,
+    schoolName: '[DEMO] École Les Palmiers',
   },
 ]
