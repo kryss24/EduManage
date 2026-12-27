@@ -39,8 +39,9 @@ def test_only_the_named_schools_are_visible(schools):
         assert visible() == []
 
 
-def test_a_school_reads_a_linked_account_but_never_changes_it(schools):
-    user = UserFactory(school=schools[0], role="PARENT")
+@pytest.mark.parametrize("role", ["PARENT", "TEACHER"])
+def test_a_school_reads_a_linked_account_but_never_changes_it(schools, role):
+    user = UserFactory(school=schools[0], role=role)
     with restricted_role():
         activate_school(schools[1].pk)
         assert not User.objects.filter(pk=user.pk).exists()

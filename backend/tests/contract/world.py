@@ -127,7 +127,7 @@ def create_world() -> World:
     users = {
         User.Role.SCHOOL_ADMIN: staff.filter(role=User.Role.SCHOOL_ADMIN).first(),
         User.Role.CASHIER: staff.filter(role=User.Role.CASHIER).first(),
-        User.Role.TEACHER: staff.filter(teacher_profile__subjects__isnull=False).first(),
+        User.Role.TEACHER: staff.filter(teacher_profiles__subjects__isnull=False).first(),
         User.Role.PARENT: staff.filter(guardian_profiles__in=guardians.values("guardian")).first(),
         User.Role.SUPER_ADMIN: SuperAdminFactory(password=PASSWORD),
     }

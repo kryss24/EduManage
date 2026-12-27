@@ -6,6 +6,9 @@ cd "$(dirname "$0")/.." && source ci/lib.sh
 OLD=$(realpath "$1")/backend
 NEW=$PWD/backend
 BASE=ci_mise_a_jour
+# Tables qu'une migration remplit exprès : elles peuvent grandir, jamais perdre une ligne.
+# accounts_schoolaccess : un accès par enseignant existant (accounts.0004).
+GROWS="accounts_schoolaccess"
 trap 'drop_db $BASE >/dev/null' EXIT
 
 counts() { # nombre de lignes de chaque table, sauf les tables techniques de Django
@@ -31,7 +34,7 @@ manage "$NEW" $BASE migrate --check
 after=$(counts)
 
 echo "== 3. Aucune ligne perdue"
-lost=$(join -a1 -e- -o 0,1.2,2.2 <(sort <<< "$before") <(sort <<< "$after") | awk '$2 > 0 && $2 != $3')
+lost=$(join -a1 -e- -o 0,1.2,2.2 <(sort <<< "$before") <(sort <<< "$after") | awk -v grows=" $GROWS " '$2 > 0 && $2 != $3 && !(index(grows, " " $1 " ") && $3 > $2)')
 [ -z "$lost" ] || fail "Lignes en moins ou en trop (table, avant, après) : $lost"
 echo "$(wc -l <<< "$before") tables comparées, $(awk '{n += $2} END {print n}' <<< "$before") lignes"
 
