@@ -8,7 +8,7 @@
 
 | Contrat | Routes | Exemples | Résultat |
 |---|---|---|---|
-| [`dashboards`](dashboards.md) | 3 | 2 | Conforme |
+| [`dashboards`](dashboards.md) | 4 | 3 | **1 écart(s)** |
 | [`documents`](documents.md) | 6 | 1 | Conforme |
 | [`fees`](fees.md) | 7 | 6 | Conforme |
 | [`grade-workflow`](grade-workflow.md) | 7 | 1 | Conforme |
@@ -31,10 +31,13 @@
 
 ## dashboards
 
+- **Route absente de l'API** : `GET /api/dashboards/platform/`
+
 | Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
 |---|---|---|---|
 | 2. GET /api/dashboards/admin/ | `AdminDashboard` | — | `level_averages`, `tuition.today_collected` |
 | 3. GET /api/dashboards/teacher/ | `TeacherDashboard` | — | `classrooms[].subjects[].entry_status` |
+| 4. GET /api/dashboards/platform/ | aucun ne ressemble | — | — |
 
 ## documents
 

@@ -106,3 +106,75 @@ Sans paramètre : année active et séquence en cours.
 - `expected_count` d'une matière : effectif de la classe. Les totaux additionnent les matières.
 - `evolution` : moyenne simple de la matière, seulement pour les séquences dont **toutes** les notes sont saisies.
 - `workflow_status` : statut de la classe pour la séquence en cours ; la saisie n'est proposée que si `OPEN`.
+
+## 4. `GET /api/dashboards/platform/`
+
+Vue globale du **super administrateur seulement** (`403` sinon), sans `X-School-Id`. Statut : `proposé`, backend à faire.
+
+```json
+{
+  "active_schools_count": 1,
+  "inactive_schools_count": 0,
+  "students_count": 182,
+  "teachers_count": 9,
+  "parents_count": 140,
+  "schools": [
+    {
+      "id": "11111111-0000-4000-8000-000000000001",
+      "name": "École Les Palmiers",
+      "city": "Douala",
+      "currency": "XAF",
+      "timezone": "Africa/Douala",
+      "plan": "STARTER",
+      "is_active": true,
+      "academic_year_label": "2026-2027",
+      "classrooms_count": 6,
+      "students_count": 182,
+      "teachers_count": 9,
+      "classrooms_limit": 6,
+      "students_limit": 200,
+      "created_at": "2026-08-15T09:00:00Z",
+      "last_activity_at": "2026-12-26T16:40:00Z",
+      "active_users_count": 41,
+      "steps": {
+        "classrooms": "2026-08-16T09:00:00Z",
+        "students": "2026-08-17T09:00:00Z",
+        "teachers": "2026-08-18T09:00:00Z",
+        "grades": "2026-09-08T09:00:00Z",
+        "payment": "2026-08-24T09:00:00Z",
+        "results": null,
+        "parent": null
+      }
+    }
+  ],
+  "weeks": ["2026-12-14", "2026-12-21"],
+  "roles": [
+    { "role": "TEACHER", "accounts_count": 12, "weekly_active": [10, 9] }
+  ],
+  "modules": [
+    { "module": "grades", "schools_count": 2, "actions_count": 3862, "errors_count": 3, "response_ms": 420 }
+  ],
+  "busy_hours": [[0, 41, 262, 214, 158, 63]]
+}
+```
+
+- **Aucun nom de personne, aucun montant** : seulement des effectifs et des noms d'écoles.
+- Élèves et classes : année active de chaque école. Les totaux ne comptent que les écoles actives.
+- `teachers_count` et `parents_count` du haut : des **personnes**. Un enseignant de deux écoles compte une fois.
+- Limites : celles de [`plans.md`](../plans.md), `null` si illimité. L'écran signale une école à partir de 90 %.
+
+### Usage
+- `steps` : date de chaque première fois, `null` si elle n'est pas arrivée. L'écran en déduit le **déclic** : l'étape avec le plus grand écart entre la part d'écoles encore actives qui l'ont franchie et celle des autres. C'est un lien, pas une preuve ; une réserve s'affiche sous 20 écoles.
+- `last_activity_at`, `active_users_count` : une école est « utilisée » si quelqu'un y a agi ces 7 derniers jours. Les actions du super administrateur ne comptent pas.
+- `weeks` : 12 lundis, le plus récent à la fin ; `weekly_active` suit le même ordre et compte des personnes différentes.
+- `roles` : une ligne par rôle (`SCHOOL_ADMIN`, `TEACHER`, `CASHIER`, `PARENT`). Une personne à plusieurs rôles compte dans le rôle utilisé.
+- `modules` : 30 jours, clés de `frontend/src/config/modules.ts`. `errors_count` : réponses `5xx` et envois sans réseau refusés. `response_ms` : 95e centile, `null` sans mesure.
+- `busy_hours` : 7 jours (lundi d'abord) × 6 tranches de 4 heures, sur 30 jours, à l'heure de chaque école.
+
+### Ce que le backend a déjà, et ce qui manque
+| Donnée | Source |
+|---|---|
+| Effectifs, étapes `classrooms` à `results` | Tables existantes |
+| Étape `parent`, connexions, une partie des actions | Journal d'audit |
+| Actions de simple consultation (espace parent, rapports) | **À enregistrer** |
+| Erreurs et temps de réponse par module | **À enregistrer**, en compteurs journaliers sans nom |

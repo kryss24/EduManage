@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { extractFieldErrors, getHumanErrorMessage } from '../../api/errors'
 import type { SchoolSettingsDto } from '../../api/types/schoolSettings'
 import { hasFeatureAccess, useAuth } from '../../auth'
@@ -23,7 +23,7 @@ import {
 import { UsersSection } from './UsersSection'
 
 type SiteTab = 'licences' | 'publisher'
-type SettingsTab = RulesTab | 'general' | 'users' | SiteTab
+type SettingsTab = RulesTab | 'general' | 'users'
 
 /** Réservés au super administrateur : ils ne dépendent d'aucune école. */
 const SITE_TABS: { id: SiteTab; label: string }[] = [
@@ -40,13 +40,19 @@ const RULES_PANELS = {
 
 /** Configuration de l'école. Le profil et le mot de passe sont dans « Mon compte ». */
 export function SettingsPage() {
-  const { user, permissions, effectiveSchoolId } = useAuth()
+  const { user, school, permissions, effectiveSchoolId } = useAuth()
+  const [searchParams] = useSearchParams()
   const settingsQuery = useSchoolSettingsQuery()
 
   const canManageAcademics = hasFeatureAccess(permissions, 'classrooms', 'A')
   const canManageSchool = hasFeatureAccess(permissions, 'school_settings', 'A')
 
-  const needsSchool = user?.role === 'SUPER_ADMIN' && !effectiveSchoolId
+  const isSuperAdmin = user?.role === 'SUPER_ADMIN'
+  const tab = searchParams.get('tab')
+  // Sans onglet d'école demandé, le super administrateur arrive sur les réglages d'EduManage
+  if (isSuperAdmin && (!effectiveSchoolId || !tab || SITE_TABS.some(({ id }) => id === tab))) {
+    return <SiteSettings schoolName={effectiveSchoolId ? school?.name : undefined} />
+  }
 
   // Sans droit sur l'école, il ne reste que le compte personnel.
   if (!canManageAcademics && !canManageSchool) return <Navigate to="/account" replace />
@@ -54,22 +60,22 @@ export function SettingsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-[var(--color-text)]">Paramètres</h1>
+        <h1 className="text-2xl font-bold text-[var(--color-text)]">
+          {isSuperAdmin ? 'Réglages de l’école' : 'Paramètres'}
+        </h1>
         <p className="text-sm text-[var(--color-text-muted)]">
-          {needsSchool
-            ? 'Les licences et les informations du site, puis les règles de chaque école.'
+          {isSuperAdmin
+            ? `Ils ne concernent que ${school?.name ?? 'cette école'}.`
             : 'Les règles de votre école, appliquées partout dans l’application.'}
         </p>
+        {isSuperAdmin && (
+          <Link to="/settings" className="text-action text-sm text-[var(--color-primary)]">
+            Retour aux paramètres globaux
+          </Link>
+        )}
       </div>
 
-      {needsSchool ? (
-        <>
-          <SiteSettings />
-          <Alert variant="info" title="Sélection d'école requise">
-            Sélectionnez une école dans la barre supérieure pour la configurer.
-          </Alert>
-        </>
-      ) : settingsQuery.isError ? (
+      {settingsQuery.isError ? (
         <Alert variant="danger">{getHumanErrorMessage(settingsQuery.error)}</Alert>
       ) : !settingsQuery.data ? (
         <p role="status" className="text-sm text-[var(--color-text-muted)]">
@@ -81,25 +87,43 @@ export function SettingsPage() {
           settings={settingsQuery.data}
           canManageAcademics={canManageAcademics}
           canManageSchool={canManageSchool}
-          canEditSite={user?.role === 'SUPER_ADMIN'}
         />
       )}
     </div>
   )
 }
 
-function SiteSettings() {
+/** Réglages d'EduManage, les mêmes quelle que soit l'école choisie en haut de la page. */
+function SiteSettings({ schoolName }: { schoolName?: string }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const active = searchParams.get('tab') === 'publisher' ? 'publisher' : 'licences'
   return (
-    <DividerTabs
-      label="Sections des paramètres"
-      tabs={SITE_TABS}
-      active={active}
-      onChange={(tab) => setSearchParams({ tab })}
-    >
-      {active === 'publisher' ? <PublisherPanel /> : <LicencesPanel />}
-    </DividerTabs>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-[var(--color-text)]">Paramètres globaux</h1>
+          <p className="text-sm text-[var(--color-text-muted)]">
+            Ils valent pour tout EduManage, pas pour une école en particulier.
+          </p>
+        </div>
+        {schoolName && (
+          <Link
+            to="/settings?tab=school"
+            className="text-action text-sm text-[var(--color-primary)]"
+          >
+            Régler {schoolName}
+          </Link>
+        )}
+      </div>
+      <DividerTabs
+        label="Paramètres globaux"
+        tabs={SITE_TABS}
+        active={active}
+        onChange={(tab) => setSearchParams({ tab })}
+      >
+        {active === 'publisher' ? <PublisherPanel /> : <LicencesPanel />}
+      </DividerTabs>
+    </div>
   )
 }
 
@@ -107,12 +131,10 @@ function SettingsBinder({
   settings,
   canManageAcademics,
   canManageSchool,
-  canEditSite,
 }: {
   settings: SchoolSettingsDto
   canManageAcademics: boolean
   canManageSchool: boolean
-  canEditSite: boolean
 }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const updateSettings = useUpdateSchoolSettingsMutation()
@@ -145,7 +167,6 @@ function SettingsBinder({
           { id: 'users' as const, label: 'Utilisateurs' },
         ]
       : []),
-    ...(canEditSite ? SITE_TABS : []),
   ]
   const requestedTab = searchParams.get('tab')
   const activeTab = (tabs.find((tab) => tab.id === requestedTab) ?? tabs[0]!).id
@@ -211,8 +232,6 @@ function SettingsBinder({
           </div>
         )}
         {activeTab === 'users' && <UsersSection />}
-        {activeTab === 'licences' && <LicencesPanel />}
-        {activeTab === 'publisher' && <PublisherPanel />}
       </DividerTabs>
 
       <div className="sticky -bottom-3 z-10 sm:-bottom-6">

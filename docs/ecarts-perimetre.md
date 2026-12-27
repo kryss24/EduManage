@@ -32,6 +32,7 @@ Tout ce qui s'ajoute au périmètre de départ, ou le contredit, est noté ici :
 | Fiche « Éditeur du site » dans les paramètres du super administrateur | Remplir les documents légaux sans modifier le code. Demande du porteur du projet | SCRUM-42, [`legal.md`](api-contracts/legal.md) |
 | Première connexion d'un parent : conditions à accepter, et choix pour la photo, **enfant par enfant** | Garder la preuve de l'accord. **Un refus supprime la photo de cet enfant** et empêche l'école d'en ajouter | SCRUM-42, [`legal.md`](api-contracts/legal.md) |
 | Page « Licences » : composer les offres en glissant des modules, avec « Contient tout de la licence X » | Préparer la vente par licence. Demande du porteur du projet. **Rien n'est encore appliqué aux écoles** | SCRUM-43, [`licences.md`](api-contracts/licences.md) |
+| Tableau de bord global du super administrateur (usage, déclic, écoles à appeler, qualité par module), et paramètres globaux séparés de ceux d'une école | Voir toutes les écoles avant d'en choisir une, et améliorer l'application. Demande du porteur du projet. Oblige à **compter l'usage** : ajouté à la politique de confidentialité | SCRUM-46, [`dashboards.md`](api-contracts/dashboards.md) |
 | Taille maximale des fichiers, classes et fonctions, vérifiée par les tests | Garder un code lisible | [`regles-de-code.md`](regles-de-code.md) |
 | Contrôles automatiques renforcés (secrets, migrations, mise à jour d'une base remplie, restauration) | Consolider la livraison | SCRUM-35, [`ci.md`](ci.md) |
 
