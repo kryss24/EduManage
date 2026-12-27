@@ -34,6 +34,7 @@ Ce dossier regroupe les spécifications d'API rédigées par le frontend pour le
 
 ## Contrats proposés (en attente d'implémentation backend)
 
+- Un parent qui enseigne, deux espaces (`SCRUM-40`) : [`spaces.md`](spaces.md), état du backend : [`spaces-ecarts.md`](spaces-ecarts.md)
 - Notes, grilles de saisie et évolution (`SCRUM-15`) : [`grades.md`](grades.md)
 - Enregistrement idempotent des notes et conflits (`SCRUM-27`) : [`idempotence.md`](idempotence.md)
 - Paiements de pension, reçus et annulations (`SCRUM-18`) : [`payments.md`](payments.md)
