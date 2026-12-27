@@ -1,6 +1,6 @@
 import { delay, HttpResponse } from 'msw'
 import type { FeatureKey, PermissionsMap, UserRole } from '../types/auth'
-import { inSpace, pendingSpacesOf, postsOf, spacesOf } from './spaces'
+import { inSpace, pendingSpacesOf, postsOf, spacesOf, isRoleClosed } from './spaces'
 import { createInitialMockDb, type MockDatabaseState, type MockUserRecord } from './seed'
 
 export type ErrorSimulationMode = 'none' | 'server-500' | 'forbidden-403' | 'network-error'
@@ -147,6 +147,7 @@ export function parentSchoolIds(user: MockUserRecord): string[] {
   const linked = new Set(mockDb.guardians.filter((g) => g.user === user.id).map((g) => g.school))
   return mockDb.schools
     .filter((s) => s.is_active && (s.id === user.schoolId || linked.has(s.id)))
+    .filter((s) => !isRoleClosed(user.id, s.id, 'PARENT'))
     .map((s) => s.id)
 }
 
@@ -156,7 +157,9 @@ export function teacherSchoolIds(user: MockUserRecord): string[] {
   const linked = new Set(records.filter((t) => t.is_active).map((t) => t.school))
   // Compte créé sans fiche d'enseignant : il ne connaît que son école
   if (records.length === 0 && user.schoolId) linked.add(user.schoolId)
-  return mockDb.schools.filter((s) => s.is_active && linked.has(s.id)).map((s) => s.id)
+  return mockDb.schools
+    .filter((s) => s.is_active && linked.has(s.id) && !isRoleClosed(user.id, s.id, 'TEACHER'))
+    .map((s) => s.id)
 }
 
 export function buildMockAuthPayload(user: MockUserRecord) {

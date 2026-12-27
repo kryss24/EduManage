@@ -1,16 +1,20 @@
 import { http, HttpResponse } from 'msw'
 import { applySimulation, mockDb } from '../../db'
 import { invalidateUserRefreshTokens, requireFeatureAccess } from '../../helpers'
+import { lastAdminError, roleActionHandlers } from './roleActions'
 import {
+  isLastAdmin,
   rolesIn,
   schoolMembers,
   serializeSchoolUser,
   serializeStaffRequest,
-  setMemberActive,
+  setRolesActive,
 } from './members'
 
 /** Activer, désactiver, renvoyer un lien. */
 export const accountActionHandlers = [
+  ...roleActionHandlers,
+
   http.post('/api/users/:id/deactivate/', async ({ request, params }) => {
     const sim = await applySimulation()
     if (sim) return sim
@@ -49,7 +53,9 @@ export const accountActionHandlers = [
       )
     }
 
-    setMemberActive(target, auth.schoolId, false)
+    if (isLastAdmin(target, auth.schoolId)) return lastAdminError()
+
+    setRolesActive(target, auth.schoolId, false)
     invalidateUserRefreshTokens(target.id)
     return HttpResponse.json(serializeSchoolUser(target, auth.schoolId))
   }),
@@ -75,7 +81,7 @@ export const accountActionHandlers = [
       )
     }
 
-    setMemberActive(target, auth.schoolId, true)
+    setRolesActive(target, auth.schoolId, true)
     return HttpResponse.json(serializeSchoolUser(target, auth.schoolId))
   }),
 
