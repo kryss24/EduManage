@@ -8,11 +8,13 @@ import { useTeacherSchoolsQuery } from './hooks'
  * page n'est affichée. Avec une seule école et aucune demande, elle s'ouvre toute seule.
  */
 export function TeacherSchoolGate({ children }: { children: ReactNode }) {
-  const { user, selectedSchoolId, setSelectedSchool } = useAuth()
+  const { user, openedSpace, selectedSchoolId, setSelectedSchool } = useAuth()
   const { data, isPending, isPlaceholderData } = useTeacherSchoolsQuery()
   const isTeacher = user?.role === 'TEACHER'
   const schools = isPlaceholderData ? undefined : data?.results
-  const onlySchool = schools?.length === 1 && data?.requests.length === 0 ? schools[0] : undefined
+  // Un parent qui enseigne vient déjà de voir les demandes en choisissant son espace
+  const hasUnseenRequest = !openedSpace && (data?.requests.length ?? 0) > 0
+  const onlySchool = schools?.length === 1 && !hasUnseenRequest ? schools[0] : undefined
   const wasRemoved =
     selectedSchoolId !== null &&
     schools !== undefined &&

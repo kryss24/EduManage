@@ -4,6 +4,7 @@ import { ProtectedRoute } from './auth'
 import { ReauthDialog } from './auth/ReauthDialog'
 import { RouteErrorBoundary } from './components/RouteErrorBoundary'
 import { OfflineSync } from './features/offline/OfflineSync'
+import { SpaceGate } from './features/spaces/SpaceGate'
 import { ChooseSchoolPage } from './features/teacherSchools/ChooseSchoolPage'
 import { TeacherSchoolGate } from './features/teacherSchools/TeacherSchoolGate'
 import { AppLayout } from './layouts/AppLayout'
@@ -59,183 +60,185 @@ export function AppRoutes() {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-          <Route
-            element={
-              <ProtectedRoute
-                allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER', 'CASHIER']}
-              />
-            }
-          >
-            <Route path="/choose-school" element={<ChooseSchoolPage />} />
+          <Route element={<SpaceGate />}>
             <Route
               element={
-                <TeacherSchoolGate>
-                  <AppLayout />
-                </TeacherSchoolGate>
+                <ProtectedRoute
+                  allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER', 'CASHIER']}
+                />
               }
             >
+              <Route path="/choose-school" element={<ChooseSchoolPage />} />
               <Route
-                path="/dashboard"
                 element={
-                  <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER']}>
-                    <DashboardPage />
-                  </ProtectedRoute>
+                  <TeacherSchoolGate>
+                    <AppLayout />
+                  </TeacherSchoolGate>
                 }
-              />
-              <Route
-                path="/schools"
-                element={
-                  <ProtectedRoute allowedRoles={['SUPER_ADMIN']} feature="tenants">
-                    <SchoolsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/classrooms"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN']}
-                    feature="classrooms"
-                  >
-                    <ClassroomsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/classrooms/:id"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER']}
-                    feature="classrooms"
-                  >
-                    <ClassroomDetailPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/my-classes"
-                element={
-                  <ProtectedRoute allowedRoles={['TEACHER']} feature="classrooms">
-                    <MyClassesPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/students"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER']}
-                    feature="students"
-                  >
-                    <StudentsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/students/:id"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER']}
-                    feature="students"
-                  >
-                    <StudentDetailPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/teachers"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER']}
-                    feature="teachers"
-                  >
-                    <TeachersPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/teachers/:id"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER']}
-                    feature="teachers"
-                  >
-                    <TeacherDetailPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/subjects"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN']}
-                    feature="classrooms"
-                    minLevel="A"
-                  >
-                    <SubjectsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/grades"
-                element={
-                  <ProtectedRoute feature="grades" minLevel="L">
-                    <GradesHubPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/grades/entry"
-                element={
-                  <ProtectedRoute feature="grades" minLevel="L">
-                    <GradeEntryPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/grades/offline"
-                element={
-                  <ProtectedRoute feature="grades" minLevel="E">
-                    <OfflineGridsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/notices"
-                element={
-                  <ProtectedRoute feature="communications" minLevel="E">
-                    <NoticesPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/support-requests"
-                element={
-                  <ProtectedRoute feature="communications" minLevel="A">
-                    <SupportRequestsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/finance"
-                element={
-                  <ProtectedRoute feature="tuition_payments" minLevel="E">
-                    <FinanceHubPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route path="/account" element={<AccountPage />} />
-              <Route path="/settings" element={<SettingsPage />} />
+              >
+                <Route
+                  path="/dashboard"
+                  element={
+                    <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER']}>
+                      <DashboardPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/schools"
+                  element={
+                    <ProtectedRoute allowedRoles={['SUPER_ADMIN']} feature="tenants">
+                      <SchoolsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/classrooms"
+                  element={
+                    <ProtectedRoute
+                      allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN']}
+                      feature="classrooms"
+                    >
+                      <ClassroomsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/classrooms/:id"
+                  element={
+                    <ProtectedRoute
+                      allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER']}
+                      feature="classrooms"
+                    >
+                      <ClassroomDetailPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/my-classes"
+                  element={
+                    <ProtectedRoute allowedRoles={['TEACHER']} feature="classrooms">
+                      <MyClassesPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/students"
+                  element={
+                    <ProtectedRoute
+                      allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER']}
+                      feature="students"
+                    >
+                      <StudentsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/students/:id"
+                  element={
+                    <ProtectedRoute
+                      allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER']}
+                      feature="students"
+                    >
+                      <StudentDetailPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/teachers"
+                  element={
+                    <ProtectedRoute
+                      allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER']}
+                      feature="teachers"
+                    >
+                      <TeachersPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/teachers/:id"
+                  element={
+                    <ProtectedRoute
+                      allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER']}
+                      feature="teachers"
+                    >
+                      <TeacherDetailPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/subjects"
+                  element={
+                    <ProtectedRoute
+                      allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN']}
+                      feature="classrooms"
+                      minLevel="A"
+                    >
+                      <SubjectsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/grades"
+                  element={
+                    <ProtectedRoute feature="grades" minLevel="L">
+                      <GradesHubPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/grades/entry"
+                  element={
+                    <ProtectedRoute feature="grades" minLevel="L">
+                      <GradeEntryPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/grades/offline"
+                  element={
+                    <ProtectedRoute feature="grades" minLevel="E">
+                      <OfflineGridsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/notices"
+                  element={
+                    <ProtectedRoute feature="communications" minLevel="E">
+                      <NoticesPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/support-requests"
+                  element={
+                    <ProtectedRoute feature="communications" minLevel="A">
+                      <SupportRequestsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/finance"
+                  element={
+                    <ProtectedRoute feature="tuition_payments" minLevel="E">
+                      <FinanceHubPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="/account" element={<AccountPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+              </Route>
             </Route>
-          </Route>
 
-          <Route element={<ProtectedRoute allowedRoles={['PARENT']} />}>
-            <Route element={<ParentLayout />}>
-              <Route path="/parent" element={<ParentHomePage />} />
-              <Route path="/parent/results" element={<ParentResultsPage />} />
-              <Route path="/parent/support" element={<ParentSupportPage />} />
-              <Route path="/parent/notifications" element={<ParentNotificationsPage />} />
-              <Route path="/parent/profile" element={<ParentProfilePage />} />
+            <Route element={<ProtectedRoute allowedRoles={['PARENT']} />}>
+              <Route element={<ParentLayout />}>
+                <Route path="/parent" element={<ParentHomePage />} />
+                <Route path="/parent/results" element={<ParentResultsPage />} />
+                <Route path="/parent/support" element={<ParentSupportPage />} />
+                <Route path="/parent/notifications" element={<ParentNotificationsPage />} />
+                <Route path="/parent/profile" element={<ParentProfilePage />} />
+              </Route>
             </Route>
           </Route>
 

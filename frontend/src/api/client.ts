@@ -34,6 +34,8 @@ export interface ApiFetchOptions extends Omit<RequestInit, 'body'> {
 interface AuthClientBridge {
   getAccessToken: () => string | null
   getSchoolId: () => string | null
+  /** Espace ouvert, pour un compte qui en a plusieurs. */
+  getSpace?: () => string | null
   refreshAccessToken: () => Promise<string | null>
   onSessionExpired: () => void
 }
@@ -82,6 +84,11 @@ function extractErrorMessage(status: number, payload: ApiErrorPayload | null): s
   if (status === 403) return 'Accès refusé.'
   if (status === 404) return 'Ressource introuvable.'
   return `Erreur serveur (${status}).`
+}
+
+function setSpaceHeader(headers: Headers): void {
+  const space = bridge?.getSpace?.()
+  if (space && !headers.has('X-Space')) headers.set('X-Space', space)
 }
 
 async function runSingleFlightRefresh(): Promise<string | null> {
@@ -133,6 +140,7 @@ async function executeFetch<T>(
   if (effectiveSchoolId && !headers.has('X-School-Id')) {
     headers.set('X-School-Id', effectiveSchoolId)
   }
+  setSpaceHeader(headers)
 
   const response = await fetch(buildUrl(path), {
     ...rest,
@@ -242,6 +250,7 @@ async function executeDownload(
   if (effectiveSchoolId && !headers.has('X-School-Id')) {
     headers.set('X-School-Id', effectiveSchoolId)
   }
+  setSpaceHeader(headers)
 
   const response = await fetch(buildUrl(path), {
     ...rest,

@@ -6,14 +6,14 @@ import { Alert, Button, Modal } from '../../components/ui'
 import { prepareGrid } from './sync'
 
 export function PrepareOfflineButton({ grid }: { grid: GradeGridDto }) {
-  const { user, school, permissions } = useAuth()
+  const { user, school, permissions, spaces } = useAuth()
   const [isOpen, setIsOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const handlePrepare = async () => {
     if (!user || !permissions) return
     try {
-      await prepareGrid(grid, { user, school, permissions })
+      await prepareGrid(grid, { user, school, permissions, spaces })
       setIsOpen(false)
     } catch (err) {
       setError(

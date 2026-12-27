@@ -1,5 +1,5 @@
 import type { GradeStep } from '../../api/types/schoolSettings'
-import type { AuthSchool, AuthSession } from '../../types/auth'
+import type { AuthSchool, AuthSession, SpaceRole } from '../../types/auth'
 
 /** Durée de vie des données d'élèves sur l'appareil. */
 export const OFFLINE_TTL_MS = 24 * 60 * 60 * 1000
@@ -150,10 +150,10 @@ export async function deleteGrid(key: string): Promise<void> {
 
 /** Session de l'enseignant, pour rouvrir l'application sans réseau. Aucun jeton. */
 export async function saveOfflineSession(session: AuthSession, now = Date.now()): Promise<void> {
-  const { user, school, permissions } = session
+  const { user, school, permissions, spaces } = session
   const profile: OfflineProfile = {
     id: 'current',
-    session: { user, school, permissions },
+    session: { user, school, permissions, spaces },
     expires_at: now + OFFLINE_TTL_MS,
   }
   await withStore('profile', 'readwrite', (store) => request(store.put(profile)))
@@ -187,6 +187,24 @@ export async function loadLastSchool(owner: string): Promise<AuthSchool | null> 
     request(store.get(lastSchoolKey(owner)) as IDBRequest<{ school: AuthSchool } | undefined>),
   )
   return record?.school ?? null
+}
+
+const lastSpaceKey = (owner: string) => `last-space:${owner}`
+
+/** Dernier espace ouvert sur cet appareil, pour un compte qui en a plusieurs. */
+export async function saveLastSpace(owner: string, space: SpaceRole): Promise<void> {
+  if (typeof indexedDB === 'undefined') return
+  await withStore('profile', 'readwrite', (store) =>
+    request(store.put({ id: lastSpaceKey(owner), space })),
+  )
+}
+
+export async function loadLastSpace(owner: string): Promise<SpaceRole | null> {
+  if (typeof indexedDB === 'undefined') return null
+  const record = await withStore('profile', 'readonly', (store) =>
+    request(store.get(lastSpaceKey(owner)) as IDBRequest<{ space: SpaceRole } | undefined>),
+  )
+  return record?.space ?? null
 }
 
 /** Déconnexion : efface la session locale et les grilles de cette personne. */

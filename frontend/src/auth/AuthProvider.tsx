@@ -3,12 +3,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ApiError, configureApiClient } from '../api/client'
 import * as authApi from '../api/resources/auth'
 import {
-  loadLastSchool,
   loadOfflineSession,
   purgeOfflineData,
 } from '../features/offline/db'
 import type { AuthSession, UserRole } from '../types/auth'
 import { AuthContext, type AuthContextValue, type AuthStatus } from './AuthContext'
+import { hasSpaceChoice, loadSession, restoreSession, toSession } from './session'
+import { useOpenedSpace } from './useOpenedSpace'
 import { useSelectedSchool } from './useSelectedSchool'
 
 /** Un autre compte s'est connecté sur cet appareil : l'accès hors connexion du précédent s'arrête. */
@@ -33,6 +34,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const accountSchool = session?.school ?? null
   const { selectedSchool, selectedSchoolRef, setSelectedSchool, resetSelectedSchool } =
     useSelectedSchool(accountSchool)
+  const { openedSpace, spaceRef, resetSpace, applySpace, openSpace, refreshSession } =
+    useOpenedSpace({ userIdRef, selectedSchoolRef, resetSelectedSchool, setSession })
   const [sessionExpiredMessage, setSessionExpiredMessage] = useState<string | null>(null)
   const [reauthRequired, setReauthRequired] = useState(false)
 
@@ -41,13 +44,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
       accessTokenRef.current = null
       userIdRef.current = null
       setReauthRequired(false)
+      resetSpace(null)
       resetSelectedSchool(null)
       setSession(null)
       setStatus('unauthenticated')
       setSessionExpiredMessage(expiredMessage)
       queryClient.clear()
     },
-    [queryClient, resetSelectedSchool],
+    [queryClient, resetSelectedSchool, resetSpace],
   )
 
   const refreshAccessToken = useCallback(async (): Promise<string | null> => {
@@ -68,19 +72,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
     configureApiClient({
       getAccessToken: () => accessTokenRef.current,
       getSchoolId: () => selectedSchoolRef.current?.id ?? null,
+      getSpace: () => spaceRef.current,
       refreshAccessToken,
       onSessionExpired: () => {
-        if (userIdRef.current) {
-          setReauthRequired(true)
-        } else {
-          clearAuthState('Session expirée')
-        }
+        if (userIdRef.current) setReauthRequired(true)
+        else clearAuthState('Session expirée')
       },
     })
     return () => {
       configureApiClient(null)
     }
-  }, [clearAuthState, refreshAccessToken, selectedSchoolRef])
+  }, [clearAuthState, refreshAccessToken, selectedSchoolRef, spaceRef])
 
   useEffect(() => {
     let active = true
@@ -93,18 +95,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
           setStatus('unauthenticated')
           return
         }
-        const me = await authApi.getMe(token)
-        // Page rechargée : l'enseignant reste dans l'école qu'il avait ouverte
-        const lastSchool =
-          me.user.role === 'TEACHER' ? await loadLastSchool(me.user.id).catch(() => null) : null
+        const restored = await restoreSession(token)
         if (!active) return
-        resetSelectedSchool(lastSchool)
-        userIdRef.current = me.user.id
-        setSession({
-          user: me.user,
-          school: me.school,
-          permissions: me.permissions,
-        })
+        resetSelectedSchool(restored.school)
+        resetSpace(restored.space)
+        userIdRef.current = restored.session.user.id
+        setSession(restored.session)
         setStatus('authenticated')
       } catch (error) {
         if (!active) return
@@ -117,6 +113,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           userIdRef.current = offline.user.id
           if (offline.user.role === 'TEACHER') {
             resetSelectedSchool(offline.school)
+            if (hasSpaceChoice(offline)) resetSpace('TEACHER')
           }
           setSession(offline)
           setStatus('authenticated')
@@ -134,7 +131,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return () => {
       active = false
     }
-  }, [clearAuthState, refreshAccessToken, resetSelectedSchool])
+  }, [clearAuthState, refreshAccessToken, resetSelectedSchool, resetSpace])
 
   const login = useCallback(
     async (email: string, password: string): Promise<UserRole> => {
@@ -142,24 +139,27 @@ export function AuthProvider({ children }: AuthProviderProps) {
       accessTokenRef.current = response.access
       setSessionExpiredMessage(null)
       setReauthRequired(false)
+      let next = toSession(response)
       if (userIdRef.current === response.user.id) {
-        // Même personne après une expiration : la page ouverte et l'école choisie sont gardées
+        // Même personne après une expiration : page, espace et école choisis sont gardés
+        if (spaceRef.current) {
+          const reopened = await loadSession(spaceRef.current, response.access)
+          applySpace(reopened.space)
+          next = reopened.session
+        }
         void queryClient.invalidateQueries()
       } else {
+        resetSpace(null)
         resetSelectedSchool(null)
         queryClient.clear()
         await forgetOtherOfflineSession(response.user.id)
       }
       userIdRef.current = response.user.id
-      setSession({
-        user: response.user,
-        school: response.school,
-        permissions: response.permissions,
-      })
+      setSession(next)
       setStatus('authenticated')
-      return response.user.role
+      return next.user.role
     },
-    [queryClient, resetSelectedSchool],
+    [applySpace, queryClient, resetSelectedSchool, resetSpace, spaceRef],
   )
 
   const logout = useCallback(async () => {
@@ -209,6 +209,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       selectedSchoolId: selectedSchool?.id ?? null,
       effectiveSchoolId,
       permissions: session?.permissions ?? null,
+      spaces: session?.spaces ?? [],
+      pendingSpaces: session?.pending_spaces ?? [],
+      openedSpace,
+      openSpace,
+      refreshSession,
       sessionExpiredMessage,
       reauthRequired,
       clearSessionExpiredMessage,
@@ -223,6 +228,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       effectiveSchool,
       selectedSchool?.id,
       effectiveSchoolId,
+      openedSpace,
+      openSpace,
+      refreshSession,
       sessionExpiredMessage,
       reauthRequired,
       clearSessionExpiredMessage,

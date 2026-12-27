@@ -9,6 +9,7 @@ import { Alert } from '../components/ui'
 import { resolveApiMode } from '../config/env'
 import { getDefaultHomeRoute, getVisibleNavItems, type NavSection } from '../config/navigation'
 import { useAcademicContext } from '../features/academics/academicContextStore'
+import { SpaceTabs } from '../features/spaces/SpaceTabs'
 import { SchoolSwitcher } from '../features/teacherSchools/SchoolSwitcher'
 import { InstallAppButton } from '../pwa/InstallAppButton'
 import { LogoutWarning } from './LogoutWarning'
@@ -29,7 +30,7 @@ const SIDEBAR_FOCUS =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent)]'
 
 export function AppLayout() {
-  const { user, school, permissions } = useAuth()
+  const { user, school, permissions, spaces } = useAuth()
   const { activeYear, currentSequence, isEnabled: academicEnabled, isLoading: academicLoading } =
     useAcademicContext()
   const logout = useLogout()
@@ -68,6 +69,7 @@ export function AppLayout() {
             <img src={logoUrl} alt="EduManage" width={440} height={232} className="w-40 h-auto" />
           </Link>
 
+          <SpaceTabs className="mr-3 ml-10" onSwitched={() => setSidebarOpen(false)} />
           <SchoolSwitcher onLeave={() => setSidebarOpen(false)} />
 
           <nav
@@ -161,7 +163,7 @@ export function AppLayout() {
                   {user ? `${user.first_name} ${user.last_name}` : 'Utilisateur'}
                 </span>
                 <span className="block text-xs text-[var(--color-text-muted)]">
-                  {user ? ROLE_LABELS[user.role] : ''}
+                  {spaces.length > 1 ? 'Espace enseignant' : user ? ROLE_LABELS[user.role] : ''}
                 </span>
               </span>
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-primary)] text-xs font-bold text-[var(--color-primary-foreground)]">

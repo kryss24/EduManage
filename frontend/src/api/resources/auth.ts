@@ -1,3 +1,4 @@
+import type { SpaceRole } from '../../types/auth'
 import { apiFetch } from '../client'
 import type {
   ChangePasswordRequest,
@@ -12,8 +13,13 @@ import type {
   PasswordResetRequestInput,
 } from '../types/schoolsUsers'
 
-export function login(payload: LoginRequest): Promise<LoginResponse> {
-  return apiFetch<LoginResponse>('/auth/login/', {
+interface AccountSpaces {
+  spaces?: SpaceRole[]
+  pending_spaces?: SpaceRole[]
+}
+
+export function login(payload: LoginRequest): Promise<LoginResponse & AccountSpaces> {
+  return apiFetch<LoginResponse & AccountSpaces>('/auth/login/', {
     method: 'POST',
     body: payload,
     skipAuthRefresh: true,
@@ -35,10 +41,15 @@ export function logout(accessToken?: string | null): Promise<void> {
   })
 }
 
-export function getMe(accessToken?: string | null): Promise<MeResponse> {
-  return apiFetch<MeResponse>('/auth/me/', {
+/** `space` : espace demandé, à la place de celui qui est ouvert. */
+export function getMe(
+  accessToken?: string | null,
+  space?: SpaceRole,
+): Promise<MeResponse & AccountSpaces> {
+  return apiFetch<MeResponse & AccountSpaces>('/auth/me/', {
     method: 'GET',
     accessToken,
+    headers: space ? { 'X-Space': space } : undefined,
   })
 }
 

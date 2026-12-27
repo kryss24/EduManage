@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { AuthSchool, AuthUser, PermissionsMap, UserRole } from '../types/auth'
+import type { AuthSchool, AuthUser, PermissionsMap, SpaceRole, UserRole } from '../types/auth'
 
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated'
 
@@ -11,6 +11,14 @@ export interface AuthContextValue {
   selectedSchoolId: string | null
   effectiveSchoolId: string | null
   permissions: PermissionsMap | null
+  spaces: SpaceRole[]
+  /** Espaces qu'une demande d'école en attente ouvrirait. */
+  pendingSpaces: SpaceRole[]
+  /** `null` tant que la personne n'a pas choisi, ou si elle n'a qu'un espace. */
+  openedSpace: SpaceRole | null
+  openSpace: (space: SpaceRole) => Promise<void>
+  /** Relit les espaces du compte, après une réponse à une école. */
+  refreshSession: () => Promise<void>
   sessionExpiredMessage: string | null
   /** Session expirée pendant l'utilisation : mot de passe redemandé sans quitter la page. */
   reauthRequired: boolean

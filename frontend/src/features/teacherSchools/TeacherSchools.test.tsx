@@ -18,6 +18,7 @@ const QUESTION = 'Dans quelle école travaillez-vous maintenant ?'
 const account = () => mockDb.users.find((u) => u.email === DEMO_TEACHER_TWO_SCHOOLS)!
 const recordIn = (school: string) =>
   mockDb.teachers.find((t) => t.user === account().id && t.school === school)!
+const requests = () => mockDb.teacherLinkRequests.filter((r) => r.teacher_user === account().id)
 
 async function signIn(email = DEMO_TEACHER_TWO_SCHOOLS) {
   const user = userEvent.setup()
@@ -138,10 +139,10 @@ describe('Un enseignant, plusieurs écoles', () => {
     await user.click(await screen.findByRole('link', { name: 'Voir les demandes en attente' }))
     const slip = await screen.findByRole('region', { name: `Demande de ${LAURIERS}` })
     await user.click(within(slip).getByRole('button', { name: 'Je n’y travaille pas' }))
-    expect(mockDb.teacherLinkRequests).toHaveLength(1)
+    expect(requests()).toHaveLength(1)
     await user.click(within(slip).getByRole('button', { name: 'Oui, refuser' }))
     await screen.findByText(`La demande de ${LAURIERS} est refusée.`)
-    expect(mockDb.teacherLinkRequests).toHaveLength(0)
+    expect(requests()).toHaveLength(0)
   })
 
   it('revient au choix quand l’école ouverte retire l’accès, sans toucher aux autres', async () => {
