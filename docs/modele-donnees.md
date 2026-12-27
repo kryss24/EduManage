@@ -240,12 +240,13 @@ jamais d'école (`school` nul) ; tous les autres rôles en ont une
 unicité est **globale** et insensible à la casse (contrainte sur
 `Lower(email)`).
 
-Pour un `PARENT` ou un `TEACHER`, `school` n'est que l'école qui a créé le compte. Ses accès
+Pour un `PARENT` ou un `TEACHER`, `school` et `role` ne disent que l'origine du compte. Ses accès
 sont dans `SchoolAccess`.
 
 ### `accounts.SchoolAccess`
 
-Accès d'un compte partagé à une école, un par couple (contrainte). `PENDING`
+Accès d'un compte partagé à une école dans un rôle (`role`, `PARENT` ou `TEACHER`) :
+un seul par compte, école et rôle (contrainte). Un parent qui enseigne en a donc un de chaque. `PENDING`
 tant que le titulaire n'a pas répondu, puis `ACCEPTED` ; `is_active` permet à
 chaque école de ne couper que le sien. `User.is_active` devient faux quand plus
 aucune école ne laisse d'accès. Seuls les rôles `PARENT` et `TEACHER` sont
@@ -393,7 +394,7 @@ répété soit sans effet. Donnée technique, sans lien avec le métier.
   éventuelle réplication multi-région plus tard.
 - **Email unique globalement** (pas par école) : une adresse, un compte. Depuis
   SCRUM-38 et SCRUM-39, un compte parent ou enseignant est relié à plusieurs écoles par `SchoolAccess` ;
-  les autres comptes n'en ont qu'une.
+  les autres comptes n'en ont qu'une. Depuis SCRUM-40, le même compte peut être parent et enseignant.
 - **Montants en entiers FCFA** (`Teacher.monthly_salary`) : pas de
   décimales pour une devise qui n'en utilise pas.
 - **Séquences avec trimestre calculé**, jamais stocké, pour éviter toute

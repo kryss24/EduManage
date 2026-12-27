@@ -5038,8 +5038,11 @@ paths:
   /api/parent/school-requests/{id}/accept/:
     post:
       operationId: parent_school_requests_accept_create
-      description: 'Ouvert même au parent qui n''a plus d''école : il peut répondre
-        à une demande.'
+      description: |-
+        Ouvert même au parent qui n'a plus d'école : il peut répondre à une demande.
+
+        La réponse se donne depuis l'un ou l'autre espace : la demande ouvre peut-être
+        le premier accès de celui-ci.
       summary: Accepter une école
       parameters:
       - in: path
@@ -5098,8 +5101,11 @@ paths:
   /api/parent/school-requests/{id}/refuse/:
     post:
       operationId: parent_school_requests_refuse_create
-      description: 'Ouvert même au parent qui n''a plus d''école : il peut répondre
-        à une demande.'
+      description: |-
+        Ouvert même au parent qui n'a plus d'école : il peut répondre à une demande.
+
+        La réponse se donne depuis l'un ou l'autre espace : la demande ouvre peut-être
+        le premier accès de celui-ci.
       summary: Refuser une école
       parameters:
       - in: path
@@ -5158,8 +5164,11 @@ paths:
   /api/parent/schools/:
     get:
       operationId: parent_schools_retrieve
-      description: 'Ouvert même au parent qui n''a plus d''école : il peut répondre
-        à une demande.'
+      description: |-
+        Ouvert même au parent qui n'a plus d'école : il peut répondre à une demande.
+
+        La réponse se donne depuis l'un ou l'autre espace : la demande ouvre peut-être
+        le premier accès de celui-ci.
       summary: Mes écoles et leurs demandes
       tags:
       - parent
@@ -8421,6 +8430,54 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/spaces/:
+    get:
+      operationId: spaces_retrieve
+      description: Un espace que le compte n'a pas vaut `null`.
+      summary: Mes espaces et les demandes d'école
+      tags:
+      - spaces
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Spaces'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
   /api/students/:
     get:
       operationId: students_list
@@ -10026,6 +10083,9 @@ paths:
       description: |-
         Ne tient pas compte de `X-School-Id` : l'école ouverte vient peut-être d'être
         retirée. Ouvert même à l'enseignant sans école, pour répondre à une demande.
+
+        La réponse se donne depuis l'un ou l'autre espace : la demande ouvre peut-être
+        le premier accès de celui-ci.
       summary: Accepter une école
       parameters:
       - in: path
@@ -10087,6 +10147,9 @@ paths:
       description: |-
         Ne tient pas compte de `X-School-Id` : l'école ouverte vient peut-être d'être
         retirée. Ouvert même à l'enseignant sans école, pour répondre à une demande.
+
+        La réponse se donne depuis l'un ou l'autre espace : la demande ouvre peut-être
+        le premier accès de celui-ci.
       summary: Refuser une école
       parameters:
       - in: path
@@ -10148,6 +10211,9 @@ paths:
       description: |-
         Ne tient pas compte de `X-School-Id` : l'école ouverte vient peut-être d'être
         retirée. Ouvert même à l'enseignant sans école, pour répondre à une demande.
+
+        La réponse se donne depuis l'un ou l'autre espace : la demande ouvre peut-être
+        le premier accès de celui-ci.
       summary: Mes écoles et leurs demandes
       tags:
       - teacher
@@ -13202,13 +13268,25 @@ components:
           allOf:
           - $ref: '#/components/schemas/SchoolSummary'
           nullable: true
+        spaces:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpaceEnum'
+          description: Espaces du compte ; `user.role` est celui qui est ouvert.
+        pending_spaces:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpaceEnum'
+          description: Espaces qu'une demande d'école en attente ouvrirait.
         access:
           type: string
           description: Jeton d'accès, à garder en mémoire seulement.
       required:
       - access
+      - pending_spaces
       - permissions
       - school
+      - spaces
       - user
     MonthBalance:
       type: object
@@ -14079,6 +14157,18 @@ components:
       required:
       - requests
       - results
+    ParentSpace:
+      type: object
+      properties:
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpaceChild'
+        unread_count:
+          type: integer
+      required:
+      - children
+      - unread_count
     ParentSupport:
       type: object
       properties:
@@ -14700,6 +14790,12 @@ components:
           allOf:
           - $ref: '#/components/schemas/RoleEnum'
           title: Rôle
+        roles:
+          type: array
+          items:
+            type: string
+          readOnly: true
+          description: 'Rôles donnés par cette école : deux pour un parent qui y enseigne.'
         school:
           type: string
           format: uuid
@@ -16236,6 +16332,12 @@ components:
           allOf:
           - $ref: '#/components/schemas/RoleEnum'
           title: Rôle
+        roles:
+          type: array
+          items:
+            type: string
+          readOnly: true
+          description: 'Rôles donnés par cette école : deux pour un parent qui y enseigne.'
         school:
           type: string
           format: uuid
@@ -16257,6 +16359,7 @@ components:
       - id
       - last_name
       - role
+      - roles
       - school
     SchoolUserCreate:
       type: object
@@ -16290,6 +16393,12 @@ components:
           allOf:
           - $ref: '#/components/schemas/RoleEnum'
           title: Rôle
+        roles:
+          type: array
+          items:
+            type: string
+          readOnly: true
+          description: 'Rôles donnés par cette école : deux pour un parent qui y enseigne.'
         school:
           type: string
           format: uuid
@@ -16313,6 +16422,7 @@ components:
       - is_active
       - last_name
       - role
+      - roles
       - school
     Sequence:
       type: object
@@ -16432,10 +16542,88 @@ components:
           allOf:
           - $ref: '#/components/schemas/SchoolSummary'
           nullable: true
+        spaces:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpaceEnum'
+          description: Espaces du compte ; `user.role` est celui qui est ouvert.
+        pending_spaces:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpaceEnum'
+          description: Espaces qu'une demande d'école en attente ouvrirait.
       required:
+      - pending_spaces
       - permissions
       - school
+      - spaces
       - user
+    SpaceChild:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+        classroom_name:
+          type: string
+          nullable: true
+      required:
+      - first_name
+      - student_id
+    SpaceEnum:
+      enum:
+      - PARENT
+      - TEACHER
+      type: string
+      description: |-
+        * `PARENT` - Parent
+        * `TEACHER` - Enseignant
+    SpaceRequest:
+      type: object
+      description: Le strict nécessaire pour reconnaître l'école, avant tout accord.
+      properties:
+        id:
+          type: string
+          format: uuid
+        school_name:
+          type: string
+        student_names:
+          type: array
+          items:
+            type: string
+          description: 'Prénom et initiale : « Junior T. ».'
+        created_at:
+          type: string
+          format: date-time
+        role:
+          $ref: '#/components/schemas/SpaceEnum'
+      required:
+      - created_at
+      - id
+      - role
+      - school_name
+      - student_names
+    Spaces:
+      type: object
+      properties:
+        parent:
+          allOf:
+          - $ref: '#/components/schemas/ParentSpace'
+          nullable: true
+        teacher:
+          allOf:
+          - $ref: '#/components/schemas/TeacherSpace'
+          nullable: true
+        requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpaceRequest'
+      required:
+      - parent
+      - requests
+      - teacher
     StaffFeeConfig:
       type: object
       description: Avec l'effectif et le total attendu, que les parents ne voient
@@ -17508,6 +17696,15 @@ components:
       required:
       - requests
       - results
+    TeacherSpace:
+      type: object
+      properties:
+        schools:
+          type: array
+          items:
+            type: string
+      required:
+      - schools
     TeacherSubject:
       type: object
       properties:

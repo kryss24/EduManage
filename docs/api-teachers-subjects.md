@@ -28,7 +28,7 @@ Une ressource hors de portée renvoie `404`.
 
 - **E-mail** : obligatoire à la création, unique dans l'école. C'est une adresse de contact ; la changer ne change pas l'adresse de connexion du compte.
 - **`classroom_ids`** : liste complète des classes de l'année active. Les affectations des autres années ne changent jamais.
-- **`create_account: true`** crée un compte `TEACHER` et envoie l'invitation. Un compte enseignant libre de l'école ayant la même adresse est relié. S'il existe déjà dans une **autre** école, son titulaire doit accepter ([section 7](#7-plusieurs-écoles)) ; la réponse est la même.
+- **`create_account: true`** crée un compte `TEACHER` et envoie l'invitation. Un compte enseignant libre de l'école ayant la même adresse est relié. S'il existe déjà dans une **autre** école, ou s'il est celui d'un parent, son titulaire doit accepter ([section 7](#7-plusieurs-écoles)) ; la réponse est la même.
 - **Départ** : `PATCH is_active: false`. Rien n'est effacé, et **son compte reste ouvert** : ajouter `deactivate_account: true` pour le couper. `account_is_active` donne l'accès du compte **à cette école** (`null` : pas de compte). Réactiver l'enseignant ne rouvre pas son compte (`PATCH /api/users/{id}/`).
 - Un enseignant désactivé ne reçoit plus de nouvelle classe ni de nouvelle matière.
 - `language_section` ne change plus dès que l'enseignant a une classe ou une matière.
@@ -88,6 +88,7 @@ Un enseignant a **un seul compte**, et une fiche `Teacher` par école. Il travai
 | `POST /api/teacher/school-requests/{id}/refuse/` | Retire la demande ; la fiche de l'école reste, sans compte |
 
 - **Toutes les autres routes** se limitent à l'école de `X-School-Id`, sinon à la première. Une école inconnue, coupée ou pas encore acceptée répond `404`, sans distinction. Ces trois routes ignorent l'en-tête.
+- **Un enseignant qui est aussi parent** garde le même compte et change d'espace avec [`X-Space`](api-auth.md#en-tête-x-space). Il répond à une demande depuis l'un ou l'autre.
 - **Avant l'accord**, il ne voit que le nom de l'école.
 - **Une école ne coupe que son accès** : `deactivate_account` et `/api/users/{id}/deactivate/` n'agissent pas ailleurs. Le compte se ferme quand plus aucune école n'en laisse un.
 - **Notes** : enregistrées dans l'école de l'en-tête. Une grille saisie hors connexion doit porter la sienne.
@@ -95,7 +96,7 @@ Un enseignant a **un seul compte**, et une fiche `Teacher` par école. Il travai
 
 ### Ce que l'école ne sait pas
 
-Une école qui saisit l'adresse d'un enseignant connu ailleurs reçoit les mêmes réponses et la même trace d'audit que pour une adresse nouvelle. Un test compare les deux, de la création à la suppression de la fiche.
+Une école qui saisit l'adresse d'un enseignant ou d'un parent connu ailleurs reçoit les mêmes réponses et la même trace d'audit que pour une adresse nouvelle. Un test compare les deux, de la création à la suppression de la fiche.
 
 **Limites** :
 
