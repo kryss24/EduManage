@@ -4,6 +4,7 @@ import { extractFieldErrors, getHumanErrorMessage } from '../../api/errors'
 import type { SchoolSettingsDto } from '../../api/types/schoolSettings'
 import { hasFeatureAccess, useAuth } from '../../auth'
 import { Alert, Button, DividerTabs } from '../../components/ui'
+import { LicencesPanel } from '../licences/LicencesPanel'
 import { AcademicYearsSection } from './AcademicYearsSection'
 import { LevelsSection } from './LevelsSection'
 import { PublisherPanel } from './PublisherPanel'
@@ -21,9 +22,14 @@ import {
 } from './settingsDraft'
 import { UsersSection } from './UsersSection'
 
-type SettingsTab = RulesTab | 'general' | 'users' | 'publisher'
+type SiteTab = 'licences' | 'publisher'
+type SettingsTab = RulesTab | 'general' | 'users' | SiteTab
 
-const PUBLISHER_TAB = { id: 'publisher' as const, label: 'Éditeur du site' }
+/** Réservés au super administrateur : ils ne dépendent d'aucune école. */
+const SITE_TABS: { id: SiteTab; label: string }[] = [
+  { id: 'licences', label: 'Licences' },
+  { id: 'publisher', label: 'Éditeur du site' },
+]
 
 const RULES_PANELS = {
   school: SchoolPanel,
@@ -51,21 +57,14 @@ export function SettingsPage() {
         <h1 className="text-2xl font-bold text-[var(--color-text)]">Paramètres</h1>
         <p className="text-sm text-[var(--color-text-muted)]">
           {needsSchool
-            ? 'Les informations du site, puis les règles de chaque école.'
+            ? 'Les licences et les informations du site, puis les règles de chaque école.'
             : 'Les règles de votre école, appliquées partout dans l’application.'}
         </p>
       </div>
 
       {needsSchool ? (
         <>
-          <DividerTabs
-            label="Sections des paramètres"
-            tabs={[PUBLISHER_TAB]}
-            active="publisher"
-            onChange={() => undefined}
-          >
-            <PublisherPanel />
-          </DividerTabs>
+          <SiteSettings />
           <Alert variant="info" title="Sélection d'école requise">
             Sélectionnez une école dans la barre supérieure pour la configurer.
           </Alert>
@@ -82,10 +81,25 @@ export function SettingsPage() {
           settings={settingsQuery.data}
           canManageAcademics={canManageAcademics}
           canManageSchool={canManageSchool}
-          canEditPublisher={user?.role === 'SUPER_ADMIN'}
+          canEditSite={user?.role === 'SUPER_ADMIN'}
         />
       )}
     </div>
+  )
+}
+
+function SiteSettings() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const active = searchParams.get('tab') === 'publisher' ? 'publisher' : 'licences'
+  return (
+    <DividerTabs
+      label="Sections des paramètres"
+      tabs={SITE_TABS}
+      active={active}
+      onChange={(tab) => setSearchParams({ tab })}
+    >
+      {active === 'publisher' ? <PublisherPanel /> : <LicencesPanel />}
+    </DividerTabs>
   )
 }
 
@@ -93,12 +107,12 @@ function SettingsBinder({
   settings,
   canManageAcademics,
   canManageSchool,
-  canEditPublisher,
+  canEditSite,
 }: {
   settings: SchoolSettingsDto
   canManageAcademics: boolean
   canManageSchool: boolean
-  canEditPublisher: boolean
+  canEditSite: boolean
 }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const updateSettings = useUpdateSchoolSettingsMutation()
@@ -131,7 +145,7 @@ function SettingsBinder({
           { id: 'users' as const, label: 'Utilisateurs' },
         ]
       : []),
-    ...(canEditPublisher ? [PUBLISHER_TAB] : []),
+    ...(canEditSite ? SITE_TABS : []),
   ]
   const requestedTab = searchParams.get('tab')
   const activeTab = (tabs.find((tab) => tab.id === requestedTab) ?? tabs[0]!).id
@@ -177,10 +191,7 @@ function SettingsBinder({
     setSaveError(null)
   }
 
-  const Panel =
-    activeTab === 'general' || activeTab === 'users' || activeTab === 'publisher'
-      ? null
-      : RULES_PANELS[activeTab]
+  const Panel = activeTab in RULES_PANELS ? RULES_PANELS[activeTab as RulesTab] : null
 
   return (
     <>
@@ -200,6 +211,7 @@ function SettingsBinder({
           </div>
         )}
         {activeTab === 'users' && <UsersSection />}
+        {activeTab === 'licences' && <LicencesPanel />}
         {activeTab === 'publisher' && <PublisherPanel />}
       </DividerTabs>
 

@@ -72,7 +72,7 @@ describe('Éditeur du site', () => {
   it('se remplit par le super administrateur, sans choisir d’école', async () => {
     const user = userEvent.setup()
     seedMockSessionCookie('superadmin@edumanage.test')
-    const { container } = renderApp(['/settings'])
+    const { container } = renderApp(['/settings?tab=publisher'])
 
     expect(await screen.findByText(/^7 informations manquent/)).toBeInTheDocument()
     const save = screen.getByRole('button', { name: 'Enregistrer' })

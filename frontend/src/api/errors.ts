@@ -19,6 +19,8 @@ const CONFLICT_MESSAGES: Record<string, string> = {
   guardian_already_linked: 'Ce tuteur est déjà rattaché à cet élève.',
   photo_refused: 'Un parent a refusé la photo de cet élève.',
   terms_outdated: 'Les conditions ont changé. Relisez-les avant de continuer.',
+  licence_cycle: 'Deux licences ne peuvent pas se contenir l’une l’autre.',
+  licence_included: 'Une autre licence contient tout de celle-ci. Retirez-la d’abord de l’autre.',
   last_guardian_required: 'Un élève doit conserver au moins un tuteur rattaché.',
   section_already_assigned:
     'Cette classe possède déjà un enseignant affecté pour cette section linguistique.',

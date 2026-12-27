@@ -5,6 +5,7 @@ import { documentsHandlers } from './documents'
 import { feesHandlers } from './fees'
 import { gradesHandlers } from './grades'
 import { legalHandlers } from './legal'
+import { licencesHandlers } from './licences'
 import { parentHandlers } from './parent'
 import { paymentHandlers } from './payments'
 import { reportsHandlers } from './reports'
@@ -37,5 +38,6 @@ export const handlers = [
   ...reportsHandlers,
   ...parentHandlers,
   ...legalHandlers,
+  ...licencesHandlers,
   ...dashboardsHandlers,
 ]

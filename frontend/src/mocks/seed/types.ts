@@ -1,3 +1,4 @@
+import type { LicenceDto } from '../../api/types/licences'
 import type { PublisherDto } from '../../api/types/legal'
 import type { MockConsentRecord } from '../legal'
 import type {
@@ -275,6 +276,7 @@ export interface MockSchoolNoticeRecord {
 export interface MockDatabaseState {
   schoolNotices: MockSchoolNoticeRecord[]
   publisher: PublisherDto
+  licences: LicenceDto[]
   /** Par compte ; absent : le parent ne s'est pas encore connecté. */
   parentConsents: Map<string, MockConsentRecord>
   schools: SchoolDto[]

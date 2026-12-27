@@ -25,6 +25,7 @@ import { seedParentTeacher } from './seed/parentTeacher'
 import { seedSeveralRoles } from './seed/severalRoles'
 import { seedTeacherSchools } from './seed/teacherSchools'
 import { EMPTY_PUBLISHER, seedConsents } from './seed/legal'
+import { seedLicences } from './seed/licences'
 
 export function createInitialMockDb(): MockDatabaseState {
   const rng = mulberry32(20252026)
@@ -145,6 +146,7 @@ export function createInitialMockDb(): MockDatabaseState {
     schools,
     schoolNotices,
     publisher: { ...EMPTY_PUBLISHER },
+    licences: seedLicences(),
     parentConsents: new Map(),
     schoolSettings: new Map([
       [
