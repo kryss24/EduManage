@@ -140,7 +140,7 @@ Un parent a **un seul compte**. `SchoolAccess` (`apps/accounts/models.py`) relie
 
 Une école qui saisit l'adresse d'un parent connu ailleurs reçoit **la même réponse, la même trace d'audit et la même ligne** dans ses comptes que pour une adresse nouvelle. Un test compare les deux.
 
-- Dans ses comptes et ses fiches, elle voit le nom et le téléphone **qu'elle a saisis**. Les modifier change sa fiche, pas le compte.
+- Dans ses comptes et ses fiches, elle voit le nom et le téléphone **qu'elle a saisis**. Les modifier dans l'écran des comptes change ce qu'elle voit, jamais le compte ni la fiche du tuteur.
 - Après l'accord seulement, une demande d'assistance porte le nom et le téléphone du compte.
 - L'e-mail envoyé au parent ne nomme que l'école qui demande.
 - Après un refus, sa fiche redevient sans compte. Elle peut donc comprendre que le parent a refusé.

@@ -159,6 +159,9 @@
 | `/api/support-requests/{pk}/` | GET | `communications` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/support-requests/{pk}/messages/` | POST | `communications` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/support-requests/{pk}/resolve/` | POST | `communications` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/teacher/school-requests/{pk}/accept/` | POST | — (Demandes adressées à cet enseignant) | — | TEACHER |
+| `/api/teacher/school-requests/{pk}/refuse/` | POST | — (Demandes adressées à cet enseignant) | — | TEACHER |
+| `/api/teacher/schools/` | GET | — (Ses propres écoles) | — | TEACHER |
 | `/api/teachers/` | GET | `teachers` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
 | `/api/teachers/` | POST | `teachers` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/teachers/me/salaries/` | GET | — (Ses propres versements) | — | TEACHER |

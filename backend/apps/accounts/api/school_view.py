@@ -11,23 +11,21 @@ from copy import copy
 from django.db.models import Case, DateTimeField, F, OuterRef, Q, Subquery, Value, When
 from django.db.models.functions import Coalesce
 
-from apps.academics.models import Guardian
 from apps.accounts.models import SchoolAccess, User
 from apps.tenants.models import School
 
-FROM_RECORD = ("first_name", "last_name", "phone")
+TYPED_BY_SCHOOL = ("first_name", "last_name", "phone")
 
 
 def accounts_seen_by(school: School):
-    """Comptes de l'école et parents qui lui sont reliés, demandes en attente comprises."""
+    """Comptes de l'école et comptes partagés qui lui sont reliés, demandes en attente comprises."""
     access = SchoolAccess.objects.filter(user=OuterRef("pk"), school=school)
-    record = Guardian.objects.filter(user=OuterRef("pk"), school=school)
     shown = {
         f"shown_{field}": Case(
             When(school=school, then=F(field)),
-            default=Coalesce(Subquery(record.values(field)[:1]), Value("")),
+            default=Subquery(access.values(field)[:1]),
         )
-        for field in FROM_RECORD
+        for field in TYPED_BY_SCHOOL
     }
     linked = SchoolAccess.objects.filter(school=school).values("user")
     return (

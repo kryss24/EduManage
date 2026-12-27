@@ -7,7 +7,7 @@ L'application filtre déjà chaque requête par école (`TenantScopedViewSetMixi
 ## Fonctionnement
 
 1. Chaque table d'école porte la politique `tenant_isolation` : `school_id` doit être dans `app.current_school_id`, qui contient **une école, ou celles d'un même parent** séparées par des virgules (`activate_schools`). Sans cette valeur, **aucune ligne** n'est visible ni modifiable.
-2. `TenantIsolationMiddleware` ouvre une transaction par requête. L'authentification y pose l'école **du compte relu en base** (toutes les écoles acceptées d'un parent), jamais une valeur envoyée par le client.
+2. `TenantIsolationMiddleware` ouvre une transaction par requête. L'authentification y pose l'école **du compte relu en base** (toutes les écoles acceptées d'un parent ; une seule pour un enseignant, que `get_request_school` remplace par celle de `X-School-Id` après avoir vérifié qu'elle est la sienne), jamais une valeur envoyée par le client.
 3. La valeur est locale à la transaction : elle disparaît avec elle, même après une erreur. Une connexion réutilisée repart sans contexte.
 4. Un super administrateur ne voit rien tant que `get_request_school` n'a pas vérifié et audité l'école de `X-School-Id`.
 

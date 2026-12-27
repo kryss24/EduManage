@@ -1,6 +1,6 @@
 # Contrat d'API : un enseignant, plusieurs écoles (`SCRUM-39`)
 
-- **Statut** : `proposé`. Écrans et données simulées livrés, **pas encore dans le backend**.
+- **Statut** : `livré`, écrans et backend. Les écrans utilisent encore les données simulées. Détail : [`api-teachers-subjects.md`](../api-teachers-subjects.md#7-plusieurs-écoles).
 - **Rôle autorisé** : `TEACHER` uniquement (`403` pour les autres).
 - **Même principe que pour le parent** ([`parent.md`](parent.md), section 3), avec une différence : le parent voit toutes ses écoles ensemble, l'enseignant travaille dans **une école à la fois**.
 

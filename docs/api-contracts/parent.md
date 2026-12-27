@@ -15,7 +15,7 @@
 
 ---
 
-5. **Plusieurs écoles** (`SCRUM-38`, **pas encore dans le backend**) : voir la section 3.
+5. **Plusieurs écoles** (`SCRUM-38`) : voir la section 3.
 
 ---
 

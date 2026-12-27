@@ -32,7 +32,7 @@ Pendant un déploiement, l'ancienne version tourne encore sur la base déjà mig
 - **Index** : `AddIndexConcurrently`, dans une migration `atomic = False`.
 - **Champ obligatoire, changement de type, contrainte** : sans danger sur une table de quelques lignes ; sinon, le faire en plusieurs étapes.
 
-`backend-upgrade` refuse aussi une migration qui ajoute ou supprime des lignes. Si c'est voulu, le nom de la table s'affiche : l'exclure dans `counts()`, avec la raison.
+`backend-upgrade` refuse aussi une migration qui change le nombre de lignes. Si c'est voulu, le nom de la table s'affiche : l'ajouter à `GROWS` dans `ci/upgrade.sh`, avec la raison. Une ligne perdue reste refusée.
 
 ## Lancer un contrôle à la main
 

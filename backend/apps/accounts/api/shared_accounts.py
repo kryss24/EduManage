@@ -60,12 +60,15 @@ def is_shared(user: User) -> bool:
     return user.role in SHARED_ROLES and user.school_accesses.count() > 1
 
 
-def request_access(user: User, school: School, request) -> None:
-    """Demande au titulaire d'un compte existant s'il accepte cette école."""
+def request_access(user: User, school: School, typed: dict, request) -> None:
+    """Demande au titulaire d'un compte existant s'il accepte cette école.
+
+    `typed` : le nom et le téléphone saisis par l'école, les seuls qu'elle verra.
+    """
     with admin_context(AdminReason.SCHOOL_ACCESS):
         _lock_account(user)
         access, created = SchoolAccess.objects.get_or_create(
-            user=user, school=school, defaults={"status": Status.PENDING}
+            user=user, school=school, defaults={"status": Status.PENDING, **typed}
         )
         _keep_account_in_step(user)
     if not created:
@@ -86,17 +89,24 @@ def queue_access_request(access: SchoolAccess) -> None:
     run_in_background(send_access_request, access.pk)
 
 
+REQUEST_SUBJECTS = {
+    User.Role.PARENT: "Une école souhaite vous relier à ses élèves",
+    User.Role.TEACHER: "Une école souhaite vous compter parmi ses enseignants",
+}
+
+
 def send_access_request(access_id) -> None:
     with admin_context(AdminReason.SCHOOL_ACCESS):
         access = SchoolAccess.objects.select_related("user", "school").get(pk=access_id)
     Notifier().send(
         access.user,
         Message(
-            subject="Une école souhaite vous relier à ses élèves",
+            subject=REQUEST_SUBJECTS[access.user.role],
             template="accounts/email/school_request",
             context={
                 "user": access.user,
                 "school": access.school,
+                "is_teacher": access.user.role == User.Role.TEACHER,
                 "url": f"{settings.FRONTEND_BASE_URL}/login",
             },
         ),
@@ -142,7 +152,8 @@ def refuse_school(user: User, access_id, request) -> None:
     """La fiche de l'école reste, sans compte."""
     _lock_account(user)
     access = _pending(user, access_id)
-    user.guardian_profiles.filter(school=access.school).update(user=None)
+    for records in (user.guardian_profiles, user.teacher_profiles):
+        records.filter(school=access.school).update(user=None)
     _audit_answer(request, "refuse_school_access", access)
     access.delete()
     _keep_account_in_step(user)

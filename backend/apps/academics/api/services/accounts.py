@@ -19,20 +19,20 @@ def account_for(profile: Guardian | Teacher, role: str, request) -> User:
     S'il vient d'une autre école, son titulaire devra accepter : l'appelant reçoit
     la même réponse que pour une adresse nouvelle.
     """
+    typed = {key: getattr(profile, key) for key in ("first_name", "last_name", "phone")}
     existing = user_by_email(profile.email)
     if existing is None:
-        fields = {key: getattr(profile, key) for key in ("first_name", "last_name", "phone")}
-        account = {"email": profile.email, "role": role, **fields}
+        account = {"email": profile.email, "role": role, **typed}
         return create_school_user(profile.school, account, request)
     is_reachable = existing.school_id == profile.school_id or role in SHARED_ROLES
     is_free = (
         existing.role == role
         and is_reachable
         and not existing.guardian_profiles.filter(school=profile.school_id).exists()
-        and not hasattr(existing, "teacher_profile")
+        and not existing.teacher_profiles.filter(school=profile.school_id).exists()
     )
     if not is_free:
         raise ValidationError({"email": ["Cette adresse e-mail est déjà utilisée."]})
     if existing.school_id != profile.school_id:
-        request_access(existing, profile.school, request)
+        request_access(existing, profile.school, typed, request)
     return existing

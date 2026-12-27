@@ -25,7 +25,8 @@ SCHOOL_HEADER = {
     "name": "X-School-Id",
     "in": "header",
     "schema": {"type": "string", "format": "uuid"},
-    "description": "École visée. Obligatoire pour un `SUPER_ADMIN`, ignoré pour les autres.",
+    "description": "École visée. Obligatoire pour un `SUPER_ADMIN`. Un `PARENT` ou un `TEACHER` "
+    "choisit une de ses écoles (sinon la première). Ignoré pour les autres.",
 }
 # Absents pour certains rôles (salaire, effectif) : jamais garantis au client.
 ROLE_DEPENDENT_FIELDS = {
@@ -100,7 +101,7 @@ def _error_codes(path: str, method: str, operation: dict) -> set[str]:
 
 
 def _targets_a_school(path: str, operation: dict) -> bool:
-    without_school = ("/api/auth/", "/api/schools/", "/api/parent/")
+    without_school = ("/api/auth/", "/api/schools/", "/api/parent/", "/api/teacher/")
     return not _is_public(operation) and not path.startswith(without_school)
 
 

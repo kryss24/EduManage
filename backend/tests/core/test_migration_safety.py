@@ -26,6 +26,8 @@ WRITTEN_BEFORE = {
 ACCEPTED: dict[str, str] = {
     "academics.0006_guardian_several_schools": "table des tuteurs, courte ; `user` y était "
     "déjà unique, donc (user, school) ne peut pas avoir de doublon",
+    "academics.0007_teacher_several_schools": "table des enseignants, courte ; `user` y était "
+    "déjà unique, donc (user, school) ne peut pas avoir de doublon",
 }
 
 

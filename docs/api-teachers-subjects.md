@@ -1,4 +1,4 @@
-# API — Enseignants, affectations et matières (SCRUM-13)
+# API — Enseignants, affectations et matières (SCRUM-13, SCRUM-39)
 
 Contrat d'origine : [`api-contracts/teachers-subjects.md`](api-contracts/teachers-subjects.md) ; différences : [`teachers-subjects-ecarts.md`](api-contracts/teachers-subjects-ecarts.md).
 
@@ -28,8 +28,8 @@ Une ressource hors de portée renvoie `404`.
 
 - **E-mail** : obligatoire à la création, unique dans l'école. C'est une adresse de contact ; la changer ne change pas l'adresse de connexion du compte.
 - **`classroom_ids`** : liste complète des classes de l'année active. Les affectations des autres années ne changent jamais.
-- **`create_account: true`** crée un compte `TEACHER` et envoie l'invitation. Un compte enseignant libre de l'école ayant la même adresse est relié.
-- **Départ** : `PATCH is_active: false`. Rien n'est effacé, et **son compte reste ouvert** : ajouter `deactivate_account: true` pour le couper. `account_is_active` donne l'état du compte (`null` : pas de compte). Réactiver l'enseignant ne rouvre pas son compte (`PATCH /api/users/{id}/`).
+- **`create_account: true`** crée un compte `TEACHER` et envoie l'invitation. Un compte enseignant libre de l'école ayant la même adresse est relié. S'il existe déjà dans une **autre** école, son titulaire doit accepter ([section 7](#7-plusieurs-écoles)) ; la réponse est la même.
+- **Départ** : `PATCH is_active: false`. Rien n'est effacé, et **son compte reste ouvert** : ajouter `deactivate_account: true` pour le couper. `account_is_active` donne l'accès du compte **à cette école** (`null` : pas de compte). Réactiver l'enseignant ne rouvre pas son compte (`PATCH /api/users/{id}/`).
 - Un enseignant désactivé ne reçoit plus de nouvelle classe ni de nouvelle matière.
 - `language_section` ne change plus dès que l'enseignant a une classe ou une matière.
 - Un enseignant ne voit, d'un collègue, que les classes et matières qu'ils partagent.
@@ -76,3 +76,29 @@ Un seul enseignant par section et par classe. Les classes (`/api/academics/class
 ## 6. Audit
 
 `create_teacher`, `update_teacher`, `delete_teacher`, `assign_teacher`, `unassign_teacher`, `replace_teacher`, `create_subject`, `update_subject`, `delete_subject`. Pour une matière, l'ancienne et la nouvelle valeur sont gardées. Pour un enseignant, seul le nom des champs l'est : ni coordonnées ni salaire.
+
+## 7. Plusieurs écoles
+
+Un enseignant a **un seul compte**, et une fiche `Teacher` par école. Il travaille dans **une école à la fois**. Le principe est celui des parents ([`api-parent.md`](api-parent.md#10-plusieurs-écoles)) : `SchoolAccess` relie le compte à chaque école.
+
+| Route (rôle `TEACHER`) | Effet |
+|---|---|
+| `GET /api/teacher/schools/` | Ses écoles avec ses classes de l'année active (`results`), et celles qui attendent sa réponse (`requests`) |
+| `POST /api/teacher/school-requests/{id}/accept/` | Relie l'école au compte |
+| `POST /api/teacher/school-requests/{id}/refuse/` | Retire la demande ; la fiche de l'école reste, sans compte |
+
+- **Toutes les autres routes** se limitent à l'école de `X-School-Id`, sinon à la première. Une école inconnue, coupée ou pas encore acceptée répond `404`, sans distinction. Ces trois routes ignorent l'en-tête.
+- **Avant l'accord**, il ne voit que le nom de l'école.
+- **Une école ne coupe que son accès** : `deactivate_account` et `/api/users/{id}/deactivate/` n'agissent pas ailleurs. Le compte se ferme quand plus aucune école n'en laisse un.
+- **Notes** : enregistrées dans l'école de l'en-tête. Une grille saisie hors connexion doit porter la sienne.
+- **Salaires** : chaque école ne voit que ceux qu'elle verse ; `/api/teachers/me/salaries/` se limite à l'école ouverte.
+
+### Ce que l'école ne sait pas
+
+Une école qui saisit l'adresse d'un enseignant connu ailleurs reçoit les mêmes réponses et la même trace d'audit que pour une adresse nouvelle. Un test compare les deux, de la création à la suppression de la fiche.
+
+**Limites** :
+
+- Après un refus, la fiche redevient sans compte : l'école peut comprendre que l'enseignant a refusé.
+- Après l'accord, une note ou un mot aux parents porte le nom du compte, pas celui de la fiche.
+- Une adresse saisie dans l'écran des comptes (`POST /api/users/`) répond « déjà utilisée ». Passer par la fiche de l'enseignant.
