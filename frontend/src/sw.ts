@@ -21,6 +21,14 @@ registerRoute(
 
 self.addEventListener('message', (event) => {
   if ((event.data as { type?: string } | null)?.type === 'SKIP_WAITING') void self.skipWaiting()
+  // À l'ouverture de l'application : un autre onglet a peut-être une saisie en cours
+  if ((event.data as { type?: string } | null)?.type === 'SKIP_WAITING_IF_ALONE') {
+    event.waitUntil(
+      self.clients
+        .matchAll({ type: 'window', includeUncontrolled: true })
+        .then((windows) => (windows.length <= 1 ? self.skipWaiting() : undefined)),
+    )
+  }
 })
 
 if (import.meta.env.MODE === 'demo') {
