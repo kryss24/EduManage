@@ -15,3 +15,6 @@
 
 ## À faire côté frontend au moment du branchement
 - Accepter `academic_year: null` sur le tableau de bord de la direction.
+
+## Pas encore dans l’API
+- `GET /api/dashboards/platform/` : vue globale du super administrateur, simulée par le frontend. À retirer d’ici avec la PR backend.
