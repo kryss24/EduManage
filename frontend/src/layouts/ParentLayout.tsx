@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, NavLink, useLocation, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth'
 import monogramUrl from '../assets/monogram.webp'
 import { OfflineBanner } from '../components/OfflineBanner'
@@ -9,10 +9,13 @@ import { PARENT_TABS } from '../config/navigation'
 import { useParentNotificationsQuery } from '../features/parent/hooks'
 import { shortSchoolName, useParentSchools } from '../features/parent/schools'
 import { useActiveChild } from '../features/parent/useActiveChild'
+import { SpaceTabs } from '../features/spaces/SpaceTabs'
+import { LogoutWarning } from './LogoutWarning'
+import { useLogout } from './useLogout'
 
 export function ParentLayout() {
-  const { school, logout } = useAuth()
-  const navigate = useNavigate()
+  const { school } = useAuth()
+  const logout = useLogout()
   const { pathname } = useLocation()
   const [searchParams] = useSearchParams()
   const child = searchParams.get('child')
@@ -35,11 +38,6 @@ export function ParentLayout() {
   const alreadyShown = pathname === '/parent' || pathname === '/parent/notifications'
   const showBanner = Boolean(latestUnread && !alreadyShown && dismissedBannerId !== latestUnread.id)
 
-  const handleLogout = async () => {
-    await logout()
-    navigate('/login', { replace: true })
-  }
-
   return (
     <div className="min-h-screen w-full bg-[var(--color-bg)] flex flex-col max-w-md mx-auto border-x border-[var(--color-border)] overflow-x-clip">
       <header className="sticky top-0 z-30 bg-[var(--color-bg)]">
@@ -60,14 +58,16 @@ export function ParentLayout() {
           </div>
           <button
             type="button"
-            onClick={() => void handleLogout()}
+            onClick={() => void logout.request()}
             className="shrink-0 text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-danger)] px-2 py-1 rounded"
           >
             Déconnexion
           </button>
         </div>
+        <SpaceTabs className="mx-4" />
         <div aria-hidden="true" className="notepad-rings" />
       </header>
+      <LogoutWarning logout={logout} />
       <OfflineBanner />
 
       {showBanner && latestUnread && (

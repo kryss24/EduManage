@@ -6,7 +6,7 @@ import {
   SCHOOL_C_ID,
   deterministicUuid,
 } from './constants'
-import type { MockDatabaseState, MockTeacherRecord } from './types'
+import type { MockDatabaseState, MockTeacherRecord, MockUserRecord } from './types'
 
 /**
  * Enseignant de démonstration dans deux écoles : CE1 et CE2 aux Palmiers, CM1 à Horizon,
@@ -17,20 +17,7 @@ export function seedTeacherSchools(db: MockDatabaseState) {
     (t) => t.school === SCHOOL_A_ID && t.email === DEMO_TEACHER_TWO_SCHOOLS,
   )!
   const user = deterministicUuid('10000000', 900_001)
-  main.user = user
-  db.users.push({
-    id: user,
-    email: main.email,
-    first_name: main.first_name,
-    last_name: main.last_name,
-    role: 'TEACHER',
-    phone: main.phone,
-    password: DEMO_PASSWORD,
-    schoolId: SCHOOL_A_ID,
-    isActive: true,
-    dateJoined: main.created_at,
-    assignedClassroomIds: [],
-  })
+  openAccount(db, main, user)
 
   const horizon = addRecord(db, main, SCHOOL_B_ID, 900_001, user)
   replaceTeacher(db, SCHOOL_B_ID, 'CM1', horizon.id)
@@ -51,8 +38,27 @@ export function seedTeacherSchools(db: MockDatabaseState) {
   })
 }
 
+export function openAccount(db: MockDatabaseState, teacher: MockTeacherRecord, id: string) {
+  teacher.user = id
+  const account: MockUserRecord = {
+    id,
+    email: teacher.email,
+    first_name: teacher.first_name,
+    last_name: teacher.last_name,
+    role: 'TEACHER',
+    phone: teacher.phone,
+    password: DEMO_PASSWORD,
+    schoolId: teacher.school,
+    isActive: true,
+    dateJoined: teacher.created_at,
+    assignedClassroomIds: [],
+  }
+  db.users.push(account)
+  return account
+}
+
 /** `account` vaut `null` tant que l'enseignant n'a pas accepté l'école. */
-function addRecord(
+export function addRecord(
   db: MockDatabaseState,
   person: MockTeacherRecord,
   school: string,

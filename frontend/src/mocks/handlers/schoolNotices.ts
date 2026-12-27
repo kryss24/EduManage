@@ -54,7 +54,7 @@ function serialize(notice: MockSchoolNoticeRecord, viewer: MockUserRecord): Scho
     is_expired:
       notice.visible_until !== null && notice.visible_until < getLocalDateInTimezone(timezone),
     status: notice.status,
-    author_name: author?.role === 'TEACHER' ? `${author.first_name} ${author.last_name}` : null,
+    author_name: author?.role === 'TEACHER' || author?.role === 'PARENT' ? `${author.first_name} ${author.last_name}` : null,
     rejection_reason: isParent ? null : notice.rejection_reason,
     recipients_count: isParent ? null : countRecipients(notice),
     created_at: notice.created_at,

@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext'
 import { countPending } from '../features/offline/db'
 import { useIsOnline, useOfflineGrids } from '../features/offline/useOfflineGrids'
 
 export function OfflineBanner() {
+  const { user } = useAuth()
   const isOnline = useIsOnline()
   const grids = useOfflineGrids()
   const pending = grids.reduce((sum, grid) => sum + countPending(grid), 0)
@@ -19,7 +21,8 @@ export function OfflineBanner() {
               ? `${pending} note${pending > 1 ? 's' : ''} en attente d’envoi. `
               : grids.length === 0 &&
                 'Gardez cette page ouverte et enregistrez au retour du réseau.'}
-          {grids.length > 0 && (
+          {/* Les grilles sont dans l'espace enseignant */}
+          {grids.length > 0 && user?.role !== 'PARENT' && (
             <Link to="/grades/offline" className="font-semibold underline">
               Voir mes grilles
             </Link>

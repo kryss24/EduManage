@@ -62,7 +62,11 @@ export function saveGradeGrid(
     method: 'PUT',
     body: payload,
     schoolId,
-    headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
+    headers: {
+      // Des notes gardées sur l'appareil partent aussi quand l'espace parent est ouvert
+      'X-Space': 'TEACHER',
+      ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
+    },
   })
 }
 

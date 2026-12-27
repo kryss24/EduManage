@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { getHumanErrorMessage } from '../../api/errors'
 import type { TeacherSchoolRequestDto } from '../../api/types/teacherSchools'
-import { Alert, Button } from '../../components/ui'
+import { Alert } from '../../components/ui'
 import { useAnswerTeacherSchoolMutation, useTeacherSchoolsQuery } from './hooks'
+import { RequestSlip } from './RequestSlip'
 
 /** Écoles qui ont inscrit l'enseignant : aucune ne s'ouvre sans son accord. */
 export function TeacherSchoolRequests() {
@@ -37,58 +38,12 @@ export function TeacherSchoolRequests() {
       {requests.map((request) => (
         <RequestSlip
           key={request.id}
-          request={request}
+          title="Une nouvelle école vous attend"
+          schoolName={request.school_name}
           isPending={answer.isPending}
           onAnswer={(accept) => send(request, accept)}
         />
       ))}
     </div>
-  )
-}
-
-function RequestSlip({
-  request,
-  isPending,
-  onAnswer,
-}: {
-  request: TeacherSchoolRequestDto
-  isPending: boolean
-  onAnswer: (accept: boolean) => void
-}) {
-  const [refusing, setRefusing] = useState(false)
-  return (
-    <section
-      aria-label={`Demande de ${request.school_name}`}
-      className="flex flex-col justify-between gap-4 rounded-r-lg border border-l-4 border-[var(--color-border)] border-l-[var(--color-accent)] bg-[var(--color-surface)] p-5 shadow-sm sm:flex-row sm:items-center sm:p-6"
-    >
-      <div className="min-w-0">
-        <h2 className="text-lg font-semibold">Une nouvelle école vous attend</h2>
-        <p className="mt-1 text-sm break-words text-[var(--color-text-muted)]">
-          <strong className="text-[var(--color-text)]">{request.school_name}</strong> vous a inscrit
-          comme enseignant.{' '}
-          {refusing
-            ? 'Si vous refusez, l’école devra refaire sa demande.'
-            : 'Acceptez seulement si vous y travaillez.'}
-        </p>
-      </div>
-      <div className="flex shrink-0 flex-wrap items-center gap-4">
-        <Button
-          type="button"
-          variant={refusing ? 'danger' : 'primary'}
-          className="min-h-11"
-          isLoading={isPending}
-          onClick={() => onAnswer(!refusing)}
-        >
-          {refusing ? 'Oui, refuser' : 'Accepter'}
-        </Button>
-        <button
-          type="button"
-          onClick={() => setRefusing(!refusing)}
-          className="text-action min-h-11 text-sm text-[var(--color-text-muted)]"
-        >
-          {refusing ? 'Revenir' : 'Je n’y travaille pas'}
-        </button>
-      </div>
-    </section>
   )
 }

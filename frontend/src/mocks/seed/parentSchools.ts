@@ -30,7 +30,7 @@ export function seedParentSchools(db: MockDatabaseState) {
 }
 
 /** Fiche de parent propre à une école ; `account` vaut `null` tant qu'il n'a pas accepté. */
-function linkGuardian(
+export function linkGuardian(
   db: MockDatabaseState,
   { first_name, last_name, email, phone }: MockUserRecord,
   school: string,

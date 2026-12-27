@@ -134,6 +134,7 @@ export const queryKeys = {
     profile: (schoolId: string | null | undefined) =>
       ['school', tenantScope(schoolId), 'parent', 'profile'] as const,
   },
+  spaces: (userId: string | null | undefined) => ['spaces', userId ?? 'none'] as const,
   teacherSchools: (schoolId: string | null | undefined) =>
     ['school', tenantScope(schoolId), 'teacher-schools'] as const,
   grades: {
