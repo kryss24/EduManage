@@ -88,8 +88,8 @@
 | `/api/parent/notifications/{pk}/read/` | POST | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/profile/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/profile/` | PATCH | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
-| `/api/parent/school-requests/{pk}/accept/` | POST | — (Demandes adressées à ce compte) | — | TEACHER, PARENT |
-| `/api/parent/school-requests/{pk}/refuse/` | POST | — (Demandes adressées à ce compte) | — | TEACHER, PARENT |
+| `/api/parent/school-requests/{pk}/accept/` | POST | — (Demandes adressées à ce compte) | — | SCHOOL_ADMIN, TEACHER, PARENT, CASHIER |
+| `/api/parent/school-requests/{pk}/refuse/` | POST | — (Demandes adressées à ce compte) | — | SCHOOL_ADMIN, TEACHER, PARENT, CASHIER |
 | `/api/parent/schools/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/support-requests/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/support-requests/` | POST | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
@@ -105,6 +105,8 @@
 | `/api/payments/{pk}/` | GET | `tuition_payments` | L | SUPER_ADMIN, SCHOOL_ADMIN, PARENT, CASHIER |
 | `/api/payments/{pk}/cancel/` | POST | `tuition_payments` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/payments/{pk}/receipt.pdf` | GET | `tuition_payments` | L | SUPER_ADMIN, SCHOOL_ADMIN, PARENT, CASHIER |
+| `/api/post-requests/{pk}/accept/` | POST | — (Demandes adressées à ce compte) | — | SCHOOL_ADMIN, TEACHER, PARENT, CASHIER |
+| `/api/post-requests/{pk}/refuse/` | POST | — (Demandes adressées à ce compte) | — | SCHOOL_ADMIN, TEACHER, PARENT, CASHIER |
 | `/api/ready/` | GET | — (Sonde d'exploitation, sans détail interne) | — | **Public** |
 | `/api/report-cards/` | GET | `report_cards` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
 | `/api/report-cards/{pk}/` | GET | `report_cards` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
@@ -137,7 +139,7 @@
 | `/api/schools/{pk}/` | PATCH | `tenants` | A | SUPER_ADMIN |
 | `/api/schools/{pk}/activate/` | POST | `tenants` | A | SUPER_ADMIN |
 | `/api/schools/{pk}/deactivate/` | POST | `tenants` | A | SUPER_ADMIN |
-| `/api/spaces/` | GET | — (Ses propres espaces) | — | TEACHER, PARENT |
+| `/api/spaces/` | GET | — (Ses propres rôles et postes) | — | SCHOOL_ADMIN, TEACHER, PARENT, CASHIER |
 | `/api/students/` | GET | `students` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER, PARENT |
 | `/api/students/` | POST | `students` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/students/{pk}/` | GET | `students` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER, PARENT |
@@ -160,8 +162,8 @@
 | `/api/support-requests/{pk}/` | GET | `communications` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/support-requests/{pk}/messages/` | POST | `communications` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/support-requests/{pk}/resolve/` | POST | `communications` | A | SUPER_ADMIN, SCHOOL_ADMIN |
-| `/api/teacher/school-requests/{pk}/accept/` | POST | — (Demandes adressées à ce compte) | — | TEACHER, PARENT |
-| `/api/teacher/school-requests/{pk}/refuse/` | POST | — (Demandes adressées à ce compte) | — | TEACHER, PARENT |
+| `/api/teacher/school-requests/{pk}/accept/` | POST | — (Demandes adressées à ce compte) | — | SCHOOL_ADMIN, TEACHER, PARENT, CASHIER |
+| `/api/teacher/school-requests/{pk}/refuse/` | POST | — (Demandes adressées à ce compte) | — | SCHOOL_ADMIN, TEACHER, PARENT, CASHIER |
 | `/api/teacher/schools/` | GET | — (Ses propres écoles) | — | TEACHER |
 | `/api/teachers/` | GET | `teachers` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
 | `/api/teachers/` | POST | `teachers` | A | SUPER_ADMIN, SCHOOL_ADMIN |
@@ -176,3 +178,5 @@
 | `/api/users/{pk}/activate/` | POST | `school_settings` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/users/{pk}/deactivate/` | POST | `school_settings` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/users/{pk}/reset-password/` | POST | `school_settings` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/users/{pk}/roles/{role}/activate/` | POST | `school_settings` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/users/{pk}/roles/{role}/deactivate/` | POST | `school_settings` | A | SUPER_ADMIN, SCHOOL_ADMIN |

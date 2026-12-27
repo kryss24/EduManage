@@ -9,7 +9,7 @@ Tous les montants sont des **entiers en FCFA**.
 | Rôle | Accès |
 |---|---|
 | `SCHOOL_ADMIN`, `SUPER_ADMIN` (avec `X-School-Id`) | Tout, annulation comprise |
-| `CASHIER` | Encaisse et consulte. N'annule pas (`403`) |
+| `CASHIER` | Encaisse et consulte. N'annule pas (`403`). N'encaisse pas pour son propre enfant (`403 own_child_payment`) : la direction le fait |
 | `PARENT` | Lit les paiements, reçus et fiches de ses enfants |
 | `TEACHER` | Aucun |
 
@@ -26,7 +26,7 @@ Le caissier n'a pas accès aux élèves ni aux classes : ces routes lui donnent 
 | `GET /api/payments/receipts/verify/?number=&code=` | Vérifie un reçu |
 | `GET /api/payments/summary/` | Synthèse. Filtres `academic_year`, `classroom` |
 | `GET /api/payments/students/` | Élèves actifs et état de leur pension. Filtres `academic_year`, `classroom`, `status`, `search` |
-| `GET /api/payments/students/{id}/status/` | Fiche de pension d'un élève |
+| `GET /api/payments/students/{id}/status/` | Fiche de pension d'un élève. `reserved_to_direction` : vrai si la caisse regarde son propre enfant |
 
 ## 3. Encaisser
 

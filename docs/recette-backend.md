@@ -26,6 +26,10 @@ Tests relatifs à `backend/tests/`. « Couvert » : un test automatique échoue 
 | Limitations de débit | `accounts/test_throttling.py` | Couvert |
 | En-têtes de sécurité, démarrage refusé si la configuration est dangereuse | `core/test_security_headers.py`, `core/test_production_settings.py`, `check --deploy` en CI | Couvert |
 | Notes saisies hors connexion, sans perte ni doublon | `grades/test_api_grid_offline.py` | Couvert |
+| Un compte, plusieurs rôles : un seul ouvert, droits jamais additionnés, rien sans accord | `communications/test_posts.py`, `communications/test_spaces.py` | Couvert |
+| Un rôle coupé sans toucher aux autres ; toujours un administrateur | `accounts/test_api_user_roles.py` | Couvert |
+| Personne n'encaisse à la caisse pour son propre enfant | `finance/test_own_child.py` | Couvert |
+| Validation de ses propres notes mentionnée au journal | `grades/test_own_grades.py` | Couvert |
 | Aucun téléchargement de bulletin par un parent | `reports/test_api_report_card_pdf.py::test_a_parent_never_downloads_the_report_card_of_their_child` | Couvert |
 | Aucune donnée personnelle envoyée à l'extérieur | `core/test_monitoring.py`, `core/test_request_log.py` | Couvert |
 | 200 utilisateurs en même temps | [`performance.md`](performance.md) | Voir le rapport |

@@ -21,7 +21,7 @@
 | [`school-notices`](school-notices.md) | 6 | 1 | Conforme |
 | [`school-settings`](school-settings.md) | 6 | 0 | **1 écart(s)** |
 | [`schools-users`](schools-users.md) | 14 | 6 | Conforme |
-| [`spaces`](spaces.md) | 13 | 1 | **5 écart(s)** |
+| [`spaces`](spaces.md) | 13 | 1 | Conforme |
 | [`students`](students.md) | 10 | 4 | Conforme |
 | [`support-requests`](support-requests.md) | 9 | 0 | Conforme |
 | [`teacher-schools`](teacher-schools.md) | 4 | 1 | Conforme |
@@ -46,6 +46,12 @@
 |---|---|---|---|
 | 2.2 FeeConfigDTO | `StaffFeeConfig` | — | `expected_total`, `students_count` |
 | 3.3 PUT /api/fees/classrooms/{classroom_id}/config/ | `FeeConfigWrite` | — | `installments[].id`, `installments[].order` |
+
+## grade-workflow
+
+| Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
+|---|---|---|---|
+| 4.1 GET /api/grades/workflow/ | `WorkflowList` | — | `results[].own_grades` |
 
 ## grades
 
@@ -73,6 +79,7 @@
 | Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
 |---|---|---|---|
 | 4.1 PaymentTransactionDTO | `Payment` | — | `entry_type` |
+| 4.2 StudentTuitionDetailDTO | `AccountDetail` | — | `reserved_to_direction` |
 
 ## reports
 
@@ -89,19 +96,8 @@
 | Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
 |---|---|---|---|
 | POST /api/schools/ | `SchoolCreate` | — | `admin`, `created_at`, `id`, `updated_at` |
-| 3.3 Modèle SchoolUserDTO | `SchoolUser` | — | `roles` |
-| POST /api/users/ | `SchoolUserCreate` | — | `date_joined`, `id`, `is_active`, `roles`, `school` |
-
-## spaces
-
-- **Route absente de l'API** : `POST /api/post-requests/{id}/accept/`
-- **Route absente de l'API** : `POST /api/post-requests/{id}/refuse/`
-- **Route absente de l'API** : `POST /api/users/{id}/roles/{role}/activate/`
-- **Route absente de l'API** : `POST /api/users/{id}/roles/{role}/deactivate/`
-
-| Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
-|---|---|---|---|
-| 4.1 GET /api/spaces/ | `Spaces` | `posts` | `teacher` |
+| 3.3 Modèle SchoolUserDTO | `SchoolUser` | — | `closed_roles`, `roles` |
+| POST /api/users/ | `SchoolUserCreate` | — | `closed_roles`, `date_joined`, `id`, `is_active`, `roles`, `school` |
 
 ## students
 

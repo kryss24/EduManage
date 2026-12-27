@@ -30,7 +30,7 @@ Une classe hors de portée renvoie `404`.
 | Méthode et route | Effet |
 |---|---|
 | `GET /api/grades/workflow/` | État des classes. Filtres `classroom`, `sequence`, `status`. Sans `sequence` : celle du moment ; `all_sequences=true` : toute l'année |
-| `GET /api/grades/workflow/detail/?classroom=&sequence=` | Matières, classement et historique |
+| `GET /api/grades/workflow/detail/?classroom=&sequence=` | Matières, classement et historique. `own_grades` : la personne enseigne dans cette classe, cette matière ; dans l'historique, elle y enseignait au moment de valider |
 | `POST /api/grades/workflow/submit/` | Soumet. Corps : `classroom`, `sequence` |
 | `POST /api/grades/workflow/validate/` | Valide. Même corps |
 | `POST /api/grades/workflow/return/` | Renvoie. En plus : `comment`, 3 à 500 caractères |
@@ -74,7 +74,7 @@ Un élève arrivé après la publication n'a pas de bulletin pour cette séquenc
 
 ## 8. Audit
 
-`submit_grades`, `validate_grades`, `return_grades`, `publish_grades` : classe, séquence, état avant et après, nombre de bulletins. Le motif d'un renvoi reste dans l'historique, pas dans le journal.
+`submit_grades`, `validate_grades`, `return_grades`, `publish_grades` : classe, séquence, état avant et après, nombre de bulletins. `validate_grades` porte aussi `own_grades` : la direction validait ses propres notes. Le motif d'un renvoi reste dans l'historique, pas dans le journal.
 
 ## 9. À valider par l'école
 

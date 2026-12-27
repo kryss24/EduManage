@@ -25,9 +25,10 @@ Contrat d'origine : [`api-contracts/schools-users.md`](api-contracts/schools-use
 | Méthode et route | Effet |
 |---|---|
 | `GET /api/users/` | Liste. Filtres `role`, `is_active` ; `search` ; `ordering` en liste blanche |
-| `POST /api/users/` | Crée le compte sans mot de passe et envoie l'invitation |
+| `POST /api/users/` | Crée le compte sans mot de passe et envoie l'invitation. Direction ou caisse avec une adresse déjà connue : propose le poste, même réponse |
 | `GET`, `PATCH /api/users/{id}/` | Détail, modification (`email` en lecture seule) |
-| `POST /api/users/{id}/activate/`, `deactivate/` | Change l'état |
+| `POST /api/users/{id}/activate/`, `deactivate/` | Rouvre ou coupe tout ce que l'école a donné |
+| `POST /api/users/{id}/roles/{role}/activate/`, `deactivate/` | Rouvre ou coupe un seul rôle |
 | `POST /api/users/{id}/reset-password/` | Renvoie une invitation si le compte n'a jamais eu de mot de passe, sinon un lien de réinitialisation |
 
 | Acteur | Rôles gérés |
@@ -43,13 +44,21 @@ Personne ne crée de `SUPER_ADMIN` par l'API.
 | 403 | `plan_feature_unavailable` | Compte parent avec l'offre Starter |
 | 409 | `cannot_deactivate_self` | Désactiver son propre compte |
 | 409 | `cannot_change_own_role` | Changer son propre rôle |
-| 409 | `last_school_admin` | Retirer le dernier administrateur actif |
-| 409 | `role_linked_to_profile` | Changer le rôle d'un compte lié à une fiche enseignant ou parent |
+| 409 | `last_school_admin` | Retirer le dernier administrateur actif de l'école |
+| 409 | `role_linked_to_profile` | Changer le rôle d'un compte lié à une fiche ou qui a plusieurs accès |
 | 409 | `account_inactive` | Envoyer un lien à un compte désactivé |
 
-**Compte `PARENT` ou `TEACHER` relié à plusieurs écoles** ([parent](api-parent.md#10-plusieurs-écoles), [enseignant](api-teachers-subjects.md#7-plusieurs-écoles)) : chaque école ne voit et ne change que ce qui la concerne. `is_active` est l'état **dans cette école** ; nom et téléphone sont ceux qu'elle a saisis si le compte vient d'ailleurs. Son rôle ne change plus (`409 role_linked_to_profile`).
+**Compte relié à plusieurs écoles** ([parent](api-parent.md#10-plusieurs-écoles), [enseignant](api-teachers-subjects.md#7-plusieurs-écoles)) : chaque école ne voit et ne change que ce qui la concerne. `is_active` est l'état **dans cette école** ; nom et téléphone sont ceux qu'elle a saisis si le compte vient d'ailleurs. Son rôle ne change plus (`409 role_linked_to_profile`).
 
-**Parent qui enseigne** ([`api-auth.md`](api-auth.md#en-tête-x-space)) : `roles` liste les rôles donnés par **cette** école, jamais ceux donnés ailleurs. Désactiver le compte ici coupe tout ce que l'école a donné ; pour ne couper que l'espace enseignant, utiliser `deactivate_account` sur sa fiche.
+**Personne à plusieurs rôles** ([`api-auth.md`](api-auth.md#en-tête-x-space)) :
+
+- `roles` liste les rôles donnés par **cette** école, jamais ceux donnés ailleurs ; `role` est le premier ; `closed_roles`, ceux qu'elle a coupés. `is_active` est faux quand tous le sont.
+- Couper un rôle ne touche ni aux autres, ni aux autres écoles, ni aux données. La session reste ouverte tant qu'il reste un accès ; le rôle coupé est refusé dès la requête suivante. Le rouvrir ne redemande pas l'accord.
+- Rôle que cette école n'a pas donné : `404`.
+- « Un administrateur ne modifie pas un autre administrateur » se juge au rôle **dans cette école**. Il peut couper les autres rôles d'un administrateur, et les siens hors direction. Le rôle de direction est réservé au `SUPER_ADMIN`.
+- Le dernier administrateur se compte par accès accepté et ouvert : une proposition sans réponse ne compte pas.
+
+**Poste proposé à un compte existant** : rien ne s'ouvre avant l'accord. La ligne, la réponse et le journal sont ceux d'un nouveau compte. `400` sur `email` si cette école a déjà donné ou proposé ce rôle, si l'adresse est celle d'un `SUPER_ADMIN`, ou pour un enseignant ou un parent, qui passent par leur fiche. Désactiver la ligne retire la proposition.
 
 ## 4. Liens par e-mail (routes publiques)
 

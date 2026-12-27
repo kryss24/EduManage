@@ -66,10 +66,13 @@ Réponse `200` (et pose le cookie `edumanage_refresh`) :
 ```
 
 - `school` est `null` pour un `SUPER_ADMIN` (aucune école de rattachement), et pour un
-  parent ou un enseignant dont aucune école n'est active mais qu'une autre attend.
-  S'il a plusieurs écoles, il y trouve la première.
-- `spaces` et `pending_spaces` : espaces parent et enseignant du compte, et ceux qu'une
-  demande d'école ouvrirait. `user.role` est l'espace ouvert ([`X-Space`](#en-tête-x-space)).
+  compte dont aucune école n'est active mais qu'une autre attend. À la connexion, c'est la
+  première école du rôle ouvert ; `me` rend celle de `X-School-Id`.
+- `spaces` : rôles ouverts au compte (direction, enseignant, caisse, parent), vide pour un
+  `SUPER_ADMIN`. `user.role` est celui qui est ouvert ([`X-Space`](#en-tête-x-space)).
+- `pending_spaces` : rôles qu'une demande d'école ouvrirait. La direction et la caisse y
+  figurent même si le compte a déjà ce rôle ailleurs.
+- `posts` : chaque poste de travail, `role` et `school`. L'espace parent n'est pas un poste.
 - `permissions` est le dictionnaire `{fonctionnalité: niveau}` du rôle de
   l'utilisateur (`-`/`L`/`E`/`A`, voir [`docs/securite.md`](securite.md)) :
   utilisez-le pour afficher/masquer les sections de l'interface, en plus des
@@ -139,31 +142,35 @@ serveur, sinon `403`.
 
 ## En-tête `X-Space`
 
-Un parent qui enseigne a un seul compte et deux espaces. `X-Space: PARENT` ou
-`X-Space: TEACHER` choisit celui de la requête : rôle, écoles et permissions sont alors
-les siens, et l'autre espace n'est pas accessible.
+Une personne a un seul compte, qui peut réunir plusieurs rôles : `SCHOOL_ADMIN`, `TEACHER`,
+`CASHIER`, `PARENT`. `X-Space` choisit celui de la requête : écoles et permissions sont alors
+les siennes, et les autres rôles ne sont pas accessibles. Aucun droit ne s'additionne.
 
-- Les espaces sont relus en base à chaque requête : l'en-tête choisit, il ne donne jamais
-  un droit. Un espace que le compte n'a pas → `403`.
-- Sans en-tête : l'espace d'origine du compte s'il est encore ouvert, sinon l'autre.
-- Ignoré pour la direction, la caisse et le super administrateur, et par
-  `GET /api/spaces/`, la déconnexion et le changement de mot de passe.
-- `GET /api/spaces/` résume les deux espaces et les demandes d'école, pour choisir.
+- Les rôles sont relus en base à chaque requête : l'en-tête choisit, il ne donne jamais
+  un droit. Un rôle que le compte n'a pas → `403`.
+- Sans en-tête : le rôle d'origine du compte s'il est encore ouvert, sinon un autre, dans
+  l'ordre ci-dessus.
+- Ignoré pour le super administrateur, et par `GET /api/spaces/`, la déconnexion et le
+  changement de mot de passe.
+- `GET /api/spaces/` résume les postes, les enfants et les demandes d'école, pour choisir.
+- `POST /api/post-requests/{id}/accept/` et `refuse/` répondent à un poste de direction ou de
+  caisse. L'enseignant et le parent ont leurs propres routes. Toutes répondent quel que soit
+  le rôle ouvert.
 
-Dans le code, `request.user.role` est l'espace ouvert, jamais enregistré ; le rôle en base
-n'est que celui d'origine. Un compte relu hors requête n'a donc pas d'espace ouvert :
+Dans le code, `request.user.role` est le rôle ouvert, jamais enregistré ; celui en base
+n'est que l'origine du compte. Un compte relu hors requête n'a donc pas de rôle ouvert :
 interroger `SchoolAccess`, pas `role`.
 
 ## En-tête `X-School-Id`
 
 Un `SUPER_ADMIN` n'a pas d'école de rattachement : toute route à portée
 d'école exige l'en-tête `X-School-Id: <uuid>` pour préciser l'école
-consultée. Un `PARENT` ou un `TEACHER` relié à plusieurs écoles peut l'envoyer
-pour en choisir une ; sans en-tête, c'est la première. Pour la direction et la
-caisse, il est silencieusement ignoré : leur école reste celle de leur compte.
+consultée. Tout autre compte peut l'envoyer pour choisir une de ses écoles ; sans
+en-tête, c'est la première où il a le rôle ouvert.
 
-- Un parent ou un enseignant qui n'est pas relié à l'école demandée → `404`, comme une école inconnue.
-
+- École où le compte n'a pas **ce rôle** → `404`, comme une école inconnue, même s'il en a un
+  autre dans cette école. Seul `GET /api/auth/me/` rend alors l'école par défaut : il doit
+  répondre après le retrait d'un poste.
 - Absent pour un `SUPER_ADMIN` → `400`.
 - UUID inconnu ou école désactivée → `400`.
 - Chaque usage réussi est journalisé côté serveur (audit).
