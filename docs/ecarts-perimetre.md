@@ -12,7 +12,7 @@ Tout ce qui s'ajoute au périmètre de départ, ou le contredit, est noté ici :
 |---|---|---|---|
 | Un compte appartient à une seule école | Un parent a **un seul compte pour toutes ses écoles**. Il accepte ou refuse chaque nouvelle école | Une famille peut avoir des enfants dans plusieurs écoles | SCRUM-38, [`api-parent.md`](api-parent.md#10-plusieurs-écoles) |
 | Un enseignant a un compte par école | Il a **un seul compte**, accepte chaque nouvelle école et travaille dans **une école à la fois**. | Un enseignant peut être embauché dans plusieurs écoles | SCRUM-39, [`api-teachers-subjects.md`](api-teachers-subjects.md#7-plusieurs-écoles) |
-| Un compte a un seul rôle | Un parent qui enseigne a **un seul compte et deux espaces**, parent et enseignant. Il en ouvre un à la fois et leurs droits ne se mélangent pas. La direction et la caisse gardent un rôle unique. | Demande du porteur du projet : ne pas imposer une seconde adresse | SCRUM-40, [`api-auth.md`](api-auth.md#en-tête-x-space) |
+| Un compte a un seul rôle | **Un compte par personne**, avec un ou plusieurs rôles : direction, caisse, enseignant, parent, dans une ou plusieurs écoles. Un seul s'ouvre à la fois, leurs droits ne se mélangent pas, et chacun demande l'accord de la personne. Le super administrateur garde un compte à part. Direction et caisse : écrans prêts, backend à faire | Le personnel a aussi ses enfants à l'école, et des directeurs enseignent ; ne pas imposer une seconde adresse | SCRUM-40, SCRUM-41, [`spaces.md`](api-contracts/spaces.md) |
 | Une école désactive un compte parent ou enseignant | Elle ne coupe que **son** accès ; le compte se ferme quand plus aucune école n'en laisse un | Une école ne doit pas décider pour une autre | SCRUM-38, SCRUM-39, [`api-tenants-users.md`](api-tenants-users.md) |
 | Demande d'assistance : question, réponse, clôture par l'école | **Échange suivi jusqu'à l'accord des deux parties** | Demande du porteur du projet | SCRUM-21, [`api-parent.md`](api-parent.md#4-demandes-dassistance) |
 | API hébergée chez Render ou Railway | Un seul serveur (VPS) avec Docker | Coût et maîtrise des données. **À valider** | SCRUM-36, [`deploiement-vps.md`](deploiement-vps.md) |
@@ -38,6 +38,8 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 | Bulletin | Le parent le consulte, il **ne le télécharge jamais**. L'enseignant peut imprimer ceux de ses classes |
 | Notes publiées | **Figées** : ni le barème ni la note de passage changés ensuite ne les modifient |
 | Pension | Une tranche se paie en autant de versements que voulu |
+| Caisse et parent | Personne n'encaisse à la caisse pour son propre enfant : la direction le fait (SCRUM-41) |
+| Direction qui enseigne | Elle peut valider ses propres notes ; le journal de l'école le mentionne (SCRUM-41) |
 | Salaire d'un enseignant | Un seul versement par mois |
 
 ## Prévu, pas encore fait

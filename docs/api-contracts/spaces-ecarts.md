@@ -1,6 +1,20 @@
-# Écarts entre le contrat `spaces.md` et le backend (SCRUM-40)
+# Écarts entre le contrat `spaces.md` et le backend (SCRUM-40, SCRUM-41)
 
-**Aucun écart de routes ni de champs.** Deux précisions :
+## À faire dans le backend (SCRUM-41)
+
+Le contrat est en avance : la direction et la caisse ont encore un rôle unique dans l'API.
+
+| Sujet | Backend actuel | Attendu |
+|---|---|---|
+| `GET /api/spaces/` | `teacher.schools`, parent et enseignant seulement | `posts`, tous les rôles sauf `SUPER_ADMIN` |
+| Connexion et `me` | `spaces`, `pending_spaces` | `posts` en plus, direction et caisse comprises |
+| `/api/post-requests/{id}/accept/` et `/api/post-requests/{id}/refuse/` | Absentes | À créer |
+| `POST /api/users/` avec une adresse connue | Refus | Proposition, même réponse que pour un nouveau compte |
+| Paiement pour son propre enfant | Permis à la caisse | `403 own_child_payment`, `reserved_to_direction` |
+| Validation de ses propres notes | Permise, sans mention | `own_grades` |
+
+## Précisions (SCRUM-40)
+
 
 | Sujet | Backend | Raison |
 |---|---|---|
