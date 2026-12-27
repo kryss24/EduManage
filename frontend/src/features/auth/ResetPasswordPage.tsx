@@ -49,7 +49,7 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center p-4">
+    <main className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center p-4">
       <div className="w-full max-w-md space-y-4">
         <Card>
           <CardContent className="p-6 sm:p-8 space-y-5">
@@ -150,6 +150,6 @@ export function ResetPasswordPage() {
           </CardContent>
         </Card>
       </div>
-    </div>
+    </main>
   )
 }

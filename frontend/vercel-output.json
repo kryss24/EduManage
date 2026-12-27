@@ -2,18 +2,57 @@
   "version": 3,
   "routes": [
     {
-      "src": "^/(sw\\.js|index\\.html|manifest\\.webmanifest)$",
+      "src": "^/.*$",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+        "cross-origin-opener-policy": "same-origin"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/(?:sw\\.js|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml|[^/]+\\.html)$",
       "headers": {
         "cache-control": "no-cache"
       },
       "continue": true
     },
     {
+      "src": "^/assets/.*$",
+      "headers": {
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/(?:index\\.html|login|forgot-password|reset-password|choose-post|choose-school|dashboard|schools|classrooms(?:/[^/]+)?|my-classes|students(?:/[^/]+)?|teachers(?:/[^/]+)?|subjects|grades(?:/(?:entry|offline))?|notices|support-requests|finance|account|settings|parent(?:/(?:results|support|notifications|profile))?)/?$",
+      "headers": {
+        "x-robots-tag": "noindex"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/$",
+      "dest": "/accueil.html"
+    },
+    {
+      "src": "^/(confidentialite|cookies|conditions-utilisation|mentions-legales|login|forgot-password|reset-password)/?$",
+      "dest": "/$1.html"
+    },
+    {
       "handle": "filesystem"
     },
     {
-      "src": "^/((?!assets/|mockServiceWorker\\.js|sw\\.js|manifest\\.webmanifest|favicon\\.ico).*)$",
+      "src": "^/(?:choose-post|choose-school|dashboard|schools|classrooms(?:/[^/]+)?|my-classes|students(?:/[^/]+)?|teachers(?:/[^/]+)?|subjects|grades(?:/(?:entry|offline))?|notices|support-requests|finance|account|settings|parent(?:/(?:results|support|notifications|profile))?)/?$",
       "dest": "/index.html"
+    },
+    {
+      "src": "^/.*$",
+      "dest": "/404.html",
+      "status": 404
     }
   ]
 }
