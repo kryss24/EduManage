@@ -6,6 +6,7 @@ import { hasFeatureAccess, useAuth } from '../../auth'
 import { Alert, Button, DividerTabs } from '../../components/ui'
 import { AcademicYearsSection } from './AcademicYearsSection'
 import { LevelsSection } from './LevelsSection'
+import { PublisherPanel } from './PublisherPanel'
 import { GradesPanel, ParentsPanel, PaymentsPanel, SchoolPanel } from './SchoolRulesPanels'
 import { useSchoolSettingsQuery, useUpdateSchoolSettingsMutation } from './schoolSettingsHooks'
 import {
@@ -20,7 +21,9 @@ import {
 } from './settingsDraft'
 import { UsersSection } from './UsersSection'
 
-type SettingsTab = RulesTab | 'general' | 'users'
+type SettingsTab = RulesTab | 'general' | 'users' | 'publisher'
+
+const PUBLISHER_TAB = { id: 'publisher' as const, label: 'Éditeur du site' }
 
 const RULES_PANELS = {
   school: SchoolPanel,
@@ -37,6 +40,8 @@ export function SettingsPage() {
   const canManageAcademics = hasFeatureAccess(permissions, 'classrooms', 'A')
   const canManageSchool = hasFeatureAccess(permissions, 'school_settings', 'A')
 
+  const needsSchool = user?.role === 'SUPER_ADMIN' && !effectiveSchoolId
+
   // Sans droit sur l'école, il ne reste que le compte personnel.
   if (!canManageAcademics && !canManageSchool) return <Navigate to="/account" replace />
 
@@ -45,14 +50,26 @@ export function SettingsPage() {
       <div>
         <h1 className="text-2xl font-bold text-[var(--color-text)]">Paramètres</h1>
         <p className="text-sm text-[var(--color-text-muted)]">
-          Les règles de votre école, appliquées partout dans l’application.
+          {needsSchool
+            ? 'Les informations du site, puis les règles de chaque école.'
+            : 'Les règles de votre école, appliquées partout dans l’application.'}
         </p>
       </div>
 
-      {user?.role === 'SUPER_ADMIN' && !effectiveSchoolId ? (
-        <Alert variant="info" title="Sélection d'école requise">
-          Sélectionnez une école dans la barre supérieure pour la configurer.
-        </Alert>
+      {needsSchool ? (
+        <>
+          <DividerTabs
+            label="Sections des paramètres"
+            tabs={[PUBLISHER_TAB]}
+            active="publisher"
+            onChange={() => undefined}
+          >
+            <PublisherPanel />
+          </DividerTabs>
+          <Alert variant="info" title="Sélection d'école requise">
+            Sélectionnez une école dans la barre supérieure pour la configurer.
+          </Alert>
+        </>
       ) : settingsQuery.isError ? (
         <Alert variant="danger">{getHumanErrorMessage(settingsQuery.error)}</Alert>
       ) : !settingsQuery.data ? (
@@ -65,6 +82,7 @@ export function SettingsPage() {
           settings={settingsQuery.data}
           canManageAcademics={canManageAcademics}
           canManageSchool={canManageSchool}
+          canEditPublisher={user?.role === 'SUPER_ADMIN'}
         />
       )}
     </div>
@@ -75,10 +93,12 @@ function SettingsBinder({
   settings,
   canManageAcademics,
   canManageSchool,
+  canEditPublisher,
 }: {
   settings: SchoolSettingsDto
   canManageAcademics: boolean
   canManageSchool: boolean
+  canEditPublisher: boolean
 }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const updateSettings = useUpdateSchoolSettingsMutation()
@@ -111,6 +131,7 @@ function SettingsBinder({
           { id: 'users' as const, label: 'Utilisateurs' },
         ]
       : []),
+    ...(canEditPublisher ? [PUBLISHER_TAB] : []),
   ]
   const requestedTab = searchParams.get('tab')
   const activeTab = (tabs.find((tab) => tab.id === requestedTab) ?? tabs[0]!).id
@@ -156,7 +177,10 @@ function SettingsBinder({
     setSaveError(null)
   }
 
-  const Panel = activeTab === 'general' || activeTab === 'users' ? null : RULES_PANELS[activeTab]
+  const Panel =
+    activeTab === 'general' || activeTab === 'users' || activeTab === 'publisher'
+      ? null
+      : RULES_PANELS[activeTab]
 
   return (
     <>
@@ -176,6 +200,7 @@ function SettingsBinder({
           </div>
         )}
         {activeTab === 'users' && <UsersSection />}
+        {activeTab === 'publisher' && <PublisherPanel />}
       </DividerTabs>
 
       <div className="sticky -bottom-3 z-10 sm:-bottom-6">

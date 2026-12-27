@@ -12,6 +12,7 @@ export interface StudentPhotoModalProps {
     first_name: string
     last_name: string
     photo_url: string | null
+    photo_refused?: boolean
   } | null
   onUpdated?: (message: string) => void
 }
@@ -195,7 +196,12 @@ export function StudentPhotoModal({
       onClose={onClose}
       title={student ? `Photo de ${student.first_name} ${student.last_name}` : 'Photo'}
     >
-      {isOpen && student && (
+      {isOpen && student?.photo_refused && (
+        <Alert variant="info" title="Photo refusée par un parent">
+          Le parent peut changer d’avis depuis son profil.
+        </Alert>
+      )}
+      {isOpen && student && !student.photo_refused && (
         <StudentPhotoBody
           key={student.id}
           student={student}

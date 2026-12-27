@@ -8,6 +8,7 @@ import type {
   GuardianRelationship,
 } from '../../../api/types/students'
 import { mockDb, nextMockUuid } from '../../db'
+import { isPhotoRefused } from '../../legal'
 import { getTeacherAssignedClassroomIds, isValidPhone, isValidEmail } from '../../helpers'
 import type { MockStudentRecord } from '../../seed'
 
@@ -123,6 +124,7 @@ export function serializeStudent(
     birth_date: student.birth_date,
     gender: student.gender,
     photo_url: student.photo_url,
+    photo_refused: isPhotoRefused(student.id),
     current_enrollment: resolveEnrollment(student.id, student.school, preferredYearId),
     guardians: serializeStudentGuardians(student.id, student.school),
     created_at: student.created_at,

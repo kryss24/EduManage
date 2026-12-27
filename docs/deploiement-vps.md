@@ -2,7 +2,7 @@
 
 Un seul serveur pour l'API et la base ; le frontend reste sur Vercel. Rien n'est encore installé : ce guide et les fichiers de `deploy/production/` préparent la mise en ligne.
 
-> **Écart** : le cahier des charges prévoit Render ou Railway pour l'API. Ce choix est à valider.
+> **Écart** : le cahier des charges prévoit Render ou Railway pour l'API. Le VPS a été retenu le 27/12/2026.
 
 ```
 app.mondomaine.com ──► Vercel (frontend)
@@ -121,7 +121,8 @@ Un second petit serveur, installé de la même façon avec ses propres domaines 
 
 ## 9. Ce qui reste à faire
 
-- Connecter le frontend au backend : il utilise encore des données simulées.
+- Connecter le frontend au backend : il utilise encore des données simulées. Autoriser alors l'adresse de l'API dans `connect-src` ([`site-public.md`](site-public.md)).
+- Faire vérifier par un juriste les autorisations prévues par la loi camerounaise 2024/017, dont l'hébergement à l'étranger, **avant** toute donnée réelle d'élève.
 - Rejouer l'essai à 200 utilisateurs sur le vrai serveur.
 - Vérifier l'offre Vercel : l'offre gratuite ne couvre pas, à notre connaissance, un usage commercial.
 

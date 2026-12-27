@@ -1,8 +1,9 @@
-import { Suspense } from 'react'
-import { useLocation, Routes, Route } from 'react-router-dom'
+import { Routes, Route } from 'react-router-dom'
 import { ProtectedRoute } from './auth'
 import { ReauthDialog } from './auth/ReauthDialog'
-import { RouteErrorBoundary } from './components/RouteErrorBoundary'
+import { PageFrame } from './components/PageFrame'
+import { ConsentGate } from './features/consents/ConsentGate'
+import { CookieNotice } from './features/legal/CookieNotice'
 import { OfflineSync } from './features/offline/OfflineSync'
 import { SpaceGate } from './features/spaces/SpaceGate'
 import { ChooseSchoolPage } from './features/teacherSchools/ChooseSchoolPage'
@@ -11,6 +12,10 @@ import { AppLayout } from './layouts/AppLayout'
 import { ParentLayout } from './layouts/ParentLayout'
 import {
   LandingPage,
+  PrivacyPage,
+  CookiesPage,
+  TermsPage,
+  LegalNoticePage,
   ForgotPasswordPage,
   ResetPasswordPage,
   DashboardPage,
@@ -41,21 +46,34 @@ import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { UpdatePrompt } from './pwa/UpdatePrompt'
 
-function RouteLoadingFallback() {
-  return (
-    <div className="p-6 text-sm text-[var(--color-text-muted)]" role="status">
-      Chargement de la page...
-    </div>
-  )
-}
+const PARENT_ROUTES = (
+  <Route element={<ProtectedRoute allowedRoles={['PARENT']} />}>
+    <Route
+      element={
+        <ConsentGate>
+          <ParentLayout />
+        </ConsentGate>
+      }
+    >
+      <Route path="/parent" element={<ParentHomePage />} />
+      <Route path="/parent/results" element={<ParentResultsPage />} />
+      <Route path="/parent/support" element={<ParentSupportPage />} />
+      <Route path="/parent/notifications" element={<ParentNotificationsPage />} />
+      <Route path="/parent/profile" element={<ParentProfilePage />} />
+    </Route>
+  </Route>
+)
 
 export function AppRoutes() {
-  const { pathname } = useLocation()
   return (
-    <RouteErrorBoundary resetKey={pathname}>
-      <Suspense fallback={<RouteLoadingFallback />}>
+    <>
+      <PageFrame>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/confidentialite" element={<PrivacyPage />} />
+          <Route path="/cookies" element={<CookiesPage />} />
+          <Route path="/conditions-utilisation" element={<TermsPage />} />
+          <Route path="/mentions-legales" element={<LegalNoticePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
@@ -232,23 +250,16 @@ export function AppRoutes() {
               </Route>
             </Route>
 
-            <Route element={<ProtectedRoute allowedRoles={['PARENT']} />}>
-              <Route element={<ParentLayout />}>
-                <Route path="/parent" element={<ParentHomePage />} />
-                <Route path="/parent/results" element={<ParentResultsPage />} />
-                <Route path="/parent/support" element={<ParentSupportPage />} />
-                <Route path="/parent/notifications" element={<ParentNotificationsPage />} />
-                <Route path="/parent/profile" element={<ParentProfilePage />} />
-              </Route>
-            </Route>
+            {PARENT_ROUTES}
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
-      </Suspense>
+      </PageFrame>
+      <CookieNotice />
       <ReauthDialog />
       <OfflineSync />
       <UpdatePrompt />
-    </RouteErrorBoundary>
+    </>
   )
 }

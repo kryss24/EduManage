@@ -41,6 +41,22 @@ test('accessibilité de la saisie et des grilles hors connexion', async ({ page 
   await expectAccessible(page, 'Mes grilles hors connexion')
 })
 
+test('accessibilité des documents légaux et de la première connexion', async ({ page }) => {
+  for (const path of [
+    '/confidentialite',
+    '/cookies',
+    '/conditions-utilisation',
+    '/mentions-legales',
+  ]) {
+    await page.goto(path)
+    await expectAccessible(page, path)
+  }
+  await login(page, 'cashierParent')
+  await page.getByRole('button', { name: 'Ouvrir le carnet : Espace parent' }).click()
+  await expect(page.getByRole('heading', { name: 'Avant de commencer' })).toBeVisible()
+  await expectAccessible(page, 'Première connexion')
+})
+
 test('l’application s’affiche vite sur un réseau lent, et encore plus au retour', async ({
   page,
 }) => {

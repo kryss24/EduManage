@@ -67,7 +67,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center p-4">
+    <main className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center p-4">
       <div className="w-full max-w-md space-y-4">
         <Card>
           <CardContent className="p-6 sm:p-8">
@@ -151,7 +151,8 @@ export function LoginPage() {
         </Card>
 
         {DemoAccountsCard && (
-          <Suspense fallback={null}>
+          // Place réservée : la connexion ne bouge pas quand la liste arrive
+          <Suspense fallback={<div className="h-[381px] sm:h-[213px]" />}>
             <DemoAccountsCard
               disabled={submitting}
               onSelectAccount={(demoEmail, demoPassword) => {
@@ -163,6 +164,6 @@ export function LoginPage() {
           </Suspense>
         )}
       </div>
-    </div>
+    </main>
   )
 }

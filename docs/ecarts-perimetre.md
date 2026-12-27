@@ -16,7 +16,7 @@ Tout ce qui s'ajoute au périmètre de départ, ou le contredit, est noté ici :
 | Une école désactive un compte | Elle ne coupe que **son** accès ; le compte se ferme quand plus aucune école n'en laisse un | Une école ne doit pas décider pour une autre | SCRUM-38, SCRUM-39, [`api-tenants-users.md`](api-tenants-users.md) |
 | Désactiver un compte coupe tout | La direction coupe ou rouvre **un seul rôle** ; désactiver tout le compte reste possible | Demande du porteur du projet | SCRUM-41, [`spaces.md`](api-contracts/spaces.md) |
 | Demande d'assistance : question, réponse, clôture par l'école | **Échange suivi jusqu'à l'accord des deux parties** | Demande du porteur du projet | SCRUM-21, [`api-parent.md`](api-parent.md#4-demandes-dassistance) |
-| API hébergée chez Render ou Railway | Un seul serveur (VPS) avec Docker | Coût et maîtrise des données. **À valider** | SCRUM-36, [`deploiement-vps.md`](deploiement-vps.md) |
+| API hébergée chez Render ou Railway | Un seul serveur (VPS) avec Docker | Coût et maîtrise des données. Choix du porteur du projet le 27/12/2026, fournisseur à choisir | SCRUM-36, [`deploiement-vps.md`](deploiement-vps.md) |
 
 ## Fonctions ajoutées
 
@@ -27,6 +27,10 @@ Tout ce qui s'ajoute au périmètre de départ, ou le contredit, est noté ici :
 | Notification au parent quand un paiement est annulé | Éviter une surprise sur le reste à payer | SCRUM-21, [`api-parent.md`](api-parent.md#3-notifications) |
 | Réglages de l'établissement plus nombreux | Chaque école a ses règles | SCRUM-33, [`api-school-settings.md`](api-school-settings.md) |
 | Nouvelle page d'accueil publique | Présenter le produit aux écoles | SCRUM-37 |
+| Référencement, image de partage, en-têtes de sécurité et vraie page 404 | Préparer la mise en ligne du site public | SCRUM-42, [`site-public.md`](site-public.md) |
+| Quatre documents légaux publics et message sur les cookies | Informer les visiteurs et les familles avant la mise en ligne | SCRUM-42, [`site-public.md`](site-public.md#documents-légaux) |
+| Fiche « Éditeur du site » dans les paramètres du super administrateur | Remplir les documents légaux sans modifier le code. Demande du porteur du projet | SCRUM-42, [`legal.md`](api-contracts/legal.md) |
+| Première connexion d'un parent : conditions à accepter, et choix pour la photo, **enfant par enfant** | Garder la preuve de l'accord. **Un refus supprime la photo de cet enfant** et empêche l'école d'en ajouter | SCRUM-42, [`legal.md`](api-contracts/legal.md) |
 | Taille maximale des fichiers, classes et fonctions, vérifiée par les tests | Garder un code lisible | [`regles-de-code.md`](regles-de-code.md) |
 | Contrôles automatiques renforcés (secrets, migrations, mise à jour d'une base remplie, restauration) | Consolider la livraison | SCRUM-35, [`ci.md`](ci.md) |
 

@@ -30,10 +30,12 @@ function forbidMocksInProduction() {
   }
 }
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [
     react(),
-    VitePWA({
+    // Le service worker appartient à l'application, pas au rendu des pages publiques
+    !isSsrBuild &&
+      VitePWA({
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.ts',
@@ -66,7 +68,7 @@ export default defineConfig({
         ],
       },
     }),
-    forbidMocksInProduction(),
+    !isSsrBuild && forbidMocksInProduction(),
   ],
   server: {
     port: 3000,
@@ -95,4 +97,4 @@ export default defineConfig({
       ],
     },
   },
-})
+}))

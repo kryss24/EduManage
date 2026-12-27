@@ -298,3 +298,8 @@ body {
     margin: 10mm;
   }
 }
+
+/* Page enregistrée à la construction : remplacée par l'application dès qu'elle est prête */
+#prerendu + #root {
+  display: none;
+}
