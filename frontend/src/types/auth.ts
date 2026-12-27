@@ -1,12 +1,9 @@
-export type UserRole =
-  | 'SUPER_ADMIN'
-  | 'SCHOOL_ADMIN'
-  | 'TEACHER'
-  | 'PARENT'
-  | 'CASHIER'
+export type UserRole = 'SUPER_ADMIN' | 'SCHOOL_ADMIN' | 'TEACHER' | 'PARENT' | 'CASHIER'
 
-/** Espaces qu'un même compte peut réunir. Les autres rôles n'en ont qu'un. */
-export type SpaceRole = 'TEACHER' | 'PARENT'
+/** Rôles qu'un même compte peut réunir. Le super administrateur garde un compte à part. */
+export type SpaceRole = Exclude<UserRole, 'SUPER_ADMIN'>
+
+export type WorkRole = Exclude<SpaceRole, 'PARENT'>
 
 export type AccessLevel = '-' | 'L' | 'E' | 'A'
 
@@ -42,12 +39,23 @@ export interface AuthSchool {
   timezone: string
 }
 
+/** Poste : un rôle de travail dans une école. */
+export interface Post {
+  role: WorkRole
+  school: AuthSchool
+}
+
+/** Ce qui est ouvert à l'écran. Pour un parent, toutes ses écoles à la fois : `null`. */
+export type OpenedSpace =
+  { space: 'PARENT'; school: null } | { space: WorkRole; school: AuthSchool }
+
 export interface AuthSession {
   user: AuthUser
   school: AuthSchool | null
   permissions: PermissionsMap
-  /** Espaces ouverts à ce compte ; absent ou vide pour les autres rôles. */
+  /** Rôles ouverts à ce compte ; vide pour le super administrateur. */
   spaces?: SpaceRole[]
-  /** Espaces qu'une demande d'école, pas encore acceptée, ouvrirait. */
+  /** Rôles qu'une demande d'école, pas encore acceptée, ouvrirait. */
   pending_spaces?: SpaceRole[]
+  posts?: Post[]
 }

@@ -6,6 +6,7 @@ export function RequestSlip({
   title,
   schoolName,
   studentNames,
+  post,
   isPending,
   onAnswer,
 }: {
@@ -13,6 +14,8 @@ export function RequestSlip({
   schoolName: string
   /** Demande faite à un parent : les élèves concernés. Sinon, à un enseignant. */
   studentNames?: string[]
+  /** Poste de direction ou de caisse proposé. */
+  post?: string
   isPending: boolean
   onAnswer: (accept: boolean) => void
 }) {
@@ -39,7 +42,9 @@ export function RequestSlip({
           <strong className="text-[var(--color-text)]">{schoolName}</strong>{' '}
           {studentNames
             ? `vous a indiqué comme parent de ${new Intl.ListFormat('fr').format(studentNames)}`
-            : 'vous a inscrit comme enseignant.'}{' '}
+            : post
+              ? `vous propose le poste : ${post}.`
+              : 'vous a inscrit comme enseignant.'}{' '}
           {refusing ? 'Si vous refusez, l’école devra refaire sa demande.' : advice}
         </p>
       </div>

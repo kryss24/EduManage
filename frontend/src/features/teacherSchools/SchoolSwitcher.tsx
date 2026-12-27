@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import type { AuthSchool } from '../../types/auth'
-import { countPending, type OfflineGrid } from '../offline/db'
+import type { OfflineGrid } from '../offline/db'
 import { useOfflineGrids } from '../offline/useOfflineGrids'
 import { useOpenSchool, useTeacherSchoolsQuery } from './hooks'
+import { pendingText } from './pendingText'
 
 /** Sans réseau, seules les écoles dont une grille est gardée ici peuvent s'ouvrir. */
 function schoolsOnDevice(current: AuthSchool, grids: OfflineGrid[]): AuthSchool[] {
@@ -13,22 +14,15 @@ function schoolsOnDevice(current: AuthSchool, grids: OfflineGrid[]): AuthSchool[
   return [...byId.values()]
 }
 
-function pendingText(grids: OfflineGrid[], schoolId: string) {
-  const count = grids
-    .filter((g) => g.school?.id === schoolId)
-    .reduce((sum, g) => sum + countPending(g), 0)
-  return count > 0 ? `${count} note${count > 1 ? 's' : ''} à envoyer` : null
-}
-
-/** Étiquette du menu : l'école ouverte reste visible. Absente pour qui n'a qu'une école. */
+/** Étiquette du menu : l'école ouverte reste visible. Absente pour qui n'a qu'une école, ou plusieurs rôles. */
 export function SchoolSwitcher({ onLeave }: { onLeave: () => void }) {
-  const { user, school } = useAuth()
+  const { user, school, openedSpace } = useAuth()
   const { data } = useTeacherSchoolsQuery()
   const grids = useOfflineGrids()
   const openSchool = useOpenSchool()
   const [isOpen, setIsOpen] = useState(false)
 
-  if (user?.role !== 'TEACHER' || !school) return null
+  if (user?.role !== 'TEACHER' || !school || openedSpace) return null
   const schools = data?.results ?? schoolsOnDevice(school, grids)
   const requests = data?.requests.length ?? 0
   if (schools.length < 2 && requests === 0) return null

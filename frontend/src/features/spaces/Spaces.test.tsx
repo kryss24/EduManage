@@ -13,7 +13,9 @@ import { syncPending } from '../offline/sync'
 const QUESTION = 'Que voulez-vous ouvrir ?'
 const LAURIERS = '[DEMO] École Les Lauriers'
 const PARENT_BOOK = { name: 'Ouvrir le carnet : Espace parent' }
-const TEACHER_BOOK = { name: 'Ouvrir le registre : Espace enseignant' }
+const PALMIERS = '[DEMO] École Les Palmiers'
+const TEACHER_BOOK = { name: `Ouvrir le poste : Enseignant, ${PALMIERS}` }
+const LAURIERS_BOOK = { name: `Ouvrir le poste : Enseignant, ${LAURIERS}` }
 const PARENT_NAV = { name: 'Navigation parent' }
 const TEACHER_NAV = { name: 'Navigation principale' }
 
@@ -78,8 +80,8 @@ describe('Un parent qui enseigne', () => {
     const parent = await screen.findByRole('button', PARENT_BOOK)
     expect(parent).toHaveTextContent(/Vos enfants : .+, CE1 et .+, CP1/)
     expect(parent).toHaveTextContent('Une notification non lue')
-    expect(screen.getByRole('button', TEACHER_BOOK)).toHaveTextContent('Votre école : [DEMO] École')
-    expect(screen.queryByText('Dernier espace ouvert')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', TEACHER_BOOK)).toHaveTextContent(`${PALMIERS} · CM1, CM2`)
+    expect(screen.queryByText(/^Dernier/)).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
 
     await user.click(parent)
@@ -89,14 +91,15 @@ describe('Un parent qui enseigne', () => {
 
   it('passe d’un espace à l’autre sans se reconnecter', async () => {
     const { user, container } = await openTeacher()
-    expect(screen.getByText('Espace enseignant')).toBeInTheDocument()
+    expect(screen.getByText('Votre poste')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Changer de poste' })).not.toBeInTheDocument()
     await waitFor(() => expect(tab(/Parent/)).toHaveTextContent('1 non lu'))
     expect(await axe(container)).toHaveNoViolations()
 
     await user.click(tab(/Parent/))
     await screen.findByRole('navigation', PARENT_NAV)
     expect(await axe(container)).toHaveNoViolations()
-    await user.click(tab(/Enseignant/))
+    await user.click(tab(/Travail/))
     await screen.findByRole('navigation', TEACHER_NAV)
   })
 
@@ -165,7 +168,7 @@ describe('Un parent qui enseigne', () => {
     await keepGradeOnDevice()
     await user.click(tab(/Parent/))
     await screen.findByRole('navigation', PARENT_NAV)
-    expect(await within(tab(/Enseignant/)).findByText('1 à envoyer')).toBeInTheDocument()
+    expect(await within(tab(/Travail/)).findByText('1 à envoyer')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Voir mes grilles' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Déconnexion' }))
     await screen.findByText(/Une note est gardée sur cet appareil/)
@@ -186,7 +189,7 @@ describe('Un parent qui enseigne', () => {
     expect(seen.length).toBeGreaterThan(0)
     expect(new Set(seen)).toEqual(new Set(['TEACHER']))
     expect(mockDb.grades.some((g) => g.school === SCHOOL_A_ID && g.value === 13)).toBe(true)
-    await waitFor(() => expect(tab(/Enseignant/)).not.toHaveTextContent('à envoyer'))
+    await waitFor(() => expect(tab(/Travail/)).not.toHaveTextContent('à envoyer'))
   })
 
   it('accepte une école comme enseignant depuis la page de choix', async () => {
@@ -194,9 +197,7 @@ describe('Un parent qui enseigne', () => {
     const slip = await screen.findByRole('region', { name: `Demande de ${LAURIERS}` })
     await user.click(within(slip).getByRole('button', { name: 'Accepter' }))
     await screen.findByText(`${LAURIERS} est maintenant reliée à votre compte.`)
-    await waitFor(() =>
-      expect(screen.getByRole('button', TEACHER_BOOK)).toHaveTextContent(/Vos écoles : .*Lauriers/),
-    )
+    expect(await screen.findByRole('button', LAURIERS_BOOK)).toBeInTheDocument()
   })
 })
 
@@ -223,7 +224,7 @@ describe('Un second espace', () => {
     const slips = await screen.findAllByRole('region', { name: `Demande de ${LAURIERS}` })
     const asTeacher = slips.find((slip) => slip.textContent?.includes('comme enseignant'))!
     await user.click(within(asTeacher).getByRole('button', { name: 'Accepter' }))
-    await user.click(await screen.findByRole('button', TEACHER_BOOK))
+    await user.click(await screen.findByRole('button', LAURIERS_BOOK))
     await screen.findByRole('navigation', TEACHER_NAV)
   })
 

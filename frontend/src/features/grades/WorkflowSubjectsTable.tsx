@@ -1,6 +1,7 @@
 import type { GradeWorkflowDetailDto } from '../../api/types/grades'
 import { formatGradeNumber } from '../../utils/gradeCalculations'
 import { GradeStatusBadge } from './GradeStatusBadge'
+import { OwnGrades } from './OwnGrades'
 
 interface WorkflowSubjectsTableProps {
   detail: GradeWorkflowDetailDto
@@ -33,7 +34,7 @@ export function WorkflowSubjectsTable({ detail }: WorkflowSubjectsTableProps) {
                 {subj.subject_name} (coef. {subj.coefficient})
               </th>
               <td className="py-2 pr-3 text-xs text-[var(--color-text-muted)]">
-                {subj.teacher_name}
+                {subj.teacher_name} {subj.own_grades && <OwnGrades />}
               </td>
               <td className="py-2 pr-3">
                 <GradeStatusBadge status={subj.entry_status} />{' '}

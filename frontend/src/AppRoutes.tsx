@@ -61,6 +61,7 @@ export function AppRoutes() {
           <Route path="/reset-password" element={<ResetPasswordPage />} />
 
           <Route element={<SpaceGate />}>
+            <Route path="/choose-post" element={null} />
             <Route
               element={
                 <ProtectedRoute

@@ -10,10 +10,10 @@ import { useTeacherSchoolsQuery } from './hooks'
 export function TeacherSchoolGate({ children }: { children: ReactNode }) {
   const { user, openedSpace, selectedSchoolId, setSelectedSchool } = useAuth()
   const { data, isPending, isPlaceholderData } = useTeacherSchoolsQuery()
-  const isTeacher = user?.role === 'TEACHER'
+  // Qui a plusieurs rôles a déjà choisi son poste, école comprise : voir SpaceGate
+  const isTeacher = user?.role === 'TEACHER' && !openedSpace
   const schools = isPlaceholderData ? undefined : data?.results
-  // Un parent qui enseigne vient déjà de voir les demandes en choisissant son espace
-  const hasUnseenRequest = !openedSpace && (data?.requests.length ?? 0) > 0
+  const hasUnseenRequest = (data?.requests.length ?? 0) > 0
   const onlySchool = schools?.length === 1 && !hasUnseenRequest ? schools[0] : undefined
   const wasRemoved =
     selectedSchoolId !== null &&

@@ -9,6 +9,8 @@ import { Alert } from '../components/ui'
 import { resolveApiMode } from '../config/env'
 import { getDefaultHomeRoute, getVisibleNavItems, type NavSection } from '../config/navigation'
 import { useAcademicContext } from '../features/academics/academicContextStore'
+import { POST_LABELS } from '../features/spaces/posts'
+import { PostSwitcher } from '../features/spaces/PostSwitcher'
 import { SpaceTabs } from '../features/spaces/SpaceTabs'
 import { SchoolSwitcher } from '../features/teacherSchools/SchoolSwitcher'
 import { InstallAppButton } from '../pwa/InstallAppButton'
@@ -30,9 +32,13 @@ const SIDEBAR_FOCUS =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent)]'
 
 export function AppLayout() {
-  const { user, school, permissions, spaces } = useAuth()
-  const { activeYear, currentSequence, isEnabled: academicEnabled, isLoading: academicLoading } =
-    useAcademicContext()
+  const { user, school, permissions, openedSpace } = useAuth()
+  const {
+    activeYear,
+    currentSequence,
+    isEnabled: academicEnabled,
+    isLoading: academicLoading,
+  } = useAcademicContext()
   const logout = useLogout()
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
@@ -46,6 +52,11 @@ export function AppLayout() {
   const initials = user
     ? `${user.first_name.charAt(0)}${user.last_name.charAt(0)}`.toUpperCase()
     : 'ED'
+
+  const roleLabel =
+    openedSpace && openedSpace !== 'PARENT'
+      ? POST_LABELS[openedSpace]
+      : user && ROLE_LABELS[user.role]
 
   const contextLabel = activeYear
     ? currentSequence
@@ -70,6 +81,7 @@ export function AppLayout() {
           </Link>
 
           <SpaceTabs className="mr-3 ml-10" onSwitched={() => setSidebarOpen(false)} />
+          <PostSwitcher onLeave={() => setSidebarOpen(false)} />
           <SchoolSwitcher onLeave={() => setSidebarOpen(false)} />
 
           <nav
@@ -145,7 +157,9 @@ export function AppLayout() {
                 {school?.name ?? 'EduManage'}
               </p>
               {contextLabel && (
-                <p className="text-xs sm:text-sm text-[var(--color-text-muted)] truncate">{contextLabel}</p>
+                <p className="text-xs sm:text-sm text-[var(--color-text-muted)] truncate">
+                  {contextLabel}
+                </p>
               )}
             </div>
           </div>
@@ -162,9 +176,7 @@ export function AppLayout() {
                 <span className="block max-w-36 truncate text-sm font-medium text-[var(--color-text)]">
                   {user ? `${user.first_name} ${user.last_name}` : 'Utilisateur'}
                 </span>
-                <span className="block text-xs text-[var(--color-text-muted)]">
-                  {spaces.length > 1 ? 'Espace enseignant' : user ? ROLE_LABELS[user.role] : ''}
-                </span>
+                <span className="block text-xs text-[var(--color-text-muted)]">{roleLabel}</span>
               </span>
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-primary)] text-xs font-bold text-[var(--color-primary-foreground)]">
                 {initials}
@@ -185,7 +197,8 @@ export function AppLayout() {
               )}
             </Alert>
           )}
-          <PageOutlet />
+          {/* Rien d'un poste ne passe dans l'autre : la page repart de zéro */}
+          <PageOutlet key={`${openedSpace ?? ''}:${openedSpace ? school?.id : ''}`} />
         </main>
       </div>
 

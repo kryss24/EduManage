@@ -84,6 +84,8 @@ export interface StudentTuitionDetailDto {
   overall_status: StudentTuitionStatus
   installments: PaymentInstallmentStatusDto[]
   payments: PaymentTransactionDto[]
+  /** Poste de caisse ouvert, et l'élève est l'enfant de la personne : la direction encaisse. */
+  reserved_to_direction?: boolean
 }
 
 export interface StudentTuitionSummaryDto {

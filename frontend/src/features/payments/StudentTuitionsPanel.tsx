@@ -13,7 +13,7 @@ import { TuitionPaymentsCard } from './TuitionPaymentsCard'
 
 export function StudentTuitionsPanel({ initialStudentId = '' }: { initialStudentId?: string }) {
   const { permissions } = useAuth()
-  const canWritePayment = hasFeatureAccess(permissions, 'tuition_payments', 'E')
+  const canWrite = hasFeatureAccess(permissions, 'tuition_payments', 'E')
   const canAdminPayments = hasFeatureAccess(permissions, 'tuition_payments', 'A')
 
   const [yearId, setYearId] = useState('')
@@ -50,6 +50,7 @@ export function StudentTuitionsPanel({ initialStudentId = '' }: { initialStudent
     Boolean(activeStudentId),
   )
   const detail = detailQuery.data
+  const canWritePayment = canWrite && !detail?.reserved_to_direction
 
   const canRecordForStudent = Boolean(
     canWritePayment &&

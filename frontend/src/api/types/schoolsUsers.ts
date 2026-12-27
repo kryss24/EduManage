@@ -32,6 +32,8 @@ export interface SchoolUserDto {
   last_name: string
   phone?: string
   role: ManageableUserRole
+  /** Rôles donnés par cette école, jamais ceux donnés ailleurs. */
+  roles?: ManageableUserRole[]
   school: string
   is_active: boolean
   date_joined: string

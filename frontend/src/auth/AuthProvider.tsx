@@ -2,13 +2,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ApiError, configureApiClient } from '../api/client'
 import * as authApi from '../api/resources/auth'
-import {
-  loadOfflineSession,
-  purgeOfflineData,
-} from '../features/offline/db'
+import { loadOfflineSession, purgeOfflineData } from '../features/offline/db'
 import type { AuthSession, UserRole } from '../types/auth'
 import { AuthContext, type AuthContextValue, type AuthStatus } from './AuthContext'
 import { hasSpaceChoice, loadSession, restoreSession, toSession } from './session'
+import { useChangePassword } from './useChangePassword'
 import { useOpenedSpace } from './useOpenedSpace'
 import { useSelectedSchool } from './useSelectedSchool'
 
@@ -34,7 +32,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const accountSchool = session?.school ?? null
   const { selectedSchool, selectedSchoolRef, setSelectedSchool, resetSelectedSchool } =
     useSelectedSchool(accountSchool)
-  const { openedSpace, spaceRef, resetSpace, applySpace, openSpace, refreshSession } =
+  const { openedSpace, spaceRef, currentSpace, resetSpace, openSpace, closeSpace, refreshSession } =
     useOpenedSpace({ userIdRef, selectedSchoolRef, resetSelectedSchool, setSession })
   const [sessionExpiredMessage, setSessionExpiredMessage] = useState<string | null>(null)
   const [reauthRequired, setReauthRequired] = useState(false)
@@ -98,7 +96,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         const restored = await restoreSession(token)
         if (!active) return
         resetSelectedSchool(restored.school)
-        resetSpace(restored.space)
+        resetSpace(restored.opened?.space ?? null)
         userIdRef.current = restored.session.user.id
         setSession(restored.session)
         setStatus('authenticated')
@@ -141,10 +139,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setReauthRequired(false)
       let next = toSession(response)
       if (userIdRef.current === response.user.id) {
-        // Même personne après une expiration : page, espace et école choisis sont gardés
-        if (spaceRef.current) {
-          const reopened = await loadSession(spaceRef.current, response.access)
-          applySpace(reopened.space)
+        // Même personne après une expiration : page et poste choisis sont gardés
+        const wanted = currentSpace()
+        if (wanted) {
+          const reopened = await loadSession(wanted, response.access)
+          resetSpace(reopened.opened?.space ?? null)
           next = reopened.session
         }
         void queryClient.invalidateQueries()
@@ -159,7 +158,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setStatus('authenticated')
       return next.user.role
     },
-    [applySpace, queryClient, resetSelectedSchool, resetSpace, spaceRef],
+    [currentSpace, queryClient, resetSelectedSchool, resetSpace],
   )
 
   const logout = useCallback(async () => {
@@ -177,20 +176,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [clearAuthState])
 
-  const changePassword = useCallback(
-    async (oldPassword: string, newPassword: string) => {
-      await authApi.changePassword({
-        old_password: oldPassword,
-        new_password: newPassword,
-      })
-      // Les notes pas encore envoyées attendent la reconnexion de la même personne
-      if (userIdRef.current) {
-        await purgeOfflineData(userIdRef.current, { keepPending: true }).catch(() => undefined)
-      }
-      clearAuthState(null)
-    },
-    [clearAuthState],
-  )
+  const changePassword = useChangePassword(userIdRef, clearAuthState)
 
   const clearSessionExpiredMessage = useCallback(() => {
     setSessionExpiredMessage(null)
@@ -210,9 +196,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       effectiveSchoolId,
       permissions: session?.permissions ?? null,
       spaces: session?.spaces ?? [],
-      pendingSpaces: session?.pending_spaces ?? [],
+      posts: session?.posts ?? [],
+      hasSpaceChoice: hasSpaceChoice(session),
       openedSpace,
       openSpace,
+      closeSpace,
       refreshSession,
       sessionExpiredMessage,
       reauthRequired,
@@ -230,6 +218,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       effectiveSchoolId,
       openedSpace,
       openSpace,
+      closeSpace,
       refreshSession,
       sessionExpiredMessage,
       reauthRequired,
