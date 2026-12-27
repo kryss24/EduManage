@@ -14,6 +14,7 @@ export function buildWorkflowDetail(
   schoolId: string,
   classroomId: string,
   sequenceId: string,
+  viewerId?: string,
 ): GradeWorkflowDetailDto | null {
   const classroom = mockDb.classrooms.find((c) => c.id === classroomId && c.school === schoolId)
   const sequence = mockDb.sequences.find((s) => s.id === sequenceId && s.school === schoolId)
@@ -50,6 +51,7 @@ export function buildWorkflowDetail(
       total_students: enrolledStudents.length,
       entry_status: classifyEntryStatus(gradedCount, enrolledStudents.length),
       class_average: computeProvisionalSubjectAverage(subjGrades.map((g) => g.value)),
+      own_grades: Boolean(viewerId && teacher?.user === viewerId),
     }
   })
 
@@ -125,6 +127,7 @@ export function buildWorkflowDetail(
     validated_at: wf?.validated_at ?? null,
     published_by_name: wf?.published_by_name ?? null,
     published_at: wf?.published_at ?? null,
+    own_grades: subjectsSummary.some((s) => s.own_grades),
   }
 
   return {

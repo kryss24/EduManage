@@ -3,7 +3,12 @@ import type { StudentTuitionSummaryDto, StudentTuitionDetailDto } from '../../..
 import { getLocalDateInTimezone } from '../../../utils/paymentStatus'
 import { applySimulation, mockDb } from '../../db'
 import { requireFeatureAccess, paginate } from '../../helpers'
-import { resolveSchoolYearId, computeStudentTuition, getGuardianChildStudentIds } from './helpers'
+import {
+  resolveSchoolYearId,
+  computeStudentTuition,
+  getGuardianChildStudentIds,
+  isReservedToDirection,
+} from './helpers'
 
 export const tuitionHandlers = [
   http.get('/api/payments/summary/', async ({ request }) => {
@@ -314,6 +319,9 @@ export const tuitionHandlers = [
       )
     }
 
-    return HttpResponse.json(detail)
+    return HttpResponse.json({
+      ...detail,
+      reserved_to_direction: isReservedToDirection(auth.user, auth.schoolId, student.id),
+    })
   }),
 ]

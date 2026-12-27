@@ -4,7 +4,7 @@ import { applySimulation, mockDb, nextMockUuid } from '../../db'
 import { requireFeatureAccess } from '../../helpers'
 import { getMockSchoolSettings } from '../../schoolSettings'
 import type { MockPaymentRecord } from '../../seed'
-import { serializePayment, VALID_METHODS } from './helpers'
+import { isReservedToDirection, serializePayment, VALID_METHODS } from './helpers'
 
 /** Sans le montant ni le motif : la page de la pension dit le reste. */
 function notifyPaymentCancelled(payment: MockPaymentRecord) {
@@ -86,6 +86,15 @@ export const paymentRecordingHandlers = [
     const student = mockDb.students.find((s) => s.id === studentId && s.school === auth.schoolId)
     if (!student) {
       return HttpResponse.json({ detail: 'Élève introuvable.' }, { status: 404 })
+    }
+    if (isReservedToDirection(auth.user, auth.schoolId, student.id)) {
+      return HttpResponse.json(
+        {
+          code: 'own_child_payment',
+          detail: 'La direction enregistre les paiements de votre enfant.',
+        },
+        { status: 403 },
+      )
     }
 
     const targetFeeConfig = mockDb.feeConfigs.find(

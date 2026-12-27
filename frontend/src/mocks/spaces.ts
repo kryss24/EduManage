@@ -1,42 +1,78 @@
-import type { SpaceRole } from '../types/auth'
+import type { Post, SpaceRole, WorkRole } from '../types/auth'
 import { mockDb } from './db'
 import type { MockUserRecord } from './seed'
 
-const SPACES: SpaceRole[] = ['PARENT', 'TEACHER']
+const WORK: WorkRole[] = ['SCHOOL_ADMIN', 'TEACHER', 'CASHIER']
+const SPACES: SpaceRole[] = [...WORK, 'PARENT']
 
 const isSpace = (role: string | null): role is SpaceRole => SPACES.some((space) => space === role)
 
-/** Fiches reliées à ce compte, actives ou non. */
-function recordsOf(userId: string, space: SpaceRole) {
-  return space === 'TEACHER'
-    ? mockDb.teachers.filter((t) => t.user === userId)
-    : mockDb.guardians.filter((g) => g.user === userId).map((g) => ({ ...g, is_active: true }))
+/** Le compte enregistré, à modifier à la place de sa vue dans un espace. */
+export function accountOf({ id }: Pick<MockUserRecord, 'id'>): MockUserRecord {
+  return mockDb.users.find((u) => u.id === id)!
 }
 
-function schoolsIn(userId: string, space: SpaceRole): string[] {
-  const linked = new Set(
-    recordsOf(userId, space)
-      .filter((r) => r.is_active)
-      .map((r) => r.school),
-  )
+/** Ce que les écoles ont donné au compte pour ce rôle, actif ou non. */
+function recordsOf(account: MockUserRecord, space: SpaceRole) {
+  if (space === 'TEACHER') return mockDb.teachers.filter((t) => t.user === account.id)
+  if (space === 'PARENT') {
+    return mockDb.guardians
+      .filter((g) => g.user === account.id)
+      .map(({ school }) => ({ school, is_active: true }))
+  }
+  return mockDb.staffAccesses
+    .filter((a) => a.user === account.id && a.role === space)
+    .map(({ school }) => ({ school, is_active: true }))
+}
+
+/** Écoles qui ont donné ce rôle à ce compte, même si elles l'ont coupé depuis. */
+export function givenSchoolIds(userId: string, space: SpaceRole): string[] {
+  const account = accountOf({ id: userId })
+  const records = recordsOf(account, space)
+  const linked = new Set(records.filter((r) => r.is_active).map((r) => r.school))
+  // La direction et la caisse n'ont pas de fiche ; un autre compte peut avoir été créé sans la sienne
+  const isStaff = space === 'SCHOOL_ADMIN' || space === 'CASHIER'
+  if (space === account.role && account.schoolId && (isStaff || records.length === 0)) {
+    linked.add(account.schoolId)
+  }
   return mockDb.schools.filter((s) => s.is_active && linked.has(s.id)).map((s) => s.id)
 }
 
-/** Espaces ouverts à ce compte. Une école qui coupe un espace ne touche pas à l'autre. */
+/** Écoles où ce compte a ce rôle. */
+export function schoolIdsIn(userId: string, space: SpaceRole): string[] {
+  return givenSchoolIds(userId, space).filter((id) => !mockDb.closedAccesses.has(`${userId}:${id}`))
+}
+
+/** Rôles ouverts à ce compte. Une école qui en retire un ne touche pas aux autres. */
 export function spacesOf(userId: string): SpaceRole[] {
-  const role = mockDb.users.find((u) => u.id === userId)?.role ?? null
+  const { role } = accountOf({ id: userId })
   if (!isSpace(role)) return []
-  const spaces = SPACES.filter(
-    (space) =>
-      schoolsIn(userId, space).length > 0 ||
-      // Compte créé sans fiche : il garde l'espace de son rôle
-      (space === role && recordsOf(userId, space).length === 0),
-  )
+  const spaces = SPACES.filter((space) => schoolIdsIn(userId, space).length > 0)
   return spaces.length > 0 ? spaces : [role]
 }
 
-/** Demandes d'école sans réponse, pour les deux espaces. */
+/** Postes du compte : un rôle de travail dans une école. */
+export function postsOf(userId: string): Post[] {
+  if (spacesOf(userId).length === 0) return []
+  return WORK.flatMap((role) =>
+    schoolIdsIn(userId, role).map((id) => {
+      const { name, currency, timezone } = mockDb.schools.find((s) => s.id === id)!
+      return { role, school: { id, name, currency, timezone } }
+    }),
+  )
+}
+
+/** Demandes d'école sans réponse, pour tous les rôles. */
 export function spaceRequests(userId: string) {
+  const asStaff = mockDb.staffRequests
+    .filter((r) => r.user === userId)
+    .map(({ id, role, school, created_at }) => ({
+      id,
+      role,
+      school,
+      student_names: [],
+      created_at,
+    }))
   const asTeacher = mockDb.teacherLinkRequests
     .filter((r) => r.teacher_user === userId)
     .map((r) => ({
@@ -55,7 +91,7 @@ export function spaceRequests(userId: string) {
       student_names: guardianStudentNames(r.guardian),
       created_at: r.created_at,
     }))
-  return [...asParent, ...asTeacher]
+  return [...asParent, ...asTeacher, ...asStaff]
 }
 
 /** Avant l'accord, le nom complet de l'élève n'est pas révélé. */
@@ -66,10 +102,18 @@ export function guardianStudentNames(guardian: string): string[] {
     .map((s) => `${s.first_name} ${s.last_name.charAt(0)}.`)
 }
 
+/**
+ * Rôles qu'une demande ouvrirait. La direction et la caisse n'ont pas d'autre page pour répondre :
+ * leurs demandes y figurent même si le rôle est déjà ouvert ailleurs.
+ */
 export function pendingSpacesOf(userId: string): SpaceRole[] {
   const open = spacesOf(userId)
   const asked = new Set(spaceRequests(userId).map((r) => r.role))
-  return SPACES.filter((space) => asked.has(space) && !open.includes(space))
+  return SPACES.filter(
+    (space) =>
+      asked.has(space) &&
+      (space === 'SCHOOL_ADMIN' || space === 'CASHIER' || !open.includes(space)),
+  )
 }
 
 /**
@@ -81,11 +125,8 @@ export function inSpace(user: MockUserRecord, requested: string | null): MockUse
   if (spaces.length === 0) return user
   const own = isSpace(user.role) && spaces.includes(user.role) ? user.role : spaces[0]!
   const role = isSpace(requested) && spaces.includes(requested) ? requested : own
-  if (role === user.role) return user
-  return { ...user, role, schoolId: schoolsIn(user.id, role)[0] ?? null, assignedClassroomIds: [] }
-}
-
-/** Le compte enregistré, à modifier à la place de sa vue dans un espace. */
-export function accountOf(user: MockUserRecord): MockUserRecord {
-  return mockDb.users.find((u) => u.id === user.id)!
+  const schools = schoolIdsIn(user.id, role)
+  const keepsSchool = schools.length === 0 || schools.includes(user.schoolId ?? '')
+  if (role === user.role && (keepsSchool || role === 'PARENT' || role === 'TEACHER')) return user
+  return { ...user, role, schoolId: schools[0] ?? null, assignedClassroomIds: [] }
 }

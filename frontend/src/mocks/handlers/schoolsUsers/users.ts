@@ -10,8 +10,17 @@ import {
   isValidPhone,
   invalidateUserRefreshTokens,
 } from '../../helpers'
+import { isStaffRole } from '../../../features/spaces/posts'
 import type { MockUserRecord } from '../../seed'
-import { serializeSchoolUser, SUPER_ADMIN_CREATABLE, SCHOOL_ADMIN_CREATABLE } from './helpers'
+import { SUPER_ADMIN_CREATABLE, SCHOOL_ADMIN_CREATABLE } from './helpers'
+import {
+  requestStaffPost,
+  rolesIn,
+  schoolMembers,
+  serializeSchoolUser,
+  serializeStaffRequest,
+  setMemberActive,
+} from './members'
 
 export const userHandlers = [
   // ---- Utilisateurs d'une école ----
@@ -32,13 +41,14 @@ export const userHandlers = [
     ])
     if (orderingOrErr instanceof Response) return orderingOrErr
 
-    let items = mockDb.users
-      .filter((u) => u.schoolId === auth.schoolId && u.role !== 'SUPER_ADMIN')
-      .map(serializeSchoolUser)
+    let items = [
+      ...schoolMembers(auth.schoolId).map((u) => serializeSchoolUser(u, auth.schoolId)),
+      ...mockDb.staffRequests.filter((r) => r.school === auth.schoolId).map(serializeStaffRequest),
+    ]
 
     const roleFilter = url.searchParams.get('role')
     if (roleFilter) {
-      items = items.filter((u) => u.role === roleFilter)
+      items = items.filter((u) => u.roles?.some((role) => role === roleFilter))
     }
 
     const isActiveParam = url.searchParams.get('is_active')
@@ -98,10 +108,21 @@ export const userHandlers = [
       )
     }
 
+    const existing = mockDb.users.find((u) => u.email.toLowerCase() === email)
+    // Un poste s'ajoute au compte de la personne ; l'enseignant et le parent passent par leur fiche
+    const canPropose =
+      existing !== undefined &&
+      existing.role !== 'SUPER_ADMIN' &&
+      isStaffRole(role) &&
+      !rolesIn(existing, auth.schoolId).includes(role) &&
+      !mockDb.staffRequests.some(
+        (r) => r.user === existing.id && r.school === auth.schoolId && r.role === role,
+      )
+
     const fieldErrors: Record<string, string[]> = {}
     if (!email || !isValidEmail(email)) {
       fieldErrors.email = ['Saisissez une adresse e-mail valide.']
-    } else if (mockDb.users.some((u) => u.email.toLowerCase() === email)) {
+    } else if (existing && !canPropose) {
       fieldErrors.email = ['Un compte avec cette adresse e-mail existe déjà.']
     }
     if (!firstName) fieldErrors.first_name = ['Le prénom est obligatoire.']
@@ -114,6 +135,21 @@ export const userHandlers = [
 
     if (Object.keys(fieldErrors).length > 0) {
       return HttpResponse.json(fieldErrors, { status: 400 })
+    }
+
+    if (existing && isStaffRole(role)) {
+      const request = requestStaffPost({
+        user: existing.id,
+        school: auth.schoolId,
+        role,
+        first_name: firstName,
+        last_name: lastName,
+        phone: phone || undefined,
+      })
+      return HttpResponse.json(
+        { ...serializeStaffRequest(request), invitation_sent: true },
+        { status: 201 },
+      )
     }
 
     const now = new Date().toISOString()
@@ -140,7 +176,7 @@ export const userHandlers = [
 
     return HttpResponse.json(
       {
-        ...serializeSchoolUser(created),
+        ...serializeSchoolUser(created, auth.schoolId),
         invitation_sent: true,
       },
       { status: 201 },
@@ -154,16 +190,14 @@ export const userHandlers = [
     const auth = requireFeatureAccess(request, 'school_settings', 'A')
     if ('error' in auth) return auth.error
 
-    const target = mockDb.users.find(
-      (u) => u.id === params.id && u.schoolId === auth.schoolId && u.role !== 'SUPER_ADMIN',
-    )
+    const target = schoolMembers(auth.schoolId).find((u) => u.id === params.id)
     if (!target) {
       return HttpResponse.json({ detail: 'Utilisateur introuvable.' }, { status: 404 })
     }
 
     if (
       auth.user.role === 'SCHOOL_ADMIN' &&
-      target.role === 'SCHOOL_ADMIN' &&
+      rolesIn(target, auth.schoolId).includes('SCHOOL_ADMIN') &&
       target.id !== auth.user.id
     ) {
       return HttpResponse.json(
@@ -190,13 +224,23 @@ export const userHandlers = [
       )
     }
 
-    if (body.role && body.role !== target.role) {
+    const roles = rolesIn(target, auth.schoolId)
+    if (body.role && !roles.includes(body.role)) {
       const allowed =
         auth.user.role === 'SUPER_ADMIN' ? SUPER_ADMIN_CREATABLE : SCHOOL_ADMIN_CREATABLE
       if (!allowed.includes(body.role)) {
         return HttpResponse.json(
           { detail: "Vous n'avez pas la permission d'attribuer ce rôle." },
           { status: 403 },
+        )
+      }
+      if (roles.length > 1 || target.schoolId !== auth.schoolId) {
+        return HttpResponse.json(
+          {
+            detail: 'Cette personne a déjà plusieurs rôles : ajoutez le nouveau avec son adresse.',
+            code: 'role_linked_to_profile',
+          },
+          { status: 409 },
         )
       }
       target.role = body.role
@@ -220,94 +264,12 @@ export const userHandlers = [
     target.last_name = nextLast
     target.phone = nextPhone || undefined
     if (typeof body.is_active === 'boolean') {
-      target.isActive = body.is_active
+      setMemberActive(target, auth.schoolId, body.is_active)
       if (!target.isActive) {
         invalidateUserRefreshTokens(target.id)
       }
     }
 
-    return HttpResponse.json(serializeSchoolUser(target))
-  }),
-
-  http.post('/api/users/:id/deactivate/', async ({ request, params }) => {
-    const sim = await applySimulation()
-    if (sim) return sim
-
-    const auth = requireFeatureAccess(request, 'school_settings', 'A')
-    if ('error' in auth) return auth.error
-
-    const target = mockDb.users.find(
-      (u) => u.id === params.id && u.schoolId === auth.schoolId && u.role !== 'SUPER_ADMIN',
-    )
-    if (!target) {
-      return HttpResponse.json({ detail: 'Utilisateur introuvable.' }, { status: 404 })
-    }
-    if (target.id === auth.user.id) {
-      return HttpResponse.json(
-        {
-          detail: 'Vous ne pouvez pas désactiver votre propre compte.',
-          code: 'cannot_deactivate_self',
-        },
-        { status: 409 },
-      )
-    }
-    if (auth.user.role === 'SCHOOL_ADMIN' && target.role === 'SCHOOL_ADMIN') {
-      return HttpResponse.json(
-        { detail: "Vous n'avez pas la permission de désactiver un administrateur." },
-        { status: 403 },
-      )
-    }
-
-    target.isActive = false
-    invalidateUserRefreshTokens(target.id)
-    return HttpResponse.json(serializeSchoolUser(target))
-  }),
-
-  http.post('/api/users/:id/activate/', async ({ request, params }) => {
-    const sim = await applySimulation()
-    if (sim) return sim
-
-    const auth = requireFeatureAccess(request, 'school_settings', 'A')
-    if ('error' in auth) return auth.error
-
-    const target = mockDb.users.find(
-      (u) => u.id === params.id && u.schoolId === auth.schoolId && u.role !== 'SUPER_ADMIN',
-    )
-    if (!target) {
-      return HttpResponse.json({ detail: 'Utilisateur introuvable.' }, { status: 404 })
-    }
-    if (auth.user.role === 'SCHOOL_ADMIN' && target.role === 'SCHOOL_ADMIN') {
-      return HttpResponse.json(
-        { detail: "Vous n'avez pas la permission de modifier un administrateur." },
-        { status: 403 },
-      )
-    }
-
-    target.isActive = true
-    return HttpResponse.json(serializeSchoolUser(target))
-  }),
-
-  http.post('/api/users/:id/reset-password/', async ({ request, params }) => {
-    const sim = await applySimulation()
-    if (sim) return sim
-
-    const auth = requireFeatureAccess(request, 'school_settings', 'A')
-    if ('error' in auth) return auth.error
-
-    const target = mockDb.users.find(
-      (u) => u.id === params.id && u.schoolId === auth.schoolId && u.role !== 'SUPER_ADMIN',
-    )
-    if (!target) {
-      return HttpResponse.json({ detail: 'Utilisateur introuvable.' }, { status: 404 })
-    }
-
-    mockDb.passwordResetTokens.set(`reset-${target.id}-${Date.now()}`, {
-      userId: target.id,
-      expiresAt: Date.now() + 60 * 60 * 1000,
-    })
-
-    return HttpResponse.json({
-      detail: "Un lien de réinitialisation a été envoyé à l'adresse e-mail du compte.",
-    })
+    return HttpResponse.json(serializeSchoolUser(target, auth.schoolId))
   }),
 ]

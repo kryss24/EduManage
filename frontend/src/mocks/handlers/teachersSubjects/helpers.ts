@@ -87,7 +87,7 @@ export function syncTeacherUserClassroomIds(teacher: MockTeacherRecord): void {
 /** L'adresse a déjà un compte ailleurs : l'enseignant doit accepter. L'école n'en sait rien. */
 export function requestAccountLink(teacher: MockTeacherRecord): void {
   const account = mockDb.users.find(
-    (u) => (u.role === 'TEACHER' || u.role === 'PARENT') && u.email.toLowerCase() === teacher.email,
+    (u) => u.role !== 'SUPER_ADMIN' && u.email.toLowerCase() === teacher.email,
   )
   if (!account) return
   mockDb.teacherLinkRequests.push({

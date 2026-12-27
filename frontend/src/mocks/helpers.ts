@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw'
 import type { FeatureKey } from '../types/auth'
 import { authenticateBearer, mockDb, parentSchoolIds, teacherSchoolIds, userHasFeature } from './db'
 import type { MockUserRecord } from './seed'
+import { schoolIdsIn } from './spaces'
 
 export const PHONE_REGEX = /^\+?[0-9 ]{8,15}$/
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -31,19 +32,21 @@ export function resolveScopedSchool(
     const found = mockDb.schools.find((s) => s.id === headerSchool && s.is_active)
     if (!found) {
       return {
-        error: HttpResponse.json(
-          { detail: 'École inconnue ou désactivée.' },
-          { status: 400 },
-        ),
+        error: HttpResponse.json({ detail: 'École inconnue ou désactivée.' }, { status: 400 }),
       }
     }
     return { schoolId: found.id }
   }
 
   const requested = request.headers.get('X-School-Id')
-  if ((user.role === 'PARENT' || user.role === 'TEACHER') && requested) {
+  if (requested) {
     // Même réponse pour une école inconnue et une école non reliée à ce compte
-    const linked = user.role === 'PARENT' ? parentSchoolIds(user) : teacherSchoolIds(user)
+    const linked =
+      user.role === 'PARENT'
+        ? parentSchoolIds(user)
+        : user.role === 'TEACHER'
+          ? teacherSchoolIds(user)
+          : schoolIdsIn(user.id, user.role)
     return linked.includes(requested)
       ? { schoolId: requested }
       : { error: HttpResponse.json({ detail: 'École introuvable.' }, { status: 404 }) }
@@ -113,10 +116,7 @@ export function paginate<T>(items: T[], url: URL) {
   }
 }
 
-export function validateOrdering(
-  url: URL,
-  whitelist: readonly string[],
-): string | null | Response {
+export function validateOrdering(url: URL, whitelist: readonly string[]): string | null | Response {
   const ordering = url.searchParams.get('ordering')
   if (!ordering) return null
   const stripped = ordering.replace(/^[-+]/, '')
@@ -172,10 +172,7 @@ export function validatePasswordRules(
   return errors
 }
 
-export function getTeacherAssignedClassroomIds(
-  user: MockUserRecord,
-  schoolId: string,
-): string[] {
+export function getTeacherAssignedClassroomIds(user: MockUserRecord, schoolId: string): string[] {
   const teacherIds = mockDb.teachers
     .filter((t) => t.school === schoolId && t.user === user.id)
     .map((t) => t.id)

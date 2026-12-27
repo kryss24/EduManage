@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { applySimulation, mockDb, nextMockUuid } from '../../db'
 import { requireFeatureAccess } from '../../helpers'
-import { getOrCreateWorkflowRecord, syncClassroomSequenceLock } from './helpers'
+import { getOrCreateWorkflowRecord, syncClassroomSequenceLock, teachesIn } from './helpers'
 import { buildWorkflowDetail } from './serializers'
 
 export const gradeWorkflowDecisionHandlers = [
@@ -54,10 +54,13 @@ export const gradeWorkflowDecisionHandlers = [
       actor_name: actorName,
       comment: null,
       created_at: nowIso,
+      own_grades: teachesIn(auth.user, classroom.id),
     })
     syncClassroomSequenceLock(auth.schoolId, classroom.id, sequence.id, 'VALIDATED')
 
-    return HttpResponse.json(buildWorkflowDetail(auth.schoolId, classroom.id, sequence.id))
+    return HttpResponse.json(
+      buildWorkflowDetail(auth.schoolId, classroom.id, sequence.id, auth.user.id),
+    )
   }),
 
   http.post('/api/grades/workflow/return/', async ({ request }) => {
@@ -135,7 +138,9 @@ export const gradeWorkflowDecisionHandlers = [
     })
     syncClassroomSequenceLock(auth.schoolId, classroom.id, sequence.id, 'OPEN')
 
-    return HttpResponse.json(buildWorkflowDetail(auth.schoolId, classroom.id, sequence.id))
+    return HttpResponse.json(
+      buildWorkflowDetail(auth.schoolId, classroom.id, sequence.id, auth.user.id),
+    )
   }),
 
   http.post('/api/grades/workflow/publish/', async ({ request }) => {
@@ -213,6 +218,8 @@ export const gradeWorkflowDecisionHandlers = [
     })
     syncClassroomSequenceLock(auth.schoolId, classroom.id, sequence.id, 'PUBLISHED')
 
-    return HttpResponse.json(buildWorkflowDetail(auth.schoolId, classroom.id, sequence.id))
+    return HttpResponse.json(
+      buildWorkflowDetail(auth.schoolId, classroom.id, sequence.id, auth.user.id),
+    )
   }),
 ]

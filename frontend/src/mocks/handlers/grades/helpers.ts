@@ -31,6 +31,15 @@ export function canUserEditSubject(
   return false
 }
 
+/** La personne enseigne au moins une matière de cette classe, quel que soit le poste ouvert. */
+export function teachesIn(user: MockUserRecord, classroomId: string): boolean {
+  return mockDb.subjects.some(
+    (s) =>
+      s.classroom === classroomId &&
+      mockDb.teachers.some((t) => t.id === s.teacher && t.user === user.id),
+  )
+}
+
 export function isValidGrade(value: unknown, step: number): value is number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return false
   if (value < 0 || value > 20) return false

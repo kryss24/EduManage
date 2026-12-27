@@ -14,6 +14,7 @@ import type { SchoolDto } from '../../api/types/schoolsUsers'
 import type { StudentGender, GuardianRelationship } from '../../api/types/students'
 import type { LanguageSection } from '../../api/types/teachersSubjects'
 import type { AuthUser } from '../../types/auth'
+import type { MockStaffAccessRecord, MockStaffRequestRecord } from './staffTypes'
 
 export interface MockUserRecord extends AuthUser {
   password: string
@@ -153,6 +154,7 @@ export interface MockGradeWorkflowHistoryItem {
   actor_name: string
   comment: string | null
   created_at: string
+  own_grades?: boolean
 }
 
 export interface MockGradeWorkflowRecord {
@@ -298,6 +300,10 @@ export interface MockDatabaseState {
   parentNotifications: MockParentNotificationRecord[]
   parentLinkRequests: MockParentLinkRequestRecord[]
   teacherLinkRequests: MockTeacherLinkRequestRecord[]
+  staffAccesses: MockStaffAccessRecord[]
+  staffRequests: MockStaffRequestRecord[]
+  /** `compte:école` : l'école a coupé tout ce qu'elle avait donné. */
+  closedAccesses: Set<string>
   gradeWorkflows: MockGradeWorkflowRecord[]
   feeConfigsWithPayments: Set<string>
   lockedSubjectSequences: Set<string>

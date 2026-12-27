@@ -57,7 +57,9 @@ export const gradeWorkflowHandlers = [
     }
 
     let items = classrooms
-      .map((c) => buildWorkflowDetail(auth.schoolId, c.id, sequence.id)?.summary ?? null)
+      .map(
+        (c) => buildWorkflowDetail(auth.schoolId, c.id, sequence.id, auth.user.id)?.summary ?? null,
+      )
       .filter((item): item is GradeWorkflowItemDto => Boolean(item))
 
     if (statusParam) {
@@ -96,7 +98,7 @@ export const gradeWorkflowHandlers = [
       }
     }
 
-    const detail = buildWorkflowDetail(auth.schoolId, classroomId, sequenceId)
+    const detail = buildWorkflowDetail(auth.schoolId, classroomId, sequenceId, auth.user.id)
     if (!detail) {
       return HttpResponse.json({ detail: 'Classe ou séquence introuvable.' }, { status: 404 })
     }
@@ -240,6 +242,8 @@ export const gradeWorkflowHandlers = [
     })
     syncClassroomSequenceLock(auth.schoolId, classroom.id, sequence.id, 'SUBMITTED')
 
-    return HttpResponse.json(buildWorkflowDetail(auth.schoolId, classroom.id, sequence.id))
+    return HttpResponse.json(
+      buildWorkflowDetail(auth.schoolId, classroom.id, sequence.id, auth.user.id),
+    )
   }),
 ]
