@@ -21,6 +21,7 @@ Fichiers relatifs à `frontend/src/`, sauf `e2e/` (dans `frontend/`).
 | | Enseignant, plusieurs écoles | Choix de l'école, changement depuis le menu, accord ou refus, accès retiré, notes hors connexion envoyées à leur école | `features/teacherSchools/TeacherSchools.test.tsx` | Couvert ; backend prêt, pas encore relié |
 | | Parent qui enseigne | Choix de l'espace, changement depuis le menu, accord ou refus, accès retiré d'un seul côté, notes gardées sur l'appareil | `features/spaces/Spaces.test.tsx` | Couvert ; backend prêt, pas encore relié |
 | | Plusieurs rôles | Choix du poste, changement depuis le menu, droits du poste ouvert seulement, accord ou refus, poste retiré, caisse et son propre enfant, direction et ses propres notes | `features/spaces/Posts.test.tsx` | Couvert ; backend à faire |
+| | Accès par rôle | Couper et rouvrir un seul rôle, confirmation, direction protégée, autres écoles intactes | `features/settings/UserAccess.test.tsx` | Couvert ; backend à faire |
 | | Notes | Saisie, bornes, pas de 0,25, import Excel | `features/grades/GradesAndEntry.test.tsx`, `e2e/parcours.e2e.ts` | Couvert |
 | | Notes | Soumission, renvoi, validation, publication | `features/grades/GradeWorkflow.test.tsx` | Couvert |
 | | Notes hors connexion | Préparation, saisie, réouverture, envoi | `e2e/hors-ligne.e2e.ts`, `features/offline/` | Couvert |

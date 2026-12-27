@@ -97,7 +97,17 @@ Ignore `X-Space` et `X-School-Id` : elle sert à choisir. `parent` vaut `null` p
 
 - `roles` : les rôles donnés par cette école. `role` reste le premier. Le filtre `role` cherche dans `roles`.
 - « Un administrateur ne modifie pas un autre administrateur » s'applique au rôle **dans cette école**, jamais à celui donné ailleurs.
-- Désactiver coupe tout ce que cette école a donné, et rien d'autre.
+- `closed_roles` : parmi `roles`, ceux que cette école a coupés. `is_active` est faux quand tous le sont.
+- `POST /api/users/{id}/deactivate/` coupe tout ce que cette école a donné, et rien d'autre. `POST /api/users/{id}/activate/` rouvre tout.
+
+### 4.5 Couper ou rouvrir un seul rôle
+
+- `POST /api/users/{id}/roles/{role}/deactivate/` et `POST /api/users/{id}/roles/{role}/activate/`, sans corps. Réponse `200` : la ligne de `GET /api/users/` à jour.
+- Les autres rôles ne changent pas, ni ceux des autres écoles. La personne reste connectée tant qu'il lui reste un accès ; le rôle coupé est refusé dès la requête suivante.
+- Rouvrir un rôle ne redemande pas l'accord : la personne l'avait déjà donné. Rouvrir un rôle d'un compte entièrement coupé ne rouvre que celui-là.
+- Rien n'est effacé : notes, paiements, affectations et liens avec les enfants restent.
+- Rôle que cette école n'a pas donné : `404`, même s'il existe ailleurs.
+- `SCHOOL_ADMIN` : réservé au `SUPER_ADMIN` (`403` sinon), et refusé pour le dernier administrateur actif (`409 last_school_admin`). La direction peut couper les autres rôles d'un administrateur.
 
 ## 5. Caisse : son propre enfant
 
@@ -117,9 +127,9 @@ Ignore `X-Space` et `X-School-Id` : elle sert à choisir. `parent` vaut `null` p
 - « Votre poste » dans le menu ; « Changer de poste » dès qu'il y en a deux. Changer de poste ramène à son accueil.
 - Un enseignant de plusieurs écoles, sans autre rôle, garde les écrans de `SCRUM-39`.
 - Poste retiré pendant l'utilisation : retour au choix, ou ouverture directe s'il ne reste qu'une possibilité.
+- Page des utilisateurs : « Gérer les accès » remplace « Désactiver » pour une personne à qui l'école a donné plusieurs rôles.
 - Le dernier espace et le dernier poste ouverts sont retenus **sur l'appareil** (IndexedDB), sans donnée d'élève.
 
 ## 8. Hors périmètre
 
 - Pas de fusion automatique des personnes qui ont déjà deux comptes : l'école remplace l'adresse sur l'une des fiches.
-- Pas de bouton pour retirer un seul rôle quand une école en a donné plusieurs.
