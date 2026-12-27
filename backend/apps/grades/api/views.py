@@ -20,6 +20,7 @@ from apps.core.tenancy import SchoolIsActive, TenantScopedViewSetMixin
 from apps.grades.calculations import round_average
 from apps.grades.frozen import with_frozen_rules, with_pass_threshold
 from apps.grades.models import Grade
+from apps.platform.modules import Module
 
 from .filters import GradeFilter
 from .results import classroom_summary, student_grades, subject_statuses
@@ -88,6 +89,8 @@ class GradeViewSet(TenantScopedViewSetMixin, GenericViewSet):
             saved = save_grid(request.user, school, data, request)
             return 200, GridSavedSerializer(saved).data
 
+        if data["detect_conflicts"]:
+            request._request.usage_module = Module.OFFLINE_GRADES
         # Un lot saisi hors connexion peut être renvoyé : il lui faut une clé.
         if data["detect_conflicts"] or HEADER in request.headers:
             return run_idempotent(request, school, get_idempotency_key(request), operation)

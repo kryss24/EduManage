@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Collection
 
-from django.db.models import Count
+from django.db.models import Count, F
 
 from apps.academics.models import Classroom, Enrollment, Sequence, Subject
 from apps.accounts.scoping import classrooms_visible_to
@@ -73,8 +73,20 @@ def _own_subjects(user, classrooms: list[Classroom]) -> dict:
     return dict(subjects.order_by().values_list("id", "classroom"))
 
 
+def _graded_by_a_parent(classrooms: list[Classroom]) -> dict:
+    """`{matière: classe}` de celles dont l'enseignant a un enfant dans la classe."""
+    child_classroom = (
+        "teacher__user__guardian_profiles__student_guardians__student__enrollments__classroom"
+    )
+    subjects = Subject.objects.filter(classroom__in=classrooms, **{child_classroom: F("classroom")})
+    return dict(subjects.order_by().values_list("id", "classroom"))
+
+
 def workflow_items(
-    classrooms: list[Classroom], sequences: list[Sequence], own_classrooms: Collection
+    classrooms: list[Classroom],
+    sequences: list[Sequence],
+    own_classrooms: Collection,
+    parent_classrooms: Collection,
 ) -> list[dict]:
     """Une ligne par classe et séquence, en cinq requêtes."""
     states = {
@@ -100,6 +112,7 @@ def workflow_items(
                     "total_expected_grades": expected,
                     "missing_grades": expected - entered,
                     "own_grades": classroom.id in own_classrooms,
+                    "own_child": classroom.id in parent_classrooms,
                 }
             )
     return items
@@ -122,7 +135,12 @@ def workflow_list(user, school: School, query: dict) -> list[dict]:
     classrooms = list(
         classrooms.select_related("level", "academic_year").order_by("level__order", "name")
     )
-    items = workflow_items(classrooms, sequences, _own_subjects(user, classrooms).values())
+    items = workflow_items(
+        classrooms,
+        sequences,
+        _own_subjects(user, classrooms).values(),
+        _graded_by_a_parent(classrooms).values(),
+    )
     wanted = query.get("status")
     return [item for item in items if wanted in (None, item["state"].status)]
 
@@ -152,11 +170,15 @@ def _subject_rows(classroom: Classroom, sequence: Sequence, status: str) -> list
 def workflow_detail(user, school: School, classroom: Classroom, sequence: Sequence) -> dict:
     """Tout ce qu'il faut pour relire une classe avant de décider."""
     own_subjects = _own_subjects(user, [classroom])
-    item = workflow_items([classroom], [sequence], own_subjects.values())[0]
+    parent_subjects = _graded_by_a_parent([classroom])
+    item = workflow_items([classroom], [sequence], own_subjects.values(), parent_subjects.values())[
+        0
+    ]
     state = item["state"]
     subjects = _subject_rows(classroom, sequence, state.status)
     for row in subjects:
         row["own_grades"] = row["subject"] in own_subjects
+        row["own_child"] = row["subject"] in parent_subjects
     students = class_standings(
         classroom, sequence, state.status, school_policy(school), len(subjects)
     )

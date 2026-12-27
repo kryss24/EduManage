@@ -109,7 +109,7 @@ Sans paramètre : année active et séquence en cours.
 
 ## 4. `GET /api/dashboards/platform/`
 
-Vue globale du **super administrateur seulement** (`403` sinon), sans `X-School-Id`. Statut : `proposé`, backend à faire.
+Vue globale du **super administrateur seulement** (`403` sinon), sans `X-School-Id`. Statut : backend prêt (SCRUM-47), écran sur données simulées.
 
 ```json
 {
@@ -171,10 +171,7 @@ Vue globale du **super administrateur seulement** (`403` sinon), sans `X-School-
 - `modules` : 30 jours, clés de `frontend/src/config/modules.ts`. `errors_count` : réponses `5xx` et envois sans réseau refusés. `response_ms` : 95e centile, `null` sans mesure.
 - `busy_hours` : 7 jours (lundi d'abord) × 6 tranches de 4 heures, sur 30 jours, à l'heure de chaque école.
 
-### Ce que le backend a déjà, et ce qui manque
-| Donnée | Source |
-|---|---|
-| Effectifs, étapes `classrooms` à `results` | Tables existantes |
-| Étape `parent`, connexions, une partie des actions | Journal d'audit |
-| Actions de simple consultation (espace parent, rapports) | **À enregistrer** |
-| Erreurs et temps de réponse par module | **À enregistrer**, en compteurs journaliers sans nom |
+### D'où viennent les chiffres
+- Effectifs et étapes : tables existantes, sauf `parent` (journal d'audit).
+- Usage : `UsageMiddleware` compte chaque demande **après** la réponse, par école, module et tranche de 4 heures. `platform_activeday` garde le compte et le jour, seulement pour compter des personnes différentes ; aucune route ne le montre.
+- `USAGE_TRACKING=False` coupe la mesure.

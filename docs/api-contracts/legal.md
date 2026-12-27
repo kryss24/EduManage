@@ -1,6 +1,6 @@
 # Contrat d'API : informations légales et accords des parents (`SCRUM-42`)
 
-- **Statut** : `proposé`. Écrans prêts avec les données simulées, backend à faire.
+- **Statut** : backend prêt (SCRUM-47), écrans sur données simulées.
 - **But** : remplir les documents légaux sans toucher au code, et garder la preuve de ce que chaque parent a accepté.
 
 ## 1. Éditeur du site
@@ -81,5 +81,6 @@ Le serveur n'interdit pas les autres routes à un parent qui n'a pas encore acce
 2. Le refus **supprime** la photo de l'enfant concerné, **et de lui seul**.
 3. `POST /api/students/{id}/photo/` répond alors `409`, `code: "photo_refused"`.
 4. Pour un même enfant, **un seul parent qui refuse suffit**, même si l'autre est d'accord.
-5. `photo_refused` (booléen) s'ajoute à chaque élève renvoyé à l'école, pour l'expliquer à l'écran. L'école ne sait pas quel parent a refusé.
+5. `photo_refused` (booléen) s'ajoute à chaque élève renvoyé à l'école, pour l'expliquer à l'écran. L'école ne sait pas quel parent a refusé, et un parent n'y voit que sa propre réponse.
+   Un parent qui n'est plus rattaché à l'élève ne compte plus.
 6. Sans réponse, ou pour un tuteur sans compte, l'école demande l'accord comme aujourd'hui.

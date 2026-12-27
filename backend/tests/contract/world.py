@@ -14,6 +14,7 @@ from apps.communications import models as communications
 from apps.core.demo.seed import seed_demo_data
 from apps.finance import models as finance
 from apps.grades import models as grades
+from apps.platform.models import Licence
 from apps.reports.models import ExportJob
 from apps.tenants.models import School
 from tests.conftest import login
@@ -51,6 +52,7 @@ PATHS = {
     "/api/documents/exports/": ExportJob,
     "/api/fees/configs/": finance.FeeConfig,
     "/api/guardians/": academics.Guardian,
+    "/api/licences/": Licence,
     "/api/parent/notifications/": communications.Notification,
     "/api/parent/support-requests/": communications.SupportRequest,
     "/api/payments/": finance.Payment,

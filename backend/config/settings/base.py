@@ -53,6 +53,8 @@ INSTALLED_APPS = [
     "apps.reports",
     "apps.communications",
     "apps.dashboards",
+    "apps.consents",
+    "apps.platform",
     "apps.core",
 ]
 
@@ -71,10 +73,14 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.core.middleware.SecurityHeadersMiddleware",
+    "apps.platform.middleware.UsageMiddleware",
     "apps.core.middleware.TenantIsolationMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
+
+# Compteurs du tableau de bord d'EduManage (`apps.platform.usage`).
+USAGE_TRACKING = env.bool("USAGE_TRACKING", default=True)
 
 TEMPLATES = [
     {
@@ -224,6 +230,7 @@ SPECTACULAR_SETTINGS = {
         "PaymentMethodEnum": "apps.tenants.models.PaymentMethod",
         "NoticeStatusEnum": "apps.communications.models.NoticeStatus",
         "SupportStatusEnum": "apps.communications.models.SupportRequest.Status",
+        "ModuleEnum": "apps.platform.modules.Module",
     },
     "TITLE": "EduManage API",
     "DESCRIPTION": "API de gestion d'écoles primaires privées (multi-tenant).",

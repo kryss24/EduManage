@@ -369,6 +369,25 @@ Voir [`api-parent.md`](api-parent.md).
 Réponse déjà donnée à une requête d'écriture, gardée 48 h pour qu'un envoi
 répété soit sans effet. Donnée technique, sans lien avec le métier.
 
+### Usage et licences : `platform.*` (SCRUM-47)
+
+- `UsageCounter` : nombre d'actions et d'erreurs, et tranches de temps de
+  réponse, par école, jour, tranche de quatre heures et module. Aucune personne.
+- `ActiveDay` : une ligne par compte, rôle, école et jour. Ne sert qu'à compter
+  des personnes différentes ; aucune route ne la montre. Effacée après 100 jours,
+  comme `UsageCounter`.
+- `Licence` : modules d'une offre, et licences qu'elle contient. **Rien n'est
+  encore appliqué aux écoles** (voir [`plans.md`](plans.md)).
+- `Publisher` : une seule ligne, l'éditeur affiché dans les mentions légales.
+
+### Accords des parents : `consents.*` (SCRUM-47)
+
+- `TermsAcceptance` : version des conditions acceptée par un compte.
+- `PhotoConsent` : réponse d'un parent **pour un enfant**. Un refus supprime la
+  photo de cet enfant et empêche d'en ajouter ; ses frères et sœurs ne changent pas.
+
+Les deux ne reçoivent que des ajouts : l'historique est la preuve.
+
 ## Modèles prévus (hors de ce ticket)
 
 - **Bulletins** : résultats par trimestre et par année.

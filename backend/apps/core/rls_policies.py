@@ -24,9 +24,13 @@ EXEMPT_TABLES = {
     "axes_accessattemptexpiration": "force brute, avant de connaître l'école",
     "axes_accessfailurelog": "force brute, avant de connaître l'école",
     "axes_accesslog": "désactivée",
+    "consents_termsacceptance": "version acceptée par un compte, pour toutes ses écoles",
     "django_admin_log": "administration Django, absente en production",
     "django_content_type": "référentiel Django",
     "django_session": "administration Django, absente en production",
+    "platform_licence": "offres d'EduManage, sans donnée d'école",
+    "platform_licence_includes": "offres d'EduManage, sans donnée d'école",
+    "platform_publisher": "éditeur du site, public",
     "token_blacklist_blacklistedtoken": "jetons, lus avant de connaître l'école",
     "token_blacklist_outstandingtoken": "jetons, lus avant de connaître l'école",
 }

@@ -10,6 +10,7 @@ from django.db import IntegrityError, transaction
 from apps.academics.models import Teacher
 from apps.core.models import AuditLog, IdempotencyRecord
 from apps.finance.models import SalaryPayment
+from tests.communications.post_helpers import give
 from tests.factories import SalaryPaymentFactory, SuperAdminFactory, TeacherFactory, UserFactory
 
 from .salary_helpers import MINE, TEACHERS, URL, cancel_salary, pay_salary
@@ -284,3 +285,14 @@ def test_reads_do_not_grow_queries(cashier, school, django_assert_max_num_querie
     for url, limit in ((TEACHERS, 9), (URL, 4)):
         with django_assert_max_num_queries(limit):
             assert cashier.get(url).json()["count"] == 12
+
+
+def test_a_cashier_who_teaches_cannot_pay_themselves(auth_client, school, teacher):
+    give(teacher.user, school, "CASHIER")
+    client = auth_client(teacher.user)
+    client.credentials(**client._credentials, HTTP_X_SPACE="CASHIER")
+    refused = pay_salary(client, teacher)
+    assert (refused.status_code, refused.json()["code"]) == (403, "own_salary")
+    colleague = TeacherFactory(school=school, monthly_salary=100_000)
+    assert pay_salary(client, colleague).status_code == 201
+    assert SalaryPayment.objects.count() == 1

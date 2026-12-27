@@ -1,6 +1,6 @@
 # Licences
 
-Statut : `proposé` (SCRUM-43). Le frontend simule ces routes.
+Statut : backend prêt (SCRUM-47). Le frontend simule encore ces routes.
 
 Le super administrateur compose les licences vendues aux écoles, dans **Paramètres > Licences**. **Rien n'est appliqué pour l'instant** : les limites du backend restent celles de [`plans.md`](../plans.md), et `School.plan` ne change pas.
 

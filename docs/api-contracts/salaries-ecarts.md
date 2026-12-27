@@ -13,6 +13,9 @@
 - Filtre `status` de l'historique.
 - `GET /api/teachers/me/salaries/` : `/api/salaries/*` reste interdit à l'enseignant, comme le demande le contrat.
 
+## Ajout (SCRUM-47)
+- Un caissier qui enseigne ne peut pas enregistrer son propre salaire : `403`, `code: "own_salary"`. La direction le fait.
+
 ## À faire côté frontend au moment du branchement
 - Bouton et fenêtre d'annulation d'un salaire, pour la direction.
 - Page « Mes salaires » dans l'espace enseignant.

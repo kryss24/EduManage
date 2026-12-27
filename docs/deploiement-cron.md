@@ -1,6 +1,6 @@
 # Tâches quotidiennes (`cron`)
 
-La sauvegarde de la base à 1 h 30 ([`deploiement-vps.md`](deploiement-vps.md)), et `delete_old_notifications`, qui supprime les notifications de plus de 180 jours, chaque nuit à 2 h 15.
+La sauvegarde de la base à 1 h 30 ([`deploiement-vps.md`](deploiement-vps.md)), et `delete_old_notifications`, qui supprime les notifications de plus de 180 jours, chaque nuit à 2 h 15, et `delete_old_usage`, qui supprime la mesure d'usage de plus de 100 jours, à 2 h 25.
 
 | Fichier | Rôle |
 |---|---|

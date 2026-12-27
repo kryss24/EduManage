@@ -1,8 +1,6 @@
-# Écarts : textes légaux et accords
+# Écarts entre le contrat `legal.md` et le backend (SCRUM-47)
 
-Le contrat `legal.md` a été écrit avant le backend (SCRUM-42). Ces routes **n'existent pas encore dans l'API** ; le frontend les simule :
+Aucun écart.
 
-- `GET` et `PATCH /api/publisher/`
-- `GET` et `PATCH /api/parent/consents/`
-
-À retirer d'ici quand la PR backend les ajoutera.
+- Conditions en vigueur : `TERMS_VERSION`, dans `backend/apps/consents/api/services.py`. **À augmenter en même temps que le texte** de `TermsPage.tsx`.
+- Preuves : `consents_termsacceptance` et `consents_photoconsent`, en ajout seulement.

@@ -34,6 +34,9 @@ Tout ce qui s'ajoute au périmètre de départ, ou le contredit, est noté ici :
 | Page « Licences » : composer les offres en glissant des modules, avec « Contient tout de la licence X » | Préparer la vente par licence. Demande du porteur du projet. **Rien n'est encore appliqué aux écoles** | SCRUM-43, [`licences.md`](api-contracts/licences.md) |
 | Tableau de bord global du super administrateur (usage, déclic, écoles à appeler, qualité par module), et paramètres globaux séparés de ceux d'une école | Voir toutes les écoles avant d'en choisir une, et améliorer l'application. Demande du porteur du projet. Oblige à **compter l'usage** : ajouté à la politique de confidentialité | SCRUM-46, [`dashboards.md`](api-contracts/dashboards.md) |
 | Taille maximale des fichiers, classes et fonctions, vérifiée par les tests | Garder un code lisible | [`regles-de-code.md`](regles-de-code.md) |
+| Annulation d'un salaire par la direction, avec un motif | Corriger une erreur sans rien effacer ; le mois redevient payable | SCRUM-47, [`salaries.md`](api-contracts/salaries-ecarts.md) |
+| Export du journal de caisse en CSV | Remettre les chiffres au comptable | SCRUM-47, [`reports-ecarts.md`](api-contracts/reports-ecarts.md) |
+| Premier administrateur invité dès la création d'une école | L'école naît avec une direction | SCRUM-47, [`schools-users.md`](api-contracts/schools-users.md) |
 | Contrôles automatiques renforcés (secrets, migrations, mise à jour d'une base remplie, restauration) | Consolider la livraison | SCRUM-35, [`ci.md`](ci.md) |
 
 ## Points précisés
@@ -48,6 +51,10 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 | Caisse et parent | Personne n'encaisse à la caisse pour son propre enfant : la direction le fait (SCRUM-41) |
 | Direction qui enseigne | Elle peut valider ses propres notes ; le journal de l'école le mentionne (SCRUM-41) |
 | Salaire d'un enseignant | Un seul versement par mois |
+| Enseignant et parent dans la même classe | Il peut noter son propre enfant ; la direction en est avertie avant de valider (SCRUM-47) |
+| Caissier qui enseigne | Il ne peut pas enregistrer son propre salaire : la direction le fait (SCRUM-47) |
+| Offre de l'école et accords du parent | L'accord et le refus de la photo restent possibles quelle que soit l'offre (SCRUM-47) |
+| Pays de lancement | Cameroun |
 
 ## Prévu, pas encore fait
 
