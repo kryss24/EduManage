@@ -34,6 +34,7 @@ Ce dossier regroupe les spécifications d'API rédigées par le frontend pour le
 
 ## Contrats proposés (en attente d'implémentation backend)
 
+- Informations légales et accords des parents (`SCRUM-42`) : [`legal.md`](legal.md)
 - Un compte par personne, plusieurs rôles (`SCRUM-40`, `SCRUM-41`) : [`spaces.md`](spaces.md), état du backend : [`spaces-ecarts.md`](spaces-ecarts.md)
 - Notes, grilles de saisie et évolution (`SCRUM-15`) : [`grades.md`](grades.md)
 - Enregistrement idempotent des notes et conflits (`SCRUM-27`) : [`idempotence.md`](idempotence.md)
