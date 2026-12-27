@@ -14,6 +14,7 @@
 | [`grade-workflow`](grade-workflow.md) | 7 | 1 | Conforme |
 | [`grades`](grades.md) | 6 | 6 | Conforme |
 | [`idempotence`](idempotence.md) | 1 | 2 | Conforme |
+| [`legal`](legal.md) | 5 | 2 | **4 écart(s)** |
 | [`parent`](parent.md) | 9 | 1 | Conforme |
 | [`payments`](payments.md) | 8 | 3 | Conforme |
 | [`reports`](reports.md) | 3 | 1 | Conforme |
@@ -67,6 +68,18 @@
 | Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
 |---|---|---|---|
 | 3. Réponse 200 OK | `GridSaved` | — | `average_is_provisional`, `class_average`, `entry_status`, `graded_count`, `results[].average`, `results[].code`, `results[].error`, `results[].server_updated_at`, `results[].server_value`, `total_students` |
+
+## legal
+
+- **Route absente de l'API** : `GET /api/parent/consents/`
+- **Route absente de l'API** : `PATCH /api/parent/consents/`
+- **Route absente de l'API** : `GET /api/publisher/`
+- **Route absente de l'API** : `PATCH /api/publisher/`
+
+| Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
+|---|---|---|---|
+| 1. Éditeur du site | aucun ne ressemble | — | — |
+| 2. Accords du parent | aucun ne ressemble | — | — |
 
 ## parent
 
