@@ -50,7 +50,7 @@ def session(client, **headers):
 
 def test_each_space_gives_its_own_rights_only(user, school):
     client = client_of(user)
-    both = ["PARENT", "TEACHER"]
+    both = ["TEACHER", "PARENT"]
     assert session(client) == ("TEACHER", school.name, both, [])
     assert session(client, **PARENT) == ("PARENT", "Les Lauriers", both, [])
     assert client.get(CHILDREN, headers=PARENT).json()["results"][0]["first_name"] == "Aline"
@@ -68,7 +68,7 @@ def test_a_space_never_opens_the_schools_of_the_other(user, school, elsewhere):
 
 def test_login_opens_a_space_and_lists_both(user, api_client):
     body = login(api_client, user.email).json()
-    assert (body["user"]["role"], body["spaces"]) == ("TEACHER", ["PARENT", "TEACHER"])
+    assert (body["user"]["role"], body["spaces"]) == ("TEACHER", ["TEACHER", "PARENT"])
 
 
 @pytest.mark.parametrize("space", ["PARENT", "SCHOOL_ADMIN", "SUPER_ADMIN", "x"])
@@ -78,11 +78,11 @@ def test_the_header_never_gives_a_new_right(school, space):
         assert client.get(path, headers={"X-Space": space}).status_code == 403
 
 
-def test_the_header_changes_nothing_for_the_staff(school, direction):
-    body = direction.get(ME, headers=TEACHER).json()
-    assert (body["user"]["role"], body["spaces"]) == ("SCHOOL_ADMIN", [])
+def test_the_header_gives_nothing_to_the_staff_either(direction):
+    assert direction.get(ME, headers=TEACHER).status_code == 403
+    body = direction.get(ME).json()
+    assert (body["user"]["role"], body["spaces"]) == ("SCHOOL_ADMIN", ["SCHOOL_ADMIN"])
     assert body["pending_spaces"] == []
-    assert direction.get(SPACES).status_code == 403
 
 
 def test_the_choice_page(user, school, elsewhere):
@@ -97,7 +97,8 @@ def test_the_choice_page(user, school, elsewhere):
     (child,) = body["parent"]["children"]
     assert (child["first_name"], child["classroom_name"]) == ("Aline", "CM2")
     assert body["parent"]["unread_count"] == 1
-    assert body["teacher"] == {"schools": [school.name]}
+    (post,) = body["posts"]
+    assert (post["role"], post["school"]["name"]) == ("TEACHER", school.name)
     requests = {row["role"]: row for row in body["requests"]}
     assert requests["TEACHER"]["student_names"] == []
     assert requests["PARENT"]["student_names"] == ["Junior T."]
@@ -164,7 +165,7 @@ def test_the_accounts_page_shows_only_the_roles_given_here(user, school, directi
     assert elsewhere[1].get(USERS, {"role": "TEACHER"}).json()["count"] == 0
     assert elsewhere[1].get(USERS, {"role": "PARENT"}).json()["count"] == 1
     hire(elsewhere[1], user.email)
-    assert elsewhere[1].get(path).json()["roles"] == ["PARENT", "TEACHER"]
+    assert elsewhere[1].get(path).json()["roles"] == ["TEACHER", "PARENT"]
     assert elsewhere[1].get(USERS, {"role": "TEACHER"}).json()["count"] == 1
     refused = elsewhere[1].patch(path, {"role": "CASHIER"}, format="json")
     assert refused.json()["code"] == "role_linked_to_profile"

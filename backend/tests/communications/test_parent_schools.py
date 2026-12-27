@@ -138,9 +138,9 @@ def test_shared_routes_follow_the_header(parent_user, child, sibling, school, el
             assert client_of(parent_user, unknown).get(f"/api/{page}").status_code == 404
 
 
-def test_the_header_gives_staff_no_other_school(direction, school, elsewhere):
+def test_the_header_gives_staff_no_other_school(direction, elsewhere):
     response = direction.get("/api/school-settings/", headers={"X-School-Id": str(elsewhere[0].pk)})
-    assert response.json()["name"] == school.name
+    assert response.status_code == 404
 
 
 def test_a_school_only_cuts_its_own_access(family, parent_user, sibling, child, elsewhere, school):

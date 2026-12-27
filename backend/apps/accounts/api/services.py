@@ -6,9 +6,10 @@ from axes.utils import reset as reset_axes_attempts
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import NotFound, ValidationError
 
-from apps.accounts.models import SHARED_ROLES, SchoolAccess, User
+from apps.accounts.lookups import user_by_email
+from apps.accounts.models import STAFF_ROLES, SchoolAccess, User
 from apps.accounts.school_access import can_sign_in
 from apps.accounts.token_utils import revoke_refresh_tokens
 from apps.core.audit import record_audit
@@ -18,37 +19,37 @@ from apps.tenants.models import School
 from apps.tenants.plans import ensure_feature
 
 from .links import get_user_for_token, queue_access_link
-from .shared_accounts import accesses_of, is_shared, queue_access_request, set_accesses_active
+from .role_rules import (
+    check_can_manage,
+    check_can_manage_role,
+    check_not_last_admin,
+    check_role_change,
+)
+from .shared_accounts import (
+    accesses_of,
+    queue_access_request,
+    request_access,
+    set_accesses_active,
+)
 
 Role = User.Role
-
-# Rôles qu'un acteur peut attribuer et gérer. SUPER_ADMIN n'y figure jamais.
-MANAGEABLE_ROLES = {
-    Role.SCHOOL_ADMIN: {Role.TEACHER, Role.PARENT, Role.CASHIER},
-    Role.SUPER_ADMIN: {Role.SCHOOL_ADMIN, Role.TEACHER, Role.PARENT, Role.CASHIER},
-}
-
-
-def _check_can_manage_role(actor: User, role: str) -> None:
-    if role not in MANAGEABLE_ROLES.get(actor.role, set()):
-        raise BusinessError(
-            "Vous ne pouvez pas gérer un compte ayant ce rôle.",
-            code="role_not_allowed",
-            status_code=403,
-        )
-
-
-def _check_can_manage(actor: User, target: User) -> None:
-    if actor.pk != target.pk:
-        _check_can_manage_role(actor, target.role)
+CONTACT_FIELDS = ("first_name", "last_name", "phone")
 
 
 @transaction.atomic
 def create_school_user(school: School, data: dict, request) -> User:
-    """Crée un compte sans mot de passe utilisable et envoie son invitation."""
-    _check_can_manage_role(request.user, data["role"])
+    """Crée un compte sans mot de passe utilisable et envoie son invitation.
+
+    La direction et la caisse n'ont pas de fiche : une adresse déjà connue reçoit une
+    proposition de poste, sans que l'école l'apprenne.
+    """
+    check_can_manage_role(request.user, data["role"])
     if data["role"] == Role.PARENT:
         ensure_feature(school, "parent_space")
+    existing = user_by_email(data["email"])
+    if existing is not None:
+        _propose_post(existing, school, data, request)
+        return existing
 
     # `password=None` : `set_password(None)` pose un mot de passe inutilisable.
     user = User.objects.create_user(password=None, school=school, **data)
@@ -64,91 +65,49 @@ def create_school_user(school: School, data: dict, request) -> User:
     return user
 
 
-def _check_role_change(actor: User, user: User, new_role: str) -> None:
-    if actor.pk == user.pk:
-        raise BusinessError(
-            "Vous ne pouvez pas modifier votre propre rôle.", code="cannot_change_own_role"
-        )
-    _check_can_manage_role(actor, new_role)
-    # `is_shared` : même refus, pour ne pas dire que le compte sert aussi ailleurs.
-    if user.teacher_profiles.exists() or user.guardian_profiles.exists() or is_shared(user):
-        raise BusinessError(
-            "Ce compte est lié à une fiche enseignant ou parent : son rôle ne peut pas changer.",
-            code="role_linked_to_profile",
-        )
-    if new_role == Role.PARENT:
-        ensure_feature(user.school, "parent_space")
+def _propose_post(user: User, school: School, data: dict, request) -> None:
+    role = data["role"]
+    already_here = SchoolAccess.objects.filter(user=user, school=school, role=role).exists()
+    if role not in STAFF_ROLES or user.role == Role.SUPER_ADMIN or already_here:
+        raise ValidationError({"email": ["Cette adresse e-mail est déjà utilisée."]})
+    typed = {field: data.get(field, "") for field in CONTACT_FIELDS}
+    request_access(user, school, role, typed, request)
 
 
-def _check_not_last_admin(user: User) -> None:
-    others = User.objects.filter(
-        school_id=user.school_id, role=Role.SCHOOL_ADMIN, is_active=True
-    ).exclude(pk=user.pk)
-    if not others.exists():
-        raise BusinessError(
-            "Cette école doit garder au moins un administrateur actif.",
-            code="last_school_admin",
-        )
-
-
-def _apply(user: User, changes: dict, accesses: list[SchoolAccess]) -> None:
-    """Enregistre les changements ; l'accès d'un compte partagé est tenu par école."""
-    fields = dict(changes)
-    if accesses and "is_active" in fields:
-        set_accesses_active(user, accesses, fields.pop("is_active"))
-    was_shared_role = user.role in SHARED_ROLES
-    for field, value in fields.items():
-        setattr(user, field, value)
-    user.save(update_fields=list(fields))
-    if "role" in fields:
-        # Un seul accès au plus : `_check_role_change` a refusé les comptes partagés.
-        if user.role not in SHARED_ROLES:
-            SchoolAccess.objects.filter(user=user).delete()
-        elif was_shared_role:
-            SchoolAccess.objects.filter(user=user).update(role=user.role)
-        else:
-            SchoolAccess.objects.create(user=user, school=user.school, is_active=user.is_active)
-    if changes.get("is_active") is False and not accesses:
-        revoke_refresh_tokens(User.objects.filter(pk=user.pk))
-
-
-def _seen_values(user: User, accesses: list[SchoolAccess], data: dict) -> dict:
+def _seen_values(holder: User | SchoolAccess, accesses: list[SchoolAccess], data: dict) -> dict:
     """Valeurs actuelles du compte dans cette école, pour les champs demandés."""
-    current = {field: getattr(user, field) for field in data}
-    if accesses and "role" in data:
-        current["role"] = accesses[0].role
-    if accesses and "is_active" in data:
-        # Deux espaces dans des états différents : la demande change toujours l'un d'eux.
+    current = {field: getattr(holder, field) for field in data if field in CONTACT_FIELDS}
+    roles = [access.role for access in accesses]
+    if "role" in data:
+        # Un rôle que la personne a déjà ici n'est pas un changement.
+        current["role"] = data["role"] if data["role"] in roles else roles[0]
+    if "is_active" in data:
+        # Deux rôles dans des états différents : la demande change toujours l'un d'eux.
         is_done = all(access.is_active == data["is_active"] for access in accesses)
         current["is_active"] = data["is_active"] if is_done else not data["is_active"]
     return current
 
 
-def _update_guest(
-    user: User, school: School, accesses: list[SchoolAccess], data: dict, request
-) -> User:
-    """Compte créé par une autre école : celle-ci ne change que son propre accès."""
-    _check_can_manage(request.user, user)
-    current = _seen_values(user, accesses, data)
-    typed = [key for key in data if key not in ("role", "is_active")]
-    current |= {key: getattr(accesses[0], key) for key in typed}
-    changes = {key: value for key, value in data.items() if current[key] != value}
-    if not changes:
-        return user
-    if "role" in changes:
-        _check_role_change(request.user, user, changes["role"])
-    if "is_active" in changes:
-        set_accesses_active(user, accesses, changes["is_active"])
-    contact = {key: value for key, value in changes.items() if key != "is_active"}
-    if contact:
-        ids = [access.pk for access in accesses]
-        SchoolAccess.objects.filter(pk__in=ids).update(**contact)
-    history = {key: (current[key], value) for key, value in changes.items()}
-    _audit_update(request, user, school, history)
-    return user
+def _apply(user: User, school: School, accesses: list[SchoolAccess], changes: dict) -> None:
+    """Un compte créé par une autre école : celle-ci ne change que son propre accès."""
+    fields = dict(changes)
+    if "is_active" in fields:
+        set_accesses_active(user, accesses, fields.pop("is_active"))
+    if not fields:
+        return
+    given = SchoolAccess.objects.filter(pk__in=[access.pk for access in accesses])
+    if school.pk != user.school_id:
+        given.update(**fields)
+        return
+    for field, value in fields.items():
+        setattr(user, field, value)
+    user.save(update_fields=list(fields))
+    if "role" in fields:
+        # Un seul accès : `check_role_change` a refusé les comptes qui en ont plusieurs.
+        given.update(role=user.role)
 
 
-def _audit_update(request, user: User, school: School, changes: dict) -> None:
+def _audit_update(request, user: User, school: School, changes: dict, role: str | None) -> None:
     """`changes` : `{champ: (avant, après)}`."""
     # Les valeurs personnelles (nom, téléphone) ne vont pas dans l'audit.
     metadata = {"fields": sorted(changes)}
@@ -156,6 +115,8 @@ def _audit_update(request, user: User, school: School, changes: dict) -> None:
         if field in changes:
             old, new = changes[field]
             metadata[field] = {"old": old, "new": new}
+    if role is not None:
+        metadata["given_role"] = str(role)
     record_audit(
         request,
         action="update_user",
@@ -168,50 +129,57 @@ def _audit_update(request, user: User, school: School, changes: dict) -> None:
 
 @transaction.atomic
 def update_school_user(
-    user: User, data: dict, request, school: School | None = None, space: str | None = None
+    user: User, data: dict, request, school: School, role: str | None = None
 ) -> User:
     """Modifie un compte en appliquant les garde-fous de rôle et d'état.
 
-    `space` limite l'activation à un seul des accès donnés par l'école.
+    `role` limite l'activation à un seul des rôles donnés par l'école.
     """
-    if school is not None and school.pk != user.school_id:
-        accesses = accesses_of(user, school, space)
-        return _update_guest(user, school, accesses, data, request)
     actor = request.user
     # Verrou sur l'école : deux retraits d'administrateur simultanés ne peuvent
     # pas la laisser sans administrateur.
-    School.objects.select_for_update(no_key=True).get(pk=user.school_id)
-    user = User.objects.select_related("school").get(pk=user.pk)
-    _check_can_manage(actor, user)
+    school = School.objects.select_for_update(no_key=True).get(pk=school.pk)
+    user = User.objects.get(pk=user.pk)
+    accesses = accesses_of(user, school, role)
+    if not accesses:
+        raise NotFound("Rôle introuvable.")
+    check_can_manage(actor, user, accesses)
 
-    accesses = accesses_of(user, user.school, space)
-    current = _seen_values(user, accesses, data)
+    current = _seen_values(user if school.pk == user.school_id else accesses[0], accesses, data)
     changes = {field: value for field, value in data.items() if current[field] != value}
     if not changes:
         return user
-
     if "role" in changes:
-        _check_role_change(actor, user, changes["role"])
+        check_role_change(actor, user, school, changes["role"])
     deactivated = changes.get("is_active") is False
-    if deactivated and actor.pk == user.pk:
+    if deactivated and role is None and actor.pk == user.pk:
         raise BusinessError(
             "Vous ne pouvez pas désactiver votre propre compte.", code="cannot_deactivate_self"
         )
-    if user.role == Role.SCHOOL_ADMIN and user.is_active and ("role" in changes or deactivated):
-        _check_not_last_admin(user)
+    if "role" in changes or deactivated:
+        check_not_last_admin(school, accesses)
 
-    _apply(user, changes, accesses)
+    _apply(user, school, accesses, changes)
     history = {field: (current[field], value) for field, value in changes.items()}
-    _audit_update(request, user, user.school, history)
+    _audit_update(request, user, school, history, role)
     return user
+
+
+def set_role_active(user: User, role: str, is_active: bool, request, school: School) -> User:
+    """Coupe ou rouvre un seul rôle donné par cette école, même le sien."""
+    if not SchoolAccess.objects.filter(user=user, school=school, role=role).exists():
+        raise NotFound("Rôle introuvable.")
+    check_can_manage_role(request.user, role)
+    return update_school_user(user, {"is_active": is_active}, request, school, role)
 
 
 @transaction.atomic
 def send_access_link(user: User, school: School, request) -> None:
     """Envoi d'un nouveau lien à la demande d'un administrateur."""
-    _check_can_manage(request.user, user)
-    accesses = [access for access in accesses_of(user, school) if access.is_active]
-    if not accesses and (user.role in SHARED_ROLES or not user.is_active):
+    accesses = accesses_of(user, school)
+    check_can_manage(request.user, user, accesses)
+    accesses = [access for access in accesses if access.is_active]
+    if not accesses:
         raise BusinessError(
             "Ce compte est désactivé : réactivez-le avant d'envoyer un lien.",
             code="account_inactive",

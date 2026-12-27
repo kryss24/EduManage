@@ -5,7 +5,7 @@ import pytest
 from apps.academics.models import Guardian, StudentGuardian
 from apps.accounts.models import User
 from apps.core.models import AuditLog
-from tests.factories import GuardianFactory, SchoolFactory, UserFactory
+from tests.factories import GuardianFactory, SchoolFactory, SuperAdminFactory, UserFactory
 
 from .student_helpers import URL, create, guardian, make_classroom, make_student, patch
 
@@ -124,9 +124,9 @@ def test_starter_plan_creates_guardian_without_account(auth_client, other_school
 
 
 def test_account_refusals_cancel_everything(direction, school, student):
-    UserFactory(school=school, role="CASHIER", email="caisse@ecole.test")
+    SuperAdminFactory(email="plateforme@edumanage.test")
     classroom = make_classroom(school, "CP2")
-    for email in ("", "CAISSE@ecole.test"):
+    for email in ("", "PLATEFORME@edumanage.test"):
         item = guardian(email=email, create_account=True)
         response = create(direction, classroom, guardians=[item])
         assert response.status_code == 400

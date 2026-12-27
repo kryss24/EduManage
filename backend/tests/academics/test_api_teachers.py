@@ -263,11 +263,10 @@ def test_create_account_sends_an_invitation(
 def test_create_account_reuses_only_a_free_teacher_account(direction, school):
     free = UserFactory(school=school, role="TEACHER", email="luc@ecole.test")
     assert create(direction, create_account=True).json()["user"] == str(free.id)
-    UserFactory(school=school, role="CASHIER", email="caisse@ecole.test")
-    refused = create(direction, email="caisse@ecole.test", create_account=True)
+    refused = create(direction, email="luc@ecole.test", create_account=True)
     assert refused.status_code == 400 and "email" in refused.json()
-    # Celui d'un parent ou d'une autre école se relie, sous réserve de son accord
-    # (test_spaces, test_teacher_requests).
+    # Celui d'un autre rôle ou d'une autre école se relie, sous réserve de son accord
+    # (test_spaces, test_posts, test_teacher_requests).
     assert Teacher.objects.for_school(school).count() == 1
 
 

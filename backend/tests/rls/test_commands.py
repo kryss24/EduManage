@@ -18,7 +18,7 @@ def test_the_cleanup_serves_every_school(enforced, school, other_school):
     for owner in (school, other_school):
         Notification.objects.create(
             school=owner,
-            user=UserFactory(school=owner),
+            user=UserFactory(school=owner, role="PARENT"),
             event="x",
             title="x",
             message="x",

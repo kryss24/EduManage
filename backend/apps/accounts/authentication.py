@@ -17,12 +17,12 @@ class TenantJWTAuthentication(JWTAuthentication):
 
     Un parent en a parfois plusieurs : ses routes les réunissent toutes, et
     `get_request_school` se limite à une seule pour les routes partagées.
-    Un enseignant travaille dans une école à la fois : la première, tant que
+    Tout autre rôle travaille dans une école à la fois : la première, tant que
     `get_request_school` n'a pas ouvert celle de l'en-tête.
 
-    Un parent qui enseigne ouvre un seul espace par requête, désigné par `X-Space` :
-    `user.role` devient cet espace, et l'autre n'est pas accessible. Une vue qui sert
-    à choisir déclare `ignores_space = True`.
+    Une personne qui a plusieurs rôles en ouvre un seul par requête, désigné par
+    `X-Space` : `user.role` devient ce rôle, et les autres ne sont pas accessibles.
+    Une vue qui sert à choisir déclare `ignores_space = True`.
 
     Un super administrateur n'en a pas : il ne voit rien tant que
     `get_request_school` n'a pas validé l'école demandée.
@@ -44,7 +44,7 @@ class TenantJWTAuthentication(JWTAuthentication):
             if not open_space(user, self._wanted_space):
                 raise PermissionDenied("Votre compte n'a pas accès à cet espace.")
             school_ids = [school.pk for school in linked_schools(user)]
-            if user.role == User.Role.TEACHER:
+            if user.role != User.Role.PARENT:
                 school_ids = school_ids[:1]
         finally:
             activate_schools(school_ids)

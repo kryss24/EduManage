@@ -1,7 +1,6 @@
 """Filtres des comptes d'une école."""
 
 import django_filters
-from django.db.models import Q
 
 from apps.accounts.models import User
 
@@ -21,4 +20,4 @@ class SchoolUserFilter(django_filters.FilterSet):
 
     def filter_role(self, queryset, name, value):
         """Rôles donnés par cette école ; ceux donnés ailleurs ne la regardent pas."""
-        return queryset.filter(Q(shown_role=value) | Q(shown_roles__contains=[value]))
+        return queryset.filter(shown_roles__contains=[value])

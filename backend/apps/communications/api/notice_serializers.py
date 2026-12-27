@@ -2,7 +2,7 @@
 
 from rest_framework import serializers
 
-from apps.accounts.models import SHARED_ROLES
+from apps.accounts.models import User
 from apps.communications.models import SchoolNotice
 
 
@@ -62,10 +62,11 @@ class SchoolNoticeSerializer(serializers.ModelSerializer):
         return notice.visible_until is not None and notice.visible_until < self.context["today"]
 
     def get_author_name(self, notice) -> str | None:
-        # Seuls la direction et les enseignants écrivent : un auteur au compte partagé
-        # enseigne, même si son compte a d'abord été celui d'un parent.
-        is_teacher = notice.author.role in SHARED_ROLES
-        return notice.author.get_full_name() if is_teacher else None
+        from_direction = notice.from_direction
+        if from_direction is None:
+            # Avant SCRUM-41 : un auteur dont le compte était celui d'un parent enseignait.
+            from_direction = notice.author.role not in (User.Role.TEACHER, User.Role.PARENT)
+        return None if from_direction else notice.author.get_full_name()
 
     def get_rejection_reason(self, notice) -> str | None:
         return (notice.rejection_reason or None) if self.context["audience"] else None

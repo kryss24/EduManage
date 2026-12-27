@@ -85,7 +85,7 @@ def test_parent_routes_are_for_parents_only(auth_client, api_client, school):
         assert call(superadmin, method, url, headers=head).status_code == 403, url
         statuses = [call(client, method, url).status_code for client in staff]
         is_answer = url.startswith(REQUESTS)
-        assert statuses == [403, 404 if is_answer else 403, 403], url
+        assert statuses == [404 if is_answer else 403] * 3, url
 
 
 def test_starter_plan_has_no_parent_space(parent, direction, school):

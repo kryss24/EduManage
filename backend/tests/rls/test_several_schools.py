@@ -79,3 +79,14 @@ def test_an_older_version_still_creates_accesses(schools):
             [user.pk, schools[1].pk],
         )
     assert SchoolAccess.objects.get(school=schools[1]).role == "TEACHER"
+
+
+@pytest.mark.parametrize(("role", "count"), [("CASHIER", 1), ("SCHOOL_ADMIN", 1), ("TEACHER", 0)])
+def test_an_older_version_still_creates_staff_accounts(schools, role, count):
+    """Elle ne donne d'accès qu'aux parents et enseignants : la base le fait pour les autres."""
+    user = User(email="ancien@ecole.test", role=role, school=schools[0], is_active=False)
+    with restricted_role():
+        activate_school(schools[0].pk)
+        User.objects.bulk_create([user])
+        accesses = SchoolAccess.objects.filter(user=user, role=role, status="ACCEPTED")
+        assert list(accesses.values_list("school", "is_active")) == [(schools[0].pk, False)] * count

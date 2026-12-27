@@ -2,7 +2,7 @@
 <html lang="fr">
 <body style="font-family: Arial, sans-serif; color: #1f2937; line-height: 1.5;">
   <p>Bonjour {{ user.first_name }},</p>
-  <p>L'établissement « {{ school.name }} » souhaite {% if is_teacher %}vous compter parmi ses enseignants avec votre compte EduManage{% else %}relier votre compte EduManage à ses élèves{% endif %}.</p>
+  <p>L'établissement « {{ school.name }} » souhaite {{ wish }}.</p>
   <p>Connectez-vous avec votre adresse habituelle pour accepter ou refuser. Tant que vous n'avez pas répondu, rien n'est partagé.</p>
   <p><a href="{{ url }}" style="color: #0b4a9a; font-weight: bold;">Répondre à la demande</a></p>
   <p>Si vous n'avez pas encore de mot de passe, choisissez « Mot de passe oublié » sur la page de connexion.</p>

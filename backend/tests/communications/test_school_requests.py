@@ -8,7 +8,7 @@ from apps.communications.audience import parents_by_student
 from apps.core.models import AuditLog
 from tests.academics.student_helpers import make_student
 from tests.conftest import login
-from tests.factories import SchoolFactory, UserFactory
+from tests.factories import SuperAdminFactory, UserFactory
 from tests.finance.payment_helpers import make_parent
 
 from .helpers import CHILDREN, ask
@@ -141,10 +141,10 @@ def test_only_the_owner_answers(family, invited, students):
     assert SchoolAccess.objects.get(pk=request["id"]).status == "PENDING"
 
 
-def test_staff_cannot_reach_these_routes(direction, invited):
+def test_staff_cannot_answer_for_someone_else(direction, invited):
     assert direction.get(SCHOOLS).status_code == 403
     request = SchoolAccess.objects.get(status="PENDING")
-    assert direction.post(f"{REQUESTS}{request.pk}/accept/").status_code == 403
+    assert direction.post(f"{REQUESTS}{request.pk}/accept/").status_code == 404
 
 
 def test_a_parent_without_school_can_still_answer(parent_user, invited, direction):
@@ -196,16 +196,14 @@ def test_the_first_school_cannot_change_the_role_of_a_shared_account(school, dir
 def test_the_access_follows_the_role(school, direction):
     user = UserFactory(school=school, role="CASHIER")
     direction.patch(f"{USERS}{user.pk}/", {"role": "PARENT"}, format="json")
-    assert user.school_accesses.count() == 1
+    assert user.school_accesses.get().role == "PARENT"
     direction.patch(f"{USERS}{user.pk}/", {"role": "CASHIER"}, format="json")
-    assert user.school_accesses.count() == 0
+    assert user.school_accesses.get().role == "CASHIER"
 
 
-def test_an_address_of_the_staff_or_another_family_is_refused(parent_user, invited, elsewhere):
-    cashier = UserFactory(school=SchoolFactory(), role="CASHIER")
-    assert (
-        invite(elsewhere[1], elsewhere[2], cashier.email, phone="+237 600000001").status_code == 400
-    )
+def test_an_address_of_the_platform_or_another_family_is_refused(parent_user, invited, elsewhere):
+    root = SuperAdminFactory()
+    assert invite(elsewhere[1], elsewhere[2], root.email, phone="+237 600000001").status_code == 400
     contact = {"last_name": "Autre", "phone": "+237 600112233", "email": parent_user.email}
     student = make_student(elsewhere[2])
     response = elsewhere[1].post(

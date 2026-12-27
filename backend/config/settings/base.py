@@ -214,6 +214,7 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "RoleEnum": "apps.accounts.models.User.Role",
         "SpaceEnum": "apps.accounts.models.SPACE_CHOICES",
+        "WorkRoleEnum": "apps.accounts.models.WORK_ROLE_CHOICES",
         "LanguageSectionEnum": "apps.academics.models.LanguageSection",
         "WorkflowStatusEnum": "apps.grades.models.WorkflowStatus",
         "GradeProgressStatusEnum": "apps.dashboards.api.admin_queries.PROGRESS_STATUSES",

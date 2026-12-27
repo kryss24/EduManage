@@ -30,6 +30,8 @@ ACCEPTED: dict[str, str] = {
     "déjà unique, donc (user, school) ne peut pas avoir de doublon",
     "accounts.0005_schoolaccess_role": "table des accès, une ligne par compte et par école ; "
     "(user, school) y était déjà unique, et la même migration donne un rôle à chaque ligne",
+    "accounts.0006_staff_accesses": "table des accès, courte ; chaque ligne a déjà un des rôles "
+    "que la nouvelle règle accepte",
 }
 
 

@@ -11,9 +11,9 @@ from apps.core.rls import AdminReason, admin_context
 
 
 @admin_context(AdminReason.SCHOOL_ACCESS)
-def school_requests(user: User, role: str | None = None) -> list[dict]:
+def school_requests(user: User, *roles: str) -> list[dict]:
     """Prénom et initiale des élèves pour un parent : son nom entier attend l'accord."""
-    accesses = list(pending_accesses(user, role).select_related("school"))
+    accesses = list(pending_accesses(user, *roles).select_related("school"))
     as_parent = [access.school_id for access in accesses if access.role == User.Role.PARENT]
     links = StudentGuardian.objects.filter(
         guardian__user=user, school__in=as_parent

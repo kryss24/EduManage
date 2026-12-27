@@ -105,7 +105,7 @@ def test_create_invites_without_exposing_a_password(
     body = response.json()
     assert set(body) == {
         "id", "email", "first_name", "last_name", "phone", "role", "roles",
-        "school", "is_active", "date_joined", "invitation_sent",
+        "closed_roles", "school", "is_active", "date_joined", "invitation_sent",
     }  # fmt: skip
     assert body["invitation_sent"] is True
     user = User.objects.get(pk=body["id"])
@@ -157,7 +157,7 @@ class TestCreatableRoles:
     [("email", "pas-un-email"), ("email", "DEJA@pris.test"), ("phone", "abc"), ("last_name", "")],
 )
 def test_create_validation(client, field, value):
-    UserFactory(email="deja@pris.test")
+    SuperAdminFactory(email="deja@pris.test")
     response = client.post(URL, payload(**{field: value}), format="json")
     assert response.status_code == 400
     assert list(response.json()) == [field]

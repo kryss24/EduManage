@@ -120,7 +120,6 @@ def test_SEC_01_each_school_has_its_own_settings(direction, school, other_school
         URL,
         {"address": "Ici", "school": str(other_school.id), "school_id": str(other_school.id)},
         format="json",
-        headers={"X-School-Id": str(other_school.id)},
     )
     assert response.json()["address"] == "Ici"
     assert get_school_settings(school).address == "Ici"

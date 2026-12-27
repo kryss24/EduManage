@@ -2,8 +2,8 @@
 
 from rest_framework import serializers
 
-from apps.accounts.lookups import user_by_email
 from apps.accounts.models import User
+from apps.accounts.serializers import SpaceField
 
 from .school_view import as_seen
 
@@ -11,8 +11,11 @@ from .school_view import as_seen
 class SchoolUserSerializer(serializers.ModelSerializer):
     """Aucun mot de passe, `is_staff`, `is_superuser` ni `school` en écriture."""
 
-    roles = serializers.SerializerMethodField(
-        help_text="Rôles donnés par cette école : deux pour un parent qui y enseigne."
+    roles = serializers.ListField(
+        child=SpaceField(), read_only=True, help_text="Rôles donnés par cette école."
+    )
+    closed_roles = serializers.ListField(
+        child=SpaceField(), read_only=True, help_text="Parmi `roles`, ceux qu'elle a coupés."
     )
 
     class Meta:
@@ -25,14 +28,12 @@ class SchoolUserSerializer(serializers.ModelSerializer):
             "phone",
             "role",
             "roles",
+            "closed_roles",
             "school",
             "is_active",
             "date_joined",
         ]
         read_only_fields = ["id", "email", "school", "date_joined"]
-
-    def get_roles(self, user) -> list[str]:
-        return sorted(getattr(user, "roles", None) or [user.role])
 
     def to_representation(self, instance):
         return super().to_representation(as_seen(instance))
@@ -41,14 +42,11 @@ class SchoolUserSerializer(serializers.ModelSerializer):
 class SchoolUserCreateSerializer(SchoolUserSerializer):
     class Meta(SchoolUserSerializer.Meta):
         read_only_fields = ["id", "school", "is_active", "date_joined"]
-        # L'unicité est contrôlée ci-dessous, sans tenir compte de la casse.
+        # Une adresse déjà connue peut recevoir une proposition : `create_school_user`.
         extra_kwargs = {"email": {"validators": []}}
 
     def validate_email(self, value):
-        value = value.lower()
-        if user_by_email(value) is not None:
-            raise serializers.ValidationError("Cette adresse e-mail est déjà utilisée.")
-        return value
+        return value.lower()
 
 
 class PasswordResetRequestSerializer(serializers.Serializer):
