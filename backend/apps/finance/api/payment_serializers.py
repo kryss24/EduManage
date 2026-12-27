@@ -228,6 +228,9 @@ class AccountDetailSerializer(AccountSerializer):
     school_name = serializers.CharField()
     school_timezone = serializers.CharField()
     reference_date = serializers.DateField()
+    reserved_to_direction = serializers.BooleanField(
+        help_text="Son propre enfant : la caisse ne peut pas encaisser, la direction le fait."
+    )
     installments = AccountInstallmentSerializer(many=True)
     payments = PaymentSerializer(many=True)
 
@@ -242,6 +245,7 @@ class AccountDetailSerializer(AccountSerializer):
             "school_name": school.name,
             "school_timezone": school.timezone,
             "reference_date": self.context["today"].isoformat(),
+            "reserved_to_direction": self.context["reserved_to_direction"],
             "installments": AccountInstallmentSerializer(account.installments, many=True).data,
             "payments": PaymentSerializer(self.context["payments"], many=True).data,
         }
