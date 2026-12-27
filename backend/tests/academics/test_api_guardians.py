@@ -124,9 +124,9 @@ def test_starter_plan_creates_guardian_without_account(auth_client, other_school
 
 
 def test_account_refusals_cancel_everything(direction, school, student):
-    UserFactory(school=school, role="TEACHER", email="prof@ecole.test")
+    UserFactory(school=school, role="CASHIER", email="caisse@ecole.test")
     classroom = make_classroom(school, "CP2")
-    for email in ("", "PROF@ecole.test"):
+    for email in ("", "CAISSE@ecole.test"):
         item = guardian(email=email, create_account=True)
         response = create(direction, classroom, guardians=[item])
         assert response.status_code == 400

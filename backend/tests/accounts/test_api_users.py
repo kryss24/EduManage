@@ -104,7 +104,7 @@ def test_create_invites_without_exposing_a_password(
     assert response.status_code == 201
     body = response.json()
     assert set(body) == {
-        "id", "email", "first_name", "last_name", "phone", "role",
+        "id", "email", "first_name", "last_name", "phone", "role", "roles",
         "school", "is_active", "date_joined", "invitation_sent",
     }  # fmt: skip
     assert body["invitation_sent"] is True
