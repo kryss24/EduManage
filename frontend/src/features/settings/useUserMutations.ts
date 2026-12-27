@@ -1,9 +1,16 @@
 import { useMutation, type QueryClient } from '@tanstack/react-query'
 import * as usersApi from '../../api/resources/users'
+import type { ManageableUserRole } from '../../api/types/schoolsUsers'
 
 interface UserMutationsParams {
   queryClient: QueryClient
   effectiveSchoolId: string | null
+}
+
+interface RoleChange {
+  id: string
+  role: ManageableUserRole
+  active: boolean
 }
 
 /** Création, modification et activation des comptes. */
@@ -35,9 +42,20 @@ export function useUserMutations({ queryClient, effectiveSchoolId }: UserMutatio
     mutationFn: usersApi.deactivateUser,
     onSuccess: invalidateUsers,
   })
+  const roleMutation = useMutation({
+    mutationFn: ({ id, role, active }: RoleChange) => usersApi.setUserRoleActive(id, role, active),
+    onSuccess: invalidateUsers,
+  })
   const resetPwdMutation = useMutation({
     mutationFn: usersApi.resetUserPassword,
   })
 
-  return { updateMutation, createMutation, deactivateMutation, activateMutation, resetPwdMutation }
+  return {
+    updateMutation,
+    createMutation,
+    deactivateMutation,
+    activateMutation,
+    roleMutation,
+    resetPwdMutation,
+  }
 }

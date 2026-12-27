@@ -1,7 +1,7 @@
 import type { UseMutationResult } from '@tanstack/react-query'
 import type { Dispatch, SetStateAction } from 'react'
 import type { SchoolUserDto, MessageDetailResponse } from '../../api/types/schoolsUsers'
-import { ROLE_LABELS } from '../../auth'
+import { SCHOOL_ROLE_LABELS } from '../spaces/posts'
 import { StatusText } from '../../components/ui'
 import type { AuthUser } from '../../types/auth'
 import { RowAction } from './RowAction'
@@ -10,6 +10,7 @@ import type { UserForm } from './useUserForm'
 interface UsersTableProps {
   users: SchoolUserDto[]
   canManageTarget: (target: SchoolUserDto) => boolean
+  onManageAccess: (target: SchoolUserDto) => void
   resetPwdMutation: UseMutationResult<MessageDetailResponse, Error, string, unknown>
   handleResetPassword: (target: SchoolUserDto) => Promise<void>
   form: UserForm
@@ -21,6 +22,7 @@ interface UsersTableProps {
 export function UsersTable({
   users,
   canManageTarget,
+  onManageAccess,
   resetPwdMutation,
   handleResetPassword,
   form,
@@ -37,7 +39,7 @@ export function UsersTable({
               Nom
             </th>
             <th scope="col" className="py-2 pr-4 font-medium">
-              Rôle
+              Rôles
             </th>
             <th scope="col" className="py-2 pr-4 font-medium">
               État
@@ -50,6 +52,7 @@ export function UsersTable({
         <tbody className="divide-y divide-[var(--color-ruling)]">
           {users.map((item) => {
             const editable = canManageTarget(item)
+            const roles = item.roles ?? [item.role]
             return (
               <tr key={item.id} className="hover:bg-[var(--color-bg)]">
                 <th scope="row" className="py-3 pr-4">
@@ -61,7 +64,19 @@ export function UsersTable({
                   </div>
                 </th>
                 <td className="py-3 pr-4">
-                  {(item.roles ?? [item.role]).map((role) => ROLE_LABELS[role]).join(', ')}
+                  <ul>
+                    {roles.map((role) => (
+                      <li key={role}>
+                        {item.is_active && item.closed_roles?.includes(role) ? (
+                          <span className="text-[var(--color-text-muted)]">
+                            {SCHOOL_ROLE_LABELS[role]}, désactivé
+                          </span>
+                        ) : (
+                          SCHOOL_ROLE_LABELS[role]
+                        )}
+                      </li>
+                    ))}
+                  </ul>
                 </td>
                 <td className="py-3 pr-4">
                   <StatusText tone={item.is_active ? 'success' : 'neutral'}>
@@ -77,25 +92,33 @@ export function UsersTable({
                       Réinitialiser mot de passe
                     </RowAction>
                     {editable && (
-                      <>
+                      <RowAction
+                        aria-label={`Modifier ${item.first_name} ${item.last_name}`}
+                        onClick={() => form.openEdit(item)}
+                      >
+                        Modifier
+                      </RowAction>
+                    )}
+                    {roles.length > 1 ? (
+                      <RowAction
+                        aria-label={`Gérer les accès de ${item.first_name} ${item.last_name}`}
+                        onClick={() => onManageAccess(item)}
+                      >
+                        Gérer les accès
+                      </RowAction>
+                    ) : (
+                      editable &&
+                      item.id !== currentUser?.id && (
                         <RowAction
-                          aria-label={`Modifier ${item.first_name} ${item.last_name}`}
-                          onClick={() => form.openEdit(item)}
+                          danger={item.is_active}
+                          onClick={() => {
+                            setToggleError(null)
+                            setToggleTarget(item)
+                          }}
                         >
-                          Modifier
+                          {item.is_active ? 'Désactiver' : 'Activer'}
                         </RowAction>
-                        {item.id !== currentUser?.id && (
-                          <RowAction
-                            danger={item.is_active}
-                            onClick={() => {
-                              setToggleError(null)
-                              setToggleTarget(item)
-                            }}
-                          >
-                            {item.is_active ? 'Désactiver' : 'Activer'}
-                          </RowAction>
-                        )}
-                      </>
+                      )
                     )}
                   </div>
                 </td>

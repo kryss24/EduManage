@@ -1,5 +1,5 @@
 import type { ManageableUserRole } from '../../api/types/schoolsUsers'
-import { ROLE_LABELS } from '../../auth'
+import { SCHOOL_ROLE_LABELS } from '../spaces/posts'
 import { Modal, Alert, Input, Button } from '../../components/ui'
 import type { UserForm } from './useUserForm'
 
@@ -82,7 +82,7 @@ export function UserFormModal({ form, creatableRoles, saving }: UserFormModalPro
           >
             {creatableRoles.map((optionRole) => (
               <option key={optionRole} value={optionRole}>
-                {ROLE_LABELS[optionRole]}
+                {SCHOOL_ROLE_LABELS[optionRole]}
               </option>
             ))}
           </select>

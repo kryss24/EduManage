@@ -21,7 +21,7 @@
 | [`school-notices`](school-notices.md) | 6 | 1 | Conforme |
 | [`school-settings`](school-settings.md) | 6 | 0 | **1 écart(s)** |
 | [`schools-users`](schools-users.md) | 14 | 6 | Conforme |
-| [`spaces`](spaces.md) | 9 | 1 | **3 écart(s)** |
+| [`spaces`](spaces.md) | 13 | 1 | **5 écart(s)** |
 | [`students`](students.md) | 10 | 4 | Conforme |
 | [`support-requests`](support-requests.md) | 9 | 0 | Conforme |
 | [`teacher-schools`](teacher-schools.md) | 4 | 1 | Conforme |
@@ -96,6 +96,8 @@
 
 - **Route absente de l'API** : `POST /api/post-requests/{id}/accept/`
 - **Route absente de l'API** : `POST /api/post-requests/{id}/refuse/`
+- **Route absente de l'API** : `POST /api/users/{id}/roles/{role}/activate/`
+- **Route absente de l'API** : `POST /api/users/{id}/roles/{role}/deactivate/`
 
 | Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
 |---|---|---|---|

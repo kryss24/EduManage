@@ -1,4 +1,4 @@
-import type { UserRole, WorkRole } from '../../types/auth'
+import type { SpaceRole, UserRole, WorkRole } from '../../types/auth'
 
 /** Nom du poste, tel qu'une école le dit. */
 export const POST_LABELS: Record<WorkRole, string> = {
@@ -6,6 +6,9 @@ export const POST_LABELS: Record<WorkRole, string> = {
   TEACHER: 'Enseignant',
   CASHIER: 'Caisse',
 }
+
+/** Rôles qu'une école peut donner. */
+export const SCHOOL_ROLE_LABELS: Record<SpaceRole, string> = { ...POST_LABELS, PARENT: 'Parent' }
 
 /** Couverture et dos du registre : une couleur par métier. */
 export const POST_COVERS: Record<WorkRole, { cover: string; spine: string }> = {

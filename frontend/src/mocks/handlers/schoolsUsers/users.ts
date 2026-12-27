@@ -19,7 +19,7 @@ import {
   schoolMembers,
   serializeSchoolUser,
   serializeStaffRequest,
-  setMemberActive,
+  setRolesActive,
 } from './members'
 
 export const userHandlers = [
@@ -264,7 +264,7 @@ export const userHandlers = [
     target.last_name = nextLast
     target.phone = nextPhone || undefined
     if (typeof body.is_active === 'boolean') {
-      setMemberActive(target, auth.schoolId, body.is_active)
+      setRolesActive(target, auth.schoolId, body.is_active)
       if (!target.isActive) {
         invalidateUserRefreshTokens(target.id)
       }

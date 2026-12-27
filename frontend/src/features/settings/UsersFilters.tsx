@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react'
 import type { ManageableUserRole } from '../../api/types/schoolsUsers'
-import { ROLE_LABELS } from '../../auth'
+import { SCHOOL_ROLE_LABELS } from '../spaces/posts'
 import { Input } from '../../components/ui'
 
 interface UsersFiltersProps {
@@ -46,10 +46,10 @@ export function UsersFilters({
         className="border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
       >
         <option value="">Tous les rôles</option>
-        <option value="SCHOOL_ADMIN">{ROLE_LABELS.SCHOOL_ADMIN}</option>
-        <option value="TEACHER">{ROLE_LABELS.TEACHER}</option>
-        <option value="CASHIER">{ROLE_LABELS.CASHIER}</option>
-        <option value="PARENT">{ROLE_LABELS.PARENT}</option>
+        <option value="SCHOOL_ADMIN">{SCHOOL_ROLE_LABELS.SCHOOL_ADMIN}</option>
+        <option value="TEACHER">{SCHOOL_ROLE_LABELS.TEACHER}</option>
+        <option value="CASHIER">{SCHOOL_ROLE_LABELS.CASHIER}</option>
+        <option value="PARENT">{SCHOOL_ROLE_LABELS.PARENT}</option>
       </select>
 
       <select

@@ -38,9 +38,22 @@ export function givenSchoolIds(userId: string, space: SpaceRole): string[] {
   return mockDb.schools.filter((s) => s.is_active && linked.has(s.id)).map((s) => s.id)
 }
 
+const accessKey = (user: string, school: string, role: SpaceRole) => `${user}:${school}:${role}`
+
+export function isRoleClosed(user: string, school: string, role: SpaceRole): boolean {
+  return mockDb.closedAccesses.has(accessKey(user, school, role))
+}
+
+/** Coupe ou rouvre un rôle donné par cette école, sans toucher aux autres. */
+export function setRoleClosed(user: string, school: string, role: SpaceRole, closed: boolean) {
+  const key = accessKey(user, school, role)
+  if (closed) mockDb.closedAccesses.add(key)
+  else mockDb.closedAccesses.delete(key)
+}
+
 /** Écoles où ce compte a ce rôle. */
 export function schoolIdsIn(userId: string, space: SpaceRole): string[] {
-  return givenSchoolIds(userId, space).filter((id) => !mockDb.closedAccesses.has(`${userId}:${id}`))
+  return givenSchoolIds(userId, space).filter((id) => !isRoleClosed(userId, id, space))
 }
 
 /** Rôles ouverts à ce compte. Une école qui en retire un ne touche pas aux autres. */

@@ -302,7 +302,7 @@ export interface MockDatabaseState {
   teacherLinkRequests: MockTeacherLinkRequestRecord[]
   staffAccesses: MockStaffAccessRecord[]
   staffRequests: MockStaffRequestRecord[]
-  /** `compte:école` : l'école a coupé tout ce qu'elle avait donné. */
+  /** `compte:école:rôle` : l'école a coupé ce rôle. */
   closedAccesses: Set<string>
   gradeWorkflows: MockGradeWorkflowRecord[]
   feeConfigsWithPayments: Set<string>

@@ -26,9 +26,7 @@ export interface ListUsersParams extends PaginationParams {
     | '-date_joined'
 }
 
-export function listUsers(
-  params: ListUsersParams = {},
-): Promise<PaginatedResponse<SchoolUserDto>> {
+export function listUsers(params: ListUsersParams = {}): Promise<PaginatedResponse<SchoolUserDto>> {
   return apiFetch<PaginatedResponse<SchoolUserDto>>(`/users/${buildQueryString({ ...params })}`)
 }
 
@@ -56,6 +54,15 @@ export function deactivateUser(id: string): Promise<SchoolUserDto> {
   return apiFetch<SchoolUserDto>(`/users/${id}/deactivate/`, {
     method: 'POST',
   })
+}
+
+export function setUserRoleActive(
+  id: string,
+  role: ManageableUserRole,
+  active: boolean,
+): Promise<SchoolUserDto> {
+  const action = active ? 'activate' : 'deactivate'
+  return apiFetch<SchoolUserDto>(`/users/${id}/roles/${role}/${action}/`, { method: 'POST' })
 }
 
 export function resetUserPassword(id: string): Promise<MessageDetailResponse> {
