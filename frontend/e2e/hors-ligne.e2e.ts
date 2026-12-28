@@ -106,7 +106,8 @@ test('application installable, sans donnée d’élève ni jeton en cache', asyn
     installabilityErrors.filter((e) => e.errorId !== 'in-incognito').map((e) => e.errorId),
   ).toEqual([])
 
-  const cachedUrls = await page.evaluate(async () => {
+  const readCache = () =>
+    page.evaluate(async () => {
     const urls: string[] = []
     for (const name of await caches.keys()) {
       const cache = await caches.open(name)
@@ -114,7 +115,9 @@ test('application installable, sans donnée d’élève ni jeton en cache', asyn
     }
     return urls
   })
-  expect(cachedUrls).toContain('/index.html')
+  // La démo garde ses fichiers quelques secondes après l'ouverture
+  await expect.poll(readCache, { timeout: 20_000 }).toContain('/index.html')
+  const cachedUrls = await readCache()
   expect(cachedUrls.filter((url) => url.startsWith('/api/'))).toEqual([])
   const { origins } = await page.context().storageState()
   const storedNames = origins.flatMap((origin) => origin.localStorage.map((item) => item.name))

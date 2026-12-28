@@ -28,7 +28,7 @@ L'école est celle du compte ; un `SUPER_ADMIN` la désigne par `X-School-Id`. `
 | `receipt_footer` | Texte ≤ 200 | `""` | Reçus, écran et PDF |
 | `parents_see_rank` | Booléen | `true` | `rank` vaut `null` dans `/api/parent/` |
 | `parents_see_class_average` | Booléen | `true` | `class_average` vaut `null` dans `/api/parent/` |
-| `parents_can_write` | Booléen | `true` | `POST /api/parent/support-messages/` renvoie `403` si `false` |
+| `parents_can_write` | Booléen | `true` | `POST /api/parent/support-requests/` renvoie `403` si `false` |
 
 `updated_at` accompagne la réponse. Erreurs `400` : `{ "<champ>": ["message"] }`.
 

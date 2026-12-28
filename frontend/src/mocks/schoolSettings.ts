@@ -27,3 +27,13 @@ export function getMockSchoolSettings(schoolId: string) {
     ...mockDb.schoolSettings.get(schoolId),
   }
 }
+
+/** Barème d'une classe pour une séquence : celui du jour de la publication si elle a eu lieu. */
+export function bandsFor(schoolId: string, classroom: string, sequence: string) {
+  const workflow = mockDb.gradeWorkflows.find(
+    (w) => w.school === schoolId && w.classroom === classroom && w.sequence === sequence,
+  )
+  if (workflow?.status !== 'PUBLISHED') return getMockSchoolSettings(schoolId).appreciation_bands
+  // Publications de départ : faites avec le barème d'origine
+  return workflow.published_bands ?? DEFAULTS.appreciation_bands
+}

@@ -2861,6 +2861,54 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/dashboards/platform/:
+    get:
+      operationId: dashboards_platform_retrieve
+      description: Effectifs et usage de toutes les écoles, pour EduManage seulement.
+      summary: Vue globale du super administrateur
+      tags:
+      - dashboards
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformDashboard'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
   /api/dashboards/teacher/:
     get:
       operationId: dashboards_teacher_retrieve
@@ -4496,6 +4544,261 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/licences/:
+    get:
+      operationId: licences_list
+      description: Composition des offres. Aucun effet sur les écoles (`docs/plans.md`).
+      summary: Lister les licences
+      tags:
+      - licences
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Licence'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+    post:
+      operationId: licences_create
+      description: Composition des offres. Aucun effet sur les écoles (`docs/plans.md`).
+      summary: Créer une licence
+      tags:
+      - licences
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Licence'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Licence'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Licence'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Licence'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+  /api/licences/{id}/:
+    patch:
+      operationId: licences_partial_update
+      description: Composition des offres. Aucun effet sur les écoles (`docs/plans.md`).
+      summary: Modifier une licence
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) licence.
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - licences
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLicence'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedLicence'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedLicence'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Licence'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: licences_destroy
+      description: Composition des offres. Aucun effet sur les écoles (`docs/plans.md`).
+      summary: Supprimer une licence
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) licence.
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - licences
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/parent/children/:
     get:
       operationId: parent_children_list
@@ -4693,6 +4996,106 @@ paths:
                 $ref: '#/components/schemas/Error'
         '404':
           description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/parent/consents/:
+    get:
+      operationId: parent_consents_retrieve
+      summary: Mes accords
+      tags:
+      - parent
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Consents'
+          description: ''
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    patch:
+      operationId: parent_consents_partial_update
+      summary: Accepter les conditions, répondre pour la photo
+      tags:
+      - parent
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedConsentsWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedConsentsWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedConsentsWrite'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Consents'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
           content:
             application/json:
               schema:
@@ -6338,6 +6741,94 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/publisher/:
+    get:
+      operationId: publisher_retrieve
+      summary: Éditeur du site (public)
+      tags:
+      - publisher
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Publisher'
+          description: ''
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    patch:
+      operationId: publisher_partial_update
+      summary: Remplir la fiche de l'éditeur
+      tags:
+      - publisher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPublisher'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPublisher'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPublisher'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Publisher'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
   /api/ready/:
     get:
       operationId: ready_retrieve
@@ -11973,6 +12464,23 @@ components:
       - school
       - school_name
       - student_id
+    ChildConsent:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+        photo_consent:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/PhotoConsentEnum'
+          - $ref: '#/components/schemas/NullEnum'
+      required:
+      - first_name
+      - photo_consent
+      - student_id
     ChildOverview:
       type: object
       properties:
@@ -12420,6 +12928,27 @@ components:
       - en_teacher
       - fr_teacher
       - is_complete
+    Consents:
+      type: object
+      properties:
+        terms_version:
+          type: string
+        accepted_version:
+          type: string
+          nullable: true
+        accepted_at:
+          type: string
+          format: date-time
+          nullable: true
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChildConsent'
+      required:
+      - accepted_at
+      - accepted_version
+      - children
+      - terms_version
     CurrencyEnum:
       enum:
       - XAF
@@ -13487,6 +14016,35 @@ components:
       - level
       - level_name
       - students_count
+    Licence:
+      type: object
+      description: '`includes` est contrôlé par le service, sous verrou.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        modules:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModuleEnum'
+        includes:
+          type: array
+          items:
+            type: string
+            format: uuid
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Modifié le
+      required:
+      - id
+      - name
+      - updated_at
     LinkedSchool:
       type: object
       properties:
@@ -13562,6 +14120,40 @@ components:
       - school
       - spaces
       - user
+    ModuleEnum:
+      enum:
+      - students
+      - teachers
+      - grades
+      - offline_grades
+      - report_cards
+      - payments
+      - salaries
+      - financial_reports
+      - parent_space
+      - notices
+      - support_requests
+      - school_logo
+      - report_card_template
+      - student_cards
+      - honor_roll
+      type: string
+      description: |-
+        * `students` - Élèves et classes
+        * `teachers` - Enseignants et matières
+        * `grades` - Saisie des notes
+        * `offline_grades` - Notes sans réseau
+        * `report_cards` - Bulletins
+        * `payments` - Pension et reçus
+        * `salaries` - Salaires
+        * `financial_reports` - Rapports financiers
+        * `parent_space` - Espace parent
+        * `notices` - Mots aux parents
+        * `support_requests` - Demandes des parents
+        * `school_logo` - Logo de l'école
+        * `report_card_template` - Bulletin personnalisé
+        * `student_cards` - Cartes d'élève
+        * `honor_roll` - Tableaux d'honneur
     MonthBalance:
       type: object
       properties:
@@ -14730,6 +15322,24 @@ components:
           format: date-time
           readOnly: true
           title: Modifié le
+    PatchedConsentsWrite:
+      type: object
+      properties:
+        accepted_version:
+          type: string
+          maxLength: 20
+        photo_consents:
+          type: object
+          additionalProperties:
+            enum:
+            - ALLOWED
+            - REFUSED
+            type: string
+            description: |-
+              * `ALLOWED` - Acceptée
+              * `REFUSED` - Refusée
+          description: Réponse par identifiant d'élève. Un enfant absent garde la
+            sienne.
     PatchedGuardian:
       type: object
       description: Fiche d'un tuteur, partagée par tous ses enfants.
@@ -14792,6 +15402,31 @@ components:
           format: date-time
           readOnly: true
           title: Créé le
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Modifié le
+    PatchedLicence:
+      type: object
+      description: '`includes` est contrôlé par le service, sous verrou.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        modules:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModuleEnum'
+        includes:
+          type: array
+          items:
+            type: string
+            format: uuid
         updated_at:
           type: string
           format: date-time
@@ -14892,6 +15527,66 @@ components:
         children_count:
           type: integer
           readOnly: true
+    PatchedPublisher:
+      type: object
+      properties:
+        name:
+          type: string
+          title: Nom
+          maxLength: 150
+        legal_form:
+          type: string
+          title: Forme juridique
+          maxLength: 100
+        address:
+          type: string
+          title: Adresse
+          maxLength: 200
+        city:
+          type: string
+          title: Ville
+          maxLength: 100
+        country:
+          type: string
+          title: Pays
+          maxLength: 100
+        trade_register:
+          type: string
+          title: Registre du commerce
+          maxLength: 50
+        tax_id:
+          type: string
+          title: Numéro fiscal
+          maxLength: 50
+        publication_director:
+          type: string
+          title: Directeur de la publication
+          maxLength: 150
+        contact_email:
+          title: Adresse de contact
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          title: Téléphone
+          oneOf:
+          - type: string
+            pattern: ^\+?[0-9 ]{8,15}$
+            maxLength: 20
+          - type: string
+            maxLength: 0
+        host:
+          type: string
+          title: Hébergeur
+          maxLength: 300
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
     PatchedSchool:
       type: object
       description: École vue par un `SUPER_ADMIN`.
@@ -15373,6 +16068,14 @@ components:
       - installment
       - payment_method
       - student
+    PhotoConsentEnum:
+      enum:
+      - ALLOWED
+      - REFUSED
+      type: string
+      description: |-
+        * `ALLOWED` - Acceptée
+        * `REFUSED` - Refusée
     PhotoUpload:
       type: object
       properties:
@@ -15398,6 +16101,190 @@ components:
         * `STARTER` - Starter
         * `STANDARD` - Standard
         * `PREMIUM` - Premium
+    PlatformDashboard:
+      type: object
+      properties:
+        active_schools_count:
+          type: integer
+        inactive_schools_count:
+          type: integer
+        students_count:
+          type: integer
+        teachers_count:
+          type: integer
+        parents_count:
+          type: integer
+        schools:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlatformSchool'
+        weeks:
+          type: array
+          items:
+            type: string
+            format: date
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlatformRole'
+        modules:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlatformModule'
+        busy_hours:
+          type: array
+          items:
+            type: array
+            items:
+              type: integer
+      required:
+      - active_schools_count
+      - busy_hours
+      - inactive_schools_count
+      - modules
+      - parents_count
+      - roles
+      - schools
+      - students_count
+      - teachers_count
+      - weeks
+    PlatformModule:
+      type: object
+      properties:
+        module:
+          $ref: '#/components/schemas/ModuleEnum'
+        schools_count:
+          type: integer
+        actions_count:
+          type: integer
+        errors_count:
+          type: integer
+        response_ms:
+          type: integer
+          nullable: true
+      required:
+      - actions_count
+      - errors_count
+      - module
+      - response_ms
+      - schools_count
+    PlatformRole:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/SpaceEnum'
+        accounts_count:
+          type: integer
+        weekly_active:
+          type: array
+          items:
+            type: integer
+      required:
+      - accounts_count
+      - role
+      - weekly_active
+    PlatformSchool:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        city:
+          type: string
+        currency:
+          type: string
+        timezone:
+          type: string
+        plan:
+          $ref: '#/components/schemas/PlanEnum'
+        is_active:
+          type: boolean
+        academic_year_label:
+          type: string
+          nullable: true
+        classrooms_count:
+          type: integer
+        students_count:
+          type: integer
+        teachers_count:
+          type: integer
+        classrooms_limit:
+          type: integer
+          nullable: true
+        students_limit:
+          type: integer
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        last_activity_at:
+          type: string
+          format: date-time
+          nullable: true
+        active_users_count:
+          type: integer
+        steps:
+          $ref: '#/components/schemas/PlatformSteps'
+      required:
+      - academic_year_label
+      - active_users_count
+      - city
+      - classrooms_count
+      - classrooms_limit
+      - created_at
+      - currency
+      - id
+      - is_active
+      - last_activity_at
+      - name
+      - plan
+      - steps
+      - students_count
+      - students_limit
+      - teachers_count
+      - timezone
+    PlatformSteps:
+      type: object
+      description: Date de chaque première fois ; `null` si elle n'est pas arrivée.
+      properties:
+        classrooms:
+          type: string
+          format: date-time
+          nullable: true
+        students:
+          type: string
+          format: date-time
+          nullable: true
+        teachers:
+          type: string
+          format: date-time
+          nullable: true
+        grades:
+          type: string
+          format: date-time
+          nullable: true
+        payment:
+          type: string
+          format: date-time
+          nullable: true
+        results:
+          type: string
+          format: date-time
+          nullable: true
+        parent:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - classrooms
+      - grades
+      - parent
+      - payment
+      - results
+      - students
+      - teachers
     Post:
       type: object
       description: 'Un poste : un rôle de travail dans une école.'
@@ -15470,6 +16357,68 @@ components:
       - is_published
       - number
       - trimester
+    Publisher:
+      type: object
+      properties:
+        name:
+          type: string
+          title: Nom
+          maxLength: 150
+        legal_form:
+          type: string
+          title: Forme juridique
+          maxLength: 100
+        address:
+          type: string
+          title: Adresse
+          maxLength: 200
+        city:
+          type: string
+          title: Ville
+          maxLength: 100
+        country:
+          type: string
+          title: Pays
+          maxLength: 100
+        trade_register:
+          type: string
+          title: Registre du commerce
+          maxLength: 50
+        tax_id:
+          type: string
+          title: Numéro fiscal
+          maxLength: 50
+        publication_director:
+          type: string
+          title: Directeur de la publication
+          maxLength: 150
+        contact_email:
+          title: Adresse de contact
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          title: Téléphone
+          oneOf:
+          - type: string
+            pattern: ^\+?[0-9 ]{8,15}$
+            maxLength: 20
+          - type: string
+            maxLength: 0
+        host:
+          type: string
+          title: Hébergeur
+          maxLength: 300
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - updated_at
     Ready:
       type: object
       properties:
@@ -17098,6 +18047,10 @@ components:
           nullable: true
           description: Chemin protégé par le jeton ; `v` change avec la photo.
           readOnly: true
+        photo_refused:
+          type: boolean
+          readOnly: true
+          description: 'Un parent ne souhaite pas de photo : l''envoi est refusé.'
         current_enrollment:
           allOf:
           - $ref: '#/components/schemas/EnrollmentSummary'
@@ -17134,6 +18087,7 @@ components:
       - is_active
       - last_name
       - matricule
+      - photo_refused
       - photo_url
       - school
       - updated_at
@@ -17290,6 +18244,10 @@ components:
           nullable: true
           description: Chemin protégé par le jeton ; `v` change avec la photo.
           readOnly: true
+        photo_refused:
+          type: boolean
+          readOnly: true
+          description: 'Un parent ne souhaite pas de photo : l''envoi est refusé.'
         current_enrollment:
           allOf:
           - $ref: '#/components/schemas/EnrollmentSummary'
@@ -17321,6 +18279,7 @@ components:
       - is_active
       - last_name
       - matricule
+      - photo_refused
       - photo_url
       - school
       - updated_at
@@ -17403,6 +18362,10 @@ components:
           nullable: true
           description: Chemin protégé par le jeton ; `v` change avec la photo.
           readOnly: true
+        photo_refused:
+          type: boolean
+          readOnly: true
+          description: 'Un parent ne souhaite pas de photo : l''envoi est refusé.'
         current_enrollment:
           allOf:
           - $ref: '#/components/schemas/EnrollmentSummary'
@@ -17444,6 +18407,7 @@ components:
       - is_active
       - last_name
       - matricule
+      - photo_refused
       - photo_url
       - school
       - updated_at
@@ -18503,6 +19467,9 @@ components:
         own_grades:
           type: boolean
           description: La personne enseigne dans cette classe.
+        own_child:
+          type: boolean
+          description: Un enseignant de cette classe y a son propre enfant.
       required:
       - academic_year
       - academic_year_label
@@ -18514,6 +19481,7 @@ components:
       - last_return_comment
       - level_name
       - missing_grades
+      - own_child
       - own_grades
       - published_at
       - published_by_name
@@ -18573,11 +19541,15 @@ components:
         own_grades:
           type: boolean
           description: La personne enseigne cette matière.
+        own_child:
+          type: boolean
+          description: L'enseignant de cette matière note son propre enfant.
       required:
       - class_average
       - coefficient
       - entry_status
       - graded_count
+      - own_child
       - own_grades
       - subject
       - subject_name

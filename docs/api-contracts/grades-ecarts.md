@@ -15,7 +15,3 @@
 
 ## Saisie hors connexion
 `Idempotency-Key` et `detect_conflicts` sont disponibles : voir [`idempotence-ecarts.md`](idempotence-ecarts.md).
-
-## À faire côté frontend au moment du branchement
-- Mettre à jour les moyennes affichées avec celles de la réponse.
-- Ne pas envoyer de grille quand `can_edit` vaut `false`, et afficher `lock_reason`.

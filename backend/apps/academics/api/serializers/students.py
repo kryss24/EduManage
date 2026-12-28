@@ -42,6 +42,9 @@ class StudentListSerializer(TenantModelSerializer):
     """Élève en lecture. Attend un queryset préparé par `with_student_details`."""
 
     photo_url = serializers.SerializerMethodField()
+    photo_refused = serializers.BooleanField(
+        read_only=True, help_text="Un parent ne souhaite pas de photo : l'envoi est refusé."
+    )
     current_enrollment = serializers.SerializerMethodField()
     guardians = StudentGuardianSerializer(source="visible_guardians", many=True, read_only=True)
 
@@ -57,6 +60,7 @@ class StudentListSerializer(TenantModelSerializer):
             "gender",
             "is_active",
             "photo_url",
+            "photo_refused",
             "current_enrollment",
             "guardians",
             "created_at",

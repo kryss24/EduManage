@@ -13,8 +13,12 @@
 - `level_averages`, `tuition.today_collected`, `entry_status` par matière.
 - `GET /api/dashboards/activities/`, paginé ; `recent_activities` en donne les 8 premières.
 
-## À faire côté frontend au moment du branchement
-- Accepter `academic_year: null` sur le tableau de bord de la direction.
+## Vue globale du super administrateur (SCRUM-47)
 
-## Pas encore dans l’API
-- `GET /api/dashboards/platform/` : vue globale du super administrateur, simulée par le frontend. À retirer d’ici avec la PR backend.
+| Sujet | Backend | Raison |
+|---|---|---|
+| Une « action » | Une demande au serveur, hors photos et compteur de notifications | Compter sans noter ce que la personne a fait |
+| `response_ms` | Borne supérieure d'une tranche (100, 200, … 10 000 ms) | Des compteurs, pas une ligne par demande |
+| `last_activity_at` | Heure exacte pour une écriture ou une connexion, sinon le jour (minuit) | La mesure ne garde que le jour |
+| Étape `parent` | Première connexion d'un compte relié à l'école comme parent | Lue dans le journal d'audit |
+| Durée de conservation | 100 jours, puis `delete_old_usage` | Douze semaines suffisent à l'écran |

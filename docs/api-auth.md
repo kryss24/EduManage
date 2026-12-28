@@ -81,7 +81,7 @@ Réponse `200` (et pose le cookie `edumanage_refresh`) :
   compte n'existe pas, que le mot de passe soit faux, que le compte ou
   l'école soit désactivé. Ne jamais tenter de distinguer ces cas côté UI.
 - **`429`** : verrouillage (5 échecs sur 15 minutes pour ce couple
-  identifiant/IP) ou throttling (5 tentatives/minute par IP). Même message
+  identifiant/IP) ou throttling (10 tentatives/minute par compte, 60 par IP). Même message
   générique ; affichez un message neutre type « trop de tentatives,
   réessayez plus tard ».
 

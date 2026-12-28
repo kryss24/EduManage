@@ -5,12 +5,15 @@ import type { SchoolNoticeDto, SchoolNoticeInput } from '../../api/types/schoolN
 import { useAuth } from '../../auth/AuthContext'
 
 /** `childSchoolId` : école de l'enfant affiché, pour un parent qui en a plusieurs. */
-export function useSchoolNoticesQuery(childSchoolId?: string) {
+export function useSchoolNoticesQuery(
+  childSchoolId?: string,
+  params: noticesApi.ListSchoolNoticesParams = {},
+) {
   const { effectiveSchoolId: ownSchoolId } = useAuth()
   const effectiveSchoolId = childSchoolId ?? ownSchoolId
   return useQuery({
-    queryKey: queryKeys.schoolNotices(effectiveSchoolId),
-    queryFn: () => noticesApi.listSchoolNotices(childSchoolId),
+    queryKey: [...queryKeys.schoolNotices(effectiveSchoolId), { ...params }],
+    queryFn: () => noticesApi.listSchoolNotices(childSchoolId, params),
     enabled: Boolean(effectiveSchoolId),
   })
 }

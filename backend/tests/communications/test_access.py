@@ -18,6 +18,7 @@ from .schools_helpers import REQUESTS, SCHOOLS
 pytestmark = pytest.mark.django_db
 
 ID = uuid.UUID(int=1)
+CONSENTS = "/api/parent/consents/"
 PARENT_ROUTES = [
     ("get", CHILDREN),
     ("get", f"{CHILDREN}{ID}/overview/"),
@@ -35,6 +36,8 @@ PARENT_ROUTES = [
     ("get", PROFILE),
     ("patch", PROFILE),
 ]
+# Un droit du parent : il garde son accord et son refus quelle que soit l'offre de l'école.
+CONSENT_ROUTES = [("get", CONSENTS), ("patch", CONSENTS)]
 # Ouvertes au parent qui n'a plus d'école active : il peut répondre à une demande.
 # Un enseignant aussi peut y répondre, depuis son espace : 404 s'il n'en a pas reçu.
 ANSWER_ROUTES = [
@@ -80,7 +83,7 @@ def test_parent_routes_are_for_parents_only(auth_client, api_client, school):
         for role in ("SCHOOL_ADMIN", "TEACHER", "CASHIER")
     ]
     superadmin = auth_client(SuperAdminFactory())
-    for method, url in [*PARENT_ROUTES, *ANSWER_ROUTES]:
+    for method, url in [*PARENT_ROUTES, *ANSWER_ROUTES, *CONSENT_ROUTES]:
         assert call(api_client, method, url).status_code == 401, url
         assert call(superadmin, method, url, headers=head).status_code == 403, url
         statuses = [call(client, method, url).status_code for client in staff]
@@ -110,7 +113,7 @@ def test_inactive_school(parent, school):
 def test_the_route_table_is_complete():
     """Une route `parent/*` ajoutée sans être testée ici fait échouer ce test."""
     names = {name for name in get_resolver().reverse_dict if str(name).startswith("parent-")}
-    assert len(names) == len({url for _, url in [*PARENT_ROUTES, *ANSWER_ROUTES]})
+    assert len(names) == len({url for _, url in [*PARENT_ROUTES, *ANSWER_ROUTES, *CONSENT_ROUTES]})
 
 
 def test_no_child_is_reached_without_children_of(parent, child, published, monkeypatch):

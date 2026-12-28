@@ -4,6 +4,9 @@ import type {
   StudentTuitionStatus,
 } from '../api/types/payments'
 
+/** Longueur minimale du motif d'une annulation. */
+export const MIN_CANCEL_REASON = 5
+
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   CASH: 'Espèces',
   MOBILE_MONEY: 'Mobile Money',

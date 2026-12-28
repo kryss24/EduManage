@@ -11,6 +11,7 @@ import type { GradeWorkflowHistoryAction, GradeWorkflowStatus } from '../../api/
 import type { ParentNotificationCategory } from '../../api/types/parent'
 import type { SupportStatus } from '../../api/types/support'
 import type { PaymentMethod, PaymentRecordStatus } from '../../api/types/payments'
+import type { SalaryPaymentDto } from '../../api/types/salaries'
 import type { SchoolNoticeStatus } from '../../api/types/schoolNotices'
 import type { SchoolSettingsValues } from '../../api/types/schoolSettings'
 import type { SchoolDto } from '../../api/types/schoolsUsers'
@@ -172,6 +173,8 @@ export interface MockGradeWorkflowRecord {
   validated_at: string | null
   published_by_name: string | null
   published_at: string | null
+  /** Barème copié à la publication : le changer ensuite ne touche plus ces résultats. */
+  published_bands?: SchoolSettingsValues['appreciation_bands']
   history: MockGradeWorkflowHistoryItem[]
 }
 
@@ -180,19 +183,9 @@ export interface MockPasswordResetToken {
   expiresAt: number
 }
 
-export interface MockSalaryPaymentRecord {
-  id: string
-  reference: string
-  school: string
-  teacher: string
-  month: string
-  amount: number
-  payment_method: PaymentMethod
-  note: string
-  status: 'PAID'
-  paid_at: string
-  recorded_by_name: string
-}
+type SalaryCancellation = 'cancelled_at' | 'cancelled_by_name' | 'cancellation_reason'
+export type MockSalaryPaymentRecord = Omit<SalaryPaymentDto, 'teacher_name' | SalaryCancellation> &
+  Partial<Pick<SalaryPaymentDto, SalaryCancellation>>
 
 export interface MockDocumentExportJob {
   job_id: string

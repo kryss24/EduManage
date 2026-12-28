@@ -1,9 +1,22 @@
 import { apiFetch } from '../client'
-import type { SchoolNoticeDto, SchoolNoticeInput } from '../types/schoolNotices'
+import { buildQueryString, type PaginatedResponse } from '../pagination'
+import type {
+  SchoolNoticeDto,
+  SchoolNoticeInput,
+  SchoolNoticeStatus,
+} from '../types/schoolNotices'
+
+export interface ListSchoolNoticesParams {
+  status?: SchoolNoticeStatus
+  page?: number
+}
 
 /** `schoolId` : école de l'enfant affiché, pour un parent qui en a plusieurs. */
-export function listSchoolNotices(schoolId?: string): Promise<{ results: SchoolNoticeDto[] }> {
-  return apiFetch<{ results: SchoolNoticeDto[] }>('/school-notices/', { schoolId })
+export function listSchoolNotices(
+  schoolId?: string,
+  params: ListSchoolNoticesParams = {},
+): Promise<PaginatedResponse<SchoolNoticeDto>> {
+  return apiFetch(`/school-notices/${buildQueryString({ ...params })}`, { schoolId })
 }
 
 export function createSchoolNotice(payload: SchoolNoticeInput): Promise<SchoolNoticeDto> {

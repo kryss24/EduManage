@@ -8,20 +8,20 @@
 
 | Contrat | Routes | Exemples | Résultat |
 |---|---|---|---|
-| [`dashboards`](dashboards.md) | 4 | 3 | **1 écart(s)** |
+| [`dashboards`](dashboards.md) | 4 | 3 | Conforme |
 | [`documents`](documents.md) | 6 | 1 | Conforme |
 | [`fees`](fees.md) | 7 | 6 | Conforme |
 | [`grade-workflow`](grade-workflow.md) | 7 | 1 | Conforme |
 | [`grades`](grades.md) | 6 | 6 | Conforme |
 | [`idempotence`](idempotence.md) | 1 | 2 | Conforme |
-| [`legal`](legal.md) | 5 | 2 | **4 écart(s)** |
-| [`licences`](licences.md) | 4 | 1 | **5 écart(s)** |
+| [`legal`](legal.md) | 5 | 2 | Conforme |
+| [`licences`](licences.md) | 4 | 1 | Conforme |
 | [`parent`](parent.md) | 9 | 1 | Conforme |
 | [`payments`](payments.md) | 8 | 3 | Conforme |
 | [`reports`](reports.md) | 3 | 1 | Conforme |
 | [`salaries`](salaries.md) | 3 | 2 | Conforme |
 | [`school-notices`](school-notices.md) | 6 | 1 | Conforme |
-| [`school-settings`](school-settings.md) | 6 | 0 | **1 écart(s)** |
+| [`school-settings`](school-settings.md) | 6 | 0 | Conforme |
 | [`schools-users`](schools-users.md) | 14 | 6 | Conforme |
 | [`spaces`](spaces.md) | 13 | 1 | Conforme |
 | [`students`](students.md) | 10 | 4 | Conforme |
@@ -31,13 +31,10 @@
 
 ## dashboards
 
-- **Route absente de l'API** : `GET /api/dashboards/platform/`
-
 | Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
 |---|---|---|---|
 | 2. GET /api/dashboards/admin/ | `AdminDashboard` | — | `level_averages`, `tuition.today_collected` |
 | 3. GET /api/dashboards/teacher/ | `TeacherDashboard` | — | `classrooms[].subjects[].entry_status` |
-| 4. GET /api/dashboards/platform/ | aucun ne ressemble | — | — |
 
 ## documents
 
@@ -56,7 +53,7 @@
 
 | Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
 |---|---|---|---|
-| 4.1 GET /api/grades/workflow/ | `WorkflowList` | — | `results[].own_grades` |
+| 4.1 GET /api/grades/workflow/ | `WorkflowList` | — | `results[].own_child`, `results[].own_grades` |
 
 ## grades
 
@@ -72,29 +69,6 @@
 | Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
 |---|---|---|---|
 | 3. Réponse 200 OK | `GridSaved` | — | `average_is_provisional`, `class_average`, `entry_status`, `graded_count`, `results[].average`, `results[].code`, `results[].error`, `results[].server_updated_at`, `results[].server_value`, `total_students` |
-
-## legal
-
-- **Route absente de l'API** : `GET /api/parent/consents/`
-- **Route absente de l'API** : `PATCH /api/parent/consents/`
-- **Route absente de l'API** : `GET /api/publisher/`
-- **Route absente de l'API** : `PATCH /api/publisher/`
-
-| Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
-|---|---|---|---|
-| 1. Éditeur du site | aucun ne ressemble | — | — |
-| 2. Accords du parent | aucun ne ressemble | — | — |
-
-## licences
-
-- **Route absente de l'API** : `GET /api/licences/`
-- **Route absente de l'API** : `POST /api/licences/`
-- **Route absente de l'API** : `DELETE /api/licences/{id}/`
-- **Route absente de l'API** : `PATCH /api/licences/{id}/`
-
-| Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
-|---|---|---|---|
-| Routes | `LinkedSchool` | `includes`, `modules`, `updated_at` | — |
 
 ## parent
 
@@ -115,10 +89,6 @@
 |---|---|---|---|
 | 2.1 GET /api/reports/recovery/ | `Recovery` | — | `classrooms[].overdue_amount` |
 
-## school-settings
-
-- **Route absente de l'API** : `POST /api/parent/support-messages/`
-
 ## schools-users
 
 | Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
@@ -131,7 +101,7 @@
 
 | Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
 |---|---|---|---|
-| 2.4 StudentListItemDTO et StudentDetailDTO | `StudentDetail` | — | `is_active` |
+| 2.4 StudentListItemDTO et StudentDetailDTO | `StudentDetail` | — | `is_active`, `photo_refused` |
 | 3.2 POST /api/students/ (création atomique) | `StudentWrite` | — | `guardians[].create_account`, `is_active` |
 
 ## teachers-subjects

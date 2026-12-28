@@ -177,7 +177,7 @@
 
 ## 4. Mot de passe oublié (`/api/auth/password-reset/`)
 
-Endpoints **publics** (`AllowAny`), soumis à un throttling strict (ex. `5/min/IP` → `429`).
+Endpoints **publics** (`AllowAny`), soumis à un throttling strict (`30/min/IP`, `5/heure` par adresse visée → `429`).
 
 ### 4.1 `POST /api/auth/password-reset/`
 - **Corps** :

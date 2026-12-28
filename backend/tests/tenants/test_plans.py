@@ -87,7 +87,7 @@ def test_downgrade_keeps_data_but_blocks_creation(auth_client, small_plan):
 def test_quota_counts_one_year_and_one_school(small_plan, school):
     _fill(school, 2)
     next_year = AcademicYearFactory(
-        school=school, label="2030-2031", start_date="2030-09-01", end_date="2031-06-30"
+        school=school, label="1990-1991", start_date="1990-09-01", end_date="1991-06-30"
     )
     other_school = SchoolFactory()
     _fill(other_school, 1)

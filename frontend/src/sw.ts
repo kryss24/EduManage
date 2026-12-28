@@ -1,8 +1,4 @@
-import {
-  cleanupOutdatedCaches,
-  createHandlerBoundToURL,
-  precacheAndRoute,
-} from 'workbox-precaching'
+import { cleanupOutdatedCaches, PrecacheController, PrecacheRoute } from 'workbox-precaching'
 import { NavigationRoute, registerRoute } from 'workbox-routing'
 
 declare const self: ServiceWorkerGlobalScope & {
@@ -13,13 +9,46 @@ declare const self: ServiceWorkerGlobalScope & {
  * Seuls les fichiers de l'application sont mis en cache. Aucune route ne concerne `/api/` :
  * ses réponses contiennent des données d'élèves mineurs et ne doivent jamais être conservées ici.
  */
-precacheAndRoute(self.__WB_MANIFEST)
+const precache = new PrecacheController()
+precache.addToCacheList(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
+registerRoute(new PrecacheRoute(precache))
 registerRoute(
-  new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/api\//] }),
+  new NavigationRoute(precache.createHandlerBoundToURL('/index.html'), { denylist: [/^\/api\//] }),
 )
 
+const isDemo = import.meta.env.MODE === 'demo'
+/** Laisse la page se charger avant de remplir le cache. */
+const DEMO_CACHE_DELAY_MS = 5_000
+
+self.addEventListener('install', (event) => {
+  // La démo ne peut pas se connecter avant l'activation : à la première visite, elle n'attend pas
+  // la centaine de fichiers du cache, téléchargés un par un.
+  if (!isDemo || self.registration.active) void precache.install(event)
+})
+self.addEventListener('activate', (event) => void precache.activate(event))
+
+/** Garde les fichiers qui manquent encore. Workbox ne le fait que pour un évènement « install ». */
+let filling: Promise<unknown> | null = null
+function fillCache(event: ExtendableEvent) {
+  filling ??= precache
+    .install({
+      type: 'install',
+      waitUntil: (work: Promise<unknown>) => event.waitUntil(work),
+    } as ExtendableEvent)
+    .finally(() => (filling = null))
+  return filling
+}
+
 self.addEventListener('message', (event) => {
+  if ((event.data as { type?: string } | null)?.type === 'KEEP_FILES') {
+    event.waitUntil(
+      fillCache(event).then(
+        () => event.ports[0]?.postMessage(true),
+        () => event.ports[0]?.postMessage(false),
+      ),
+    )
+  }
   if ((event.data as { type?: string } | null)?.type === 'SKIP_WAITING') void self.skipWaiting()
   // À l'ouverture de l'application : un autre onglet a peut-être une saisie en cours
   if ((event.data as { type?: string } | null)?.type === 'SKIP_WAITING_IF_ALONE') {
@@ -31,7 +60,7 @@ self.addEventListener('message', (event) => {
   }
 })
 
-if (import.meta.env.MODE === 'demo') {
+if (isDemo) {
   // La démo simule l'API avec MSW, dans ce même service worker. Les écouteurs ci-dessous passent
   // avant ceux de MSW et lui laissent uniquement les requêtes `/api/`.
   self.addEventListener('install', (event) => {
@@ -45,6 +74,13 @@ if (import.meta.env.MODE === 'demo') {
     if (!new URL(event.request.url).pathname.startsWith('/api/')) event.stopImmediatePropagation()
   })
   self.addEventListener('message', (event) => {
+    if (event.data === 'MOCK_ACTIVATE') {
+      event.waitUntil(
+        new Promise((resolve) => setTimeout(resolve, DEMO_CACHE_DELAY_MS)).then(() =>
+          fillCache(event),
+        ),
+      )
+    }
     // MSW se désinstalle quand le dernier onglet se ferme : l'application ne s'ouvrirait plus
     // sans réseau
     if (event.data === 'CLIENT_CLOSE') event.stopImmediatePropagation()

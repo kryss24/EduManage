@@ -120,7 +120,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
         clearAuthState(
           unreachable
             ? 'Serveur injoignable. Vérifiez votre connexion, puis rechargez la page.'
-            : null,
+            : error.status === 429
+              ? 'Trop de demandes en même temps. Rechargez la page dans une minute.'
+              : null,
         )
       }
     }

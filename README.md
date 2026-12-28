@@ -100,10 +100,8 @@ Le cahier des charges prévoit le frontend sur **Vercel** et l'API sur
 (`SameSite=None`) est bloqué par défaut par Safari et d'autres navigateurs,
 ce qui casserait le rafraîchissement de session.
 
-**Solution recommandée** : faire passer `/api/*` par le **même domaine**
-que le frontend, via une réécriture (`rewrites` de Vercel vers l'URL
-Render/Railway de l'API), ou des sous-domaines d'un même domaine racine
-(`app.monsite.com` / `api.monsite.com` avec `AUTH_COOKIE_DOMAIN=.monsite.com`).
+**Solution retenue** : des sous-domaines d'un même domaine racine
+(`app.monsite.com` / `api.monsite.com`). Voir [`docs/ci.md`](docs/ci.md#publication-sur-vercel).
 Avec cette topologie, utilisez `AUTH_COOKIE_SAMESITE=Lax` (ou `Strict`).
 
 `AUTH_COOKIE_SAMESITE=None` (avec `AUTH_COOKIE_SECURE=True` obligatoire)

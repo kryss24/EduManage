@@ -9,6 +9,7 @@ import type {
 } from '../../api/types/students'
 import { Alert, Button, Input, Modal } from '../../components/ui'
 import { useStudentMutations } from './hooks'
+import { changedGuardians, warningText } from './guardianChanges'
 import { EMPTY_GUARDIAN } from './emptyGuardian'
 import { StudentIdentityFields } from './StudentIdentityFields'
 import { StudentGuardiansFields } from './StudentGuardiansFields'
@@ -29,7 +30,7 @@ function StudentFormBody({
   onClose,
   onSaved,
 }: Omit<StudentFormModalProps, 'isOpen'>) {
-  const { createStudent, updateStudent } = useStudentMutations()
+  const { createStudent, updateStudent, updateGuardian } = useStudentMutations()
 
   const [firstName, setFirstName] = useState(student?.first_name ?? '')
   const [lastName, setLastName] = useState(student?.last_name ?? '')
@@ -42,6 +43,7 @@ function StudentFormBody({
   const [guardians, setGuardians] = useState<GuardianInput[]>(() =>
     student && student.guardians.length > 0
       ? student.guardians.map((g) => ({
+          guardian_id: g.guardian_id,
           first_name: g.first_name,
           last_name: g.last_name,
           phone: g.phone,
@@ -72,6 +74,9 @@ function StudentFormBody({
 
     try {
       if (student) {
+        for (const { id, payload } of changedGuardians(student.guardians, guardians)) {
+          await updateGuardian.mutateAsync({ id, payload })
+        }
         const updated = await updateStudent.mutateAsync({
           id: student.id,
           payload: {
@@ -84,7 +89,7 @@ function StudentFormBody({
             ...(student.is_active !== undefined ? { is_active: isActive } : {}),
           },
         })
-        onSaved?.(`La fiche de ${updated.first_name} ${updated.last_name} a été mise à jour.`)
+        onSaved?.(`La fiche de ${updated.first_name} ${updated.last_name} a été mise à jour.${warningText(updated)}`)
       } else {
         const created = await createStudent.mutateAsync({
           first_name: firstName.trim(),
@@ -95,7 +100,7 @@ function StudentFormBody({
           guardians: normalizedGuardians,
         })
         onSaved?.(
-          `L'élève ${created.first_name} ${created.last_name} (${created.matricule}) a été inscrit.`,
+          `L'élève ${created.first_name} ${created.last_name} (${created.matricule}) a été inscrit.${warningText(created)}`,
         )
       }
       onClose()
@@ -105,7 +110,8 @@ function StudentFormBody({
     }
   }
 
-  const saving = createStudent.isPending || updateStudent.isPending
+  const saving =
+    createStudent.isPending || updateStudent.isPending || updateGuardian.isPending
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">

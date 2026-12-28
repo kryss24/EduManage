@@ -8,6 +8,7 @@ import type {
 } from '../../../api/types/teachersSubjects'
 import type { UserRole } from '../../../types/auth'
 import { mockDb, nextMockUuid } from '../../db'
+import { isRoleClosed } from '../../spaces'
 import type { MockTeacherRecord, MockSubjectRecord } from '../../seed'
 
 const SALARY_AUTHORIZED_ROLES: ReadonlyArray<UserRole> = ['SUPER_ADMIN', 'SCHOOL_ADMIN', 'CASHIER']
@@ -43,6 +44,9 @@ export function serializeTeacher(teacher: MockTeacherRecord, actorRole: UserRole
     phone: teacher.phone || undefined,
     language_section: teacher.language_section,
     is_active: teacher.is_active,
+    account_is_active: teacher.user
+      ? !isRoleClosed(teacher.user, teacher.school, 'TEACHER')
+      : null,
     assignments,
     subjects_count: subjectsCount,
     created_at: teacher.created_at,

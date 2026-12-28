@@ -108,7 +108,7 @@ export function useSaveGradeGrid({
       }
       return
     }
-    const key = idempotencyKeyRef.current ?? createIdempotencyKey('grade')
+    const key = idempotencyKeyRef.current ?? createIdempotencyKey()
     idempotencyKeyRef.current = key
 
     try {

@@ -118,8 +118,8 @@ def test_create_student_with_enrollment_and_guardian(direction, school, classroo
     body = response.json()
     assert set(body) == {
         "id", "school", "matricule", "first_name", "last_name", "birth_date", "gender",
-        "is_active", "photo_url", "current_enrollment", "guardians", "classroom_teachers",
-        "created_at", "updated_at", "warnings",
+        "is_active", "photo_url", "photo_refused", "current_enrollment", "guardians",
+        "classroom_teachers", "created_at", "updated_at", "warnings",
     }  # fmt: skip
     assert body["matricule"] == "MAT-2026-00001"
     assert (body["school"], body["is_active"], body["photo_url"]) == (str(school.id), True, None)

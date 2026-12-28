@@ -40,6 +40,11 @@ export function listParentNotifications(
   )
 }
 
+/** Réponse légère, faite pour être demandée souvent. */
+export function getUnreadNotificationCount(): Promise<{ unread_count: number }> {
+  return apiFetch<{ unread_count: number }>('/parent/notifications/unread-count/')
+}
+
 export function markParentNotificationRead(notificationId: string): Promise<{ ok: boolean }> {
   return apiFetch<{ ok: boolean }>(`/parent/notifications/${notificationId}/read/`, {
     method: 'POST',

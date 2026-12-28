@@ -17,8 +17,3 @@
 - Reçu : `integrity_code`, `amount_in_words`, `school_address`, `school_phone`, `receipt_footer`.
 - `GET /api/payments/receipts/verify/`.
 - Lignes `EXPENSE` (salaires) et `month_expenses` : voir [`api-finance-salaries-reports.md`](../api-finance-salaries-reports.md). Les identifiants d'élève, de classe, de tranche et d'année y sont vides (`""`), comme dans la simulation.
-
-## À faire côté frontend au moment du branchement
-- Exiger 5 caractères pour le motif d'annulation.
-- Traduire `idempotency_key_reused` et `student_has_payments`.
-- Garder la même `Idempotency-Key` tant qu'aucune réponse n'est reçue, en changer ensuite.

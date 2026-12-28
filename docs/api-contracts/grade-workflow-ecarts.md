@@ -16,6 +16,5 @@
 - `GET /api/report-cards/` et `GET /api/report-cards/{id}/`.
 - `grades-summary` : `average_is_provisional` passe à `false` une fois publié ; `rank` et `appreciation` sont remplis dès qu'il y a une moyenne.
 
-## À faire côté frontend au moment du branchement
-- Afficher `missing_items` aussi quand la validation ou la publication est refusée.
-- La simulation recalcule encore les appréciations publiées quand le barème change ; le backend, non.
+## Ajout (SCRUM-47)
+- `own_child` sur chaque classe et chaque matière : l'enseignant y note son propre enfant. C'est permis ; la direction le voit avant de valider.

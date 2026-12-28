@@ -14,6 +14,7 @@ from apps.communications import models as communications
 from apps.core.demo.seed import seed_demo_data
 from apps.finance import models as finance
 from apps.grades import models as grades
+from apps.platform.models import Licence
 from apps.reports.models import ExportJob
 from apps.tenants.models import School
 from tests.conftest import login
@@ -51,6 +52,7 @@ PATHS = {
     "/api/documents/exports/": ExportJob,
     "/api/fees/configs/": finance.FeeConfig,
     "/api/guardians/": academics.Guardian,
+    "/api/licences/": Licence,
     "/api/parent/notifications/": communications.Notification,
     "/api/parent/support-requests/": communications.SupportRequest,
     "/api/payments/": finance.Payment,
@@ -101,6 +103,8 @@ class World:
         if model is School:
             return [str(self.school.pk), str(self.other.pk)]
         rows = model.objects.order_by("created_at" if model is not User else "date_joined", "pk")
+        if not any(f.name == "school" for f in model._meta.fields):
+            return [str(pk) for pk in rows.values_list("pk", flat=True)[:SAMPLE]]
         own = rows.filter(school=self.school).values_list("pk", flat=True)
         foreign = rows.filter(school=self.other).values_list("pk", flat=True)[:1]
         # Le début et la fin : les objets récents ont souvent un autre statut.

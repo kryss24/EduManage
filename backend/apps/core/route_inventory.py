@@ -30,6 +30,7 @@ PUBLIC_ROUTES = {
     "/api/auth/password-reset/": "Demande de lien, réponse toujours identique",
     "/api/auth/password-reset/confirm/": "Lien à usage unique",
     "/api/auth/invitation/accept/": "Lien à usage unique",
+    "/api/publisher/": "Éditeur du site : mention légale publique",
 }
 
 # Protégées sans passer par la matrice, avec la raison.

@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import type { SchoolPlan, SchoolDto } from '../../../api/types/schoolsUsers'
+import type { FirstAdminInput, SchoolPlan, SchoolDto } from '../../../api/types/schoolsUsers'
 import { applySimulation, mockDb, nextMockUuid } from '../../db'
 import { requireFeatureAccess, validateOrdering, applySort, paginate } from '../../helpers'
 import { VALID_PLANS } from './helpers'
@@ -73,6 +73,7 @@ export const schoolHandlers = [
       currency?: string
       timezone?: string
       is_active?: boolean
+      admin?: FirstAdminInput
     }
 
     const name = (body.name ?? '').trim()
@@ -89,6 +90,14 @@ export const schoolHandlers = [
     if (!timezone) fieldErrors.timezone = ['Le fuseau horaire est obligatoire.']
     if (Object.keys(fieldErrors).length > 0) {
       return HttpResponse.json(fieldErrors, { status: 400 })
+    }
+
+    const adminEmail = body.admin?.email.trim().toLowerCase()
+    if (adminEmail && mockDb.users.some((u) => u.email.toLowerCase() === adminEmail)) {
+      return HttpResponse.json(
+        { admin: { email: ['Cette adresse e-mail est déjà utilisée.'] } },
+        { status: 400 },
+      )
     }
 
     if (mockDb.schools.some((s) => s.name.toLowerCase() === name.toLowerCase())) {
@@ -115,6 +124,20 @@ export const schoolHandlers = [
       updated_at: now,
     }
     mockDb.schools.push(created)
+    if (body.admin) {
+      mockDb.users.push({
+        id: nextMockUuid('10000000'),
+        email: body.admin.email.trim().toLowerCase(),
+        first_name: body.admin.first_name,
+        last_name: body.admin.last_name,
+        role: 'SCHOOL_ADMIN',
+        password: `unusable-${Date.now()}-${Math.random()}`,
+        schoolId: created.id,
+        isActive: true,
+        dateJoined: now,
+        assignedClassroomIds: [],
+      })
+    }
     return HttpResponse.json(created, { status: 201 })
   }),
 

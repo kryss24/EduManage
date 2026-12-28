@@ -39,6 +39,9 @@ ADMIN_ENABLED = True
 
 BACKGROUND_TASKS_EAGER = True
 
+# Fausserait le nombre de requêtes attendu ; les tests de la mesure l'activent.
+USAGE_TRACKING = False
+
 # pytest-django ne prépare que la base par défaut : le cache y reste.
 DATABASES.pop("cache", None)
 DATABASE_ROUTERS = []

@@ -1,3 +1,4 @@
+import { MIN_CANCEL_REASON } from '../../../utils/paymentStatus'
 import { http, HttpResponse } from 'msw'
 import type { PaymentMethod } from '../../../api/types/payments'
 import { applySimulation, mockDb, nextMockUuid } from '../../db'
@@ -71,7 +72,7 @@ export const paymentRecordingHandlers = [
       if (existingIdem.payloadHash !== payloadHash) {
         return HttpResponse.json(
           {
-            code: 'idempotency_conflict',
+            code: 'idempotency_key_reused',
             detail: "Cette clé d'idempotence a déjà été utilisée pour un autre paiement.",
           },
           { status: 409 },
@@ -261,9 +262,9 @@ export const paymentRecordingHandlers = [
 
     const body = (await request.json()) as { reason?: string }
     const reason = (body.reason ?? '').trim()
-    if (reason.length < 3) {
+    if (reason.length < MIN_CANCEL_REASON) {
       return HttpResponse.json(
-        { reason: ["Le motif d'annulation est obligatoire (au moins 3 caractères)."] },
+        { reason: ["Le motif d'annulation est obligatoire (au moins 5 caractères)."] },
         { status: 400 },
       )
     }

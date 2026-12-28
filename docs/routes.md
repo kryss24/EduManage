@@ -54,6 +54,7 @@
 | `/api/classrooms/{classroom_id}/teachers/{assignment_id}/replace/` | POST | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/dashboards/activities/` | GET | — (Réservée à la direction) | — | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/dashboards/admin/` | GET | — (Réservée à la direction) | — | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/dashboards/platform/` | GET | `tenants` | L | SUPER_ADMIN |
 | `/api/dashboards/teacher/` | GET | — (Réservée aux enseignants) | — | TEACHER |
 | `/api/documents/exports/{pk}/` | GET | `report_cards` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
 | `/api/documents/exports/{pk}/download/` | GET | `report_cards` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
@@ -78,10 +79,16 @@
 | `/api/guardians/{pk}/` | GET | `students` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/guardians/{pk}/` | PATCH | `students` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/health/` | GET | — (Sonde de vie) | — | **Public** |
+| `/api/licences/` | GET | `tenants` | A | SUPER_ADMIN |
+| `/api/licences/` | POST | `tenants` | A | SUPER_ADMIN |
+| `/api/licences/{pk}/` | PATCH | `tenants` | A | SUPER_ADMIN |
+| `/api/licences/{pk}/` | DELETE | `tenants` | A | SUPER_ADMIN |
 | `/api/parent/children/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/children/{student_id}/overview/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/children/{student_id}/results/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/children/{student_id}/tuition/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
+| `/api/parent/consents/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
+| `/api/parent/consents/` | PATCH | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/notifications/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/notifications/read-all/` | POST | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/notifications/unread-count/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
@@ -107,6 +114,8 @@
 | `/api/payments/{pk}/receipt.pdf` | GET | `tuition_payments` | L | SUPER_ADMIN, SCHOOL_ADMIN, PARENT, CASHIER |
 | `/api/post-requests/{pk}/accept/` | POST | — (Demandes adressées à ce compte) | — | SCHOOL_ADMIN, TEACHER, PARENT, CASHIER |
 | `/api/post-requests/{pk}/refuse/` | POST | — (Demandes adressées à ce compte) | — | SCHOOL_ADMIN, TEACHER, PARENT, CASHIER |
+| `/api/publisher/` | GET | — (Éditeur du site : mention légale publique) | — | **Public** |
+| `/api/publisher/` | PATCH | `tenants` | A | SUPER_ADMIN |
 | `/api/ready/` | GET | — (Sonde d'exploitation, sans détail interne) | — | **Public** |
 | `/api/report-cards/` | GET | `report_cards` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
 | `/api/report-cards/{pk}/` | GET | `report_cards` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |

@@ -38,11 +38,11 @@ export function AdminDashboard() {
           <h1 className="text-2xl">Tableau de bord</h1>
           <p className="text-sm text-[var(--color-text-muted)]">L’école en un coup d’œil</p>
         </div>
-        {data && (
+        {data?.academic_year && (
           <div className="flex flex-wrap items-center gap-2">
             <select
               aria-label="Année scolaire"
-              value={yearId || data.academic_year}
+              value={yearId || (data.academic_year ?? '')}
               onChange={(e) => setYearId(e.target.value)}
               className="h-10 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm"
             >
@@ -80,7 +80,18 @@ export function AdminDashboard() {
           Chargement du tableau de bord...
         </p>
       ) : (
-        <AdminSheet data={data} />
+        <>
+          {!data.academic_year && (
+            <Alert variant="info">
+              Commencez par créer l’année scolaire dans les{' '}
+              <Link to="/settings?tab=general" className="font-semibold underline">
+                Paramètres
+              </Link>
+              . Les classes et les élèves viennent ensuite.
+            </Alert>
+          )}
+          <AdminSheet data={data} />
+        </>
       )}
     </div>
   )
@@ -134,11 +145,11 @@ function buildTasks(
 
 function AdminSheet({ data }: { data: AdminDashboardDto }) {
   const { permissions } = useAuth()
-  const notices = useSchoolNoticesQuery().data?.results ?? []
+  const pendingNotices = useSchoolNoticesQuery(undefined, { status: 'PENDING' }).data?.count ?? 0
   const tasks = buildTasks(
     data,
     hasFeatureAccess(permissions, 'financial_reports', 'L'),
-    notices.filter((n) => n.status === 'PENDING').length,
+    pendingNotices,
   )
 
   return (

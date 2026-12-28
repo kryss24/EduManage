@@ -1,6 +1,6 @@
 import { apiFetch } from '../client'
 import { buildQueryString, type PaginatedResponse, type PaginationParams } from '../pagination'
-import type { SchoolDto, SchoolInput, SchoolPlan } from '../types/schoolsUsers'
+import type { SchoolCreateInput, SchoolDto, SchoolInput, SchoolPlan } from '../types/schoolsUsers'
 
 export interface ListSchoolsParams extends PaginationParams {
   search?: string
@@ -17,7 +17,7 @@ export function getSchool(id: string): Promise<SchoolDto> {
   return apiFetch<SchoolDto>(`/schools/${id}/`)
 }
 
-export function createSchool(payload: SchoolInput): Promise<SchoolDto> {
+export function createSchool(payload: SchoolCreateInput): Promise<SchoolDto> {
   return apiFetch<SchoolDto>('/schools/', {
     method: 'POST',
     body: payload,

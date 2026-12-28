@@ -28,9 +28,27 @@ export function useSalaryPaymentsQuery(
   })
 }
 
-export function usePaySalaryMutation() {
+function useRefreshSalaries() {
   const queryClient = useQueryClient()
   const { effectiveSchoolId } = useAuth()
+  return () => {
+    const scope = effectiveSchoolId ?? 'no-school'
+    void queryClient.invalidateQueries({ queryKey: ['school', scope, 'salaries'] })
+    void queryClient.invalidateQueries({ queryKey: ['school', scope, 'payments'] })
+  }
+}
+
+export function useCancelSalaryMutation() {
+  const onSuccess = useRefreshSalaries()
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+      salariesApi.cancelSalaryPayment(id, reason),
+    onSuccess,
+  })
+}
+
+export function usePaySalaryMutation() {
+  const onSuccess = useRefreshSalaries()
 
   return useMutation({
     mutationFn: ({
@@ -40,10 +58,6 @@ export function usePaySalaryMutation() {
       payload: PaySalaryInput
       idempotencyKey: string
     }) => salariesApi.payTeacherSalary(payload, idempotencyKey),
-    onSuccess: () => {
-      const scope = effectiveSchoolId ?? 'no-school'
-      void queryClient.invalidateQueries({ queryKey: ['school', scope, 'salaries'] })
-      void queryClient.invalidateQueries({ queryKey: ['school', scope, 'payments'] })
-    },
+    onSuccess,
   })
 }

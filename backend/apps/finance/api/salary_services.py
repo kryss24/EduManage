@@ -13,6 +13,7 @@ from apps.academics.api.services.assignments import INACTIVE_TEACHER
 from apps.academics.api.services.context import school_today, school_zone
 from apps.academics.api.services.enrollments import lock_school
 from apps.academics.models import Teacher
+from apps.accounts.models import User
 from apps.core.audit import record_audit
 from apps.core.exceptions import BusinessError
 from apps.core.idempotency import key_reused
@@ -92,6 +93,12 @@ def record_salary(school: School, data: dict, key: uuid.UUID, request) -> Salary
         raise NotFound("Enseignant introuvable.")
     if not teacher.is_active:
         raise ValidationError({"teacher": [INACTIVE_TEACHER]})
+    if request.user.role == User.Role.CASHIER and teacher.user_id == request.user.pk:
+        raise BusinessError(
+            "Vous ne pouvez pas enregistrer votre propre salaire : demandez à la direction.",
+            code="own_salary",
+            status_code=403,
+        )
     # Clé déjà utilisée, mais dont la réponse n'est plus conservée.
     if SalaryPayment.objects.filter(paid_by=request.user, idempotency_key=key).exists():
         raise key_reused()

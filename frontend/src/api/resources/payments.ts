@@ -1,4 +1,4 @@
-import { apiFetch } from '../client'
+import { apiDownload, apiFetch } from '../client'
 import { buildQueryString, type PaginatedResponse } from '../pagination'
 import type {
   CancelPaymentInput,
@@ -31,6 +31,8 @@ export interface ListPaymentsParams {
   search?: string
   ordering?: 'paid_at' | '-paid_at' | 'amount' | '-amount'
 }
+
+export type LedgerFilterParams = Omit<ListPaymentsParams, 'page' | 'page_size'>
 
 export interface ListStudentTuitionsParams {
   page?: number
@@ -98,4 +100,11 @@ export function cancelPayment(
     method: 'POST',
     body: payload,
   })
+}
+
+/** Mêmes filtres que la liste affichée. */
+export function downloadLedgerCsv(
+  params: LedgerFilterParams,
+): Promise<{ blob: Blob; filename: string }> {
+  return apiDownload(`/reports/transactions/export.csv${buildQueryString({ ...params })}`)
 }

@@ -1,3 +1,4 @@
+import { createIdempotencyKey } from '../../utils/idempotencyKey'
 import { ApiError } from '../../api/client'
 import { getHumanErrorMessage } from '../../api/errors'
 import { saveGradeGrid } from '../../api/resources/grades'
@@ -140,7 +141,7 @@ async function syncGrid(key: string): Promise<boolean> {
     return {
       ...current,
       batch: {
-        idempotency_key: crypto.randomUUID(),
+        idempotency_key: createIdempotencyKey(),
         edits: current.edits,
         attempts: 0,
         next_attempt_at: 0,

@@ -15,9 +15,3 @@
 ## Ajouts
 - `GET /api/parent/children/{id}/tuition/`, `GET /api/parent/notifications/unread-count/`.
 - `class_average` et `evolution` dans les résultats ; `link` et `read_at` sur une notification.
-
-## À faire côté frontend au moment du branchement
-- Routes partagées : envoyer `X-School-Id` (l'école de l'enfant). Prévoir `school: null` après la connexion.
-- Quand `sequences` est vide, afficher « Aucun résultat publié pour l'instant » au lieu de citer une séquence.
-- Interroger `unread-count/` toutes les 60 s, et non la liste entière.
-- Demandes : `parent` et `last_message` sont prêts ; ajouter la page suivante des listes.

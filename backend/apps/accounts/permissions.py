@@ -49,6 +49,15 @@ class IsTeacher(BasePermission):
         return getattr(request.user, "role", None) == User.Role.TEACHER
 
 
+class IsParentAccount(BasePermission):
+    """Tout compte parent, même sans école : il peut encore répondre à une demande."""
+
+    message = "Accès strictement réservé à l'espace parent."
+
+    def has_permission(self, request, view):
+        return getattr(request.user, "role", None) == User.Role.PARENT
+
+
 class IsSchoolAccount(BasePermission):
     """Tout compte relié à des écoles, quel que soit le rôle ouvert."""
 

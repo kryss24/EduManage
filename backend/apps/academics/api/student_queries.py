@@ -4,6 +4,7 @@ from django.db.models import Prefetch, Q
 
 from apps.academics.models import Enrollment, StudentGuardian, StudentPhoto
 from apps.accounts.models import User
+from apps.consents.photos import photo_refused
 
 
 def with_student_details(queryset, user, year_id=None, with_teachers=False):
@@ -22,7 +23,9 @@ def with_student_details(queryset, user, year_id=None, with_teachers=False):
     if user.role == User.Role.PARENT:
         guardians = guardians.filter(guardian__user=user)
 
-    return queryset.prefetch_related(
+    # Un parent connaît sa propre réponse, jamais celle de l'autre.
+    answered_by = {"user": user} if user.role == User.Role.PARENT else {}
+    return queryset.annotate(photo_refused=photo_refused(**answered_by)).prefetch_related(
         Prefetch("enrollments", queryset=enrollments, to_attr="shown_enrollments"),
         Prefetch("student_guardians", queryset=guardians, to_attr="visible_guardians"),
         # Jamais les octets de l'image : seule l'empreinte sert à l'adresse.

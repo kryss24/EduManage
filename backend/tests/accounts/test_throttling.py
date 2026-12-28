@@ -13,6 +13,8 @@ import pytest
 from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle, UserRateThrottle
 from rest_framework.views import APIView
 
+from apps.accounts.api.throttles import LoginEmailThrottle
+from config.settings import base
 from tests.conftest import TRUSTED_ORIGIN, login
 from tests.factories import UserFactory
 
@@ -23,6 +25,7 @@ _GENEROUS_RATES = {
     "anon": "1000/min",
     "user": "1000/min",
     "login": "1000/min",
+    "login_email": "1000/min",
     "refresh": "1000/min",
     "password_reset_confirm": "1000/min",
 }
@@ -34,6 +37,7 @@ def _enable_throttles(monkeypatch, **overrides):
     monkeypatch.setattr(ScopedRateThrottle, "THROTTLE_RATES", rates)
     monkeypatch.setattr(AnonRateThrottle, "THROTTLE_RATES", rates)
     monkeypatch.setattr(UserRateThrottle, "THROTTLE_RATES", rates)
+    monkeypatch.setattr(LoginEmailThrottle, "THROTTLE_RATES", rates)
 
 
 def test_login_throttle_limits_to_configured_rate_per_ip(monkeypatch, api_client):
@@ -44,6 +48,27 @@ def test_login_throttle_limits_to_configured_rate_per_ip(monkeypatch, api_client
     assert login(api_client, user.email, "mauvais-mdp").status_code == 401
     response = login(api_client, user.email, "mauvais-mdp")
     assert response.status_code == 429
+
+
+def test_login_is_also_limited_per_targeted_account(monkeypatch, api_client):
+    """Une attaque depuis plusieurs adresses IP vise un compte ; les autres n'en souffrent pas."""
+    _enable_throttles(monkeypatch, login_email="2/min")
+    target, colleague = UserFactory(), UserFactory()
+
+    def attempt(email, ip):
+        body = {"email": email, "password": "mauvais-mdp"}
+        return api_client.post("/api/auth/login/", body, format="json", REMOTE_ADDR=ip)
+
+    statuses = [attempt(target.email, f"10.0.0.{n}").status_code for n in range(3)]
+    assert statuses == [401, 401, 429]
+    assert login(api_client, colleague.email).status_code == 200
+
+
+def test_a_school_behind_one_address_can_sign_in():
+    """Trente personnes derrière la même connexion, à la même minute."""
+    rates = base.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]
+    per_address = [rates[scope] for scope in ("anon", "login", "refresh")]
+    assert all(int(rate.removesuffix("/min")) >= 30 for rate in per_address)
 
 
 def test_refresh_throttle_limits_to_configured_rate(monkeypatch, api_client):

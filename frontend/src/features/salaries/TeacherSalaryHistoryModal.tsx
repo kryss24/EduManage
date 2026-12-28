@@ -60,6 +60,9 @@ export function TeacherSalaryHistoryModal({
                     </th>
                     <td className="py-2.5 pr-3 text-right font-semibold whitespace-nowrap">
                       {formatMoney(row.amount)}
+                      {row.status === 'CANCELLED' && (
+                        <span className="block text-xs text-[var(--color-danger)]">Annulé</span>
+                      )}
                     </td>
                     <td className="py-2.5 pr-3 text-xs text-[var(--color-text-muted)]">
                       {formatDateTimeFr(row.paid_at)}

@@ -42,6 +42,18 @@ export const parentMessageHandlers = [
     })
   }),
 
+  http.get('/api/parent/notifications/unread-count/', async ({ request }) => {
+    const sim = await applySimulation()
+    if (sim) return sim
+
+    const auth = requireParentUser(request)
+    if ('error' in auth) return auth.error
+    const unread = mockDb.parentNotifications.filter(
+      (n) => auth.schoolIds.includes(n.school) && n.parent_user === auth.user.id && !n.is_read,
+    )
+    return HttpResponse.json({ unread_count: unread.length })
+  }),
+
   http.post('/api/parent/notifications/read-all/', async ({ request }) => {
     const sim = await applySimulation()
     if (sim) return sim

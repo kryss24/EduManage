@@ -13,18 +13,19 @@ pytestmark = pytest.mark.django_db
 ROLES = (User.Role.SCHOOL_ADMIN, User.Role.TEACHER, User.Role.PARENT)
 # Créés par une action de l'école, donc absents des données de démonstration.
 EMPTY_AT_FIRST = {"/api/documents/exports/"}
+# Tenues par EduManage, sans école à laquelle les rattacher.
+WITHOUT_SCHOOL = {"/api/schools/", "/api/licences/"}
 OBJECT_ROUTES = [
     (route.method, prefix, route.path.split("}", 1)[1], next(r for r in ROLES if r in route.roles))
     for route in api_routes()
     for prefix in PATHS
     if route.path.startswith((f"{prefix}{{pk}}/", f"{prefix}{{id}}/"))
-    and prefix != "/api/schools/"
-    and prefix not in EMPTY_AT_FIRST
+    and prefix not in EMPTY_AT_FIRST | WITHOUT_SCHOOL
 ]
 LISTS = [
     (route.path, role)
     for route in api_routes()
-    if route.method == "GET" and route.path in PATHS and route.path != "/api/schools/"
+    if route.method == "GET" and route.path in PATHS and route.path not in WITHOUT_SCHOOL
     for role in ROLES
     if role in route.roles
 ]

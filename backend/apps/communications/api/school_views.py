@@ -7,10 +7,9 @@ from rest_framework.viewsets import ViewSet
 
 from apps.accounts.api.shared_accounts import accept_school, refuse_school
 from apps.accounts.models import User
-from apps.accounts.permissions import IsSchoolAccount
+from apps.accounts.permissions import IsParentAccount, IsSchoolAccount
 from apps.communications.children import parent_schools
 
-from .access import IsParentAccount
 from .parent_serializers import DoneSerializer, ParentSchoolsSerializer
 from .school_requests import school_requests
 

@@ -26,7 +26,7 @@ export function seedSalaries({ todayIso, teachers, currentYearNumber, users }: S
       amount: firstFrTeacherA.monthly_salary ?? 145000,
       payment_method: 'BANK_TRANSFER',
       note: `Salaire ${currentMonth}`,
-      status: 'PAID',
+      status: 'VALID',
       paid_at: todayIso,
       recorded_by_name: `${users[3]!.first_name} ${users[3]!.last_name}`.trim(),
     })
@@ -51,7 +51,7 @@ export function seedSalaries({ todayIso, teachers, currentYearNumber, users }: S
         amount: teacher.monthly_salary ?? 145000,
         payment_method: 'BANK_TRANSFER',
         note: `Salaire ${month}`,
-        status: 'PAID',
+        status: 'VALID',
         paid_at: `${month}-28T10:00:00Z`,
         recorded_by_name: `${users[3]!.first_name} ${users[3]!.last_name}`.trim(),
       })

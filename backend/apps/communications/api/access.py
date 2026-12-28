@@ -23,15 +23,6 @@ class IsParent(BasePermission):
         return True
 
 
-class IsParentAccount(BasePermission):
-    """Tout compte parent, même sans école : il peut encore répondre à une demande."""
-
-    message = IsParent.message
-
-    def has_permission(self, request, view):
-        return getattr(request.user, "role", None) == User.Role.PARENT
-
-
 PARENT_PERMISSIONS = [IsAuthenticated, SchoolIsActive, IsParent]
 
 

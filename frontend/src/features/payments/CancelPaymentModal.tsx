@@ -3,6 +3,7 @@ import { getHumanErrorMessage } from '../../api/errors'
 import type { PaymentTransactionDto } from '../../api/types/payments'
 import { Modal, Alert, Button } from '../../components/ui'
 import { formatMoney } from '../../utils/formatters'
+import { MIN_CANCEL_REASON } from '../../utils/paymentStatus'
 import { usePaymentMutations } from './hooks'
 
 export function CancelPaymentModal({
@@ -26,8 +27,8 @@ export function CancelPaymentModal({
     e.preventDefault()
     if (!payment) return
     setError(null)
-    if (reason.trim().length < 3) {
-      setError('Veuillez saisir un motif d’annulation (au moins 3 caractères).')
+    if (reason.trim().length < MIN_CANCEL_REASON) {
+      setError(`Veuillez saisir un motif d’annulation (au moins ${MIN_CANCEL_REASON} caractères).`)
       return
     }
     try {
@@ -61,7 +62,7 @@ export function CancelPaymentModal({
               htmlFor="cancel-payment-reason"
               className="block text-sm font-medium text-[var(--color-text)] mb-1"
             >
-              Motif d’annulation (obligatoire)
+              Motif d’annulation ({MIN_CANCEL_REASON} caractères au moins)
             </label>
             <textarea
               id="cancel-payment-reason"
@@ -82,7 +83,7 @@ export function CancelPaymentModal({
               type="submit"
               variant="danger"
               isLoading={cancelPayment.isPending}
-              disabled={reason.trim().length < 3}
+              disabled={reason.trim().length < MIN_CANCEL_REASON}
             >
               Confirmer l’annulation
             </Button>

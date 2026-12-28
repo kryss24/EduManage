@@ -27,7 +27,7 @@ Ce que voient un visiteur, Google et les réseaux sociaux avant la connexion.
 
 - **Sécurité** : seuls les fichiers du site s'exécutent, et aucun autre site ne peut l'afficher dans un cadre.
 - **Adresse inconnue** : vrai code 404.
-- **Le jour où l'API est branchée sur `api.<domaine>`** : ajouter cette adresse à `connect-src` et, pour les photos si elles sont chargées directement, à `img-src`. **Sans cela, le navigateur bloque toutes les requêtes.**
+- **Adresse de l'API** : ajoutée à `connect-src` par `scripts/vercel-output.mjs`, depuis `API_ORIGIN` ([`ci.md`](ci.md#publication-sur-vercel)). Sans elle, le navigateur bloque toutes les requêtes.
 
 ## Mesures
 

@@ -2,11 +2,14 @@ import { useState } from 'react'
 import { getHumanErrorMessage } from '../../api/errors'
 import type { SchoolNoticeDto, SchoolNoticeStatus } from '../../api/types/schoolNotices'
 import { hasFeatureAccess, useAuth } from '../../auth'
-import { Alert, Button, DividerTabs } from '../../components/ui'
+import { Alert, Button, DividerTabs, PaginationBar } from '../../components/ui'
 import { useSchoolNoticeMutations, useSchoolNoticesQuery } from './hooks'
 import { NoticeForm } from './NoticeForm'
 import { RejectModal, DeleteModal } from './NoticeModals'
 import { NoticeRow } from './NoticeRow'
+
+/** Taille d'une page du serveur. */
+const PAGE_SIZE = 20
 
 const EMPTY: Record<SchoolNoticeStatus, string> = {
   PENDING: 'Aucun mot à valider.',
@@ -18,7 +21,6 @@ const EMPTY: Record<SchoolNoticeStatus, string> = {
 export function NoticesPage() {
   const { permissions, effectiveSchoolId } = useAuth()
   const isDirection = hasFeatureAccess(permissions, 'communications', 'A')
-  const query = useSchoolNoticesQuery()
   const { publishNotice } = useSchoolNoticeMutations()
   const [chosenTab, setChosenTab] = useState<SchoolNoticeStatus | null>(null)
   const [editing, setEditing] = useState<SchoolNoticeDto | 'new' | null>(null)
@@ -26,10 +28,18 @@ export function NoticesPage() {
   const [toDelete, setToDelete] = useState<SchoolNoticeDto | null>(null)
   const [feedback, setFeedback] = useState<string | null>(null)
 
-  const all = query.data?.results ?? []
-  const count = (status: SchoolNoticeStatus) => all.filter((n) => n.status === status).length
-  const pending = count('PENDING')
+  const [page, setPage] = useState(1)
+  const pendingQuery = useSchoolNoticesQuery(undefined, { status: 'PENDING' })
+  const pending = pendingQuery.data?.count ?? 0
   const tab = chosenTab ?? (pending > 0 ? 'PENDING' : 'PUBLISHED')
+  const query = useSchoolNoticesQuery(undefined, {
+    // L'onglet dépend du nombre de mots à valider : la direction attend cette réponse
+    status: isDirection ? tab : undefined,
+    page,
+  })
+  const notices = query.data?.results ?? []
+  // Le dernier mot d'une page vient d'être traité : revenir à la précédente
+  if (query.isError && page > 1) setPage(page - 1)
 
   const handlePublish = async (notice: SchoolNoticeDto) => {
     setFeedback(null)
@@ -43,7 +53,7 @@ export function NoticesPage() {
     }
   }
 
-  const renderList = (notices: SchoolNoticeDto[], empty: string) =>
+  const renderList = (empty: string) =>
     query.isLoading ? (
       <p role="status" className="text-sm text-[var(--color-text-muted)]">
         Chargement des mots...
@@ -53,24 +63,36 @@ export function NoticesPage() {
     ) : notices.length === 0 ? (
       <p className="py-2 text-sm text-[var(--color-text-muted)]">{empty}</p>
     ) : (
-      <ul className="divide-y divide-[var(--color-ruling)]">
-        {notices.map((notice) => (
-          <NoticeRow
-            key={notice.id}
-            notice={notice}
-            isDirection={isDirection}
-            isPublishing={publishNotice.isPending && publishNotice.variables?.id === notice.id}
-            onPublish={() => void handlePublish(notice)}
-            onReject={() => {
-              setFeedback(null)
-              setChosenTab(tab)
-              setToReject(notice)
-            }}
-            onEdit={() => setEditing(notice)}
-            onDelete={() => setToDelete(notice)}
-          />
-        ))}
-      </ul>
+      <>
+        <ul className="divide-y divide-[var(--color-ruling)]">
+          {notices.map((notice) => (
+            <NoticeRow
+              key={notice.id}
+              notice={notice}
+              isDirection={isDirection}
+              isPublishing={publishNotice.isPending && publishNotice.variables?.id === notice.id}
+              onPublish={() => void handlePublish(notice)}
+              onReject={() => {
+                setFeedback(null)
+                setChosenTab(tab)
+                setToReject(notice)
+              }}
+              onEdit={() => setEditing(notice)}
+              onDelete={() => setToDelete(notice)}
+            />
+          ))}
+        </ul>
+        {(query.data?.count ?? 0) > PAGE_SIZE && (
+          <PaginationBar
+          page={page}
+          totalCount={query.data?.count ?? 0}
+          pageSize={PAGE_SIZE}
+          hasNext={Boolean(query.data?.next)}
+          hasPrevious={Boolean(query.data?.previous)}
+          onPageChange={setPage}
+        />
+        )}
+      </>
     )
 
   return (
@@ -102,21 +124,21 @@ export function NoticesPage() {
         <DividerTabs
           label="Mots aux parents"
           active={tab}
-          onChange={setChosenTab}
+          onChange={(next) => {
+            setChosenTab(next)
+            setPage(1)
+          }}
           tabs={[
             { id: 'PENDING', label: pending > 0 ? `À valider (${pending})` : 'À valider' },
             { id: 'PUBLISHED', label: 'Publiés' },
             { id: 'REJECTED', label: 'Refusés' },
           ]}
         >
-          {renderList(
-            all.filter((n) => n.status === tab),
-            EMPTY[tab],
-          )}
+          {renderList(EMPTY[tab])}
         </DividerTabs>
       ) : (
         <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 sm:p-6">
-          {renderList(all, 'Vous n’avez pas encore écrit de mot.')}
+          {renderList('Vous n’avez pas encore écrit de mot.')}
         </div>
       )}
 

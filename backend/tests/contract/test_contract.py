@@ -13,8 +13,14 @@ from tests.contract.world import undone
 pytestmark = [pytest.mark.django_db, pytest.mark.contract]
 ROUTES = {f"{route.method} {route.path.replace('{pk}', '{id}')}": route for route in api_routes()}
 MODES = {"valide": GenerationMode.POSITIVE, "malformee": GenerationMode.NEGATIVE}
-WITHOUT_INPUT = {"GET /api/health/", "GET /api/ready/", "POST /api/auth/refresh/"}
-ALL_SCHOOLS = "/api/schools/"  # réservée au super administrateur, qui les voit toutes
+WITHOUT_INPUT = {
+    "GET /api/health/",
+    "GET /api/ready/",
+    "GET /api/publisher/",
+    "POST /api/auth/refresh/",
+}
+# Réservées au super administrateur, qui voit toutes les écoles.
+ALL_SCHOOLS = ("/api/schools/", "/api/dashboards/platform/")
 
 
 def scenarios():

@@ -19,6 +19,8 @@ export interface TeacherDto {
   phone?: string
   language_section: LanguageSection
   is_active: boolean
+  /** Accès de son compte à cette école ; `null` sans compte. */
+  account_is_active?: boolean | null
   /** Présent uniquement pour SUPER_ADMIN, SCHOOL_ADMIN et CASHIER ; omis pour les autres rôles. */
   monthly_salary?: number | null
   assignments: TeacherAssignmentDto[]
@@ -56,7 +58,10 @@ export interface TeacherCreateInput {
   is_active?: boolean
 }
 
-export type TeacherUpdateInput = Partial<TeacherCreateInput>
+export type TeacherUpdateInput = Partial<TeacherCreateInput> & {
+  /** Coupe aussi son poste d'enseignant dans cette école, sans toucher à ses autres rôles. */
+  deactivate_account?: boolean
+}
 
 export interface ClassroomTeacherItemDto {
   assignment_id: string

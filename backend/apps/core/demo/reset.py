@@ -22,6 +22,7 @@ from apps.communications.models import (
     SupportMessage,
     SupportRequest,
 )
+from apps.consents.models import PhotoConsent
 from apps.core.models import AuditLog
 from apps.finance.models import (
     FeeConfig,
@@ -39,11 +40,15 @@ from apps.grades.models import (
     ReportCard,
     ReportCardLine,
 )
+from apps.platform.models import ActiveDay, UsageCounter
 from apps.reports.models import ExportJob
 from apps.tenants.models import School, SchoolImage, SchoolSettings
 
 # Ordre imposé par les clés étrangères protégées : les dépendants d'abord.
 _MODELS = {
+    "usage_counters": UsageCounter,
+    "active_days": ActiveDay,
+    "photo_consents": PhotoConsent,
     "audit_logs": AuditLog,
     "export_jobs": ExportJob,
     "notifications": Notification,

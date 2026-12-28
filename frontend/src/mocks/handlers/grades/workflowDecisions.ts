@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { applySimulation, mockDb, nextMockUuid } from '../../db'
 import { requireFeatureAccess } from '../../helpers'
 import { getOrCreateWorkflowRecord, syncClassroomSequenceLock, teachesIn } from './helpers'
+import { getMockSchoolSettings } from '../../schoolSettings'
 import { buildWorkflowDetail } from './serializers'
 
 export const gradeWorkflowDecisionHandlers = [
@@ -207,6 +208,7 @@ export const gradeWorkflowDecisionHandlers = [
     wf.status = 'PUBLISHED'
     wf.published_by_name = actorName
     wf.published_at = nowIso
+    wf.published_bands = getMockSchoolSettings(auth.schoolId).appreciation_bands
     wf.history.push({
       id: nextMockUuid('a1000000'),
       action: 'PUBLISHED',

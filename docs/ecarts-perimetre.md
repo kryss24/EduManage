@@ -34,7 +34,11 @@ Tout ce qui s'ajoute au périmètre de départ, ou le contredit, est noté ici :
 | Page « Licences » : composer les offres en glissant des modules, avec « Contient tout de la licence X » | Préparer la vente par licence. Demande du porteur du projet. **Rien n'est encore appliqué aux écoles** | SCRUM-43, [`licences.md`](api-contracts/licences.md) |
 | Tableau de bord global du super administrateur (usage, déclic, écoles à appeler, qualité par module), et paramètres globaux séparés de ceux d'une école | Voir toutes les écoles avant d'en choisir une, et améliorer l'application. Demande du porteur du projet. Oblige à **compter l'usage** : ajouté à la politique de confidentialité | SCRUM-46, [`dashboards.md`](api-contracts/dashboards.md) |
 | Taille maximale des fichiers, classes et fonctions, vérifiée par les tests | Garder un code lisible | [`regles-de-code.md`](regles-de-code.md) |
+| Annulation d'un salaire par la direction, avec un motif | Corriger une erreur sans rien effacer ; le mois redevient payable | SCRUM-47, [`salaries.md`](api-contracts/salaries-ecarts.md) |
+| Export du journal de caisse en CSV | Remettre les chiffres au comptable | SCRUM-47, [`reports-ecarts.md`](api-contracts/reports-ecarts.md) |
+| Premier administrateur invité dès la création d'une école | L'école naît avec une direction | SCRUM-47, [`schools-users.md`](api-contracts/schools-users.md) |
 | Contrôles automatiques renforcés (secrets, migrations, mise à jour d'une base remplie, restauration) | Consolider la livraison | SCRUM-35, [`ci.md`](ci.md) |
+| Deux projets Vercel : démo simulée publiée depuis une machine, application publiée par la CI | Garder la démo pour les écoles testeuses sans la mêler aux vraies données. Demande du porteur du projet | SCRUM-47, [`ci.md`](ci.md#publication-sur-vercel) |
 
 ## Points précisés
 
@@ -48,6 +52,10 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 | Caisse et parent | Personne n'encaisse à la caisse pour son propre enfant : la direction le fait (SCRUM-41) |
 | Direction qui enseigne | Elle peut valider ses propres notes ; le journal de l'école le mentionne (SCRUM-41) |
 | Salaire d'un enseignant | Un seul versement par mois |
+| Enseignant et parent dans la même classe | Il peut noter son propre enfant ; la direction en est avertie avant de valider (SCRUM-47) |
+| Caissier qui enseigne | Il ne peut pas enregistrer son propre salaire : la direction le fait (SCRUM-47) |
+| Offre de l'école et accords du parent | L'accord et le refus de la photo restent possibles quelle que soit l'offre (SCRUM-47) |
+| Pays de lancement | Cameroun |
 
 ## Prévu, pas encore fait
 
@@ -57,4 +65,5 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 | Application des licences aux écoles | Après les offres du porteur du projet. Les limites actuelles ([`plans.md`](plans.md)) restent appliquées |
 | Modèles de bulletin et de carte d'élève importés par l'école, zones placées par elle | SCRUM-44 |
 | Tableaux d'honneur : moyenne minimale par école ou par classe, par trimestre ou selon le choix de l'école | SCRUM-45 |
-| Branchement du frontend sur la vraie API | Après la validation de la démonstration par les écoles testeuses |
+| Branchement du frontend sur la vraie API | Prêt : la CI construit l'application sans données simulées. Attend le serveur et le nom de domaine ([`ci.md`](ci.md#publication-sur-vercel)) |
+| Envoi du logo, du cachet et de la signature ; page « Mes salaires » ; écran du solde | L'API est prête ; maquettes à valider (SCRUM-47) |
