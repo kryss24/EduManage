@@ -103,6 +103,8 @@ class World:
         if model is School:
             return [str(self.school.pk), str(self.other.pk)]
         rows = model.objects.order_by("created_at" if model is not User else "date_joined", "pk")
+        if not any(f.name == "school" for f in model._meta.fields):
+            return [str(pk) for pk in rows.values_list("pk", flat=True)[:SAMPLE]]
         own = rows.filter(school=self.school).values_list("pk", flat=True)
         foreign = rows.filter(school=self.other).values_list("pk", flat=True)[:1]
         # Le début et la fin : les objets récents ont souvent un autre statut.
