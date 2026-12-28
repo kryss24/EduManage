@@ -8,6 +8,7 @@ from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
 from apps.academics.api.services.context import school_today
+from apps.academics.models import Teacher
 from apps.accounts.features import AccessLevel
 from apps.accounts.permissions import HasFeatureAccess, IsTeacher
 from apps.core.idempotency import HEADER, get_idempotency_key, run_idempotent
@@ -126,3 +127,10 @@ class OwnSalaryViewSet(TenantScopedViewSetMixin, mixins.ListModelMixin, GenericV
         if getattr(self, "swagger_fake_view", False):
             return SalaryPayment.objects.none()
         return super().get_queryset().filter(teacher__user=self.request.user)
+
+    def list(self, request, *args, **kwargs):
+        """Ajoute `monthly_salary`, le montant attendu pour les mois pas encore payés."""
+        response = super().list(request, *args, **kwargs)
+        mine = Teacher.objects.for_school(self.get_scoped_school()).filter(user=request.user)
+        response.data["monthly_salary"] = mine.values_list("monthly_salary", flat=True).first()
+        return response

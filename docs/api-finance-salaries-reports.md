@@ -9,7 +9,7 @@ Contrats d'origine : [`salaries.md`](api-contracts/salaries.md) et [`reports.md`
 | `GET /api/salaries/teachers/` | Oui | Oui | 403 | 403 |
 | `GET`, `POST /api/salaries/payments/` | Oui | Oui | 403 | 403 |
 | `POST /api/salaries/payments/{id}/cancel/` | Oui | 403 | 403 | 403 |
-| `GET /api/teachers/me/salaries/` | 403 | 403 | **Les siens** | 403 |
+| `GET /api/teachers/me/salaries/` et `…/{id}/receipt.pdf` | 403 | 403 | **Les siens** | 403 |
 | `GET /api/reports/recovery/`, `…/unpaid/`, `…/balance/` | Oui | Oui | 403 | 403 |
 | `GET /api/reports/unpaid/export.csv`, `…/transactions/export.csv` | Oui | Oui | 403 | 403 |
 
@@ -29,7 +29,9 @@ Un `SUPER_ADMIN` a les droits de la direction et envoie `X-School-Id`. Une autre
 `GET /api/salaries/teachers/?month=&status=PAID|UNPAID&search=`. Elle montre les enseignants actifs, et ceux partis depuis mais payés ce mois-là. Les totaux portent sur toute l'école, quels que soient les filtres.
 
 ### Ce que voit l'enseignant
-Ses versements : mois, montant, référence, statut, date. La note, le motif d'annulation et l'auteur restent internes. Aucun paramètre ne permet de demander ceux d'un collègue.
+Ses versements : mois, montant, référence, statut, date, et le motif d'une annulation. `monthly_salary`, à côté des résultats, donne le montant attendu pour les mois pas encore payés. La note et les auteurs restent internes. Aucun paramètre ne permet de demander ceux d'un collègue.
+
+`GET /api/teachers/me/salaries/{id}/receipt.pdf` : son reçu, en A5. Un salaire annulé n'en a pas (`404`). Le téléchargement est audité (`download_salary_receipt`), sans le montant.
 
 ## 3. Entrées et sorties
 

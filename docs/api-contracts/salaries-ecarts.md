@@ -15,7 +15,4 @@
 
 ## Ajout (SCRUM-47)
 - Un caissier qui enseigne ne peut pas enregistrer son propre salaire : `403`, `code: "own_salary"`. La direction le fait.
-
-## À faire côté frontend
-Maquette à valider d'abord (SCRUM-47) :
-- Page « Mes salaires » dans l'espace enseignant.
+- L'enseignant voit le motif d'une annulation (`cancellation_reason`) et son salaire mensuel (`monthly_salary`) sur `GET /api/teachers/me/salaries/`, et télécharge son reçu : `GET /api/teachers/me/salaries/{id}/receipt.pdf`. Demandé par la maquette de « Mes salaires ».
