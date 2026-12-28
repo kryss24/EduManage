@@ -6,6 +6,7 @@ import { hasFeatureAccess, useAuth } from '../../auth'
 import { Alert, Button, DividerTabs } from '../../components/ui'
 import { LicencesPanel } from '../licences/LicencesPanel'
 import { AcademicYearsSection } from './AcademicYearsSection'
+import { IdentityPanel } from './IdentityPanel'
 import { LevelsSection } from './LevelsSection'
 import { PublisherPanel } from './PublisherPanel'
 import { GradesPanel, ParentsPanel, PaymentsPanel, SchoolPanel } from './SchoolRulesPanels'
@@ -23,7 +24,7 @@ import {
 import { UsersSection } from './UsersSection'
 
 type SiteTab = 'licences' | 'publisher'
-type SettingsTab = RulesTab | 'general' | 'users'
+type SettingsTab = RulesTab | 'identity' | 'general' | 'users'
 
 /** Réservés au super administrateur : ils ne dépendent d'aucune école. */
 const SITE_TABS: { id: SiteTab; label: string }[] = [
@@ -157,7 +158,12 @@ function SettingsBinder({
   }, [hasChanges])
 
   const tabs: Array<{ id: SettingsTab; label: string }> = [
-    ...(canManageSchool ? [{ id: 'school' as const, label: 'Établissement' }] : []),
+    ...(canManageSchool
+      ? [
+          { id: 'school' as const, label: 'Établissement' },
+          { id: 'identity' as const, label: 'Identité' },
+        ]
+      : []),
     ...(canManageAcademics ? [{ id: 'general' as const, label: 'Année et niveaux' }] : []),
     ...(canManageSchool
       ? [
@@ -225,6 +231,7 @@ function SettingsBinder({
         {Panel && (
           <Panel settings={settings} draft={draft} errors={errors} onChange={handleChange} />
         )}
+        {activeTab === 'identity' && <IdentityPanel schoolName={settings.name} />}
         {activeTab === 'general' && (
           <div className="space-y-6">
             <AcademicYearsSection />

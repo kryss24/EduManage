@@ -58,5 +58,24 @@ export function seedSalaries({ todayIso, teachers, currentYearNumber, users }: S
     }
   }
 
+  // Un versement annulé puis refait, pour montrer le motif à l'enseignant
+  const redone = salaryPayments.find(
+    (p) => p.teacher === firstFrTeacherA?.id && p.month === '2025-11',
+  )
+  if (redone) {
+    const number = (salaryReceiptCounterBySchoolYear.get(`${SCHOOL_A_ID}:2025`) ?? 0) + 1
+    salaryReceiptCounterBySchoolYear.set(`${SCHOOL_A_ID}:2025`, number)
+    salaryPayments.push({
+      ...redone,
+      id: deterministicUuid('b1000000', salaryPayments.length + 1),
+      reference: `SAL-2025-${String(number).padStart(6, '0')}`,
+      status: 'CANCELLED',
+      paid_at: '2025-11-25T10:00:00Z',
+      cancelled_at: '2025-11-26T09:00:00Z',
+      cancelled_by_name: redone.recorded_by_name,
+      cancellation_reason: 'Erreur de numéro',
+    })
+  }
+
   return { salaryPayments, salaryReceiptCounterBySchoolYear, salaryIdempotencyRecords }
 }

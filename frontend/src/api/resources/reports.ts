@@ -1,6 +1,6 @@
 import { apiDownload, apiFetch } from '../client'
 import { buildQueryString } from '../pagination'
-import type { RecoveryReportDto, UnpaidReportResponseDto } from '../types/reports'
+import type { BalanceReportDto, RecoveryReportDto, UnpaidReportResponseDto } from '../types/reports'
 
 export interface UnpaidReportParams {
   academic_year?: string
@@ -30,4 +30,13 @@ export function downloadUnpaidReportCsv(
   params: Omit<UnpaidReportParams, 'page' | 'page_size'> = {},
 ): Promise<{ blob: Blob; filename: string }> {
   return apiDownload(`/reports/unpaid/export.csv${buildQueryString({ ...params })}`)
+}
+
+export interface BalanceReportParams {
+  date_from?: string
+  date_to?: string
+}
+
+export function getBalanceReport(params: BalanceReportParams = {}): Promise<BalanceReportDto> {
+  return apiFetch<BalanceReportDto>(`/reports/balance/${buildQueryString({ ...params })}`)
 }

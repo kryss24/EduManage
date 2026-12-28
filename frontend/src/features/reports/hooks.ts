@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { queryKeys } from '../../api/queryKeys'
 import * as reportsApi from '../../api/resources/reports'
 import { useAuth } from '../../auth'
@@ -21,5 +21,15 @@ export function useUnpaidReportQuery(
     queryKey: queryKeys.reports.unpaid(effectiveSchoolId, { ...params }),
     queryFn: () => reportsApi.listUnpaidReport(params),
     enabled: Boolean(effectiveSchoolId) && enabled,
+  })
+}
+
+export function useBalanceReportQuery(params: reportsApi.BalanceReportParams, enabled = true) {
+  const { effectiveSchoolId } = useAuth()
+  return useQuery({
+    queryKey: queryKeys.reports.balance(effectiveSchoolId, { ...params }),
+    queryFn: () => reportsApi.getBalanceReport(params),
+    enabled: Boolean(effectiveSchoolId) && enabled,
+    placeholderData: keepPreviousData,
   })
 }

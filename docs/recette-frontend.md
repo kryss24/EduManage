@@ -14,10 +14,12 @@ Fichiers relatifs à `frontend/src/`, sauf `e2e/` (dans `frontend/`).
 | | Authentification | Mot de passe oublié, réponse identique que le compte existe ou non | `features/schools/SchoolsAndUsers.test.tsx` | Partiel : envoi réel de l'e-mail non vérifiable ici |
 | | Écoles et comptes | Création, activation, invitation, désactivation | `features/schools/SchoolsAndUsers.test.tsx` | Couvert |
 | | Paramètres | Réglages de l'école et effet de chacun | `features/settings/SchoolRules.test.tsx` | Couvert ; contrat backend à implémenter |
+| | Identité de l'école | Envoi, retrait, fichier refusé, logo hors offre | `features/settings/IdentityPanel.test.tsx` | Couvert |
 | | Mots aux parents | Proposition par l'enseignant, validation par la direction, lecture par le parent | `features/notices/Notices.test.tsx` | Couvert ; contrat backend à implémenter |
 | | Année scolaire | Années, séquences, niveaux, classes | `features/settings/SettingsPage.test.tsx`, `features/academics/ClassroomsPage.test.tsx` | Couvert |
 | | Élèves | Création, filtres, tuteurs, photo | `features/students/StudentsPage.test.tsx` | Couvert |
 | | Enseignants, matières | Affectations, coefficients, salaire masqué | `features/teachers/TeachersAndSubjects.test.tsx` | Couvert |
+| | Mes salaires | Mois par mois, annulation et motif, reçu, accès enseignant seul | `features/salaries/MySalaries.test.tsx` | Couvert |
 | | Enseignant, plusieurs écoles | Choix de l'école, changement depuis le menu, accord ou refus, accès retiré, notes hors connexion envoyées à leur école | `features/teacherSchools/TeacherSchools.test.tsx` | Couvert ; backend prêt, pas encore relié |
 | | Parent qui enseigne | Choix de l'espace, changement depuis le menu, accord ou refus, accès retiré d'un seul côté, notes gardées sur l'appareil | `features/spaces/Spaces.test.tsx` | Couvert ; backend prêt, pas encore relié |
 | | Plusieurs rôles | Choix du poste, changement depuis le menu, droits du poste ouvert seulement, accord ou refus, poste retiré, caisse et son propre enfant, direction et ses propres notes | `features/spaces/Posts.test.tsx` | Couvert ; backend prêt, pas encore relié |
@@ -30,6 +32,7 @@ Fichiers relatifs à `frontend/src/`, sauf `e2e/` (dans `frontend/`).
 | | Paiements | Encaissement sans doublon, plafond, annulation | `features/payments/PaymentsPage.test.tsx`, `e2e/parcours.e2e.ts` | Couvert |
 | | Documents | Reçus et bulletins PDF, export groupé | `features/documents/DocumentsAndReports.test.tsx` | Partiel : contenu des PDF produit par le backend |
 | | Rapports, salaires | Rapports, export CSV, salaires | `features/documents/DocumentsAndReports.test.tsx` | Couvert |
+| | Bilan | Période, totaux par mois, exports | `features/reports/BalancePanel.test.tsx` | Couvert |
 | | Tableaux de bord | Synthèse par rôle | `features/dashboard/Dashboards.test.tsx` | Couvert |
 | | Espace parent | Ses enfants seulement, bulletin consultable sans téléchargement, 360 px | `features/parent/ParentPortal.test.tsx`, `e2e/parcours.e2e.ts` | Couvert ; le backend doit aussi refuser le téléchargement |
 | | Installation | Manifeste, icônes, critères de Chromium | `e2e/hors-ligne.e2e.ts` | Partiel : installation sur un vrai téléphone à faire |

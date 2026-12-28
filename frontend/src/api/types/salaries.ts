@@ -56,3 +56,20 @@ export interface PaySalaryInput {
   payment_method: PaymentMethod
   note?: string
 }
+
+/** Ce que voit l'enseignant de ses propres versements. */
+export type OwnSalaryDto = Pick<
+  SalaryPaymentDto,
+  | 'id'
+  | 'reference'
+  | 'month'
+  | 'amount'
+  | 'payment_method'
+  | 'status'
+  | 'paid_at'
+  | 'cancellation_reason'
+>
+
+export interface OwnSalariesResponseDto extends PaginatedResponse<OwnSalaryDto> {
+  monthly_salary: number | null
+}

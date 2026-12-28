@@ -23,6 +23,7 @@ import {
   ClassroomsPage,
   ClassroomDetailPage,
   MyClassesPage,
+  MySalariesPage,
   StudentsPage,
   StudentDetailPage,
   TeachersPage,
@@ -62,6 +63,27 @@ const PARENT_ROUTES = (
       <Route path="/parent/profile" element={<ParentProfilePage />} />
     </Route>
   </Route>
+)
+
+const TEACHER_ROUTES = (
+  <>
+    <Route
+      path="/my-classes"
+      element={
+        <ProtectedRoute allowedRoles={['TEACHER']} feature="classrooms">
+          <MyClassesPage />
+        </ProtectedRoute>
+      }
+    />
+    <Route
+      path="/my-salaries"
+      element={
+        <ProtectedRoute allowedRoles={['TEACHER']}>
+          <MySalariesPage />
+        </ProtectedRoute>
+      }
+    />
+  </>
 )
 
 export function AppRoutes() {
@@ -133,14 +155,7 @@ export function AppRoutes() {
                     </ProtectedRoute>
                   }
                 />
-                <Route
-                  path="/my-classes"
-                  element={
-                    <ProtectedRoute allowedRoles={['TEACHER']} feature="classrooms">
-                      <MyClassesPage />
-                    </ProtectedRoute>
-                  }
-                />
+                {TEACHER_ROUTES}
                 <Route
                   path="/students"
                   element={

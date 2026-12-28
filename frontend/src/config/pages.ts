@@ -94,6 +94,7 @@ export const PRIVATE_PAGES: ReadonlyArray<readonly [path: string, title: string]
   ['/classrooms/:id', 'Une classe'],
   ['/classrooms', 'Classes'],
   ['/my-classes', 'Mes classes'],
+  ['/my-salaries', 'Mes salaires'],
   ['/students/:id', 'Dossier d’un élève'],
   ['/students', 'Élèves'],
   ['/teachers/:id', 'Dossier d’un enseignant'],

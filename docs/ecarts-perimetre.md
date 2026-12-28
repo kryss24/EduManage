@@ -56,6 +56,9 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 | Caissier qui enseigne | Il ne peut pas enregistrer son propre salaire : la direction le fait (SCRUM-47) |
 | Offre de l'école et accords du parent | L'accord et le refus de la photo restent possibles quelle que soit l'offre (SCRUM-47) |
 | Pays de lancement | Cameroun |
+| Page « Mes salaires » de l'enseignant | Il voit ses versements, le motif d'une annulation et son salaire mensuel, et télécharge un reçu en PDF. Le motif et le salaire mensuel lui étaient cachés avant (SCRUM-47) |
+| Bilan financier | Onglet « Bilan » de la Finance, avec un export mois par mois (SCRUM-47) |
+| Identité de l'école | La direction envoie le logo, le cachet et la signature depuis les Paramètres (SCRUM-47) |
 
 ## Prévu, pas encore fait
 
@@ -66,4 +69,3 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 | Modèles de bulletin et de carte d'élève importés par l'école, zones placées par elle | SCRUM-44 |
 | Tableaux d'honneur : moyenne minimale par école ou par classe, par trimestre ou selon le choix de l'école | SCRUM-45 |
 | Branchement du frontend sur la vraie API | Prêt : la CI construit l'application sans données simulées. Attend le serveur et le nom de domaine ([`ci.md`](ci.md#publication-sur-vercel)) |
-| Envoi du logo, du cachet et de la signature ; page « Mes salaires » ; écran du solde | L'API est prête ; maquettes à valider (SCRUM-47) |

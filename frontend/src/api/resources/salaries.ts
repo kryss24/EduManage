@@ -1,6 +1,7 @@
-import { apiFetch } from '../client'
+import { apiDownload, apiFetch } from '../client'
 import { buildQueryString, type PaginatedResponse } from '../pagination'
 import type {
+  OwnSalariesResponseDto,
   PaySalaryInput,
   SalaryPaymentDto,
   SalaryPaymentStatus,
@@ -55,4 +56,13 @@ export function cancelSalaryPayment(id: string, reason: string): Promise<SalaryP
     method: 'POST',
     body: { reason },
   })
+}
+
+/** Les versements de l'enseignant connecté, du plus récent au plus ancien. */
+export function listOwnSalaries(): Promise<OwnSalariesResponseDto> {
+  return apiFetch<OwnSalariesResponseDto>('/teachers/me/salaries/?page_size=100')
+}
+
+export function downloadOwnSalaryReceipt(id: string): Promise<{ blob: Blob; filename: string }> {
+  return apiDownload(`/teachers/me/salaries/${id}/receipt.pdf`)
 }

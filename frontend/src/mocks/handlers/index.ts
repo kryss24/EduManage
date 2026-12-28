@@ -1,15 +1,18 @@
 import { academicsHandlers } from './academics'
 import { authHandlers } from './auth'
+import { balanceHandlers } from './balance'
 import { dashboardsHandlers } from './dashboards'
 import { documentsHandlers } from './documents'
 import { feesHandlers } from './fees'
 import { gradesHandlers } from './grades'
 import { legalHandlers } from './legal'
 import { licencesHandlers } from './licences'
+import { ownSalariesHandlers } from './ownSalaries'
 import { parentHandlers } from './parent'
 import { paymentHandlers } from './payments'
 import { reportsHandlers } from './reports'
 import { salariesHandlers } from './salaries'
+import { schoolImagesHandlers } from './schoolImages'
 import { schoolNoticesHandlers } from './schoolNotices'
 import { spaceHandlers } from './spaces'
 import { supportHandlers } from './support'
@@ -24,10 +27,12 @@ export const handlers = [
   ...spaceHandlers,
   ...academicsHandlers,
   ...schoolSettingsHandlers,
+  ...schoolImagesHandlers,
   ...schoolNoticesHandlers,
   ...supportHandlers,
   ...schoolsUsersHandlers,
   ...studentsHandlers,
+  ...ownSalariesHandlers,
   ...teachersSubjectsHandlers,
   ...teacherSchoolHandlers,
   ...feesHandlers,
@@ -36,6 +41,7 @@ export const handlers = [
   ...documentsHandlers,
   ...salariesHandlers,
   ...reportsHandlers,
+  ...balanceHandlers,
   ...parentHandlers,
   ...legalHandlers,
   ...licencesHandlers,

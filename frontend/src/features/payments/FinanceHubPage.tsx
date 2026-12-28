@@ -2,12 +2,13 @@ import { useSearchParams } from 'react-router-dom'
 import { hasFeatureAccess, useAuth } from '../../auth'
 import { DividerTabs } from '../../components/ui'
 import { FeesPage } from '../fees/FeesPage'
+import { BalancePanel } from '../reports/BalancePanel'
 import { ReportsPanel } from '../reports/ReportsPanel'
 import { SalariesPanel } from '../salaries/SalariesPanel'
 import { FinancialCenterPanel } from './FinancialCenterPanel'
 import { StudentTuitionsPanel } from './StudentTuitionsPanel'
 
-type FinanceTab = 'center' | 'pensions' | 'salaries' | 'reports' | 'config'
+type FinanceTab = 'center' | 'pensions' | 'salaries' | 'reports' | 'balance' | 'config'
 
 export function FinanceHubPage() {
   const { permissions } = useAuth()
@@ -20,7 +21,7 @@ export function FinanceHubPage() {
     rawTab === 'pensions' ||
     rawTab === 'config' ||
     (rawTab === 'salaries' && canReadSalaries) ||
-    (rawTab === 'reports' && canReadReports)
+    ((rawTab === 'reports' || rawTab === 'balance') && canReadReports)
       ? rawTab
       : 'center'
   const selectedStudent = searchParams.get('student') ?? ''
@@ -55,7 +56,12 @@ export function FinanceHubPage() {
           { id: 'center', label: 'Centre financier' },
           { id: 'pensions', label: 'Pensions & Encaissements' },
           ...(canReadSalaries ? [{ id: 'salaries' as const, label: 'Salaires' }] : []),
-          ...(canReadReports ? [{ id: 'reports' as const, label: 'Rapports financiers' }] : []),
+          ...(canReadReports
+            ? [
+                { id: 'reports' as const, label: 'Rapports financiers' },
+                { id: 'balance' as const, label: 'Bilan' },
+              ]
+            : []),
           { id: 'config', label: 'Configuration des tranches' },
         ]}
         active={activeTab}
@@ -72,6 +78,7 @@ export function FinanceHubPage() {
       )}
       {activeTab === 'salaries' && canReadSalaries && <SalariesPanel />}
       {activeTab === 'reports' && canReadReports && <ReportsPanel />}
+      {activeTab === 'balance' && canReadReports && <BalancePanel />}
       {activeTab === 'config' && <FeesPage />}
       </DividerTabs>
     </div>

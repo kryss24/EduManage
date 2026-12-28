@@ -51,6 +51,7 @@ export function CancelSalaryModal({
           </label>
           <textarea
             id="cancel-salary-reason"
+            aria-describedby="cancel-salary-hint"
             rows={3}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
@@ -58,6 +59,9 @@ export function CancelSalaryModal({
             required
             className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
           />
+          <p id="cancel-salary-hint" className="mt-1 text-xs text-[var(--color-text-muted)]">
+            L’enseignant lira ce motif dans « Mes salaires ».
+          </p>
         </div>
         <div className="flex justify-end gap-2">
           <Button type="button" variant="secondary" onClick={onClose}>

@@ -126,6 +126,14 @@ export const APP_NAV_ITEMS: NavItem[] = [
     minLevel: 'A',
   },
   {
+    id: 'my-salaries',
+    section: 'Administration',
+    to: '/my-salaries',
+    label: 'Mes salaires',
+    icon: 'finance',
+    roles: ['TEACHER'],
+  },
+  {
     id: 'finance',
     section: 'Administration',
     to: '/finance',
