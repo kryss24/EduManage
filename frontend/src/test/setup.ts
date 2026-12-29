@@ -26,6 +26,18 @@ beforeAll(async () => {
   const NativeFormData = sampleFd.constructor as typeof FormData
   const mswFetch = globalThis.fetch
 
+  // À la lecture, Node crée des fichiers avec `File` : celui de jsdom ne lui convient pas
+  const readForm = Request.prototype.formData
+  Request.prototype.formData = async function (this: Request) {
+    const jsdomFile = globalThis.File
+    globalThis.File = NodeFile
+    try {
+      return await readForm.call(this)
+    } finally {
+      globalThis.File = jsdomFile
+    }
+  }
+
   globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     if (init?.body && typeof FormData !== 'undefined' && init.body instanceof FormData) {
       const converted = new NativeFormData()

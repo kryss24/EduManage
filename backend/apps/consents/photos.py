@@ -6,7 +6,7 @@ from collections.abc import Iterable
 
 from django.db.models import Exists, OuterRef
 
-from apps.academics.models import Student
+from apps.academics.models import Student, StudentPhoto
 
 from .models import PhotoConsent
 
@@ -38,3 +38,10 @@ def photo_refused(**answered_by) -> Exists:
 
 def is_photo_refused(student: Student) -> bool:
     return Student.objects.filter(photo_refused(), pk=student.pk).exists()
+
+
+def printable_photos(student_ids: Iterable) -> dict:
+    """`{élève: image}` à imprimer sur un bulletin ou une carte, jamais malgré un refus."""
+    allowed = Student.objects.filter(~photo_refused(), pk__in=student_ids)
+    photos = StudentPhoto.objects.filter(student__in=allowed).values_list("student", "data")
+    return {student: bytes(data) for student, data in photos}

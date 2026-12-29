@@ -45,3 +45,10 @@ export function buildReencodedAvatarSvg(student: MockStudentRecord): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="48" fill="#15803d"/><text x="48" y="55" font-family="sans-serif" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">${initials}</text></svg>`
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
 }
+
+/** Garde l'image envoyée, sous la forme d'une adresse `data:`. */
+export function toDataUrl(bytes: Uint8Array): string {
+  let binary = ''
+  for (const byte of bytes) binary += String.fromCharCode(byte)
+  return `data:image/${bytes[0] === 0x89 ? 'png' : 'jpeg'};base64,${btoa(binary)}`
+}

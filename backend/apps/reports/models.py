@@ -1,10 +1,13 @@
-"""Exports de bulletins : file d'attente et archives, dans PostgreSQL."""
+"""Exports de bulletins et modèles de documents importés par les écoles."""
 
 from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
 
-from apps.core.models import TenantModel
+from apps.core.models import ImmutableMixin, TenantModel
+
+# Un fond A4 à 200 points par pouce tient largement dans cette taille.
+MAX_BACKGROUND_BYTES = 1024 * 1024
 
 
 class ExportStatus(models.TextChoices):
@@ -77,3 +80,97 @@ class ExportJob(TenantModel):
 
     def __str__(self):
         return f"{self.classroom} – {self.sequence} – {self.get_status_display()}"
+
+
+class DocumentTemplate(TenantModel):
+    """Document d'une école, vierge ou déjà rempli, avec l'emplacement de chaque information.
+
+    `zones` est le brouillon ; « Utiliser ce modèle » en fait une `TemplateVersion`.
+    Les zones sont décrites dans `apps.reports.zones`.
+    """
+
+    class Kind(models.TextChoices):
+        REPORT_CARD = "report_card", "Bulletin"
+        STUDENT_CARD = "student_card", "Carte d'élève"
+
+    kind = models.CharField("document", max_length=12, choices=Kind.choices)
+    name = models.CharField("nom", max_length=60)
+    width = models.FloatField("largeur en mm")
+    height = models.FloatField("hauteur en mm")
+    zones = models.JSONField("zones du brouillon", default=list, blank=True)
+    is_used = models.BooleanField("utilisé", default=False)
+    # Supprimé par l'école, mais encore nécessaire à des bulletins publiés.
+    archived_at = models.DateTimeField("supprimé le", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "modèle de document"
+        verbose_name_plural = "modèles de documents"
+        ordering = ["-is_used", "-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["school", "kind"],
+                condition=Q(is_used=True),
+                name="documenttemplate_one_used",
+            ),
+            models.CheckConstraint(
+                condition=Q(is_used=False) | Q(archived_at__isnull=True),
+                name="documenttemplate_used_not_archived",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class TemplatePage(ImmutableMixin, TenantModel):
+    """Fond d'une face, redessiné à l'import : jamais le fichier reçu."""
+
+    class Side(models.TextChoices):
+        FRONT = "front", "Recto"
+        BACK = "back", "Verso"
+
+    template = models.ForeignKey(
+        DocumentTemplate, verbose_name="modèle", on_delete=models.CASCADE, related_name="pages"
+    )
+    side = models.CharField("face", max_length=5, choices=Side.choices)
+    data = models.BinaryField("image")
+    byte_size = models.PositiveIntegerField("taille en octets")
+    sha256 = models.CharField("empreinte SHA-256", max_length=64)
+
+    class Meta:
+        verbose_name = "fond d'un modèle"
+        verbose_name_plural = "fonds des modèles"
+        ordering = ["-side"]  # recto, puis verso
+        constraints = [
+            models.UniqueConstraint(fields=["template", "side"], name="templatepage_side_unique"),
+            models.CheckConstraint(
+                condition=Q(byte_size__gte=1, byte_size__lte=MAX_BACKGROUND_BYTES),
+                name="templatepage_byte_size_range",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.template} – {self.get_side_display()}"
+
+
+class TemplateVersion(ImmutableMixin, TenantModel):
+    """Zones telles que l'école les a mises en service : un bulletin publié garde la sienne."""
+
+    template = models.ForeignKey(
+        DocumentTemplate, verbose_name="modèle", on_delete=models.CASCADE, related_name="versions"
+    )
+    number = models.PositiveIntegerField("numéro")
+    zones = models.JSONField("zones")
+
+    class Meta:
+        verbose_name = "version d'un modèle"
+        verbose_name_plural = "versions des modèles"
+        ordering = ["-number"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["template", "number"], name="templateversion_number_unique"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.template} – version {self.number}"

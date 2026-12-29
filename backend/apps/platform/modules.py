@@ -21,6 +21,6 @@ class Module(models.TextChoices):
     HONOR_ROLL = "honor_roll", "Tableaux d'honneur"
 
 
-# Prévus, pas encore dans l'application : aucun usage à mesurer.
-COMING_SOON = {Module.REPORT_CARD_TEMPLATE, Module.STUDENT_CARDS, Module.HONOR_ROLL}
+# Prévu, pas encore dans l'application : aucun usage à mesurer.
+COMING_SOON = {Module.HONOR_ROLL}
 MEASURED_MODULES = [module for module in Module if module not in COMING_SOON]

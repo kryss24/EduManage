@@ -222,6 +222,10 @@ REST_FRAMEWORK = {
 SPECTACULAR_SETTINGS = {
     # Un seul nom pour ces choix, présents sous `section` et `language_section`.
     "ENUM_NAME_OVERRIDES": {
+        "ZoneKeyEnum": "apps.reports.zones.ZoneKey",
+        "MarkColumnEnum": "apps.reports.zones.MarkColumn",
+        "TemplateSideEnum": "apps.reports.models.TemplatePage.Side",
+        "DocumentKindEnum": "apps.reports.models.DocumentTemplate.Kind",
         "RoleEnum": "apps.accounts.models.User.Role",
         "SpaceEnum": "apps.accounts.models.SPACE_CHOICES",
         "WorkRoleEnum": "apps.accounts.models.WORK_ROLE_CHOICES",

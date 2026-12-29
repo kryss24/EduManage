@@ -26,6 +26,8 @@ import {
   MySalariesPage,
   StudentsPage,
   StudentDetailPage,
+  StudentCardsPage,
+  TemplateEditorPage,
   TeachersPage,
   TeacherDetailPage,
   SubjectsPage,
@@ -80,6 +82,27 @@ const TEACHER_ROUTES = (
       element={
         <ProtectedRoute allowedRoles={['TEACHER']}>
           <MySalariesPage />
+        </ProtectedRoute>
+      }
+    />
+  </>
+)
+
+const DOCUMENT_ROUTES = (
+  <>
+    <Route
+      path="/students/cards"
+      element={
+        <ProtectedRoute feature="students" minLevel="A">
+          <StudentCardsPage />
+        </ProtectedRoute>
+      }
+    />
+    <Route
+      path="/settings/templates/:id"
+      element={
+        <ProtectedRoute feature="school_settings" minLevel="A">
+          <TemplateEditorPage />
         </ProtectedRoute>
       }
     />
@@ -156,6 +179,7 @@ export function AppRoutes() {
                   }
                 />
                 {TEACHER_ROUTES}
+                {DOCUMENT_ROUTES}
                 <Route
                   path="/students"
                   element={

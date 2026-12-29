@@ -1,7 +1,9 @@
 """Routage des documents, sous /api/."""
 
-from django.urls import path
+from django.urls import include, path
+from rest_framework.routers import SimpleRouter
 
+from .template_views import DocumentTemplateViewSet, StudentCardViewSet
 from .views import (
     ExportViewSet,
     ReceiptDocumentViewSet,
@@ -9,7 +11,16 @@ from .views import (
     SalaryReceiptViewSet,
 )
 
+router = SimpleRouter()
+router.register("document-templates", DocumentTemplateViewSet, basename="document-template")
+
 urlpatterns = [
+    path("", include(router.urls)),
+    path(
+        "student-cards/print/",
+        StudentCardViewSet.as_view({"post": "print"}),
+        name="student-cards-print",
+    ),
     path(
         "payments/<uuid:pk>/receipt.pdf",
         ReceiptDocumentViewSet.as_view({"get": "receipt"}),

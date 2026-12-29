@@ -45,6 +45,14 @@ class ReportCard(ImmutableMixin, TenantModel):
     appreciation = models.CharField("appréciation", max_length=100)
     pass_threshold = _mark("note de passage")
     published_at = models.DateTimeField("publié le")
+    template_version = models.ForeignKey(
+        "reports.TemplateVersion",
+        verbose_name="modèle de l'école",
+        on_delete=models.PROTECT,
+        null=True,  # vide : bulletin d'EduManage
+        blank=True,
+        related_name="report_cards",
+    )
 
     class Meta:
         verbose_name = "bulletin"

@@ -102,6 +102,18 @@ export const StudentDetailPage = lazy(() =>
   })),
 )
 
+export const StudentCardsPage = lazy(() =>
+  import('./features/studentCards/StudentCardsPage').then((m) => ({
+    default: m.StudentCardsPage,
+  })),
+)
+
+export const TemplateEditorPage = lazy(() =>
+  import('./features/templates/TemplateEditorPage').then((m) => ({
+    default: m.TemplateEditorPage,
+  })),
+)
+
 export const TeachersPage = lazy(() =>
   import('./features/teachers/TeachersPage').then((m) => ({
     default: m.TeachersPage,

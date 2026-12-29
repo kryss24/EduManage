@@ -20,7 +20,7 @@ MAX_PIXELS = 24_000_000
 OUTPUT_SIDE = 400
 CONTENT_TYPE = "image/jpeg"
 _ENCODINGS = [(400, 85), (400, 75), (400, 60), (400, 45), (300, 45), (200, 40)]
-_DECODING_ERRORS = (
+DECODING_ERRORS = (
     OSError,
     SyntaxError,
     ValueError,
@@ -47,8 +47,8 @@ class ProcessedImage:
     sha256: str
 
 
-def _decode(raw: bytes, field: str) -> Image.Image:
-    """Image redressée et réduite, décodée d'après son contenu réel."""
+def decode_image(raw: bytes, field: str, side: int = OUTPUT_SIDE * 2) -> Image.Image:
+    """Image redressée, réduite à `side` pixels et décodée d'après son contenu réel."""
     # Seuls les décodeurs PNG et JPEG sont essayés, quel que soit le nom du fichier.
     with Image.open(io.BytesIO(raw), formats=["PNG", "JPEG"]) as image:
         width, height = image.size  # lu dans l'en-tête, avant tout décodage
@@ -57,8 +57,8 @@ def _decode(raw: bytes, field: str) -> Image.Image:
                 "Les dimensions de l'image sont trop grandes.", "image_dimensions_too_large", field
             )
         # JPEG : décode directement à une taille réduite, pour ménager la mémoire.
-        image.draft("RGB", (OUTPUT_SIDE * 2, OUTPUT_SIDE * 2))
-        image.thumbnail((OUTPUT_SIDE * 2, OUTPUT_SIDE * 2))
+        image.draft("RGB", (side, side))
+        image.thumbnail((side, side))
         upright = ImageOps.exif_transpose(image).convert("RGBA")
     clean = Image.new("RGB", upright.size, "white")
     clean.paste(upright, mask=upright.getchannel("A"))
@@ -88,8 +88,8 @@ def process_image(upload, field: str = "image") -> ProcessedImage:
             "L'image dépasse la taille maximale autorisée de 2 Mo.", "file_too_large", field
         )
     try:
-        data = _encode(_decode(upload.read(), field))
-    except _DECODING_ERRORS as exc:
+        data = _encode(decode_image(upload.read(), field))
+    except DECODING_ERRORS as exc:
         raise ImageError(
             "Format non supporté. Utilisez un fichier PNG ou JPG valide.", field=field
         ) from exc

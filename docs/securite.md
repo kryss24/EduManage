@@ -329,6 +329,15 @@ sensible. Sa modification exige le niveau `A` de `school_settings`.
 
 Seule cette faille est ignorée : toute autre vulnérabilité continue de bloquer la CI. Tant que l'exception existe, ne pas utiliser `PIL.ImageMath`.
 
+### Documents importés par les écoles (`SCRUM-44`)
+
+Un modèle peut être un bulletin déjà rempli, donc porter **les données d'un vrai enfant**.
+
+- Le PDF est lu par `pypdfium2` (moteur de Chrome) puis abandonné ; seule une image redessinée est gardée. À tenir à jour comme Pillow.
+- Contenu contrôlé, pas le nom du fichier : 4 Mo, une ou deux pages.
+- L'image importée est réservée à la direction de l'école (`404` pour les autres écoles, RLS comprise).
+- Les endroits effacés le sont dans l'image imprimée elle-même. **L'école doit effacer chaque ancienne information** : l'application ne les reconnaît pas toute seule. L'exemple permet de vérifier avant la mise en service.
+
 ## 7. Ce qui reste à faire
 
 - **Double authentification** : non prévue par les tickets actuels.

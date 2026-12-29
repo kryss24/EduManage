@@ -41,7 +41,7 @@ from apps.grades.models import (
     ReportCardLine,
 )
 from apps.platform.models import ActiveDay, UsageCounter
-from apps.reports.models import ExportJob
+from apps.reports.models import DocumentTemplate, ExportJob
 from apps.tenants.models import School, SchoolImage, SchoolSettings
 
 # Ordre imposé par les clés étrangères protégées : les dépendants d'abord.
@@ -57,6 +57,7 @@ _MODELS = {
     "school_notices": SchoolNotice,
     "report_card_lines": ReportCardLine,
     "report_cards": ReportCard,
+    "document_templates": DocumentTemplate,
     "grade_workflow_events": GradeWorkflowEvent,
     "grade_states": ClassroomSequence,
     "grades": Grade,

@@ -30,6 +30,8 @@ _RULES = [
     (r"parent/notifications/unread-count/", None),  # demandé chaque minute
     (r".*report-card", Module.REPORT_CARDS),
     (r"documents/", Module.REPORT_CARDS),
+    (r"document-templates/", Module.REPORT_CARD_TEMPLATE),
+    (r"student-cards/", Module.STUDENT_CARDS),
     (r"(parent/)?support-requests/", Module.SUPPORT_REQUESTS),
     (r"parent/", Module.PARENT_SPACE),
     (r"school-notices/", Module.NOTICES),

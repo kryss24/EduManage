@@ -126,7 +126,7 @@ def _build_archive(job: ExportJob) -> bytes:
         letterhead = get_letterhead(job.school)
         cards = published_cards().filter(classroom=job.classroom, sequence=job.sequence)
         cards = list(cards.order_by("student__matricule"))
-    output, names = io.BytesIO(), set()
+    output, names, layouts = io.BytesIO(), set(), {}
     # Un PDF est déjà compressé : le compresser encore ne ferait que ralentir.
     with zipfile.ZipFile(output, "w", zipfile.ZIP_STORED) as archive:
         for position, card in enumerate(cards, start=1):
@@ -135,7 +135,7 @@ def _build_archive(job: ExportJob) -> bytes:
                 name = name.replace(".pdf", f"-{position}.pdf")
             names.add(name)
             with school_context(job.school_id):
-                content = published_report_card_pdf(card, letterhead)
+                content = published_report_card_pdf(card, letterhead, layouts)
             archive.writestr(name, content)
             _update(job, processed_students=position)
     return output.getvalue()
