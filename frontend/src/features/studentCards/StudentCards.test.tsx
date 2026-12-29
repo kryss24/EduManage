@@ -39,7 +39,10 @@ describe('Cartes d’élève', () => {
 
     const [first] = screen.getAllByRole('checkbox', { name: /^Sélectionner/ })
     await user.click(first!)
-    await user.click(await screen.findByRole('button', { name: 'Imprimer la carte' }))
+    // Le bouton reste bloqué tant que l'impression précédente n'est pas finie
+    const one = await screen.findByRole('button', { name: 'Imprimer la carte' })
+    await waitFor(() => expect(one).toBeEnabled())
+    await user.click(one)
     await waitFor(() => expect(sent[1]?.students).toHaveLength(1))
     const single = screen.getAllByRole('button', { name: /^Imprimer la carte de/ })[1]!
     await waitFor(() => expect(single).toBeEnabled())
