@@ -328,6 +328,12 @@ Ni modifiable ni supprimable. C'est une duplication voulue : les réglages et
 les coefficients peuvent changer ensuite. Voir
 [`api-grade-workflow.md`](api-grade-workflow.md#6-publication).
 
+### Modèles de l'école : `reports.DocumentTemplate`, `TemplatePage`, `TemplateVersion`
+
+- `DocumentTemplate` : type (bulletin ou carte), nom, taille en mm, `zones` (brouillon), `is_used`, `archived_at`. Un seul utilisé par école et par type.
+- `TemplatePage` : image d'une face (JPEG en base), jamais modifiée.
+- `TemplateVersion` : zones figées à chaque mise en service. `grades.ReportCard.template_version` y renvoie : un bulletin publié garde son modèle. Un modèle qui a servi est archivé, pas supprimé.
+
 ### Exports : `reports.ExportJob`
 
 File d'attente et archives des bulletins d'une classe, supprimées après 24 h.

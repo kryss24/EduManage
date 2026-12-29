@@ -5,6 +5,7 @@ import type { SchoolSettingsDto } from '../../api/types/schoolSettings'
 import { hasFeatureAccess, useAuth } from '../../auth'
 import { Alert, Button, DividerTabs } from '../../components/ui'
 import { LicencesPanel } from '../licences/LicencesPanel'
+import { TemplatesPanel } from '../templates/TemplatesPanel'
 import { AcademicYearsSection } from './AcademicYearsSection'
 import { IdentityPanel } from './IdentityPanel'
 import { LevelsSection } from './LevelsSection'
@@ -24,7 +25,7 @@ import {
 import { UsersSection } from './UsersSection'
 
 type SiteTab = 'licences' | 'publisher'
-type SettingsTab = RulesTab | 'identity' | 'general' | 'users'
+type SettingsTab = RulesTab | 'identity' | 'templates' | 'general' | 'users'
 
 /** Réservés au super administrateur : ils ne dépendent d'aucune école. */
 const SITE_TABS: { id: SiteTab; label: string }[] = [
@@ -171,6 +172,7 @@ function SettingsBinder({
           { id: 'payments' as const, label: 'Pension et reçus' },
           { id: 'parents' as const, label: 'Espace parent' },
           { id: 'users' as const, label: 'Utilisateurs' },
+          { id: 'templates' as const, label: 'Modèles' },
         ]
       : []),
   ]
@@ -239,6 +241,7 @@ function SettingsBinder({
           </div>
         )}
         {activeTab === 'users' && <UsersSection />}
+        {activeTab === 'templates' && <TemplatesPanel />}
       </DividerTabs>
 
       <div className="sticky -bottom-3 z-10 sm:-bottom-6">

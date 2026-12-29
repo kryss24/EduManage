@@ -41,6 +41,18 @@ export function listStudents(
   )
 }
 
+/** Tous les élèves : une classe peut dépasser une page. */
+export async function listAllStudents(
+  params: Omit<ListStudentsParams, 'page' | 'page_size'>,
+): Promise<StudentListItemDto[]> {
+  const students: StudentListItemDto[] = []
+  for (let page = 1; ; page += 1) {
+    const response = await listStudents({ ...params, page, page_size: 100 })
+    students.push(...response.results)
+    if (!response.next) return students
+  }
+}
+
 export function getStudent(id: string): Promise<StudentDetailDto> {
   return apiFetch<StudentDetailDto>(`/students/${id}/`)
 }

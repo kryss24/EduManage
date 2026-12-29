@@ -56,6 +56,15 @@
 | `/api/dashboards/admin/` | GET | — (Réservée à la direction) | — | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/dashboards/platform/` | GET | `tenants` | L | SUPER_ADMIN |
 | `/api/dashboards/teacher/` | GET | — (Réservée aux enseignants) | — | TEACHER |
+| `/api/document-templates/` | GET | `school_settings` | L | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/document-templates/` | POST | `school_settings` | E | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/document-templates/use-standard/` | POST | `school_settings` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/document-templates/{pk}/` | GET | `school_settings` | L | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/document-templates/{pk}/` | PATCH | `school_settings` | E | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/document-templates/{pk}/` | DELETE | `school_settings` | E | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/document-templates/{pk}/example/` | GET | `school_settings` | L | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/document-templates/{pk}/pages/{side}/` | GET | `school_settings` | L | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/document-templates/{pk}/use/` | POST | `school_settings` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/documents/exports/{pk}/` | GET | `report_cards` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
 | `/api/documents/exports/{pk}/download/` | GET | `report_cards` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
 | `/api/fees/classrooms/{classroom_id}/config/` | PUT | `tuition_payments` | A | SUPER_ADMIN, SCHOOL_ADMIN |
@@ -149,6 +158,7 @@
 | `/api/schools/{pk}/activate/` | POST | `tenants` | A | SUPER_ADMIN |
 | `/api/schools/{pk}/deactivate/` | POST | `tenants` | A | SUPER_ADMIN |
 | `/api/spaces/` | GET | — (Ses propres rôles et postes) | — | SCHOOL_ADMIN, TEACHER, PARENT, CASHIER |
+| `/api/student-cards/print/` | POST | `students` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/students/` | GET | `students` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER, PARENT |
 | `/api/students/` | POST | `students` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/students/{pk}/` | GET | `students` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER, PARENT |

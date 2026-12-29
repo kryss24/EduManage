@@ -15,13 +15,16 @@ from apps.core.demo.seed import seed_demo_data
 from apps.finance import models as finance
 from apps.grades import models as grades
 from apps.platform.models import Licence
-from apps.reports.models import ExportJob
+from apps.reports.models import DocumentTemplate, ExportJob, TemplatePage
 from apps.tenants.models import School
 from tests.conftest import login
 from tests.factories import SuperAdminFactory
+from tests.reports.template_helpers import REPORT_ZONES, blank_image
 
 PASSWORD = "Contrat-de-test-2026"
 SAMPLE = 6
+ZONE_DEFAULTS = {"side": "front", "bold": False, "align": "left", "color": "#032b61"}
+ZONE_DEFAULTS |= {"header": True, "borders": True, "row_height": 7}
 
 # Nom d'un champ ou d'un paramètre de requête : la table où prendre ses valeurs.
 FIELDS = {
@@ -34,6 +37,7 @@ FIELDS = {
     "level": academics.Level,
     "sequence": academics.Sequence,
     "student": academics.Student,
+    "students": academics.Student,
     "student_id": academics.Student,
     "subject": academics.Subject,
     "teacher": academics.Teacher,
@@ -49,6 +53,7 @@ PATHS = {
     "/api/academics/levels/": academics.Level,
     "/api/academics/sequences/": academics.Sequence,
     "/api/academics/years/": academics.AcademicYear,
+    "/api/document-templates/": DocumentTemplate,
     "/api/documents/exports/": ExportJob,
     "/api/fees/configs/": finance.FeeConfig,
     "/api/guardians/": academics.Guardian,
@@ -118,6 +123,25 @@ def _ids_of(school: School) -> frozenset:
     return frozenset({str(school.pk), *(str(pk) for (pk,) in rows)})
 
 
+def _create_templates(school: School) -> None:
+    """Un bulletin prêt à servir et une carte encore vide."""
+    paper = {"report_card": (210, 297, REPORT_ZONES), "student_card": (85.6, 54, [])}
+    for kind, (width, height, zones) in paper.items():
+        zones = [{**ZONE_DEFAULTS, **zone} for zone in zones]
+        template = DocumentTemplate.objects.create(
+            school=school, kind=kind, name=kind, width=width, height=height, zones=zones
+        )
+        image = blank_image((50, 50), "JPEG")
+        TemplatePage.objects.create(
+            school=school,
+            template=template,
+            side="front",
+            data=image,
+            byte_size=len(image),
+            sha256="0" * 64,
+        )
+
+
 def create_world() -> World:
     seed_demo_data(PASSWORD)
     with connection.cursor() as cursor:
@@ -126,6 +150,8 @@ def create_world() -> World:
         tables = connection.introspection.django_table_names(only_existing=True)
         cursor.execute(f"ANALYZE {', '.join(tables)}")
     school, other = School.objects.order_by("created_at")
+    for owner in (school, other):
+        _create_templates(owner)
     staff = User.objects.filter(school=school, is_active=True).order_by("date_joined")
     guardians = academics.StudentGuardian.objects.filter(school=school)
     users = {

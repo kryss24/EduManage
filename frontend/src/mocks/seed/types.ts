@@ -1,3 +1,4 @@
+import type { MockDocumentTemplateRecord } from './documentTemplates'
 import type { LicenceDto } from '../../api/types/licences'
 import type { PublisherDto } from '../../api/types/legal'
 import type { MockConsentRecord } from '../legal'
@@ -276,6 +277,7 @@ export interface MockDatabaseState {
   /** Réglages modifiés ; le reste vient des valeurs par défaut */
   /** `école:type` : adresse de l'image. */
   schoolImages: Map<string, string>
+  documentTemplates: MockDocumentTemplateRecord[]
   schoolSettings: Map<string, Partial<SchoolSettingsValues> & { updated_at?: string }>
   users: MockUserRecord[]
   years: AcademicYearDto[]

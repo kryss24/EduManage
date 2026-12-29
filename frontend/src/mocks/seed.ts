@@ -7,6 +7,7 @@ import {
   DEMO_VALID_RESET_TOKEN,
 } from './seed/constants'
 import type { MockDatabaseState, MockPasswordResetToken, MockDocumentExportJob } from './seed/types'
+import { seedDocumentTemplates } from './seed/documentTemplates'
 import { seedSchoolImages } from './seed/schoolImages'
 import { seedSchools } from './seed/schools'
 import { seedStructure } from './seed/structure'
@@ -150,6 +151,7 @@ export function createInitialMockDb(): MockDatabaseState {
     publisher: { ...EMPTY_PUBLISHER },
     licences: seedLicences(),
     parentConsents: new Map(),
+    documentTemplates: seedDocumentTemplates(),
     schoolImages: seedSchoolImages(),
     schoolSettings: new Map([
       [

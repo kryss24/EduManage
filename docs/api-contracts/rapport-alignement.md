@@ -9,6 +9,7 @@
 | Contrat | Routes | Exemples | Résultat |
 |---|---|---|---|
 | [`dashboards`](dashboards.md) | 4 | 3 | Conforme |
+| [`document-templates`](document-templates.md) | 7 | 0 | Conforme |
 | [`documents`](documents.md) | 6 | 1 | Conforme |
 | [`fees`](fees.md) | 7 | 6 | Conforme |
 | [`grade-workflow`](grade-workflow.md) | 7 | 1 | Conforme |

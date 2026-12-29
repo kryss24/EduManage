@@ -1,0 +1,40 @@
+import type { SheetContent } from './DocumentSheet'
+
+const MARKS = [
+  ['Mathématiques', '4', '15,50', '62,00', 'Bien'],
+  ['Français', '4', '13,00', '52,00', 'Assez bien'],
+  ['Anglais', '3', '16,25', '48,75', 'Très bien'],
+  ['Sciences', '2', '12,75', '25,50', 'Assez bien'],
+  ['Histoire et géographie', '2', '11,50', '23,00', 'Passable'],
+  ['Éducation civique', '1', '17,00', '17,00', 'Très bien'],
+] as const
+
+const PORTRAIT = `data:image/svg+xml;utf8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" preserveAspectRatio="xMidYMid slice"><path d="M0 0h240v300H0z" fill="#eef3fa"/><g fill="#a9b8cf"><ellipse cx="120" cy="108" rx="45" ry="52"/><ellipse cx="120" cy="302" rx="95" ry="117"/></g></svg>',
+)}`
+
+/** Élève fictif, le même que dans l'exemple en PDF. */
+export const EXAMPLE_PUPIL: SheetContent = {
+  texts: {
+    student_name: 'Awa EXEMPLE',
+    matricule: 'EX-2026-0001',
+    classroom: 'CM2 A',
+    birth_date: '14/03/2016',
+    average: '14,42 / 20',
+    rank: '2e sur 30',
+    appreciation: 'Bien',
+    year: '2026-2027',
+    period: 'Trimestre 1, séquence 1',
+    teacher_signature: 'M. Exemple',
+  },
+  images: { photo: PORTRAIT },
+  marks: MARKS.map(([subject, coefficient, value, points, appreciation]) => ({
+    subject,
+    teacher: 'M. Exemple',
+    coefficient,
+    value,
+    points,
+    class_average: '12,40',
+    appreciation,
+  })),
+}

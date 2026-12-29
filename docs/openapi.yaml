@@ -2957,6 +2957,574 @@ paths:
                 $ref: '#/components/schemas/Error'
       parameters:
       - $ref: '#/components/parameters/SchoolId'
+  /api/document-templates/:
+    get:
+      operationId: document_templates_list
+      description: 'Réservé à la direction : bulletin et carte d''élève de l''école.'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - document-templates
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDocumentTemplateList'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: document_templates_create
+      description: 'Réservé à la direction : bulletin et carte d''élève de l''école.'
+      summary: Importer un document de l'école
+      tags:
+      - document-templates
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TemplateImport'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentTemplate'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+  /api/document-templates/{id}/:
+    get:
+      operationId: document_templates_retrieve
+      description: 'Réservé à la direction : bulletin et carte d''élève de l''école.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) modèle de document.
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - document-templates
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentTemplate'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    patch:
+      operationId: document_templates_partial_update
+      description: 'Réservé à la direction : bulletin et carte d''élève de l''école.'
+      summary: Enregistrer le nom ou les zones du brouillon
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) modèle de document.
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - document-templates
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDocumentTemplate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDocumentTemplate'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentTemplate'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: document_templates_destroy
+      description: 'Réservé à la direction : bulletin et carte d''élève de l''école.'
+      summary: Supprimer un modèle
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) modèle de document.
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - document-templates
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/document-templates/{id}/example/:
+    get:
+      operationId: document_templates_example_retrieve
+      description: 'Réservé à la direction : bulletin et carte d''élève de l''école.'
+      summary: Exemple en PDF avec un élève fictif
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - pdf
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) modèle de document.
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - document-templates
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/document-templates/{id}/pages/{side}/:
+    get:
+      operationId: document_templates_pages_retrieve
+      description: 'Réservé à la direction : bulletin et carte d''élève de l''école.'
+      summary: Fond d'une face (image JPEG, jeton obligatoire)
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - image
+          - json
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) modèle de document.
+        required: true
+      - in: path
+        name: side
+        schema:
+          type: string
+          enum:
+          - back
+          - front
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - document-templates
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/document-templates/{id}/use/:
+    post:
+      operationId: document_templates_use_create
+      description: 'Réservé à la direction : bulletin et carte d''élève de l''école.'
+      summary: Utiliser ce modèle
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) modèle de document.
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - document-templates
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentTemplate'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/document-templates/use-standard/:
+    post:
+      operationId: document_templates_use_standard_create
+      description: 'Réservé à la direction : bulletin et carte d''élève de l''école.'
+      summary: Revenir au document d'EduManage
+      tags:
+      - document-templates
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StandardDocument'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StandardDocument'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
   /api/documents/exports/{id}/:
     get:
       operationId: documents_exports_retrieve
@@ -9094,6 +9662,86 @@ paths:
                 $ref: '#/components/schemas/Error'
       parameters:
       - $ref: '#/components/parameters/SchoolId'
+  /api/student-cards/print/:
+    post:
+      operationId: student_cards_print_create
+      description: Cartes d'élève, réservées à la direction.
+      summary: Cartes d'une classe en PDF, sur des feuilles A4
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - pdf
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - student-cards
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardsPrint'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CardsPrint'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CardsPrint'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/students/:
     get:
       operationId: students_list
@@ -12314,6 +12962,16 @@ components:
       - students_count
       - teachers_count
       - tuition
+    AlignEnum:
+      enum:
+      - left
+      - center
+      - right
+      type: string
+      description: |-
+        * `left` - left
+        * `center` - center
+        * `right` - right
     AssignTeacher:
       type: object
       properties:
@@ -12442,6 +13100,31 @@ components:
           minLength: 5
       required:
       - reason
+    CardsPrint:
+      type: object
+      properties:
+        classroom:
+          type: string
+          format: uuid
+        students:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: 'Vide : toute la classe.'
+          maxItems: 200
+        both_sides:
+          type: boolean
+          default: false
+        per_page:
+          allOf:
+          - $ref: '#/components/schemas/PerPageEnum'
+          default: 10
+        crop_marks:
+          type: boolean
+          default: true
+      required:
+      - classroom
     CashFlow:
       type: object
       properties:
@@ -13081,6 +13764,79 @@ components:
           type: string
       required:
       - detail
+    DocumentKindEnum:
+      enum:
+      - report_card
+      - student_card
+      type: string
+      description: |-
+        * `report_card` - Bulletin
+        * `student_card` - Carte d'élève
+    DocumentTemplate:
+      type: object
+      description: '`zones` : le brouillon. `missing_zones` : à placer avant de pouvoir
+        l''utiliser.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/DocumentKindEnum'
+          readOnly: true
+          title: Document
+        name:
+          type: string
+          title: Nom
+          maxLength: 60
+        width:
+          type: number
+          format: double
+          readOnly: true
+          title: Largeur en mm
+        height:
+          type: number
+          format: double
+          readOnly: true
+          title: Hauteur en mm
+        pages:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplatePage'
+          readOnly: true
+        zones:
+          type: array
+          items:
+            $ref: '#/components/schemas/Zone'
+        missing_zones:
+          type: array
+          items:
+            $ref: '#/components/schemas/ZoneKeyEnum'
+          readOnly: true
+        is_used:
+          type: boolean
+          readOnly: true
+          title: Utilisé
+        has_unused_changes:
+          type: boolean
+          readOnly: true
+          description: Le brouillon a changé depuis la mise en service.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Créé le
+      required:
+      - created_at
+      - has_unused_changes
+      - height
+      - id
+      - is_used
+      - kind
+      - missing_zones
+      - pages
+      - width
     Done:
       type: object
       properties:
@@ -14182,6 +14938,37 @@ components:
       - school
       - spaces
       - user
+    MarkColumn:
+      type: object
+      properties:
+        key:
+          $ref: '#/components/schemas/MarkColumnEnum'
+        width:
+          type: number
+          format: double
+          maximum: 297
+          minimum: 5
+      required:
+      - key
+      - width
+    MarkColumnEnum:
+      enum:
+      - subject
+      - teacher
+      - value
+      - coefficient
+      - points
+      - class_average
+      - appreciation
+      type: string
+      description: |-
+        * `subject` - Matière
+        * `teacher` - Enseignant
+        * `value` - Note
+        * `coefficient` - Coefficient
+        * `points` - Points
+        * `class_average` - Moyenne de la classe
+        * `appreciation` - Appréciation
     ModuleEnum:
       enum:
       - students
@@ -14578,6 +15365,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Classroom'
+    PaginatedDocumentTemplateList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentTemplate'
     PaginatedGradeRecordList:
       type: object
       required:
@@ -15406,6 +16216,61 @@ components:
               * `REFUSED` - Refusée
           description: Réponse par identifiant d'élève. Un enfant absent garde la
             sienne.
+    PatchedDocumentTemplate:
+      type: object
+      description: '`zones` : le brouillon. `missing_zones` : à placer avant de pouvoir
+        l''utiliser.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/DocumentKindEnum'
+          readOnly: true
+          title: Document
+        name:
+          type: string
+          title: Nom
+          maxLength: 60
+        width:
+          type: number
+          format: double
+          readOnly: true
+          title: Largeur en mm
+        height:
+          type: number
+          format: double
+          readOnly: true
+          title: Hauteur en mm
+        pages:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplatePage'
+          readOnly: true
+        zones:
+          type: array
+          items:
+            $ref: '#/components/schemas/Zone'
+        missing_zones:
+          type: array
+          items:
+            $ref: '#/components/schemas/ZoneKeyEnum'
+          readOnly: true
+        is_used:
+          type: boolean
+          readOnly: true
+          title: Utilisé
+        has_unused_changes:
+          type: boolean
+          readOnly: true
+          description: Le brouillon a changé depuis la mise en service.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Créé le
     PatchedGuardian:
       type: object
       description: Fiche d'un tuteur, partagée par tous ses enfants.
@@ -16134,6 +16999,14 @@ components:
       - installment
       - payment_method
       - student
+    PerPageEnum:
+      enum:
+      - 10
+      - 8
+      type: integer
+      description: |-
+        * `10` - 10
+        * `8` - 8
     PhotoConsentEnum:
       enum:
       - ALLOWED
@@ -18071,6 +18944,13 @@ components:
       required:
       - EN
       - FR
+    StandardDocument:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/DocumentKindEnum'
+      required:
+      - kind
     StudentDetail:
       type: object
       description: Élève en lecture. Attend un queryset préparé par `with_student_details`.
@@ -19232,6 +20112,47 @@ components:
       - first_name
       - language_section
       - last_name
+    TemplateImport:
+      type: object
+      description: PDF, PNG ou JPEG, 4 Mo au plus en tout. Le document peut être déjà
+        rempli.
+      properties:
+        kind:
+          $ref: '#/components/schemas/DocumentKindEnum'
+        name:
+          type: string
+          maxLength: 60
+        file:
+          type: string
+          format: uri
+        back:
+          type: string
+          format: uri
+          nullable: true
+          description: Verso d'une carte.
+      required:
+      - file
+      - kind
+    TemplatePage:
+      type: object
+      properties:
+        side:
+          $ref: '#/components/schemas/TemplateSideEnum'
+        url:
+          type: string
+          readOnly: true
+          description: Image protégée par le jeton.
+      required:
+      - side
+      - url
+    TemplateSideEnum:
+      enum:
+      - front
+      - back
+      type: string
+      description: |-
+        * `front` - Recto
+        * `back` - Verso
     TuitionStatus:
       type: object
       properties:
@@ -19621,6 +20542,116 @@ components:
       - subject_name
       - teacher_name
       - total_students
+    Zone:
+      type: object
+      description: Une information et son emplacement, depuis le coin en haut à gauche.
+      properties:
+        key:
+          $ref: '#/components/schemas/ZoneKeyEnum'
+        side:
+          allOf:
+          - $ref: '#/components/schemas/TemplateSideEnum'
+          default: front
+        x:
+          type: number
+          format: double
+          maximum: 297
+          minimum: 0
+        y:
+          type: number
+          format: double
+          maximum: 297
+          minimum: 0
+        width:
+          type: number
+          format: double
+          maximum: 297
+          minimum: 2
+        height:
+          type: number
+          format: double
+          maximum: 297
+          minimum: 2
+        size:
+          type: integer
+          maximum: 48
+          minimum: 5
+          default: 11
+          description: En points.
+        bold:
+          type: boolean
+          default: false
+        align:
+          allOf:
+          - $ref: '#/components/schemas/AlignEnum'
+          default: left
+        color:
+          type: string
+          default: '#032b61'
+          pattern: ^#[0-9a-f]{6}$
+        cover:
+          type: string
+          nullable: true
+          description: 'Couleur qui efface ce qui est sous la zone ; `null` : rien
+            n''est effacé.'
+          pattern: ^#[0-9a-f]{6}$
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/MarkColumn'
+        header:
+          type: boolean
+        borders:
+          type: boolean
+        row_height:
+          type: number
+          format: double
+          maximum: 30
+          minimum: 3
+      required:
+      - height
+      - key
+      - width
+      - x
+      - y
+    ZoneKeyEnum:
+      enum:
+      - student_name
+      - matricule
+      - classroom
+      - birth_date
+      - photo
+      - marks
+      - average
+      - rank
+      - appreciation
+      - school_name
+      - school_contact
+      - logo
+      - year
+      - period
+      - head_signature
+      - teacher_signature
+      - mask
+      type: string
+      description: |-
+        * `student_name` - Nom et prénom
+        * `matricule` - Matricule
+        * `classroom` - Classe
+        * `birth_date` - Date de naissance
+        * `photo` - Photo
+        * `marks` - Tableau des notes
+        * `average` - Moyenne
+        * `rank` - Rang
+        * `appreciation` - Appréciation
+        * `school_name` - Nom de l'école
+        * `school_contact` - Adresse et téléphone
+        * `logo` - Logo
+        * `year` - Année scolaire
+        * `period` - Période
+        * `head_signature` - Signature de la direction
+        * `teacher_signature` - Signature de l'enseignant
+        * `mask` - Cache
     Error:
       type: object
       description: Refus. `code` identifie le motif quand le client peut agir.

@@ -28,7 +28,7 @@
       "continue": true
     },
     {
-      "src": "^/(?:index\\.html|login|forgot-password|reset-password|choose-post|choose-school|dashboard|schools|classrooms(?:/[^/]+)?|my-classes|my-salaries|students(?:/[^/]+)?|teachers(?:/[^/]+)?|subjects|grades(?:/(?:entry|offline))?|notices|support-requests|finance|account|settings|parent(?:/(?:results|support|notifications|profile))?)/?$",
+      "src": "^/(?:index\\.html|login|forgot-password|reset-password|choose-post|choose-school|dashboard|schools|classrooms(?:/[^/]+)?|my-classes|my-salaries|students(?:/[^/]+)?|teachers(?:/[^/]+)?|subjects|grades(?:/(?:entry|offline))?|notices|support-requests|finance|account|settings(?:/templates/[^/]+)?|parent(?:/(?:results|support|notifications|profile))?)/?$",
       "headers": {
         "x-robots-tag": "noindex"
       },
@@ -46,7 +46,7 @@
       "handle": "filesystem"
     },
     {
-      "src": "^/(?:choose-post|choose-school|dashboard|schools|classrooms(?:/[^/]+)?|my-classes|my-salaries|students(?:/[^/]+)?|teachers(?:/[^/]+)?|subjects|grades(?:/(?:entry|offline))?|notices|support-requests|finance|account|settings|parent(?:/(?:results|support|notifications|profile))?)/?$",
+      "src": "^/(?:choose-post|choose-school|dashboard|schools|classrooms(?:/[^/]+)?|my-classes|my-salaries|students(?:/[^/]+)?|teachers(?:/[^/]+)?|subjects|grades(?:/(?:entry|offline))?|notices|support-requests|finance|account|settings(?:/templates/[^/]+)?|parent(?:/(?:results|support|notifications|profile))?)/?$",
       "dest": "/index.html"
     },
     {

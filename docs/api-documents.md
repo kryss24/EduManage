@@ -1,4 +1,4 @@
-# API — Reçus, bulletins et identité de l'école (SCRUM-20, SCRUM-22)
+# API — Reçus, bulletins et identité de l'école (SCRUM-20, SCRUM-22, SCRUM-44)
 
 Contrat d'origine : [`api-contracts/documents.md`](api-contracts/documents.md) ; différences : [`documents-ecarts.md`](api-contracts/documents-ecarts.md). Fabrication des PDF : [`pdf.md`](pdf.md).
 
@@ -14,6 +14,10 @@ Contrat d'origine : [`api-contracts/documents.md`](api-contracts/documents.md) ;
 | `GET /api/school-settings/images/logo/` | Oui | Oui | Oui | Oui |
 | `GET /api/school-settings/images/{stamp,signature}/` | Oui | 403 | 403 | 403 |
 | `POST`, `DELETE /api/school-settings/images/{logo,stamp,signature}/` | Oui | 403 | 403 | 403 |
+| `/api/document-templates/…` (modèles de l'école) | Oui | 403 | 403 | 403 |
+| `POST /api/student-cards/print/` | Oui | 403 | 403 | 403 |
+
+Modèles et cartes : [`document-templates.md`](api-contracts/document-templates.md).
 
 Un `SUPER_ADMIN` a les droits de la direction et envoie `X-School-Id`. Une autre école : `404`. Une erreur est toujours en JSON, même si le client a demandé un PDF.
 
@@ -27,6 +31,9 @@ A5 paysage, comme à l'écran : la souche à gauche, la partie de la famille à 
 - **Pas encore publié** : `409 sequence_not_published`, sauf avec `preview=true`. L'aperçu montre les résultats du moment, avec le filigrane « APERÇU », **sans signature ni cachet**. Après la publication, `preview=true` renvoie le bulletin officiel.
 - **Élève arrivé après la publication** : `404`.
 - L'en-tête (nom, adresse, logo, responsable, signature) et le nom de l'élève sont ceux **du jour du téléchargement** : seuls les résultats sont figés.
+
+- **Modèle de l'école** : le bulletin garde celui qui était en service le jour de la publication.
+- **Photo** : imprimée, sauf refus d'un parent pour cet enfant.
 
 ## 4. Export d'une classe
 
@@ -44,4 +51,4 @@ Le logo demande l'offre Standard ou Premium (`403 plan_feature_unavailable`). Si
 
 ## 6. Audit
 
-`download_receipt`, `download_report_card` (pas les aperçus), `export_report_cards`, `download_report_cards`, `update_school_identity`.
+`download_receipt`, `download_report_card` (pas les aperçus), `export_report_cards`, `download_report_cards`, `update_school_identity`, `import_document_template`, `use_document_template`, `use_standard_document`, `delete_document_template`, `print_student_cards`.

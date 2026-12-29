@@ -230,14 +230,13 @@ async function executeDownload(
   | { ok: false; status: number; payload: ApiErrorPayload | null }
 > {
   const {
-    body: _body,
+    body,
     headers: customHeaders,
     accessToken,
     schoolId,
     skipAuthRefresh: _skip,
     ...rest
   } = options
-  void _body
   void _skip
 
   const headers = new Headers(customHeaders)
@@ -251,10 +250,12 @@ async function executeDownload(
     headers.set('X-School-Id', effectiveSchoolId)
   }
   setSpaceHeader(headers)
+  if (body !== undefined) headers.set('Content-Type', 'application/json')
 
   const response = await fetch(buildUrl(path), {
     ...rest,
     headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
     credentials: 'include',
   })
 

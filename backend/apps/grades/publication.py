@@ -6,6 +6,8 @@ from apps.academics.models import Subject
 from apps.grades.api.gradebook import Gradebook
 from apps.grades.calculations import GradingPolicy, mean, rank_averages
 from apps.grades.models import ClassroomSequence, ReportCard, ReportCardLine
+from apps.reports.models import DocumentTemplate
+from apps.reports.templates import used_version
 
 
 def create_report_cards(
@@ -18,6 +20,7 @@ def create_report_cards(
     averages = {student.id: book.student_average(student.id) for student in book.students}
     ranks = rank_averages(averages)
     shared = {"school_id": state.school_id, "sequence_id": state.sequence_id}
+    template = used_version(state.school_id, DocumentTemplate.Kind.REPORT_CARD)
     # Sans `full_clean()` : tout vient de lignes déjà contrôlées de la même
     # école, et la base vérifie les bornes et les doublons.
     cards = ReportCard.objects.bulk_create(
@@ -32,6 +35,7 @@ def create_report_cards(
             appreciation=policy.appreciation(averages[student.id]),
             pass_threshold=policy.pass_threshold,
             published_at=state.published_at,
+            template_version=template,
         )
         for student in book.students
     )

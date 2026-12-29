@@ -39,6 +39,13 @@ const SCREENS: [string, string, () => string][] = [
   ['Paramètres, pension', ADMIN, () => '/settings?tab=payments'],
   ['Paramètres, parents', ADMIN, () => '/settings?tab=parents'],
   ['Paramètres, année', ADMIN, () => '/settings?tab=general'],
+  ['Paramètres, modèles', ADMIN, () => '/settings?tab=templates'],
+  [
+    'Modèle de document',
+    ADMIN,
+    () => `/settings/templates/${mockDb.documentTemplates[0]!.id}`,
+  ],
+  ['Cartes d’élève', ADMIN, () => `/students/cards?classroom=${cp1Id()}`],
   ['Mots aux parents', ADMIN, () => '/notices'],
   ['Demandes des parents', ADMIN, () => '/support-requests'],
   ['Mon compte', ADMIN, () => '/account'],

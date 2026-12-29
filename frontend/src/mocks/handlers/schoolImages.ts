@@ -6,16 +6,10 @@ import {
   extractMultipartFileBytes,
   hasValidImageMagicBytes,
   MAX_PHOTO_BYTES,
+  toDataUrl,
 } from './students/photo'
 
 const KINDS: readonly string[] = ['logo', 'stamp', 'signature']
-
-/** Garde l'image envoyée, sous la forme d'une adresse `data:`. */
-function toDataUrl(bytes: Uint8Array): string {
-  let binary = ''
-  for (const byte of bytes) binary += String.fromCharCode(byte)
-  return `data:image/${bytes[0] === 0x89 ? 'png' : 'jpeg'};base64,${btoa(binary)}`
-}
 
 const allowsLogo = (schoolId: string) =>
   mockDb.schools.find((s) => s.id === schoolId)!.plan !== 'STARTER'

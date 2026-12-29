@@ -46,6 +46,7 @@ class SubjectLine:
     coefficient: int
     value: Decimal | None
     class_average: Decimal | None
+    appreciation: str = ""
 
 
 @dataclass(frozen=True)
@@ -64,6 +65,7 @@ class ReportCardData:
     appreciation: str | None
     pass_threshold: Decimal
     published_on: str = ""  # vide : aperçu, sans signature ni cachet
+    photo: bytes | None = None
 
     @property
     def is_preview(self) -> bool:
@@ -80,10 +82,12 @@ def rank_label(rank: int | None, size: int) -> str:
     return f"{rank}{'er' if rank == 1 else 'e'} sur {size}"
 
 
-class _Logo(Flowable):
-    def __init__(self, data: bytes, side=54):
+class _Picture(Flowable):
+    """Logo ou photo, sans déformation."""
+
+    def __init__(self, data: bytes, width=54, height=54):
         super().__init__()
-        self.data, self.width, self.height = data, side, side
+        self.data, self.width, self.height = data, width, height
 
     def draw(self):
         draw_image(self.canv, self.data, 0, 0, self.width, self.height)
@@ -125,10 +129,10 @@ def _header(card: ReportCardData, school: Letterhead) -> Table:
         ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
         ("LINEBELOW", (0, 0), (-1, -1), 1.2, INK),
     ]
-    return Table([[_Logo(logo) if logo else "", left, right]], columns, style=style)
+    return Table([[_Picture(logo) if logo else "", left, right]], columns, style=style)
 
 
-def _pairs(cells, widths) -> Table:
+def _pairs(cells, widths, total=WIDTH) -> Table:
     """Libellés au-dessus de leur valeur, dans un cadre."""
     row = [[paragraph(label, 7.5, color=MUTED), value] for label, value in cells]
     style = [
@@ -138,7 +142,7 @@ def _pairs(cells, widths) -> Table:
         ("TOPPADDING", (0, 0), (-1, -1), 4),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
     ]
-    return Table([row], [WIDTH * share for share in widths], style=style)
+    return Table([row], [total * share for share in widths], style=style)
 
 
 def _marks(card: ReportCardData) -> Table:
@@ -205,17 +209,33 @@ def _signatures(card: ReportCardData, school: Letterhead) -> Table:
     return Table([[left, right]], [WIDTH * 0.55, WIDTH * 0.45], style=style)
 
 
-def _story(card: ReportCardData, school: Letterhead) -> list:
-    pupil = [
+def _pupil(card: ReportCardData) -> Table:
+    """L'élève, avec sa photo à droite si l'école en a une."""
+    cells = [
         ("Élève", paragraph(handwritten(card.student_name), 12, leading=19)),
         ("Matricule", paragraph(markup(card.matricule), 10, BOLD)),
         ("Classe", paragraph(markup(card.classroom), 10, BOLD)),
         ("Effectif", paragraph(str(card.class_size), 10, BOLD)),
     ]
+    widths = (0.44, 0.24, 0.2, 0.12)
+    if not card.photo:
+        return _pairs(cells, widths)
+    beside = 62
+    style = [
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        ("ALIGN", (1, 0), (1, 0), "RIGHT"),
+    ]
+    row = [_pairs(cells, widths, WIDTH - beside), _Picture(card.photo, 52, 66)]
+    return Table([row], [WIDTH - beside, beside], style=style)
+
+
+def _story(card: ReportCardData, school: Letterhead) -> list:
     return [
         _header(card, school),
         Spacer(0, 12),
-        _pairs(pupil, (0.44, 0.24, 0.2, 0.12)),
+        _pupil(card),
         Spacer(0, 12),
         _marks(card),
         Spacer(0, 12),
