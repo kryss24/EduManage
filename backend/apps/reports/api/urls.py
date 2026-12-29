@@ -2,13 +2,23 @@
 
 from django.urls import path
 
-from .views import ExportViewSet, ReceiptDocumentViewSet, ReportCardDocumentViewSet
+from .views import (
+    ExportViewSet,
+    ReceiptDocumentViewSet,
+    ReportCardDocumentViewSet,
+    SalaryReceiptViewSet,
+)
 
 urlpatterns = [
     path(
         "payments/<uuid:pk>/receipt.pdf",
         ReceiptDocumentViewSet.as_view({"get": "receipt"}),
         name="receipt-pdf",
+    ),
+    path(
+        "teachers/me/salaries/<uuid:pk>/receipt.pdf",
+        SalaryReceiptViewSet.as_view({"get": "receipt"}),
+        name="own-salary-receipt",
     ),
     path(
         "students/<uuid:student_id>/report-card.pdf",

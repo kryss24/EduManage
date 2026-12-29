@@ -11,7 +11,3 @@
 ## Ajouts
 - `/api/school-settings/images/` : logo, cachet et signature.
 - En-tête `Content-Disposition` lisible par l'interface (CORS).
-
-## À faire côté frontend
-Maquette à valider d'abord (SCRUM-47) :
-- Écran d'envoi du logo, du cachet et de la signature.

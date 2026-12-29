@@ -11224,9 +11224,8 @@ paths:
   /api/teachers/me/salaries/:
     get:
       operationId: teachers_me_salaries_list
-      description: |-
-        Versements de l'enseignant connecté, et de lui seul : aucun paramètre ne
-        permet d'en désigner un autre.
+      description: Ajoute `monthly_salary`, le montant attendu pour les mois pas encore
+        payés.
       summary: Mes salaires (enseignant connecté)
       parameters:
       - name: page
@@ -11252,6 +11251,69 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedOwnSalaryList'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/teachers/me/salaries/{id}/receipt.pdf:
+    get:
+      operationId: teachers_me_salaries_receipt.pdf_retrieve
+      description: Reçu d'un salaire, pour l'enseignant payé et lui seul. Rien pour
+        un salaire annulé.
+      summary: Mon reçu de salaire en PDF
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - pdf
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - teachers
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
           description: ''
         '400':
           description: Requête invalide
@@ -14328,8 +14390,7 @@ components:
       - null
     OwnSalary:
       type: object
-      description: Ce que voit l'enseignant. La note, le motif et les auteurs restent
-        internes.
+      description: Ce que voit l'enseignant. La note et les auteurs restent internes.
       properties:
         id:
           type: string
@@ -14360,8 +14421,13 @@ components:
           format: date-time
           readOnly: true
           title: Payé le
+        cancellation_reason:
+          type: string
+          nullable: true
+          readOnly: true
       required:
       - amount
+      - cancellation_reason
       - id
       - month
       - paid_at

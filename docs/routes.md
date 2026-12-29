@@ -177,6 +177,7 @@
 | `/api/teachers/` | GET | `teachers` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
 | `/api/teachers/` | POST | `teachers` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/teachers/me/salaries/` | GET | — (Ses propres versements) | — | TEACHER |
+| `/api/teachers/me/salaries/{pk}/receipt.pdf` | GET | — (Ses propres versements) | — | TEACHER |
 | `/api/teachers/{pk}/` | GET | `teachers` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
 | `/api/teachers/{pk}/` | PATCH | `teachers` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/teachers/{pk}/` | DELETE | `teachers` | A | SUPER_ADMIN, SCHOOL_ADMIN |

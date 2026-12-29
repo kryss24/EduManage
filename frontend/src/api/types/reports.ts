@@ -52,3 +52,22 @@ export interface UnpaidReportResponseDto extends PaginatedResponse<UnpaidStudent
     total_overdue: number
   }
 }
+
+export interface MonthBalanceDto {
+  month: string
+  collected: number
+  salaries: number
+  balance: number
+}
+
+export interface BalanceReportDto {
+  date_from: string
+  date_to: string
+  monthly_payroll: number
+  total_collected: number
+  total_salaries: number
+  balance: number
+  payments_count: number
+  salaries_count: number
+  months: MonthBalanceDto[]
+}

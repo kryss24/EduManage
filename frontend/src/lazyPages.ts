@@ -18,6 +18,12 @@ export const MyClassesPage = lazy(() =>
   })),
 )
 
+export const MySalariesPage = lazy(() =>
+  import('./features/salaries/MySalariesPage').then((m) => ({
+    default: m.MySalariesPage,
+  })),
+)
+
 export const AccountPage = lazy(() =>
   import('./features/settings/AccountPage').then((m) => ({
     default: m.AccountPage,

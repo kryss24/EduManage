@@ -19,6 +19,8 @@ export const queryKeys = {
   },
   schoolSettings: (schoolId: string | null | undefined) =>
     ['school', tenantScope(schoolId), 'settings'] as const,
+  schoolImages: (schoolId: string | null | undefined) =>
+    ['school', tenantScope(schoolId), 'images'] as const,
   schoolNotices: (schoolId: string | null | undefined) =>
     ['school', tenantScope(schoolId), 'notices'] as const,
   users: {
@@ -93,12 +95,16 @@ export const queryKeys = {
       ['school', tenantScope(schoolId), 'salaries', 'teachers', params ?? {}] as const,
     payments: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
       ['school', tenantScope(schoolId), 'salaries', 'payments', params ?? {}] as const,
+    own: (schoolId: string | null | undefined) =>
+      ['school', tenantScope(schoolId), 'salaries', 'own'] as const,
   },
   reports: {
     recovery: (schoolId: string | null | undefined, yearId?: string | null) =>
       ['school', tenantScope(schoolId), 'reports', 'recovery', yearId ?? 'active'] as const,
     unpaid: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
       ['school', tenantScope(schoolId), 'reports', 'unpaid', params ?? {}] as const,
+    balance: (schoolId: string | null | undefined, params?: Record<string, unknown>) =>
+      ['school', tenantScope(schoolId), 'reports', 'balance', params ?? {}] as const,
   },
   support: {
     all: (schoolId: string | null | undefined, side: string) =>

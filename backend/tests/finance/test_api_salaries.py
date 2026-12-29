@@ -197,8 +197,10 @@ def test_a_teacher_sees_only_their_own_salaries(auth_client, school, teacher):
             "payment_method": "BANK_TRANSFER",
             "status": "VALID",
             "paid_at": "2026-12-01T11:00:00+01:00",
+            "cancellation_reason": None,
         }
     ]
+    assert data["monthly_salary"] == 150_000
     assert client.post(MINE, {}).status_code == 405
     without_profile = auth_client(UserFactory(school=school, role="TEACHER"))
     assert without_profile.get(MINE).json()["count"] == 0

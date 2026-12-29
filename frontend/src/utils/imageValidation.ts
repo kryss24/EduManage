@@ -2,6 +2,7 @@ export const MAX_STUDENT_PHOTO_BYTES = 2 * 1024 * 1024
 
 export async function validateStudentImageFile(
   file: File,
+  subject = 'La photo',
 ): Promise<{ valid: true } | { valid: false; message: string }> {
   if (file.size === 0) {
     return { valid: false, message: 'Le fichier sélectionné est vide.' }
@@ -9,7 +10,7 @@ export async function validateStudentImageFile(
   if (file.size > MAX_STUDENT_PHOTO_BYTES) {
     return {
       valid: false,
-      message: 'La photo dépasse la taille maximale autorisée de 2 Mo.',
+      message: `${subject} dépasse la taille maximale autorisée de 2 Mo.`,
     }
   }
   if (file.type && file.type !== 'image/png' && file.type !== 'image/jpeg') {

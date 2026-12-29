@@ -12,7 +12,3 @@
 ## Ajouts
 - `overdue_amount` par classe, `days_overdue` par élève, `min_days_overdue` et `ordering` sur les impayés.
 - `GET /api/reports/balance/` et `GET /api/reports/transactions/export.csv`.
-
-## À faire côté frontend
-Maquette à valider d'abord (SCRUM-47) :
-- Écran du solde.

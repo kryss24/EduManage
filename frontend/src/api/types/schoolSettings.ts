@@ -39,3 +39,13 @@ export interface SchoolSettingsDto extends SchoolSettingsValues {
   timezone: string
   updated_at: string
 }
+
+export type SchoolImageKind = 'logo' | 'stamp' | 'signature'
+
+export interface SchoolImagesDto {
+  logo_url: string | null
+  stamp_url: string | null
+  signature_url: string | null
+  /** L'offre de l'école comprend le logo. */
+  logo_allowed: boolean
+}

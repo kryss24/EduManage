@@ -274,6 +274,8 @@ export interface MockDatabaseState {
   parentConsents: Map<string, MockConsentRecord>
   schools: SchoolDto[]
   /** Réglages modifiés ; le reste vient des valeurs par défaut */
+  /** `école:type` : adresse de l'image. */
+  schoolImages: Map<string, string>
   schoolSettings: Map<string, Partial<SchoolSettingsValues> & { updated_at?: string }>
   users: MockUserRecord[]
   years: AcademicYearDto[]

@@ -82,14 +82,27 @@ class SalaryPaymentSerializer(serializers.ModelSerializer):
 
 
 class OwnSalarySerializer(serializers.ModelSerializer):
-    """Ce que voit l'enseignant. La note, le motif et les auteurs restent internes."""
+    """Ce que voit l'enseignant. La note et les auteurs restent internes."""
 
     month = MonthField()
+    cancellation_reason = serializers.SerializerMethodField()
 
     class Meta:
         model = SalaryPayment
-        fields = ["id", "reference", "month", "amount", "payment_method", "status", "paid_at"]
+        fields = [
+            "id",
+            "reference",
+            "month",
+            "amount",
+            "payment_method",
+            "status",
+            "paid_at",
+            "cancellation_reason",
+        ]
         read_only_fields = fields
+
+    def get_cancellation_reason(self, payment) -> str | None:
+        return payment.cancel_reason or None
 
 
 class LatestSalarySerializer(serializers.ModelSerializer):

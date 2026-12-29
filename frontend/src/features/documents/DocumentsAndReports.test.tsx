@@ -188,8 +188,9 @@ describe('PDF, Salaires et Rapports financiers (F5)', () => {
     const historyModal = await screen.findByRole('dialog', { name: /Historique des salaires/i })
     await within(historyModal).findByText('2024-10')
     expect(within(historyModal).getByText(paidTeacher.month)).toBeInTheDocument()
+    // Douze lignes par page, sous l'en-tête
     expect(within(historyModal).getAllByRole('row')).toHaveLength(
-      teacherPayments.length + 1,
+      Math.min(teacherPayments.length, 12) + 1,
     )
     expect(await axe(historyModal)).toHaveNoViolations()
     await user.click(within(historyModal).getByRole('button', { name: 'Fermer la fenêtre' }))

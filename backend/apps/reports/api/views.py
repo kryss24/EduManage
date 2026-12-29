@@ -10,17 +10,19 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ViewSet
 
 from apps.accounts.features import AccessLevel
-from apps.accounts.permissions import HasFeatureAccess
+from apps.accounts.permissions import HasFeatureAccess, IsTeacher
 from apps.core.audit import record_audit
 from apps.core.exceptions import BusinessError
 from apps.core.files import JsonErrorsMixin, PdfRenderer, ZipRenderer, download_response
 from apps.core.openapi import ERROR_BODY
 from apps.core.tenancy import SchoolIsActive, TenantScopedViewSetMixin
 from apps.finance.api.payment_queries import payments_visible_to
+from apps.finance.models import Payment, SalaryPayment
 from apps.grades.api.access import get_classroom, get_sequence
 from apps.reports.documents import receipt_filename, receipt_pdf, report_card_filename
 from apps.reports.exports import export_filename
 from apps.reports.models import ExportStatus
+from apps.reports.salary_documents import salary_receipt_filename, salary_receipt_pdf
 
 from .serializers import ExportJobSerializer, ExportRequestSerializer, ReportCardQuerySerializer
 from .services import (
@@ -67,6 +69,34 @@ class ReceiptDocumentViewSet(DocumentViewSet):
             school=payment.school,
         )
         return download_response(document, PDF, receipt_filename(payment))
+
+
+class SalaryReceiptViewSet(JsonErrorsMixin, TenantScopedViewSetMixin, ViewSet):
+    """Reçu d'un salaire, pour l'enseignant payé et lui seul. Rien pour un salaire annulé."""
+
+    permission_classes = [IsAuthenticated, SchoolIsActive, IsTeacher]
+    renderer_classes = [JSONRenderer, PdfRenderer]
+
+    @extend_schema(summary="Mon reçu de salaire en PDF", responses=_file(PDF))
+    def receipt(self, request, pk=None):
+        salaries = SalaryPayment.objects.for_school(self.get_scoped_school()).select_related(
+            "school", "teacher", "paid_by"
+        )
+        payment = salaries.filter(
+            pk=pk, teacher__user=request.user, status=Payment.Status.VALID
+        ).first()
+        if payment is None:
+            raise NotFound("Salaire introuvable.")
+        document = salary_receipt_pdf(payment)
+        record_audit(
+            request,
+            action="download_salary_receipt",
+            entity_type="SalaryPayment",
+            entity_id=payment.id,
+            metadata={"reference": payment.reference},
+            school=payment.school,
+        )
+        return download_response(document, PDF, salary_receipt_filename(payment))
 
 
 class ReportCardDocumentViewSet(DocumentViewSet):

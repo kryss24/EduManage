@@ -61,3 +61,12 @@ export function usePaySalaryMutation() {
     onSuccess,
   })
 }
+
+export function useOwnSalariesQuery() {
+  const { effectiveSchoolId } = useAuth()
+  return useQuery({
+    queryKey: queryKeys.salaries.own(effectiveSchoolId),
+    queryFn: salariesApi.listOwnSalaries,
+    enabled: Boolean(effectiveSchoolId),
+  })
+}
