@@ -102,6 +102,7 @@ export const PRIVATE_PAGES: ReadonlyArray<readonly [path: string, title: string]
   ['/teachers', 'Enseignants'],
   ['/subjects', 'Matières'],
   ['/grades/entry', 'Saisie des notes'],
+  ['/grades/honor-rolls', 'Tableaux d’honneur'],
   ['/grades/offline', 'Grilles hors connexion'],
   ['/grades', 'Notes'],
   ['/notices', 'Mots aux parents'],

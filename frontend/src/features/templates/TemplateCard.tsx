@@ -5,6 +5,7 @@ import { Badge, Button } from '../../components/ui'
 import { useProtectedImage } from '../../components/ui/useProtectedImage'
 import { formatDateFr } from '../../utils/formatters'
 import { DocumentSheet } from './DocumentSheet'
+import { BASE_PAPER } from './zones'
 
 const LINK = 'text-action cursor-pointer text-sm'
 
@@ -28,14 +29,13 @@ export function StandardCard({
   isPending: boolean
   onUse: () => void
 }) {
-  const isReport = kind === 'report_card'
-  const paper = isReport ? { width: 210, height: 297 } : { width: 85.6, height: 54 }
+  const { width, height } = BASE_PAPER[kind]
   return (
     <Frame
       kind={kind}
       sheet={
-        <DocumentSheet paper={paper} className="rounded border border-[var(--color-border)]">
-          {isReport ? <ReportSketch /> : <CardSketch />}
+        <DocumentSheet paper={{ width, height }} className="rounded border border-[var(--color-border)]">
+          {SKETCHES[kind]}
         </DocumentSheet>
       }
     >
@@ -159,4 +159,23 @@ function CardSketch() {
       <path d="M320 285h240M320 355h280M320 425h210" stroke="#c4cfde" strokeWidth="22" />
     </svg>
   )
+}
+
+function HonorRollSketch() {
+  return (
+    <svg viewBox="0 0 297 210" className="absolute inset-0" aria-hidden="true">
+      <path d="M9 9h279v192H9z" fill="none" stroke="#032b61" strokeWidth="2" />
+      <path d="M85 30h127M110 85h77" stroke="#c4cfde" strokeWidth="6" />
+      <path d="M95 62h107" stroke="#032b61" strokeWidth="11" />
+      <path d="M60 95h36v46H60z" fill="#eef3fa" stroke="#a9b8cf" strokeWidth="2" />
+      <path d="M108 106h110" stroke="#032b61" strokeWidth="9" />
+      <path d="M108 122h60M108 135h90M25 178h50M215 178h50" stroke="#c4cfde" strokeWidth="6" />
+    </svg>
+  )
+}
+
+const SKETCHES: Record<DocumentKind, ReactNode> = {
+  report_card: <ReportSketch />,
+  student_card: <CardSketch />,
+  honor_roll: <HonorRollSketch />,
 }

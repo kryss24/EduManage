@@ -13,6 +13,7 @@ import { paymentHandlers } from './payments'
 import { reportsHandlers } from './reports'
 import { salariesHandlers } from './salaries'
 import { documentTemplatesHandlers } from './documentTemplates'
+import { honorRollHandlers } from './honorRolls'
 import { schoolImagesHandlers } from './schoolImages'
 import { schoolNoticesHandlers } from './schoolNotices'
 import { spaceHandlers } from './spaces'
@@ -29,6 +30,7 @@ export const handlers = [
   ...academicsHandlers,
   ...schoolSettingsHandlers,
   ...documentTemplatesHandlers,
+  ...honorRollHandlers,
   ...schoolImagesHandlers,
   ...schoolNoticesHandlers,
   ...supportHandlers,

@@ -33,6 +33,7 @@ Fichiers relatifs à `frontend/src/`, sauf `e2e/` (dans `frontend/`).
 | | Documents | Reçus et bulletins PDF, export groupé | `features/documents/DocumentsAndReports.test.tsx` | Partiel : contenu des PDF produit par le backend |
 | | Modèles de l'école | Import, zones à la souris et au clavier, caches, brouillon, exemple, mise en service, suppression | `features/templates/Templates.test.tsx`, `features/templates/zones.test.ts` | Partiel : PDF produit par le backend ; en démo, un PDF importé est remplacé par une page neutre |
 | | Cartes d'élève | Classe, sélection, carte seule, élèves sans photo, accès direction seule | `features/studentCards/StudentCards.test.tsx` | Partiel : impression sur une vraie imprimante à faire |
+| | Tableaux d'honneur | Liste, aperçu, retrait et remise, impression, réglages, encadré du parent sans téléchargement | `features/honorRolls/HonorRolls.test.tsx` | Partiel : impression sur une vraie imprimante à faire |
 | | Rapports, salaires | Rapports, export CSV, salaires | `features/documents/DocumentsAndReports.test.tsx` | Couvert |
 | | Bilan | Période, totaux par mois, exports | `features/reports/BalancePanel.test.tsx` | Couvert |
 | | Tableaux de bord | Synthèse par rôle | `features/dashboard/Dashboards.test.tsx` | Couvert |

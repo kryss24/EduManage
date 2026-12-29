@@ -1,4 +1,4 @@
-# API — Reçus, bulletins et identité de l'école (SCRUM-20, SCRUM-22, SCRUM-44)
+# API — Reçus, bulletins et identité de l'école (SCRUM-20, SCRUM-22, SCRUM-44, SCRUM-45)
 
 Contrat d'origine : [`api-contracts/documents.md`](api-contracts/documents.md) ; différences : [`documents-ecarts.md`](api-contracts/documents-ecarts.md). Fabrication des PDF : [`pdf.md`](pdf.md).
 
@@ -16,8 +16,9 @@ Contrat d'origine : [`api-contracts/documents.md`](api-contracts/documents.md) ;
 | `POST`, `DELETE /api/school-settings/images/{logo,stamp,signature}/` | Oui | 403 | 403 | 403 |
 | `/api/document-templates/…` (modèles de l'école) | Oui | 403 | 403 | 403 |
 | `POST /api/student-cards/print/` | Oui | 403 | 403 | 403 |
+| `POST /api/honor-rolls/print/` | Oui | 403 | 403 | 403 |
 
-Modèles et cartes : [`document-templates.md`](api-contracts/document-templates.md).
+Modèles et cartes : [`document-templates.md`](api-contracts/document-templates.md). Tableaux d'honneur : [`honor-rolls.md`](api-contracts/honor-rolls.md).
 
 Un `SUPER_ADMIN` a les droits de la direction et envoie `X-School-Id`. Une autre école : `404`. Une erreur est toujours en JSON, même si le client a demandé un PDF.
 

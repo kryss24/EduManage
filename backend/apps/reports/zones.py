@@ -36,6 +36,7 @@ class ZoneKey(models.TextChoices):
     LOGO = "logo", "Logo"
     YEAR = "year", "Année scolaire"
     PERIOD = "period", "Période"
+    ISSUED_ON = "issued_on", "Lieu et date"
     HEAD_SIGNATURE = "head_signature", "Signature de la direction"
     TEACHER_SIGNATURE = "teacher_signature", "Signature de l'enseignant"
     MASK = "mask", "Cache"
@@ -58,11 +59,13 @@ ALLOWED = {
     Kind.REPORT_CARD: _SHARED
     | {_Z.MARKS, _Z.AVERAGE, _Z.RANK, _Z.APPRECIATION, _Z.PERIOD, _Z.TEACHER_SIGNATURE},
     Kind.STUDENT_CARD: _SHARED | {_Z.BIRTH_DATE, _Z.SCHOOL_CONTACT},
+    Kind.HONOR_ROLL: _SHARED | {_Z.AVERAGE, _Z.RANK, _Z.PERIOD, _Z.ISSUED_ON, _Z.TEACHER_SIGNATURE},
 }
 # Sans elles, le document ne dirait pas à qui il est, ou ce qu'il annonce.
 REQUIRED = {
     Kind.REPORT_CARD: [_Z.STUDENT_NAME, _Z.CLASSROOM, _Z.PERIOD, _Z.MARKS, _Z.AVERAGE],
     Kind.STUDENT_CARD: [_Z.STUDENT_NAME, _Z.MATRICULE, _Z.PHOTO],
+    Kind.HONOR_ROLL: [_Z.STUDENT_NAME, _Z.PERIOD],
 }
 
 

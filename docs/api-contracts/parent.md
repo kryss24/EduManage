@@ -70,7 +70,8 @@ Vue d'accueil mobile d'un enfant (moyenne générale et rang si publiés, notes 
 Résultats détaillés par matière pour une séquence donnée.
 - **Query params** : `sequence` (UUID, optionnel).
 - **Réponse `200 OK`** :
-  `{ child, sequences, selected_sequence, is_published, overall_average, rank, class_size, appreciation, subjects: [{ subject_id, subject_name, coefficient, teacher_name, value, class_average, appreciation }] }`
+  `{ child, sequences, selected_sequence, is_published, overall_average, rank, class_size, appreciation, subjects: [{ subject_id, subject_name, coefficient, teacher_name, value, class_average, appreciation }], honor_rolls }`
+- `honor_rolls` : tableaux d'honneur obtenus, voir [`honor-rolls.md`](honor-rolls.md#6-parent).
 
 ### 2.4 Demandes à l'école : `/api/parent/support-requests/`
 Échange suivi jusqu'à l'accord des deux parties : voir [`support-requests.md`](support-requests.md).

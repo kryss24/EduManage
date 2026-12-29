@@ -223,6 +223,7 @@ SPECTACULAR_SETTINGS = {
     # Un seul nom pour ces choix, présents sous `section` et `language_section`.
     "ENUM_NAME_OVERRIDES": {
         "ZoneKeyEnum": "apps.reports.zones.ZoneKey",
+        "HonorPeriodEnum": "apps.grades.models.HonorPeriod",
         "MarkColumnEnum": "apps.reports.zones.MarkColumn",
         "TemplateSideEnum": "apps.reports.models.TemplatePage.Side",
         "DocumentKindEnum": "apps.reports.models.DocumentTemplate.Kind",

@@ -9,7 +9,7 @@ import { useTemplateMutations, useTemplatesQuery } from './hooks'
 import { ImportTemplate } from './ImportTemplate'
 import { StandardCard, TemplateCard } from './TemplateCard'
 
-const KINDS: DocumentKind[] = ['report_card', 'student_card']
+const KINDS: DocumentKind[] = ['report_card', 'student_card', 'honor_roll']
 
 /** Bulletin et carte d'élève : ceux d'EduManage, ou ceux de l'école. */
 export function TemplatesPanel() {

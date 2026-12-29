@@ -6,6 +6,7 @@ import { Alert, EmptyState } from '../../components/ui'
 import { formatGradeNumber } from '../../utils/gradeCalculations'
 import { EvolutionSketch } from './EvolutionSketch'
 import { useParentChildOverviewQuery, useParentChildResultsQuery } from './hooks'
+import { HonorRollBox, OtherHonorRolls } from './ParentHonorRoll'
 import { ParentChildSelector } from './ParentChildSelector'
 import { ParentSheet, SheetLoading, SheetSection, SheetTitle } from './ParentSheet'
 import { SchoolLabel } from './SchoolLabel'
@@ -133,6 +134,7 @@ function PublishedResults({
 }) {
   return (
     <>
+      <HonorRollBox results={results} />
       <div className="mt-5 flex items-center gap-5">
         <div>
           <p className="sr-only">Moyenne générale</p>
@@ -192,6 +194,7 @@ function PublishedResults({
           ))}
         </ul>
       </SheetSection>
+      <OtherHonorRolls results={results} />
     </>
   )
 }

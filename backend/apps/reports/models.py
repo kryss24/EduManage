@@ -92,6 +92,7 @@ class DocumentTemplate(TenantModel):
     class Kind(models.TextChoices):
         REPORT_CARD = "report_card", "Bulletin"
         STUDENT_CARD = "student_card", "Carte d'élève"
+        HONOR_ROLL = "honor_roll", "Tableau d'honneur"
 
     kind = models.CharField("document", max_length=12, choices=Kind.choices)
     name = models.CharField("nom", max_length=60)

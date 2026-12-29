@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import type { ParentSequenceOptionDto } from '../../../api/types/parent'
 import { applySimulation, mockDb } from '../../db'
+import { honorRollsOf } from '../../honorRolls'
 import { computeStudentTuition } from '../payments'
 import {
   requireParentUser,
@@ -196,6 +197,7 @@ export const parentChildrenHandlers = [
       class_size: publishedStats?.class_size ?? 0,
       appreciation: publishedStats?.appreciation ?? null,
       subjects: publishedStats?.subjects ?? [],
+      honor_rolls: honorRollsOf(mockDb, child.student_id),
     })
   }),
 ]

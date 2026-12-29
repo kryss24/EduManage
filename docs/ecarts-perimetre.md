@@ -39,6 +39,8 @@ Tout ce qui s'ajoute au périmètre de départ, ou le contredit, est noté ici :
 | Premier administrateur invité dès la création d'une école | L'école naît avec une direction | SCRUM-47, [`schools-users.md`](api-contracts/schools-users.md) |
 | Modèles de l'école : elle importe son bulletin et sa carte d'élève (PDF ou image, vierge **ou déjà rempli**) et place les informations dessus. Des caches effacent l'ancien contenu | Garder les documents que les familles connaissent. Demande du porteur du projet. Ajoute une bibliothèque de lecture des PDF (`pypdfium2`) | SCRUM-44, [`document-templates.md`](api-contracts/document-templates.md) |
 | Cartes d'élève : impression d'une classe ou d'élèves choisis, sur des feuilles A4 à découper | Demande du porteur du projet | SCRUM-44, [`document-templates.md`](api-contracts/document-templates.md) |
+| Tableaux d'honneur : liste par classe, par séquence, trimestre ou année selon l'école, moyenne minimale par école ou par classe, impression, document de l'école importable | Demande du porteur du projet | SCRUM-45, [`honor-rolls.md`](api-contracts/honor-rolls.md) |
+| Retrait d'un élève du tableau d'honneur par la direction, avec un motif | La moyenne ne dit pas tout, la conduite compte aussi | SCRUM-45, [`honor-rolls.md`](api-contracts/honor-rolls.md) |
 | Contrôles automatiques renforcés (secrets, migrations, mise à jour d'une base remplie, restauration) | Consolider la livraison | SCRUM-35, [`ci.md`](ci.md) |
 | Deux projets Vercel : démo simulée publiée depuis une machine, application publiée par la CI | Garder la démo pour les écoles testeuses sans la mêler aux vraies données. Demande du porteur du projet | SCRUM-47, [`ci.md`](ci.md#publication-sur-vercel) |
 
@@ -60,6 +62,8 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 | Pays de lancement | Cameroun |
 | Page « Mes salaires » de l'enseignant | Il voit ses versements, le motif d'une annulation et son salaire mensuel, et télécharge un reçu en PDF. Le motif et le salaire mensuel lui étaient cachés avant (SCRUM-47) |
 | Photo sur le bulletin | Elle est imprimée aussi sur le bulletin d'EduManage, sauf refus d'un parent pour cet enfant (SCRUM-44) |
+| Tableau d'honneur et parent | Il voit que son enfant y est, **sans télécharger le document**. Un retrait et son motif ne lui sont jamais montrés (SCRUM-45) |
+| Moyenne minimale changée | Les listes déjà créées gardent la leur ; la direction applique la nouvelle elle-même (SCRUM-45) |
 | Bilan financier | Onglet « Bilan » de la Finance, avec un export mois par mois (SCRUM-47) |
 | Identité de l'école | La direction envoie le logo, le cachet et la signature depuis les Paramètres (SCRUM-47) |
 
@@ -69,5 +73,4 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 |---|---|
 | Établissements secondaires et universités | Après l'analyse du porteur du projet. La limite de deux enseignants par classe ne vaudra que pour le primaire |
 | Application des licences aux écoles | Après les offres du porteur du projet. Les limites actuelles ([`plans.md`](plans.md)) restent appliquées |
-| Tableaux d'honneur : moyenne minimale par école ou par classe, par trimestre ou selon le choix de l'école | SCRUM-45 |
 | Branchement du frontend sur la vraie API | Prêt : la CI construit l'application sans données simulées. Attend le serveur et le nom de domaine ([`ci.md`](ci.md#publication-sur-vercel)) |

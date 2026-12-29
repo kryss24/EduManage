@@ -7,6 +7,7 @@ from apps.communications.models import Notification
 from apps.finance.api.payment_serializers import AccountInstallmentSerializer
 from apps.finance.dues import TUITION_STATUSES
 from apps.finance.models import Payment
+from apps.grades.models import HonorPeriod
 
 
 class ChildSerializer(serializers.Serializer):
@@ -80,8 +81,21 @@ class _ResultHeaderSerializer(serializers.Serializer):
     evolution = EvolutionSerializer(many=True)
 
 
+class ChildHonorRollSerializer(serializers.Serializer):
+    """Tableau d'honneur obtenu. Le document lui-même est remis par l'école."""
+
+    period = serializers.ChoiceField(choices=HonorPeriod.choices)
+    period_label = serializers.CharField()
+    sequence_numbers = serializers.ListField(child=serializers.IntegerField())
+    academic_year = serializers.UUIDField()
+    academic_year_label = serializers.CharField()
+    classroom_name = serializers.CharField()
+    average = serializers.FloatField()
+
+
 class ChildResultsSerializer(_ResultHeaderSerializer):
     subjects = SubjectResultSerializer(many=True)
+    honor_rolls = ChildHonorRollSerializer(many=True)
 
 
 class NextInstallmentSerializer(serializers.Serializer):

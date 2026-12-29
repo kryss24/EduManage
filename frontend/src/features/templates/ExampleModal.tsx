@@ -7,7 +7,7 @@ import { useProtectedImage } from '../../components/ui/useProtectedImage'
 import { SIDE_LABELS } from '../../config/documentZones'
 import { triggerBlobDownload } from '../../utils/download'
 import { DocumentSheet, FilledZones } from './DocumentSheet'
-import { EXAMPLE_PUPIL } from './example'
+import { EXAMPLE_HONOR, EXAMPLE_PUPIL } from './example'
 import { useSchoolContent } from './useSchoolContent'
 
 interface ExampleModalProps {
@@ -39,7 +39,7 @@ export function ExampleModal({ template, zones, onClose }: ExampleModalProps) {
       isOpen
       onClose={onClose}
       title={`Exemple : ${template.name}`}
-      size={template.kind === 'report_card' ? 'lg' : 'md'}
+      size={template.kind === 'student_card' ? 'md' : 'lg'}
       footer={
         <>
           <Button variant="secondary" isLoading={isLoading} onClick={() => void download()}>
@@ -78,7 +78,11 @@ function ExamplePage({
   const background = useProtectedImage(template.pages.find((page) => page.side === side)?.url)
   const school = useSchoolContent()
   const content = {
-    texts: { ...EXAMPLE_PUPIL.texts, ...school.texts },
+    texts: {
+      ...EXAMPLE_PUPIL.texts,
+      ...(template.kind === 'honor_roll' && EXAMPLE_HONOR),
+      ...school.texts,
+    },
     images: { ...EXAMPLE_PUPIL.images, ...school.images },
     marks: EXAMPLE_PUPIL.marks,
   }

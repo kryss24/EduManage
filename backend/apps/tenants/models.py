@@ -62,6 +62,12 @@ def default_appreciation_bands() -> list:
     ]
 
 
+class HonorRollFrequency(models.TextChoices):
+    SEQUENCE = "SEQUENCE", "Chaque séquence"
+    TRIMESTER = "TRIMESTER", "Chaque trimestre"
+    YEAR = "YEAR", "Une fois par an"
+
+
 class SchoolSettings(TenantModel):
     """Règles choisies par la direction ; une école sans ligne suit les défauts.
 
@@ -133,6 +139,22 @@ class SchoolSettings(TenantModel):
     )
     parents_can_write = models.BooleanField("les parents peuvent écrire à l'école", default=True)
 
+    honor_roll_frequency = models.CharField(
+        "remise des tableaux d'honneur",
+        max_length=9,
+        choices=HonorRollFrequency.choices,
+        default=HonorRollFrequency.TRIMESTER,
+        db_default="TRIMESTER",
+    )
+    honor_roll_min_average = models.DecimalField(
+        "moyenne minimale du tableau d'honneur",
+        max_digits=4,
+        decimal_places=2,
+        default=Decimal("14"),
+        db_default=Decimal("14"),
+        validators=[MinValueValidator(0), MaxValueValidator(MAX_GRADE)],
+    )
+
     class Meta:
         verbose_name = "réglages d'une école"
         verbose_name_plural = "réglages des écoles"
@@ -144,6 +166,10 @@ class SchoolSettings(TenantModel):
             models.CheckConstraint(
                 condition=Q(pass_threshold__gte=0, pass_threshold__lte=20),
                 name="settings_pass_threshold_range",
+            ),
+            models.CheckConstraint(
+                condition=Q(honor_roll_min_average__gte=0, honor_roll_min_average__lte=20),
+                name="settings_honor_roll_range",
             ),
             models.CheckConstraint(
                 condition=Q(grade_step__in=[Decimal("0.25"), Decimal("0.5"), Decimal("1")]),

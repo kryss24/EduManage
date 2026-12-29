@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { applySimulation, mockDb, nextMockUuid } from '../../db'
 import { requireFeatureAccess } from '../../helpers'
 import { getOrCreateWorkflowRecord, syncClassroomSequenceLock, teachesIn } from './helpers'
+import { openHonorRolls } from '../../honorRolls'
 import { getMockSchoolSettings } from '../../schoolSettings'
 import { buildWorkflowDetail } from './serializers'
 
@@ -219,6 +220,7 @@ export const gradeWorkflowDecisionHandlers = [
       created_at: nowIso,
     })
     syncClassroomSequenceLock(auth.schoolId, classroom.id, sequence.id, 'PUBLISHED')
+    openHonorRolls(mockDb, auth.schoolId, classroom.id)
 
     return HttpResponse.json(
       buildWorkflowDetail(auth.schoolId, classroom.id, sequence.id, auth.user.id),

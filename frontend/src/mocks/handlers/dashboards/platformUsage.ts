@@ -114,6 +114,7 @@ export const MODULE_USAGE: PlatformModuleUsageDto[] = [
   usage('notices', 2, 23, 0, 240),
   usage('support_requests', 1, 9, 0, 260),
   usage('school_logo', 0, 0, 0, null),
+  usage('honor_roll', 0, 0, 0, null),
 ]
 
 const SCHOOL_DAY = [0, 41, 262, 214, 158, 63]

@@ -5112,6 +5112,555 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/honor-rolls/:
+    get:
+      operationId: honor_rolls_retrieve
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: Tableau d'honneur d'une classe
+      parameters:
+      - in: query
+        name: classroom
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: period
+        schema:
+          enum:
+          - S1
+          - S2
+          - S3
+          - S4
+          - S5
+          - S6
+          - T1
+          - T2
+          - T3
+          - AN
+          type: string
+          minLength: 1
+        description: |-
+          Absente : la dernière période complète.
+
+          * `S1` - Séquence 1
+          * `S2` - Séquence 2
+          * `S3` - Séquence 3
+          * `S4` - Séquence 4
+          * `S5` - Séquence 5
+          * `S6` - Séquence 6
+          * `T1` - Trimestre 1
+          * `T2` - Trimestre 2
+          * `T3` - Trimestre 3
+          * `AN` - Année
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - honor-rolls
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HonorRoll'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/honor-rolls/apply/:
+    post:
+      operationId: honor_rolls_apply_create
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: Créer la liste, ou lui appliquer les réglages du moment
+      tags:
+      - honor-rolls
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HonorRollTarget'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HonorRollTarget'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HonorRollTarget'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HonorRoll'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+  /api/honor-rolls/print/:
+    post:
+      operationId: honor_rolls_print_create
+      description: 'Réservé à la direction : le document est remis par l''école, jamais
+        téléchargé.'
+      summary: Tableaux d'honneur en PDF, une page par élève
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - pdf
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - honor-rolls
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HonorRollPrint'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HonorRollPrint'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HonorRollPrint'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+            application/pdf:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Liste vide ou pas encore prête, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/honor-rolls/remove/:
+    post:
+      operationId: honor_rolls_remove_create
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: Retirer un élève, avec un motif
+      tags:
+      - honor-rolls
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HonorRollRemoval'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HonorRollRemoval'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HonorRollRemoval'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HonorRoll'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+  /api/honor-rolls/restore/:
+    post:
+      operationId: honor_rolls_restore_create
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: Remettre un élève au tableau
+      tags:
+      - honor-rolls
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HonorRollPupil'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HonorRollPupil'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HonorRollPupil'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HonorRoll'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+  /api/honor-rolls/settings/:
+    get:
+      operationId: honor_rolls_settings_retrieve
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: Conditions des tableaux d'honneur
+      tags:
+      - honor-rolls
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HonorRollSettings'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+    patch:
+      operationId: honor_rolls_settings_partial_update
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: Régler les conditions des prochains tableaux d'honneur
+      tags:
+      - honor-rolls
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedHonorRollSettings'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedHonorRollSettings'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedHonorRollSettings'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HonorRollSettings'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
   /api/licences/:
     get:
       operationId: licences_list
@@ -13226,6 +13775,36 @@ components:
       - first_name
       - photo_consent
       - student_id
+    ChildHonorRoll:
+      type: object
+      description: Tableau d'honneur obtenu. Le document lui-même est remis par l'école.
+      properties:
+        period:
+          $ref: '#/components/schemas/HonorPeriodEnum'
+        period_label:
+          type: string
+        sequence_numbers:
+          type: array
+          items:
+            type: integer
+        academic_year:
+          type: string
+          format: uuid
+        academic_year_label:
+          type: string
+        classroom_name:
+          type: string
+        average:
+          type: number
+          format: double
+      required:
+      - academic_year
+      - academic_year_label
+      - average
+      - classroom_name
+      - period
+      - period_label
+      - sequence_numbers
     ChildOverview:
       type: object
       properties:
@@ -13368,12 +13947,17 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SubjectResult'
+        honor_rolls:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChildHonorRoll'
       required:
       - appreciation
       - child
       - class_average
       - class_size
       - evolution
+      - honor_rolls
       - is_published
       - overall_average
       - rank
@@ -13427,6 +14011,26 @@ components:
             $ref: '#/components/schemas/Child'
       required:
       - results
+    ClassMinimum:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          readOnly: true
+        min_average:
+          type: number
+          format: double
+          maximum: 20
+          minimum: 0
+          nullable: true
+          description: '`null` : la moyenne minimale de l''école.'
+      required:
+      - id
+      - min_average
+      - name
     ClassSequence:
       type: object
       properties:
@@ -13768,10 +14372,12 @@ components:
       enum:
       - report_card
       - student_card
+      - honor_roll
       type: string
       description: |-
         * `report_card` - Bulletin
         * `student_card` - Carte d'élève
+        * `honor_roll` - Tableau d'honneur
     DocumentTemplate:
       type: object
       description: '`zones` : le brouillon. `missing_zones` : à placer avant de pouvoir
@@ -14254,6 +14860,16 @@ components:
       - email
       - first_name
       - last_name
+    FrequencyEnum:
+      enum:
+      - SEQUENCE
+      - TRIMESTER
+      - YEAR
+      type: string
+      description: |-
+        * `SEQUENCE` - Chaque séquence
+        * `TRIMESTER` - Chaque trimestre
+        * `YEAR` - Une fois par an
     GenderEnum:
       enum:
       - M
@@ -14741,6 +15357,225 @@ components:
       - ok
       type: string
       description: '* `ok` - ok'
+    HonorPeriodEnum:
+      enum:
+      - S1
+      - S2
+      - S3
+      - S4
+      - S5
+      - S6
+      - T1
+      - T2
+      - T3
+      - AN
+      type: string
+      description: |-
+        * `S1` - Séquence 1
+        * `S2` - Séquence 2
+        * `S3` - Séquence 3
+        * `S4` - Séquence 4
+        * `S5` - Séquence 5
+        * `S6` - Séquence 6
+        * `T1` - Trimestre 1
+        * `T2` - Trimestre 2
+        * `T3` - Trimestre 3
+        * `AN` - Année
+    HonorRoll:
+      type: object
+      description: '`status` : `WAITING` (notes à publier), `NOT_CREATED` (liste à
+        créer) ou `READY`.'
+      properties:
+        classroom:
+          type: string
+          format: uuid
+        classroom_name:
+          type: string
+        academic_year_label:
+          type: string
+        periods:
+          type: array
+          items:
+            $ref: '#/components/schemas/HonorRollPeriod'
+        period:
+          $ref: '#/components/schemas/HonorPeriodEnum'
+        period_label:
+          type: string
+        status:
+          $ref: '#/components/schemas/HonorRollStatusEnum'
+        missing_sequences:
+          type: array
+          items:
+            type: integer
+        min_average:
+          type: number
+          format: double
+          description: Celle de cette liste.
+        current_min_average:
+          type: number
+          format: double
+          description: Celle des réglages.
+        class_size:
+          type: integer
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/HonorRollEntry'
+        removed:
+          type: array
+          items:
+            $ref: '#/components/schemas/RemovedPupil'
+      required:
+      - academic_year_label
+      - class_size
+      - classroom
+      - classroom_name
+      - current_min_average
+      - entries
+      - min_average
+      - missing_sequences
+      - period
+      - period_label
+      - periods
+      - removed
+      - status
+    HonorRollEntry:
+      type: object
+      properties:
+        student:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+        last_name:
+          type: string
+        matricule:
+          type: string
+        photo_url:
+          type: string
+          nullable: true
+        average:
+          type: number
+          format: double
+        rank:
+          type: integer
+          description: Rang dans toute la classe.
+      required:
+      - average
+      - first_name
+      - last_name
+      - matricule
+      - photo_url
+      - rank
+      - student
+    HonorRollPeriod:
+      type: object
+      properties:
+        key:
+          $ref: '#/components/schemas/HonorPeriodEnum'
+        label:
+          type: string
+        is_complete:
+          type: boolean
+          description: Toutes ses séquences sont publiées.
+      required:
+      - is_complete
+      - key
+      - label
+    HonorRollPrint:
+      type: object
+      properties:
+        classroom:
+          type: string
+          format: uuid
+        period:
+          $ref: '#/components/schemas/HonorPeriodEnum'
+        students:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: 'Vide : toute la liste.'
+          maxItems: 200
+      required:
+      - classroom
+      - period
+    HonorRollPupil:
+      type: object
+      properties:
+        classroom:
+          type: string
+          format: uuid
+        period:
+          $ref: '#/components/schemas/HonorPeriodEnum'
+        student:
+          type: string
+          format: uuid
+      required:
+      - classroom
+      - period
+      - student
+    HonorRollRemoval:
+      type: object
+      properties:
+        classroom:
+          type: string
+          format: uuid
+        period:
+          $ref: '#/components/schemas/HonorPeriodEnum'
+        student:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          description: Visible par la direction seulement.
+          maxLength: 200
+      required:
+      - classroom
+      - period
+      - reason
+      - student
+    HonorRollSettings:
+      type: object
+      description: '`classrooms` : classes de l''année active ; à l''envoi, seulement
+        celles qui changent.'
+      properties:
+        frequency:
+          $ref: '#/components/schemas/FrequencyEnum'
+        min_average:
+          type: number
+          format: double
+          maximum: 20
+          minimum: 0
+        classrooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassMinimum'
+      required:
+      - classrooms
+      - frequency
+      - min_average
+    HonorRollStatusEnum:
+      enum:
+      - WAITING
+      - NOT_CREATED
+      - READY
+      type: string
+      description: |-
+        * `WAITING` - WAITING
+        * `NOT_CREATED` - NOT_CREATED
+        * `READY` - READY
+    HonorRollTarget:
+      type: object
+      properties:
+        classroom:
+          type: string
+          format: uuid
+        period:
+          $ref: '#/components/schemas/HonorPeriodEnum'
+      required:
+      - classroom
+      - period
     LanguageSectionEnum:
       enum:
       - FR
@@ -16310,6 +17145,22 @@ components:
         create_account:
           type: boolean
           writeOnly: true
+    PatchedHonorRollSettings:
+      type: object
+      description: '`classrooms` : classes de l''année active ; à l''envoi, seulement
+        celles qui changent.'
+      properties:
+        frequency:
+          $ref: '#/components/schemas/FrequencyEnum'
+        min_average:
+          type: number
+          format: double
+          maximum: 20
+          minimum: 0
+        classrooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassMinimum'
     PatchedLevel:
       type: object
       description: Serializer pour les niveaux scolaires.
@@ -17575,6 +18426,45 @@ components:
         * `MOTHER` - Mère
         * `TUTOR` - Tuteur
         * `OTHER` - Autre
+    RemovedPupil:
+      type: object
+      properties:
+        student:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+        last_name:
+          type: string
+        matricule:
+          type: string
+        photo_url:
+          type: string
+          nullable: true
+        average:
+          type: number
+          format: double
+        rank:
+          type: integer
+          description: Rang dans toute la classe.
+        reason:
+          type: string
+        removed_at:
+          type: string
+          format: date-time
+        removed_by_name:
+          type: string
+      required:
+      - average
+      - first_name
+      - last_name
+      - matricule
+      - photo_url
+      - rank
+      - reason
+      - removed_at
+      - removed_by_name
+      - student
     ReportCard:
       type: object
       properties:
@@ -20630,6 +21520,7 @@ components:
       - logo
       - year
       - period
+      - issued_on
       - head_signature
       - teacher_signature
       - mask
@@ -20649,6 +21540,7 @@ components:
         * `logo` - Logo
         * `year` - Année scolaire
         * `period` - Période
+        * `issued_on` - Lieu et date
         * `head_signature` - Signature de la direction
         * `teacher_signature` - Signature de l'enseignant
         * `mask` - Cache

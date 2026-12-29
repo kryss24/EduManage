@@ -1,6 +1,6 @@
 """Structure de l'école : niveaux et classes."""
 
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
 
@@ -38,6 +38,15 @@ class Classroom(TenantModel):
     capacity = models.PositiveSmallIntegerField(
         "capacité", null=True, blank=True, validators=[MinValueValidator(1)]
     )
+    # Vide : la moyenne minimale de l'école (`SchoolSettings`).
+    honor_roll_min_average = models.DecimalField(
+        "moyenne minimale du tableau d'honneur",
+        max_digits=4,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(20)],
+    )
 
     class Meta:
         verbose_name = "classe"
@@ -50,6 +59,11 @@ class Classroom(TenantModel):
             models.CheckConstraint(
                 condition=Q(capacity__isnull=True) | Q(capacity__gte=1),
                 name="classroom_capacity_min_1",
+            ),
+            models.CheckConstraint(
+                condition=Q(honor_roll_min_average__isnull=True)
+                | Q(honor_roll_min_average__gte=0, honor_roll_min_average__lte=20),
+                name="classroom_honor_roll_range",
             ),
         ]
 

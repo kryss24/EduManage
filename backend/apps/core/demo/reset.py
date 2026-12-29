@@ -37,6 +37,8 @@ from apps.grades.models import (
     ClassroomSequence,
     Grade,
     GradeWorkflowEvent,
+    HonorRoll,
+    HonorRollRemoval,
     ReportCard,
     ReportCardLine,
 )
@@ -55,6 +57,8 @@ _MODELS = {
     "support_messages": SupportMessage,
     "support_requests": SupportRequest,
     "school_notices": SchoolNotice,
+    "honor_roll_removals": HonorRollRemoval,
+    "honor_rolls": HonorRoll,
     "report_card_lines": ReportCardLine,
     "report_cards": ReportCard,
     "document_templates": DocumentTemplate,

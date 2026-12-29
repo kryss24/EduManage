@@ -338,6 +338,11 @@ Un modèle peut être un bulletin déjà rempli, donc porter **les données d'un
 - L'image importée est réservée à la direction de l'école (`404` pour les autres écoles, RLS comprise).
 - Les endroits effacés le sont dans l'image imprimée elle-même. **L'école doit effacer chaque ancienne information** : l'application ne les reconnaît pas toute seule. L'exemple permet de vérifier avant la mise en service.
 
+### Tableaux d'honneur (`SCRUM-45`)
+
+- Le motif d'un retrait concerne un enfant : seule la direction le lit. Ni le parent ni l'enseignant ne savent qu'il y a eu un retrait.
+- Chaque retrait, remise, impression et changement de réglage est au journal de l'école.
+
 ## 7. Ce qui reste à faire
 
 - **Double authentification** : non prévue par les tickets actuels.

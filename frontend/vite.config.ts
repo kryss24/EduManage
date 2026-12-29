@@ -72,6 +72,8 @@ export default defineConfig(({ isSsrBuild }) => ({
   ],
   server: {
     port: 3000,
+    // Un test compare les zones des modèles à celles du backend
+    ...(process.env.VITEST && { fs: { allow: ['..'] } }),
     proxy: {
       '/api': {
         target: 'http://localhost:8000',

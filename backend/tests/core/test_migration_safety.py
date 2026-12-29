@@ -24,6 +24,10 @@ WRITTEN_BEFORE = {
 # "application.migration" → pourquoi elle est sans danger. Exemple : colonne que la
 # version en service n'utilise plus, ou table de quelques lignes.
 ACCEPTED: dict[str, str] = {
+    "academics.0008_honor_roll": "table des classes, courte ; la colonne vérifiée vient d'être "
+    "ajoutée, vide partout",
+    "tenants.0004_honor_roll": "une ligne par école ; la colonne vérifiée vient d'être ajoutée, "
+    "avec 14 partout",
     "academics.0006_guardian_several_schools": "table des tuteurs, courte ; `user` y était "
     "déjà unique, donc (user, school) ne peut pas avoir de doublon",
     "academics.0007_teacher_several_schools": "table des enseignants, courte ; `user` y était "
