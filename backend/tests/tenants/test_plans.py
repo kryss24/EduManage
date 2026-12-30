@@ -26,19 +26,28 @@ URL = "/api/academics/classrooms/"
 def small_plan(monkeypatch):
     """Limites réduites pour ne pas créer des centaines de lignes."""
     monkeypatch.setitem(
-        PLAN_LIMITS, School.Plan.STARTER, PlanLimits(2, 2, 0, parent_space=False, logo=False)
+        PLAN_LIMITS,
+        School.Plan.STARTER,
+        PlanLimits(2, 2, 0, parent_space=True, parent_messages=False, logo=False),
     )
 
 
 def test_plan_table():
     table = {
-        plan.value: (p.classrooms, p.students, p.sms_per_month, p.parent_space, p.logo)
+        plan.value: (
+            p.classrooms,
+            p.students,
+            p.sms_per_month,
+            p.parent_space,
+            p.parent_messages,
+            p.logo,
+        )
         for plan, p in PLAN_LIMITS.items()
     }
     assert table == {
-        "STARTER": (6, 200, 0, False, False),
-        "STANDARD": (15, 600, 200, True, True),
-        "PREMIUM": (None, None, None, True, True),
+        "STARTER": (6, 200, 0, True, False, False),
+        "STANDARD": (15, 600, 200, True, True, True),
+        "PREMIUM": (None, None, None, True, True, True),
     }
 
 
@@ -118,8 +127,9 @@ def test_student_quota(small_plan, school):
     assert error.value.detail["code"] == "plan_quota_exceeded"
 
 
-@pytest.mark.parametrize("feature", ["parent_space", "logo"])
+@pytest.mark.parametrize("feature", ["parent_messages", "logo"])
 def test_feature_by_plan(feature):
+    ensure_feature(School(plan="STARTER"), "parent_space")
     ensure_feature(School(plan="STANDARD"), feature)
     ensure_feature(School(plan="PREMIUM"), feature)
     with pytest.raises(BusinessError) as error:

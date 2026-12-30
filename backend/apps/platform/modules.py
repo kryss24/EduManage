@@ -19,6 +19,7 @@ class Module(models.TextChoices):
     REPORT_CARD_TEMPLATE = "report_card_template", "Bulletin personnalisé"
     STUDENT_CARDS = "student_cards", "Cartes d'élève"
     HONOR_ROLL = "honor_roll", "Tableaux d'honneur"
+    TIMETABLE = "timetable", "Emploi du temps"
 
 
 # Prévu, pas encore dans l'application : aucun usage à mesurer.

@@ -8,6 +8,7 @@ from rest_framework.exceptions import ValidationError
 from apps.academics.models import Classroom, ClassroomTeacher, Subject, Teacher
 from apps.core.audit import record_audit
 from apps.grades.models import Grade
+from apps.scheduling.occupancy import give_lessons_to
 
 from .assignments import INACTIVE_TEACHER, lock_open_year
 from .enrollments import lock_school
@@ -100,6 +101,8 @@ def update_subject(subject: Subject, data: dict, request) -> Subject:
             metadata[field] = {"old": old, "new": value}
         setattr(subject, field, value)
     subject.save()
+    if "teacher" in changes:
+        give_lessons_to([subject], subject.teacher)
     _audit(request, "update_subject", subject, metadata)
     return subject
 
@@ -112,6 +115,11 @@ def delete_subject(subject: Subject, request) -> None:
         raise AcademicConflictError(
             "Impossible de supprimer cette matière : des notes y sont déjà saisies.",
             code="subject_has_grades",
+        )
+    if subject.timetable_entries.exists():
+        raise AcademicConflictError(
+            "Cette matière est dans l'emploi du temps : retirez d'abord ses cours.",
+            code="subject_has_lessons",
         )
     subject_id = subject.pk
     subject.delete()

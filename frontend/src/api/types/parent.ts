@@ -6,6 +6,8 @@ import type { StudentTuitionStatus } from './payments'
 export interface ParentSchoolDto {
   id: string
   name: string
+  /** Mots et demandes : selon l'offre de l'école. */
+  can_message: boolean
 }
 
 /** Une école a indiqué le parent ; rien n'est relié sans son accord. */

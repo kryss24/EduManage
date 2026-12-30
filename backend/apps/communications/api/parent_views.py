@@ -5,10 +5,13 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 from rest_framework.viewsets import ViewSet
 
+from apps.academics.api.services import school_today
 from apps.communications.children import children_of, get_child, list_children
 from apps.core.audit import record_audit
 from apps.core.rls import AdminReason, admin_context
 from apps.grades.honor_roll import honor_rolls_of
+from apps.scheduling.api.serializers import WeekQuerySerializer, WeekSerializer
+from apps.scheduling.weeks import lessons_of_week, week_view
 
 from .access import PARENT_PERMISSIONS, validated
 from .parent_queries import child_overview, child_results, child_tuition
@@ -66,6 +69,20 @@ class ParentChildViewSet(ViewSet):
         child = self._child(student_id)
         data = child_tuition(child.student.school, child)
         return Response(ChildTuitionSerializer(data).data)
+
+    @extend_schema(
+        summary="Emploi du temps d'un enfant",
+        parameters=[WeekQuerySerializer],
+        responses=WeekSerializer,
+    )
+    def timetable(self, request, student_id=None):
+        child = self._child(student_id)
+        school = child.student.school
+        query = validated(WeekQuerySerializer, request.query_params)
+        day = query.get("date") or school_today(school)
+        year = child.year if child.year and child.year.is_active else None
+        lessons = lessons_of_week(year, day, classroom=child.classroom)
+        return Response(WeekSerializer(week_view(school, day, lessons)).data)
 
 
 class ParentProfileViewSet(ViewSet):

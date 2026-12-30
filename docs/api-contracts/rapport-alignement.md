@@ -30,6 +30,7 @@
 | [`support-requests`](support-requests.md) | 9 | 0 | Conforme |
 | [`teacher-schools`](teacher-schools.md) | 4 | 1 | Conforme |
 | [`teachers-subjects`](teachers-subjects.md) | 13 | 6 | Conforme |
+| [`timetable`](timetable.md) | 14 | 0 | Conforme |
 
 ## dashboards
 

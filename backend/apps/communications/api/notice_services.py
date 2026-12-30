@@ -106,7 +106,7 @@ def _announce(notice: SchoolNotice) -> None:
 
 @transaction.atomic
 def create_notice(user: User, school: School, data: dict, request) -> SchoolNotice:
-    ensure_feature(school, "parent_space")
+    ensure_feature(school, "parent_messages")
     if data["visible_until"] and data["visible_until"] < school_today(school):
         raise ValidationError({"visible_until": ["Cette date est déjà passée."]})
     published = is_direction(user)
@@ -187,7 +187,7 @@ def _lock_for_review(notice: SchoolNotice, read_version: datetime) -> SchoolNoti
 @transaction.atomic
 def publish_notice(notice: SchoolNotice, read_version: datetime, request) -> SchoolNotice:
     notice = _lock_for_review(notice, read_version)
-    ensure_feature(notice.school, "parent_space")
+    ensure_feature(notice.school, "parent_messages")
     if _is_expired(notice):
         raise BusinessError(
             "Le dernier jour d'affichage est passé. Changez la date avant de publier.",

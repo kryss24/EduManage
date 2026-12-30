@@ -30,6 +30,7 @@ urlpatterns = [
     _child("overview"),
     _child("results"),
     _child("tuition"),
+    _child("timetable"),
     path(
         "parent/profile/",
         ParentProfileViewSet.as_view({"get": "retrieve", "patch": "partial_update"}),

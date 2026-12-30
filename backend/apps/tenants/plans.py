@@ -15,19 +15,35 @@ class PlanLimits:
     classrooms: int | None  # None : illimité
     students: int | None
     sms_per_month: int | None
-    parent_space: bool
+    parent_space: bool  # consulter : emploi du temps, notes, paiements
+    parent_messages: bool  # mots, demandes et notifications
     logo: bool
 
 
 PLAN_LIMITS = {
     School.Plan.STARTER: PlanLimits(
-        classrooms=6, students=200, sms_per_month=0, parent_space=False, logo=False
+        classrooms=6,
+        students=200,
+        sms_per_month=0,
+        parent_space=True,
+        parent_messages=False,
+        logo=False,
     ),
     School.Plan.STANDARD: PlanLimits(
-        classrooms=15, students=600, sms_per_month=200, parent_space=True, logo=True
+        classrooms=15,
+        students=600,
+        sms_per_month=200,
+        parent_space=True,
+        parent_messages=True,
+        logo=True,
     ),
     School.Plan.PREMIUM: PlanLimits(
-        classrooms=None, students=None, sms_per_month=None, parent_space=True, logo=True
+        classrooms=None,
+        students=None,
+        sms_per_month=None,
+        parent_space=True,
+        parent_messages=True,
+        logo=True,
     ),
 }
 
@@ -35,7 +51,11 @@ _RESOURCES = {
     "classrooms": (Classroom, "classes"),
     "students": (Enrollment, "élèves inscrits"),
 }
-_FEATURE_LABELS = {"parent_space": "l'espace parent", "logo": "le logo de l'école"}
+_FEATURE_LABELS = {
+    "parent_space": "l'espace parent",
+    "parent_messages": "les échanges avec les parents",
+    "logo": "le logo de l'école",
+}
 
 
 def limits_for(school: School) -> PlanLimits:

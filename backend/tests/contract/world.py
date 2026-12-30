@@ -16,6 +16,7 @@ from apps.finance import models as finance
 from apps.grades import models as grades
 from apps.platform.models import Licence
 from apps.reports.models import DocumentTemplate, ExportJob, TemplatePage
+from apps.scheduling.models import Period, Room, TimetableChange, TimetableEntry
 from apps.tenants.models import School
 from tests.conftest import login
 from tests.factories import SuperAdminFactory
@@ -46,6 +47,12 @@ FIELDS = {
     "assignment_id": academics.ClassroomTeacher,
     "installment": finance.FeeInstallment,
     "parent": User,
+    "entry": TimetableEntry,
+    "period": Period,
+    "new_period": Period,
+    "room": Room,
+    "new_room": Room,
+    "substitute": academics.Teacher,
 }
 # Début d'une route : la table de son `{id}`.
 PATHS = {
@@ -69,6 +76,10 @@ PATHS = {
     "/api/subjects/": academics.Subject,
     "/api/support-requests/": communications.SupportRequest,
     "/api/teachers/": academics.Teacher,
+    "/api/timetable/changes/": TimetableChange,
+    "/api/timetable/entries/": TimetableEntry,
+    "/api/timetable/periods/": Period,
+    "/api/timetable/rooms/": Room,
     "/api/users/": User,
 }
 

@@ -7,7 +7,7 @@ applicatifs ultérieurement ; ce ticket ne pose que la structure de données.
 from decimal import Decimal
 
 from django.contrib.postgres.fields import ArrayField
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models import Q
 
@@ -153,6 +153,15 @@ class SchoolSettings(TenantModel):
         default=Decimal("14"),
         db_default=Decimal("14"),
         validators=[MinValueValidator(0), MaxValueValidator(MAX_GRADE)],
+    )
+
+    # Chiffres de 1 (lundi) à 7 (dimanche), dans l'ordre.
+    school_days = models.CharField(
+        "jours de cours",
+        max_length=7,
+        default="12345",
+        db_default="12345",
+        validators=[RegexValidator(r"^(?=.)1?2?3?4?5?6?7?$")],
     )
 
     class Meta:

@@ -8,6 +8,7 @@ from apps.finance.api.payment_serializers import AccountInstallmentSerializer
 from apps.finance.dues import TUITION_STATUSES
 from apps.finance.models import Payment
 from apps.grades.models import HonorPeriod
+from apps.tenants.plans import limits_for
 
 
 class ChildSerializer(serializers.Serializer):
@@ -191,6 +192,12 @@ class DoneSerializer(serializers.Serializer):
 class LinkedSchoolSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     name = serializers.CharField()
+    can_message = serializers.SerializerMethodField(
+        help_text="Son offre comprend les mots, les demandes et les notifications."
+    )
+
+    def get_can_message(self, school) -> bool:
+        return limits_for(school).parent_messages
 
 
 class SchoolRequestSerializer(serializers.Serializer):

@@ -29,7 +29,9 @@ def direction(auth_client, school):
 @pytest.fixture
 def small_plan(monkeypatch):
     monkeypatch.setitem(
-        PLAN_LIMITS, School.Plan.STARTER, PlanLimits(6, 2, 0, parent_space=False, logo=False)
+        PLAN_LIMITS,
+        School.Plan.STARTER,
+        PlanLimits(6, 2, 0, parent_space=True, parent_messages=False, logo=False),
     )
 
 

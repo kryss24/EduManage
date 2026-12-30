@@ -1,10 +1,13 @@
 """Tuteurs : réutilisation, liens, comptes parents et fiche partagée."""
 
+from dataclasses import replace
+
 import pytest
 
 from apps.academics.models import Guardian, StudentGuardian
 from apps.accounts.models import User
 from apps.core.models import AuditLog
+from apps.tenants import plans
 from tests.factories import GuardianFactory, SchoolFactory, SuperAdminFactory, UserFactory
 
 from .student_helpers import URL, create, guardian, make_classroom, make_student, patch
@@ -114,7 +117,12 @@ def test_account_is_created_and_invited(
     assert shown["has_account"] is True
 
 
-def test_starter_plan_creates_guardian_without_account(auth_client, other_school):
+def test_a_plan_without_parent_space_creates_guardian_without_account(
+    auth_client, other_school, monkeypatch
+):
+    # Toutes les offres d'aujourd'hui ont l'espace parent.
+    limits = replace(plans.PLAN_LIMITS["STARTER"], parent_space=False)
+    monkeypatch.setitem(plans.PLAN_LIMITS, "STARTER", limits)
     client = auth_client(UserFactory(school=other_school))
     item = guardian(email="claire@ndongo.test", create_account=True)
     response = create(client, make_classroom(other_school), guardians=[item])

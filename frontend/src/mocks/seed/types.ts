@@ -1,6 +1,6 @@
-import type { HonorRollFrequency } from '../../api/types/honorRolls'
 import type { MockDocumentTemplateRecord } from './documentTemplates'
-import type { MockHonorRollRecord } from './honorRolls'
+import type { MockHonorRollState } from './honorRolls'
+import type { MockTimetable } from './timetable'
 import type { LicenceDto } from '../../api/types/licences'
 import type { PublisherDto } from '../../api/types/legal'
 import type { MockConsentRecord } from '../legal'
@@ -269,21 +269,18 @@ export interface MockSchoolNoticeRecord {
   published_at: string | null
 }
 
-export interface MockDatabaseState {
+export interface MockDatabaseState extends MockHonorRollState {
   schoolNotices: MockSchoolNoticeRecord[]
   publisher: PublisherDto
   licences: LicenceDto[]
   /** Par compte ; absent : le parent ne s'est pas encore connecté. */
   parentConsents: Map<string, MockConsentRecord>
   schools: SchoolDto[]
-  /** Réglages modifiés ; le reste vient des valeurs par défaut */
   /** `école:type` : adresse de l'image. */
   schoolImages: Map<string, string>
   documentTemplates: MockDocumentTemplateRecord[]
-  honorRolls: MockHonorRollRecord[]
-  honorRollSettings: Map<string, { frequency: HonorRollFrequency; min_average: number }>
-  /** Moyenne minimale propre à une classe */
-  classHonorMinimums: Map<string, number>
+  timetable: MockTimetable
+  /** Réglages modifiés ; le reste vient des valeurs par défaut */
   schoolSettings: Map<string, Partial<SchoolSettingsValues> & { updated_at?: string }>
   users: MockUserRecord[]
   years: AcademicYearDto[]
