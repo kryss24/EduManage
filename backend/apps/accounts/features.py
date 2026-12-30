@@ -79,6 +79,15 @@ FEATURE_MATRIX = {
         Role.PARENT: AccessLevel.NONE,
         Role.CASHIER: AccessLevel.NONE,
     },
+    "attendance": {
+        Role.SUPER_ADMIN: AccessLevel.ADMIN,
+        Role.SCHOOL_ADMIN: AccessLevel.ADMIN,
+        # L'appel de ses cours seulement ; la direction corrige et justifie.
+        Role.TEACHER: AccessLevel.WRITE,
+        # Un parent passe par `/api/parent/`, pour ses enfants.
+        Role.PARENT: AccessLevel.NONE,
+        Role.CASHIER: AccessLevel.NONE,
+    },
     "report_cards": {
         Role.SUPER_ADMIN: AccessLevel.ADMIN,
         Role.SCHOOL_ADMIN: AccessLevel.ADMIN,

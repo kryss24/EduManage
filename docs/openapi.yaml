@@ -1943,6 +1943,662 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/attendance/absences/:
+    get:
+      operationId: attendance_absences_list
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: Absences et retards
+      parameters:
+      - in: query
+        name: classroom
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - in: query
+        name: student
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - attendance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAbsenceList'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/attendance/justifications/:
+    get:
+      operationId: attendance_justifications_list
+      description: |-
+        Tout ce qui n'est pas le fichier reste du JSON, même si le client a demandé
+        un PDF ou une image : une erreur, ou la réponse à un envoi.
+      summary: Motifs d'absence, les plus récents d'abord
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - attendance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedJustificationList'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: attendance_justifications_create
+      description: |-
+        Tout ce qui n'est pas le fichier reste du JSON, même si le client a demandé
+        un PDF ou une image : une erreur, ou la réponse à un envoi.
+      summary: Justifier une absence
+      tags:
+      - attendance
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JustificationWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Justification'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+  /api/attendance/justifications/{id}/decide/:
+    post:
+      operationId: attendance_justifications_decide_create
+      description: |-
+        Tout ce qui n'est pas le fichier reste du JSON, même si le client a demandé
+        un PDF ou une image : une erreur, ou la réponse à un envoi.
+      summary: Accepter ou refuser un motif
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - attendance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Decision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Decision'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Justification'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/attendance/justifications/{id}/proof/:
+    get:
+      operationId: attendance_justifications_proof_retrieve
+      description: |-
+        Tout ce qui n'est pas le fichier reste du JSON, même si le client a demandé
+        un PDF ou une image : une erreur, ou la réponse à un envoi.
+      summary: Photo du justificatif
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - image
+          - json
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - attendance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/attendance/roll-calls/:
+    get:
+      operationId: attendance_roll_calls_list
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: Appels d'une journée, faits et à faire
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - attendance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Day'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: attendance_roll_calls_create
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: 'Terminer un appel : seulement les absents et les retardataires'
+      tags:
+      - attendance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RollCallWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RollCallWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RollCallWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sheet'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+  /api/attendance/roll-calls/{id}/correct/:
+    post:
+      operationId: attendance_roll_calls_correct_create
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: Corriger un appel terminé, motif obligatoire
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - attendance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CorrectionWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CorrectionWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CorrectionWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sheet'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/attendance/roll-calls/sheet/:
+    get:
+      operationId: attendance_roll_calls_sheet_retrieve
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: Feuille d'appel d'un cours, fait ou non
+      parameters:
+      - in: query
+        name: classroom
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: query
+        name: start_time
+        schema:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - attendance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sheet'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/auth/change-password/:
     post:
       operationId: auth_change_password_create
@@ -5941,6 +6597,128 @@ paths:
                 $ref: '#/components/schemas/Error'
         '403':
           description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/parent/children/{student_id}/absence-reasons/:
+    post:
+      operationId: parent_children_absence_reasons_create
+      summary: Proposer un motif d'absence à l'école
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - parent
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReasonWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChildReason'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/parent/children/{student_id}/attendance/:
+    get:
+      operationId: parent_children_attendance_retrieve
+      summary: Absences et retards d'un enfant
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - parent
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChildAttendance'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
           content:
             application/json:
               schema:
@@ -13865,6 +14643,67 @@ paths:
                 $ref: '#/components/schemas/Error'
 components:
   schemas:
+    Absence:
+      type: object
+      description: '`state` : à justifier, en attente, acceptée ou refusée.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        student:
+          $ref: '#/components/schemas/PupilName'
+        classroom:
+          $ref: '#/components/schemas/Named'
+        date:
+          type: string
+          format: date
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        end_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        label:
+          type: string
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MarkEnum'
+          title: Relevé
+        late_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Minutes de retard
+        state:
+          $ref: '#/components/schemas/AbsenceStateEnum'
+        reason:
+          type: string
+          nullable: true
+          description: Motif accepté, sinon vide.
+      required:
+      - classroom
+      - date
+      - end_time
+      - id
+      - label
+      - reason
+      - start_time
+      - state
+      - status
+      - student
+    AbsenceStateEnum:
+      enum:
+      - TO_JUSTIFY
+      - PENDING
+      - ACCEPTED
+      - REFUSED
+      type: string
+      description: |-
+        * `TO_JUSTIFY` - TO_JUSTIFY
+        * `PENDING` - PENDING
+        * `ACCEPTED` - ACCEPTED
+        * `REFUSED` - REFUSED
     AcademicContext:
       type: object
       description: Serializer pour le contexte scolaire global (/api/academics/context/).
@@ -14497,6 +15336,84 @@ components:
       - school
       - school_name
       - student_id
+    ChildAbsence:
+      type: object
+      description: '`state` : à justifier, en attente, acceptée ou refusée.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        date:
+          type: string
+          format: date
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        end_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        label:
+          type: string
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MarkEnum'
+          title: Relevé
+        late_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Minutes de retard
+        state:
+          $ref: '#/components/schemas/AbsenceStateEnum'
+        reason:
+          type: string
+          nullable: true
+          description: Motif accepté, sinon vide.
+      required:
+      - date
+      - end_time
+      - id
+      - label
+      - reason
+      - start_time
+      - state
+      - status
+    ChildAttendance:
+      type: object
+      description: 'Totaux à zéro et `tracked` faux : aucun appel n''a été fait sur
+        la période.'
+      properties:
+        sequence:
+          type: integer
+          nullable: true
+        tracked:
+          type: boolean
+        absent_minutes:
+          type: integer
+        unjustified_minutes:
+          type: integer
+        late_count:
+          type: integer
+        can_send_reason:
+          type: boolean
+        absences:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChildAbsence'
+        reasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChildReason'
+      required:
+      - absences
+      - absent_minutes
+      - can_send_reason
+      - late_count
+      - reasons
+      - sequence
+      - tracked
+      - unjustified_minutes
     ChildConsent:
       type: object
       properties:
@@ -14647,6 +15564,41 @@ components:
       - receipt_number
       - receipt_url
       - status
+    ChildReason:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        start_date:
+          type: string
+          format: date
+          title: Du
+        end_date:
+          type: string
+          format: date
+          title: Au
+        reason:
+          type: string
+          title: Motif
+          maxLength: 200
+        status:
+          allOf:
+          - $ref: '#/components/schemas/JustificationStatusEnum'
+          title: État
+        answer:
+          type: string
+          title: Réponse de l'école
+          maxLength: 200
+        has_proof:
+          type: boolean
+      required:
+      - end_date
+      - has_proof
+      - id
+      - reason
+      - start_date
     ChildResults:
       type: object
       properties:
@@ -15037,6 +15989,65 @@ components:
       - accepted_version
       - children
       - terms_version
+    Correction:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        student:
+          $ref: '#/components/schemas/PupilName'
+        old_status:
+          allOf:
+          - $ref: '#/components/schemas/MarkEnum'
+          title: Avant
+        old_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Retard avant
+        new_status:
+          allOf:
+          - $ref: '#/components/schemas/MarkEnum'
+          title: Après
+        new_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Retard après
+        reason:
+          type: string
+          title: Motif
+          maxLength: 200
+        corrected_by:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Créé le
+      required:
+      - corrected_by
+      - created_at
+      - id
+      - new_status
+      - old_status
+      - reason
+      - student
+    CorrectionWrite:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 200
+        marks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Mark'
+      required:
+      - marks
+      - reason
     CurrencyEnum:
       enum:
       - XAF
@@ -15100,6 +16111,29 @@ components:
       - total_collected
       - total_expected
       - total_remaining
+    Day:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Slot'
+      required:
+      - date
+      - results
+    Decision:
+      type: object
+      properties:
+        accepted:
+          type: boolean
+        answer:
+          type: string
+          maxLength: 200
+      required:
+      - accepted
     Detail:
       type: object
       properties:
@@ -16482,6 +17516,92 @@ components:
       required:
       - classroom
       - period
+    Justification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        student:
+          $ref: '#/components/schemas/PupilName'
+        start_date:
+          type: string
+          format: date
+          title: Du
+        end_date:
+          type: string
+          format: date
+          title: Au
+        reason:
+          type: string
+          title: Motif
+          maxLength: 200
+        status:
+          allOf:
+          - $ref: '#/components/schemas/JustificationStatusEnum'
+          title: État
+        from_parent:
+          type: boolean
+          title: Proposé par un parent
+        created_by:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Créé le
+        answer:
+          type: string
+          title: Réponse de l'école
+          maxLength: 200
+        has_proof:
+          type: boolean
+      required:
+      - created_at
+      - created_by
+      - end_date
+      - has_proof
+      - id
+      - reason
+      - start_date
+      - student
+    JustificationStatusEnum:
+      enum:
+      - PENDING
+      - ACCEPTED
+      - REFUSED
+      type: string
+      description: |-
+        * `PENDING` - En attente
+        * `ACCEPTED` - Acceptée
+        * `REFUSED` - Refusée
+    JustificationWrite:
+      type: object
+      description: Motif d'un parent, pour un enfant donné par l'adresse.
+      properties:
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        reason:
+          type: string
+          maxLength: 200
+        proof:
+          type: string
+          format: uri
+          nullable: true
+          description: Photo PNG ou JPG, 4 Mo au plus.
+        student:
+          type: string
+          format: uuid
+      required:
+      - end_date
+      - reason
+      - start_date
+      - student
     LanguageSectionEnum:
       enum:
       - FR
@@ -16776,6 +17896,22 @@ components:
       - school
       - spaces
       - user
+    Mark:
+      type: object
+      properties:
+        student:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/MarkEnum'
+        late_minutes:
+          type: integer
+          maximum: 600
+          minimum: 0
+          default: 0
+      required:
+      - status
+      - student
     MarkColumn:
       type: object
       properties:
@@ -16807,11 +17943,22 @@ components:
         * `points` - Points
         * `class_average` - Moyenne de la classe
         * `appreciation` - Appréciation
+    MarkEnum:
+      enum:
+      - PRESENT
+      - ABSENT
+      - LATE
+      type: string
+      description: |-
+        * `PRESENT` - Présent
+        * `ABSENT` - Absent
+        * `LATE` - En retard
     ModuleEnum:
       enum:
       - students
       - teachers
       - timetable
+      - attendance
       - grades
       - offline_grades
       - report_cards
@@ -16830,6 +17977,7 @@ components:
         * `students` - Élèves et classes
         * `teachers` - Enseignants et matières
         * `timetable` - Emploi du temps
+        * `attendance` - Présences
         * `grades` - Saisie des notes
         * `offline_grades` - Notes sans réseau
         * `report_cards` - Bulletins
@@ -16867,6 +18015,17 @@ components:
       description: |-
         * `PAID` - PAID
         * `UNPAID` - UNPAID
+    Named:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
     NewPassword:
       type: object
       properties:
@@ -17113,6 +18272,29 @@ components:
       - name
       - plan
       - updated_at
+    PaginatedAbsenceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Absence'
     PaginatedAcademicYearList:
       type: object
       required:
@@ -17274,6 +18456,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Guardian'
+    PaginatedJustificationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Justification'
     PaginatedLevelList:
       type: object
       required:
@@ -18544,6 +19749,18 @@ components:
         parents_can_write:
           type: boolean
           title: Les parents peuvent écrire à l'école
+        roll_call_mode:
+          allOf:
+          - $ref: '#/components/schemas/RollCallModeEnum'
+          title: Quand faire l'appel
+        afternoon_starts_at:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        late_after_minutes:
+          type: integer
+          maximum: 60
+          minimum: 1
+          title: En retard à partir de (minutes)
         updated_at:
           type: string
           format: date-time
@@ -19298,6 +20515,40 @@ components:
           nullable: true
       required:
       - updated_at
+    PupilMark:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+        last_name:
+          type: string
+        status:
+          $ref: '#/components/schemas/MarkEnum'
+        late_minutes:
+          type: integer
+      required:
+      - first_name
+      - id
+      - last_name
+      - late_minutes
+      - status
+    PupilName:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+        last_name:
+          type: string
+      required:
+      - first_name
+      - id
+      - last_name
     Ready:
       type: object
       properties:
@@ -19310,6 +20561,28 @@ components:
       - ready
       type: string
       description: '* `ready` - ready'
+    ReasonWrite:
+      type: object
+      description: Motif d'un parent, pour un enfant donné par l'adresse.
+      properties:
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        reason:
+          type: string
+          maxLength: 200
+        proof:
+          type: string
+          format: uri
+          nullable: true
+          description: Photo PNG ou JPG, 4 Mo au plus.
+      required:
+      - end_date
+      - reason
+      - start_date
     ReceiptDetail:
       type: object
       description: 'Reçu complet. `context["settings"]` : réglages de l''école.'
@@ -19796,6 +21069,35 @@ components:
         * `TEACHER` - Enseignant
         * `PARENT` - Parent
         * `CASHIER` - Caissier
+    RollCallModeEnum:
+      enum:
+      - HALF_DAY
+      - LESSON
+      type: string
+      description: |-
+        * `HALF_DAY` - Matin et après-midi
+        * `LESSON` - À chaque cours
+    RollCallWrite:
+      type: object
+      properties:
+        classroom:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        marks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Mark'
+      required:
+      - classroom
+      - date
+      - marks
+      - start_time
     RoomWrite:
       type: object
       properties:
@@ -20313,6 +21615,18 @@ components:
         parents_can_write:
           type: boolean
           title: Les parents peuvent écrire à l'école
+        roll_call_mode:
+          allOf:
+          - $ref: '#/components/schemas/RollCallModeEnum'
+          title: Quand faire l'appel
+        afternoon_starts_at:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        late_after_minutes:
+          type: integer
+          maximum: 60
+          minimum: 1
+          title: En retard à partir de (minutes)
         updated_at:
           type: string
           format: date-time
@@ -20320,6 +21634,7 @@ components:
           title: Modifié le
       required:
       - accepted_payment_methods
+      - afternoon_starts_at
       - appreciation_bands
       - city
       - currency
@@ -20810,6 +22125,74 @@ components:
       - school
       - spaces
       - user
+    Sheet:
+      type: object
+      description: La feuille d'appel ; `corrections` n'est rempli que pour la direction.
+      properties:
+        slot:
+          $ref: '#/components/schemas/Slot'
+        late_after_minutes:
+          type: integer
+        pupils:
+          type: array
+          items:
+            $ref: '#/components/schemas/PupilMark'
+        corrections:
+          type: array
+          items:
+            $ref: '#/components/schemas/Correction'
+      required:
+      - corrections
+      - late_after_minutes
+      - pupils
+      - slot
+    Slot:
+      type: object
+      description: Un appel fait (`id` rempli) ou à faire.
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        classroom:
+          $ref: '#/components/schemas/Named'
+        date:
+          type: string
+          format: date
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        end_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        label:
+          type: string
+        teachers:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        started:
+          type: boolean
+          readOnly: true
+          description: Le cours a commencé.
+        done_at:
+          type: string
+          format: date-time
+          nullable: true
+        done_by:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - classroom
+      - date
+      - done_by
+      - end_time
+      - label
+      - start_time
+      - started
+      - teachers
     SpaceChild:
       type: object
       properties:
@@ -22749,6 +24132,9 @@ components:
       - average
       - rank
       - appreciation
+      - absence_hours
+      - unjustified_hours
+      - late_count
       - school_name
       - school_contact
       - logo
@@ -22769,6 +24155,9 @@ components:
         * `average` - Moyenne
         * `rank` - Rang
         * `appreciation` - Appréciation
+        * `absence_hours` - Heures d'absence
+        * `unjustified_hours` - Heures non justifiées
+        * `late_count` - Retards
         * `school_name` - Nom de l'école
         * `school_contact` - Adresse et téléphone
         * `logo` - Logo

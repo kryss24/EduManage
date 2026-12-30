@@ -25,6 +25,8 @@ PARENT_ROUTES = [
     ("get", f"{CHILDREN}{ID}/results/"),
     ("get", f"{CHILDREN}{ID}/tuition/"),
     ("get", f"{CHILDREN}{ID}/timetable/"),
+    ("get", f"{CHILDREN}{ID}/attendance/"),
+    ("post", f"{CHILDREN}{ID}/absence-reasons/"),
     ("get", NOTIFICATIONS),
     ("get", UNREAD),
     ("post", f"{NOTIFICATIONS}{ID}/read/"),
@@ -122,7 +124,9 @@ def test_the_route_table_is_complete():
 
 def test_no_child_is_reached_without_children_of(parent, child, published, monkeypatch):
     """Porte fermée, plus aucune route `parent/*` ne donne accès à l'enfant."""
-    pages = [f"{CHILDREN}{child.id}/{page}/" for page in ("overview", "results", "tuition")]
+    pages = [
+        f"{CHILDREN}{child.id}/{page}/" for page in ("overview", "results", "tuition", "attendance")
+    ]
     assert all(parent.get(url).status_code == 200 for url in pages)
     for module in ("children", "api.parent_views"):
         monkeypatch.setattr(
@@ -138,7 +142,13 @@ def test_no_child_is_reached_without_children_of(parent, child, published, monke
 def test_parent_modules_do_not_look_up_students_themselves():
     api = Path(__file__).resolve().parents[2] / "apps/communications/api"
     forbidden = {"Student", "StudentGuardian", "Guardian", "students_visible_to"}
-    for name in ("parent_views", "parent_queries", "notification_views", "support_services"):
+    for name in (
+        "parent_views",
+        "attendance_views",
+        "parent_queries",
+        "notification_views",
+        "support_services",
+    ):
         tree = ast.parse((api / f"{name}.py").read_text())
         imported = {
             alias.name

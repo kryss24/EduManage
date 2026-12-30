@@ -339,6 +339,15 @@ les coefficients peuvent changer ensuite. Voir
 - `Period` : plage de la journée, la même chaque jour ; une pause ne reçoit pas de cours. `Room` : salle, désactivée plutôt que supprimée.
 - `TimetableEntry` : cours de chaque semaine. L'année et l'enseignant sont **copiés** de la classe et de la matière, pour que la base refuse elle-même qu'une classe, un enseignant ou une salle soit à deux endroits. Ils suivent un changement d'enseignant.
 - `TimetableChange` : cours annulé, déplacé ou remplacé à une seule date ; supprimé avec son cours.
+
+### Présences : `attendance.RollCall`, `Absence`, `RollCallCorrection`, `Justification`, `JustificationProof`
+
+- `RollCall` : appel terminé d'un cours ou d'une demi-journée. Le cours, l'heure et la durée sont **copiés** : l'emploi du temps peut changer sans toucher au passé.
+- `Absence` : un élève absent ou en retard. Sans ligne, il était présent.
+- `RollCallCorrection` : ancienne et nouvelle valeur, motif et auteur ; ni modifiable ni supprimable.
+- `Justification` : motif pour une période, écrit par la direction ou proposé par un parent. L'état d'une absence s'en déduit, il n'est pas recopié.
+- `JustificationProof` : photo du justificatif, à part pour ne jamais alourdir une liste.
+- `ReportCard` garde les minutes d'absence, celles non justifiées et le nombre de retards au moment de la publication.
 - Jours de cours : `tenants.SchoolSettings.school_days`, chiffres de 1 (lundi) à 7.
 
 ### Modèles de l'école : `reports.DocumentTemplate`, `TemplatePage`, `TemplateVersion`

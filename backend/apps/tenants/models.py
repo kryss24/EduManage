@@ -4,6 +4,7 @@ Les quotas associés aux formules (`plan`) seront appliqués par des services
 applicatifs ultérieurement ; ce ticket ne pose que la structure de données.
 """
 
+from datetime import time
 from decimal import Decimal
 
 from django.contrib.postgres.fields import ArrayField
@@ -68,6 +69,11 @@ class HonorRollFrequency(models.TextChoices):
     YEAR = "YEAR", "Une fois par an"
 
 
+class RollCallMode(models.TextChoices):
+    HALF_DAY = "HALF_DAY", "Matin et après-midi"
+    LESSON = "LESSON", "À chaque cours"
+
+
 class SchoolSettings(TenantModel):
     """Règles choisies par la direction ; une école sans ligne suit les défauts.
 
@@ -77,6 +83,7 @@ class SchoolSettings(TenantModel):
 
     MAX_CLASS_CAPACITY = 32767
     MAX_GRACE_DAYS = 60
+    MAX_LATE_MINUTES = 60
 
     GRADE_STEPS = [
         (Decimal("0.25"), "Quart de point"),
@@ -164,6 +171,23 @@ class SchoolSettings(TenantModel):
         validators=[RegexValidator(r"^(?=.)1?2?3?4?5?6?7?$")],
     )
 
+    roll_call_mode = models.CharField(
+        "quand faire l'appel",
+        max_length=8,
+        choices=RollCallMode.choices,
+        default=RollCallMode.HALF_DAY,
+        db_default="HALF_DAY",
+    )
+    afternoon_starts_at = models.TimeField(
+        "début de l'après-midi", default=time(12), db_default=time(12)
+    )
+    late_after_minutes = models.PositiveSmallIntegerField(
+        "en retard à partir de (minutes)",
+        default=10,
+        db_default=10,
+        validators=[MinValueValidator(1), MaxValueValidator(MAX_LATE_MINUTES)],
+    )
+
     class Meta:
         verbose_name = "réglages d'une école"
         verbose_name_plural = "réglages des écoles"
@@ -202,6 +226,10 @@ class SchoolSettings(TenantModel):
             ),
             models.CheckConstraint(
                 condition=Q(overdue_grace_days__lte=60), name="settings_grace_days_max"
+            ),
+            models.CheckConstraint(
+                condition=Q(late_after_minutes__gte=1, late_after_minutes__lte=60),
+                name="settings_late_minutes_range",
             ),
         ]
 

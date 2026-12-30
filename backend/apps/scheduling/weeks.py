@@ -57,7 +57,9 @@ def _entry_filter(changes, classroom, teacher, room) -> Q:
         return Q(classroom=classroom)
     if teacher is not None:
         return Q(teacher=teacher) | Q(pk__in=changes.filter(substitute=teacher).values("entry"))
-    return Q(room=room) | Q(pk__in=changes.filter(new_room=room).values("entry"))
+    if room is not None:
+        return Q(room=room) | Q(pk__in=changes.filter(new_room=room).values("entry"))
+    return Q()
 
 
 def _lessons_of(entry: TimetableEntry, changes, monday: date):
@@ -83,7 +85,7 @@ def lessons_of_week(
     teacher: Teacher | None = None,
     room: Room | None = None,
 ) -> list[Lesson]:
-    """Cours de la semaine de `day` pour une classe, un enseignant ou une salle."""
+    """Cours de la semaine de `day` : une classe, un enseignant, une salle, ou toute l'école."""
     if year is None:
         return []
     monday = monday_of(day)

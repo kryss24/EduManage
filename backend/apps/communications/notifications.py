@@ -12,6 +12,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from apps.attendance.models import Justification
 from apps.core.rls import AdminReason, admin_context
 from apps.finance.models import Payment
 from apps.grades.models import ClassroomSequence, ReportCard
@@ -136,6 +137,21 @@ def notify_support_resolved_by_school(support: SupportRequest) -> None:
         "Votre demande est-elle réglée ?",
         "Pour l'école, votre demande est réglée. Dites-nous si c'est aussi le cas pour vous.",
     )
+
+
+def notify_justification_decided(justification: Justification) -> None:
+    """Sans le motif ni la réponse : ils peuvent parler de la santé de l'enfant."""
+    student = justification.student
+    moment = int(justification.decided_at.timestamp())
+    row = {
+        "user_id": justification.created_by_id,
+        "category": Category.GENERAL,
+        "title": "Réponse à votre motif d'absence",
+        "message": f"L'école a répondu au motif d'absence de {student.first_name}.",
+        "link": _child_link("/parent/attendance", student.id),
+        "student_id": student.id,
+    }
+    _create(justification.school, f"justification:{justification.id}:{moment}", [row])
 
 
 def _notice_event(notice: SchoolNotice) -> str:

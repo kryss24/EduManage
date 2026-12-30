@@ -33,6 +33,9 @@ DEFAULTS = {
     "parents_see_rank": True,
     "parents_see_class_average": True,
     "parents_can_write": True,
+    "roll_call_mode": "HALF_DAY",
+    "afternoon_starts_at": "12:00",
+    "late_after_minutes": 10,
 }
 
 

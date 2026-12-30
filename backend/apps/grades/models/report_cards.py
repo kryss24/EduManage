@@ -45,6 +45,12 @@ class ReportCard(ImmutableMixin, TenantModel):
     appreciation = models.CharField("appréciation", max_length=100)
     pass_threshold = _mark("note de passage")
     published_at = models.DateTimeField("publié le")
+    # Vides ensemble : aucun appel n'a été fait dans la classe pendant la séquence.
+    absent_minutes = models.PositiveIntegerField("minutes d'absence", null=True, blank=True)
+    unjustified_minutes = models.PositiveIntegerField(
+        "minutes d'absence non justifiées", null=True, blank=True
+    )
+    late_count = models.PositiveSmallIntegerField("retards", null=True, blank=True)
     template_version = models.ForeignKey(
         "reports.TemplateVersion",
         verbose_name="modèle de l'école",

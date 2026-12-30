@@ -7,6 +7,7 @@ from rest_framework.exceptions import NotFound
 
 from apps.academics.api.services.context import school_zone
 from apps.academics.models import Classroom, Sequence, Student
+from apps.attendance.summary import AttendanceTotals, class_totals
 from apps.consents.photos import printable_photos
 from apps.core.files import safe_name
 from apps.finance.api.payment_serializers import ReceiptDetailSerializer
@@ -141,6 +142,9 @@ def published_report_card_pdf(
         appreciation=card.appreciation,
         pass_threshold=card.pass_threshold,
         published_on=_local(card.published_at, card.school).strftime(_DAY),
+        attendance=None
+        if card.absent_minutes is None
+        else AttendanceTotals(card.absent_minutes, card.unjustified_minutes, card.late_count),
     )
     layout = version_layout(card.template_version, {} if layouts is None else layouts)
     return _render(data, letterhead, layout)
@@ -178,6 +182,9 @@ def preview_report_card_pdf(student: Student, classroom: Classroom, sequence: Se
         class_size=len(averages),
         appreciation=policy.appreciation(averages[student.id]),
         pass_threshold=policy.pass_threshold,
+        attendance=class_totals(
+            classroom, sequence.start_date, sequence.end_date, [student.id]
+        ).get(student.id),
     )
     version = used_version(school.pk, DocumentTemplate.Kind.REPORT_CARD)
     return _render(data, get_letterhead(school), version_layout(version, {}))

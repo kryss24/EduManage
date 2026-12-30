@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
+
 from apps.academics.models import Subject
+from apps.attendance.summary import class_totals
 from apps.grades.api.gradebook import Gradebook
 from apps.grades.calculations import GradingPolicy, mean, rank_averages
 from apps.grades.models import ClassroomSequence, ReportCard, ReportCardLine
@@ -23,6 +26,8 @@ def create_report_cards(
     template = used_version(state.school_id, DocumentTemplate.Kind.REPORT_CARD)
     # Sans `full_clean()` : tout vient de lignes déjà contrôlées de la même
     # école, et la base vérifie les bornes et les doublons.
+    sequence = state.sequence
+    attendance = class_totals(state.classroom, sequence.start_date, sequence.end_date, averages)
     cards = ReportCard.objects.bulk_create(
         ReportCard(
             **shared,
@@ -36,6 +41,7 @@ def create_report_cards(
             pass_threshold=policy.pass_threshold,
             published_at=state.published_at,
             template_version=template,
+            **(asdict(attendance[student.id]) if attendance else {}),
         )
         for student in book.students
     )

@@ -38,6 +38,15 @@
 | `/api/academics/years/{pk}/activate/` | POST | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/academics/years/{pk}/archive/` | POST | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/academics/years/{pk}/generate-sequences/` | POST | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/attendance/absences/` | GET | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/attendance/justifications/` | GET | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/attendance/justifications/` | POST | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/attendance/justifications/{pk}/decide/` | POST | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/attendance/justifications/{pk}/proof/` | GET | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/attendance/roll-calls/` | GET | `attendance` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
+| `/api/attendance/roll-calls/` | POST | `attendance` | E | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
+| `/api/attendance/roll-calls/sheet/` | GET | `attendance` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
+| `/api/attendance/roll-calls/{pk}/correct/` | POST | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/auth/change-password/` | POST | — (Son propre compte) | — | Tous les comptes |
 | `/api/auth/invitation/accept/` | POST | — (Lien à usage unique) | — | **Public** |
 | `/api/auth/login/` | POST | — (Connexion) | — | **Public** |
@@ -100,6 +109,8 @@
 | `/api/licences/{pk}/` | PATCH | `tenants` | A | SUPER_ADMIN |
 | `/api/licences/{pk}/` | DELETE | `tenants` | A | SUPER_ADMIN |
 | `/api/parent/children/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
+| `/api/parent/children/{student_id}/absence-reasons/` | POST | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
+| `/api/parent/children/{student_id}/attendance/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/children/{student_id}/overview/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/children/{student_id}/results/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/children/{student_id}/timetable/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |

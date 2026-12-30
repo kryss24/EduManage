@@ -6,6 +6,8 @@ import io
 
 from reportlab.pdfgen.canvas import Canvas
 
+from apps.attendance.summary import hours_label
+
 from .base import RED, Letterhead, clean, register_fonts, watermark
 from .report_card import ReportCardData, SubjectLine, number, rank_label
 from .zones import Content, Layout, draw_side
@@ -49,6 +51,11 @@ def _content(card: ReportCardData, school: Letterhead) -> Content:
         # Le nom seulement : la signature de l'enseignant n'est pas enregistrée.
         "teacher_signature": ", ".join(dict.fromkeys(line.teacher for line in card.lines)),
     }
+    if card.attendance:
+        totals = card.attendance
+        texts["absence_hours"] = hours_label(totals.absent_minutes)
+        texts["unjustified_hours"] = hours_label(totals.unjustified_minutes)
+        texts["late_count"] = str(totals.late_count)
     if not card.is_preview:
         images |= {kind: school.images.get(kind) for kind in ("signature", "stamp")}
         texts["head_name"] = school.head_name
