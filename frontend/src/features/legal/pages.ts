@@ -6,4 +6,4 @@ export const LEGAL_PAGES = [
 ] as const
 
 /** Affichées en tête de chaque document. */
-export const LEGAL_VERSION = 'Version 1 - Mise à jour le 27 décembre 2026'
+export const LEGAL_VERSION = 'Version 1 - Mise à jour le 30 décembre 2026'

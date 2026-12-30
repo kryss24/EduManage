@@ -6,8 +6,8 @@ const SECTIONS: LegalSection[] = [
     content: (
       <>
         <p>
-          Un cookie est un petit fichier gardé par votre navigateur. EduManage en utilise deux, et
-          aucun ne vient d’un autre site.
+          Un cookie est un petit fichier gardé par votre navigateur. EduManage en utilise trois,
+          et aucun ne vient d’un autre site.
         </p>
         <LegalTable
           label="Les cookies"
@@ -17,6 +17,11 @@ const SECTIONS: LegalSection[] = [
               'Cookie de connexion',
               'Vous garder connecté',
               'Jusqu’à la déconnexion, ou 8 heures sans utiliser EduManage',
+            ],
+            [
+              'Téléphone de pointage',
+              'Reconnaître le téléphone d’un enseignant qui pointe son arrivée',
+              '400 jours, ou jusqu’à ce que la direction délie le téléphone',
             ],
             ['Choix du bandeau', 'Ne plus afficher le message sur les cookies', '6 mois'],
           ]}
@@ -77,6 +82,7 @@ export function CookiesPage() {
       title="Cookies"
       brief={[
         'Un seul cookie sert à vous garder connecté.',
+        'Un autre sert au pointage des enseignants.',
         'Aucune publicité.',
         'Aucune mesure d’audience.',
         'Aucun partage avec un autre site.',

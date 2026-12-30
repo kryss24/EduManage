@@ -49,7 +49,7 @@ export function RollCallPage() {
             <DoneSheet sheet={sheet} isDirection={isDirection} />
           ) : !sheet.slot.started ? (
             <p className="mt-5 text-sm">
-              Ce cours n’a pas encore commencé. L’appel s’ouvre à {sheet.slot.start_time}.
+              Ce cours n’a pas encore commencé. Il débute à {sheet.slot.start_time}.
             </p>
           ) : (
             <OpenSheet key={rollCallPath(target)} sheet={sheet} back={back} />

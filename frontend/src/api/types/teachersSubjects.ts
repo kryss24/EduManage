@@ -1,5 +1,8 @@
 export type LanguageSection = 'FR' | 'EN'
 
+/** Salaire fixe chaque mois, ou payé à l'heure */
+export type ContractType = 'PERMANENT' | 'HOURLY'
+
 export interface TeacherAssignmentDto {
   id: string
   classroom: string
@@ -23,6 +26,9 @@ export interface TeacherDto {
   account_is_active?: boolean | null
   /** Présent uniquement pour SUPER_ADMIN, SCHOOL_ADMIN et CASHIER ; omis pour les autres rôles. */
   monthly_salary?: number | null
+  /** Mêmes rôles que le salaire */
+  contract_type?: ContractType
+  hourly_rate?: number | null
   assignments: TeacherAssignmentDto[]
   subjects_count: number
   created_at: string
@@ -54,6 +60,9 @@ export interface TeacherCreateInput {
   phone?: string
   language_section: LanguageSection
   monthly_salary?: number | null
+  contract_type?: ContractType
+  /** Obligatoire pour un vacataire */
+  hourly_rate?: number | null
   classroom_ids?: string[]
   is_active?: boolean
 }

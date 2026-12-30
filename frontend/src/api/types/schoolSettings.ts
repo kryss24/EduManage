@@ -2,7 +2,7 @@ import type { PaymentMethod } from './payments'
 
 export type GradeStep = 0.25 | 0.5 | 1
 
-/** Un appel le matin et un l'après-midi, ou un appel par cours */
+/** Un appel (ou un pointage) le matin et un l'après-midi, ou un par cours */
 export type RollCallMode = 'HALF_DAY' | 'LESSON'
 
 export interface AppreciationBand {
@@ -35,6 +35,13 @@ export interface SchoolSettingsValues {
   afternoon_starts_at: string
   /** Avant ce délai, l'élève compte comme présent */
   late_after_minutes: number
+  /** Les enseignants pointent en scannant le QR de leur salle */
+  check_in_enabled: boolean
+  check_in_mode: RollCallMode
+  /** Minutes avant le début du cours */
+  check_in_opens_before: number
+  /** Avant ce délai, l'enseignant est à l'heure */
+  check_in_late_after: number
 }
 
 export type SchoolSettingsInput = Partial<SchoolSettingsValues>

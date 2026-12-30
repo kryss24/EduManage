@@ -4,6 +4,7 @@ import type { TeacherLessonDto, WeekDto } from '../../api/types/timetable'
 import { Alert } from '../../components/ui'
 import { longDay, nextSchoolDate, toIsoDate } from '../../utils/week'
 import { TodayRollCalls } from '../attendance/TodayRollCalls'
+import { CheckInCard } from '../checkins/CheckInCard'
 import { DayAgenda } from './DayAgenda'
 import { useMyWeekQuery } from './hooks'
 import { changeText, hoursOf, isTaught, totalHours } from './lessons'
@@ -22,6 +23,7 @@ export function MyLessonsPage() {
         </p>
       </div>
       <Now />
+      <CheckInCard />
       <TodayRollCalls />
       {query.isError ? (
         <Alert variant="danger">{getHumanErrorMessage(query.error)}</Alert>

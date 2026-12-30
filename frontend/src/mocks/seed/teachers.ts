@@ -80,7 +80,9 @@ export function seedTeachers({
       email: `enseignant.${pair.slug}.en@ecole-demo-a.test`,
       phone: `+237 6700001${pairIdx}2`,
       language_section: 'EN',
-      monthly_salary: 145000 + pairIdx * 5000,
+      ...(pair.slug === 'cm1'
+        ? { monthly_salary: null, contract_type: 'HOURLY' as const, hourly_rate: 2500 }
+        : { monthly_salary: 145000 + pairIdx * 5000 }),
     })
     teachers.push(frTeacher, enTeacher)
 

@@ -12,7 +12,13 @@ const TEXT_LIMITS = {
   head_title: 50,
   receipt_footer: 200,
 } as const
-const BOOLEANS = ['parents_see_rank', 'parents_see_class_average', 'parents_can_write'] as const
+const BOOLEANS = [
+  'parents_see_rank',
+  'parents_see_class_average',
+  'parents_can_write',
+  'check_in_enabled',
+] as const
+const MINUTES = { late_after_minutes: 1, check_in_opens_before: 0, check_in_late_after: 1 } as const
 const METHODS = ['CASH', 'MOBILE_MONEY', 'BANK_TRANSFER', 'CHECK']
 
 const isIntegerBetween = (value: unknown, min: number, max: number) =>
@@ -55,11 +61,14 @@ function validate(input: SchoolSettingsInput): Record<string, string[]> {
   if (input.afternoon_starts_at !== undefined && !isTime(input.afternoon_starts_at)) {
     errors.afternoon_starts_at = ['Heure invalide.']
   }
-  if (
-    input.late_after_minutes !== undefined &&
-    !isIntegerBetween(input.late_after_minutes, 1, 60)
-  ) {
-    errors.late_after_minutes = ['Indiquez un nombre de minutes entre 1 et 60.']
+  if (input.check_in_mode !== undefined && !['HALF_DAY', 'LESSON'].includes(input.check_in_mode)) {
+    errors.check_in_mode = ['Choix invalide.']
+  }
+  for (const [key, min] of Object.entries(MINUTES)) {
+    const value = input[key as keyof typeof MINUTES]
+    if (value !== undefined && !isIntegerBetween(value, min, 60)) {
+      errors[key] = [`Indiquez un nombre de minutes entre ${min} et 60.`]
+    }
   }
   const methods = input.accepted_payment_methods
   if (methods !== undefined && (!methods.length || methods.some((m) => !METHODS.includes(m)))) {

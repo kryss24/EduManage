@@ -56,6 +56,8 @@ export function serializeTeacher(teacher: MockTeacherRecord, actorRole: UserRole
   // Règle de confidentialité : monthly_salary absent pour les rôles non autorisés
   if (SALARY_AUTHORIZED_ROLES.includes(actorRole)) {
     base.monthly_salary = teacher.monthly_salary
+    base.contract_type = teacher.contract_type ?? 'PERMANENT'
+    base.hourly_rate = teacher.hourly_rate ?? null
   }
 
   return base

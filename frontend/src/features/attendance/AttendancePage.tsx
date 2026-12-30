@@ -1,15 +1,16 @@
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../auth'
 import { Alert, DividerTabs } from '../../components/ui'
+import { ArrivalsTab } from '../checkins/ArrivalsTab'
 import { AbsencesTab } from './AbsencesTab'
 import { lastSchoolDate } from './format'
 import { useJustificationsQuery } from './hooks'
 import { ReasonsTab } from './ReasonsTab'
 import { RollCallsTab } from './RollCallsTab'
 
-type Tab = 'absences' | 'reasons' | 'roll-calls'
+type Tab = 'absences' | 'reasons' | 'roll-calls' | 'teachers'
 
-/** Absences, motifs des parents et appels du jour, pour la direction. */
+/** Absences, motifs des parents, appels du jour et arrivées des enseignants, pour la direction. */
 export function AttendancePage() {
   const { effectiveSchoolId } = useAuth()
   return (
@@ -34,6 +35,7 @@ function Binder() {
     { id: 'absences', label: 'Absences et retards' },
     { id: 'reasons', label: waiting ? `Motifs des parents (${waiting})` : 'Motifs des parents' },
     { id: 'roll-calls', label: 'Appels du jour' },
+    { id: 'teachers', label: 'Enseignants' },
   ]
   const tab = tabs.find(({ id }) => id === params.get('tab'))?.id ?? 'absences'
   const date = params.get('date') || lastSchoolDate()
@@ -46,6 +48,7 @@ function Binder() {
       )}
       {tab === 'reasons' && <ReasonsTab query={reasons} />}
       {tab === 'roll-calls' && <RollCallsTab key={date} date={date} onDate={setDate} />}
+      {tab === 'teachers' && <ArrivalsTab key={date} date={date} onDate={setDate} />}
     </DividerTabs>
   )
 }
