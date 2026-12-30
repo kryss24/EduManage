@@ -155,6 +155,7 @@ export function createInitialMockDb(): MockDatabaseState {
     parentConsents: new Map(),
     documentTemplates: seedDocumentTemplates(),
     timetable: emptyTimetable(),
+    attendance: null,
     honorRolls: [],
     honorRollSettings: new Map(),
     classHonorMinimums: new Map(),

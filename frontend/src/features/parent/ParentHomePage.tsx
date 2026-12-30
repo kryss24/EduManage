@@ -95,12 +95,18 @@ function ChildHome({ child }: { child: ParentChildDto }) {
         </dl>
       )}
 
-      <p className="mt-3">
+      <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
         <Link
           to={`/parent/timetable?child=${encodeURIComponent(child.student_id)}`}
           className={LINK_CLASS}
         >
           Voir l’emploi du temps
+        </Link>
+        <Link
+          to={`/parent/attendance?child=${encodeURIComponent(child.student_id)}`}
+          className={LINK_CLASS}
+        >
+          Voir les absences
         </Link>
       </p>
 

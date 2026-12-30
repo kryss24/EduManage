@@ -1,3 +1,4 @@
+import type { MockAttendance } from './attendance'
 import type { MockDocumentTemplateRecord } from './documentTemplates'
 import type { MockHonorRollState } from './honorRolls'
 import type { MockTimetable } from './timetable'
@@ -280,6 +281,8 @@ export interface MockDatabaseState extends MockHonorRollState {
   schoolImages: Map<string, string>
   documentTemplates: MockDocumentTemplateRecord[]
   timetable: MockTimetable
+  /** Créé au premier usage, voir `mocks/attendance.ts` */
+  attendance: MockAttendance | null
   /** Réglages modifiés ; le reste vient des valeurs par défaut */
   schoolSettings: Map<string, Partial<SchoolSettingsValues> & { updated_at?: string }>
   users: MockUserRecord[]

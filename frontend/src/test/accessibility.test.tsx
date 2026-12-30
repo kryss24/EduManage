@@ -50,6 +50,10 @@ const SCREENS: [string, string, () => string][] = [
   ['Tableaux d’honneur', ADMIN, () => `/grades/honor-rolls?classroom=${cp1Id()}`],
   ['Emploi du temps', ADMIN, () => `/timetable?classroom=${cp1Id()}`],
   ['Emploi du temps, semaine', ADMIN, () => `/timetable?classroom=${cp1Id()}&date=2027-01-13`],
+  ['Absences', ADMIN, () => '/attendance'],
+  ['Motifs des parents', ADMIN, () => '/attendance?tab=reasons'],
+  ['Appels du jour', ADMIN, () => '/attendance?tab=roll-calls'],
+  ['Paramètres, présences', ADMIN, () => '/settings?tab=attendance'],
   ['Paramètres, horaires', ADMIN, () => '/settings?tab=schedule'],
   ['Mots aux parents', ADMIN, () => '/notices'],
   ['Demandes des parents', ADMIN, () => '/support-requests'],
@@ -61,6 +65,7 @@ const SCREENS: [string, string, () => string][] = [
   ['Mots, enseignant', TEACHER, () => '/notices'],
   ['Accueil parent', PARENT, () => '/parent'],
   ['Emploi du temps, parent', PARENT, () => '/parent/timetable'],
+  ['Absences, parent', PARENT, () => '/parent/attendance'],
   ['Assistance parent', PARENT, () => '/parent/support'],
   [
     'Demande suivie, parent',

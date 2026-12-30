@@ -30,6 +30,8 @@ import {
   StudentCardsPage,
   HonorRollsPage,
   TimetablePage,
+  AttendancePage,
+  RollCallPage,
   TemplateEditorPage,
   TeachersPage,
   TeacherDetailPage,
@@ -45,6 +47,7 @@ import {
   ParentHomePage,
   ParentResultsPage,
   ParentTimetablePage,
+  ParentAttendancePage,
   ParentSupportPage,
   ParentNotificationsPage,
   ParentProfilePage,
@@ -64,6 +67,7 @@ const PARENT_ROUTES = (
     >
       <Route path="/parent" element={<ParentHomePage />} />
       <Route path="/parent/timetable" element={<ParentTimetablePage />} />
+      <Route path="/parent/attendance" element={<ParentAttendancePage />} />
       <Route path="/parent/results" element={<ParentResultsPage />} />
       <Route path="/parent/support" element={<ParentSupportPage />} />
       <Route path="/parent/notifications" element={<ParentNotificationsPage />} />
@@ -90,19 +94,22 @@ const TEACHER_ROUTES = (
   />
 ))
 
-const DIRECTION_ROUTES = (
+const FEATURE_ROUTES = (
   [
-    ['/timetable', 'classrooms', TimetablePage],
-    ['/students/cards', 'students', StudentCardsPage],
-    ['/grades/honor-rolls', 'grades', HonorRollsPage],
-    ['/settings/templates/:id', 'school_settings', TemplateEditorPage],
+    ['/timetable', 'classrooms', 'A', TimetablePage],
+    ['/attendance', 'attendance', 'A', AttendancePage],
+    ['/roll-call', 'attendance', 'E', RollCallPage],
+    ['/support-requests', 'communications', 'A', SupportRequestsPage],
+    ['/students/cards', 'students', 'A', StudentCardsPage],
+    ['/grades/honor-rolls', 'grades', 'A', HonorRollsPage],
+    ['/settings/templates/:id', 'school_settings', 'A', TemplateEditorPage],
   ] as const
-).map(([path, feature, Page]) => (
+).map(([path, feature, minLevel, Page]) => (
   <Route
     key={path}
     path={path}
     element={
-      <ProtectedRoute feature={feature} minLevel="A">
+      <ProtectedRoute feature={feature} minLevel={minLevel}>
         <Page />
       </ProtectedRoute>
     }
@@ -179,7 +186,7 @@ export function AppRoutes() {
                   }
                 />
                 {TEACHER_ROUTES}
-                {DIRECTION_ROUTES}
+                {FEATURE_ROUTES}
                 <Route
                   path="/students"
                   element={
@@ -265,14 +272,6 @@ export function AppRoutes() {
                   element={
                     <ProtectedRoute feature="communications" minLevel="E">
                       <NoticesPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/support-requests"
-                  element={
-                    <ProtectedRoute feature="communications" minLevel="A">
-                      <SupportRequestsPage />
                     </ProtectedRoute>
                   }
                 />

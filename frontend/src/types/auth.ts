@@ -14,6 +14,7 @@ export type FeatureKey =
   | 'students'
   | 'teachers'
   | 'grades'
+  | 'attendance'
   | 'report_cards'
   | 'tuition_payments'
   | 'teacher_salaries'

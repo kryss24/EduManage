@@ -10,6 +10,7 @@ import { LicencesPanel } from '../licences/LicencesPanel'
 import { TemplatesPanel } from '../templates/TemplatesPanel'
 import { ScheduleSettingsPanel } from '../timetable/ScheduleSettingsPanel'
 import { AcademicYearsSection } from './AcademicYearsSection'
+import { AttendancePanel } from './AttendancePanel'
 import { IdentityPanel } from './IdentityPanel'
 import { LevelsSection } from './LevelsSection'
 import { PublisherPanel } from './PublisherPanel'
@@ -41,6 +42,7 @@ const RULES_PANELS = {
   grades: GradesPanel,
   payments: PaymentsPanel,
   parents: ParentsPanel,
+  attendance: AttendancePanel,
 }
 
 /** Configuration de l'école. Le profil et le mot de passe sont dans « Mon compte ». */
@@ -182,6 +184,7 @@ function SettingsBinder({
         ]
       : []),
     ...(canManageAcademics ? [{ id: 'schedule' as const, label: 'Horaires et salles' }] : []),
+    ...(canManageSchool ? [{ id: 'attendance' as const, label: 'Présences' }] : []),
   ]
   const requestedTab = searchParams.get('tab')
   const activeTab = (tabs.find((tab) => tab.id === requestedTab) ?? tabs[0]!).id
