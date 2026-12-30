@@ -23,8 +23,11 @@ export const DAY_NAMES = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Sa
 export const dayName = (day: number) => DAY_NAMES[day - 1]!
 
 /** « 13 janvier » */
-export const dayAndMonth = (iso: string) =>
-  parse(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
+export function dayAndMonth(iso: string): string {
+  const date = parse(iso)
+  const day = date.getDate() === 1 ? '1er' : date.getDate()
+  return `${day} ${date.toLocaleDateString('fr-FR', { month: 'long' })}`
+}
 
 /** « mercredi 13 janvier » */
 export const longDay = (iso: string) => `${dayName(weekday(iso)).toLowerCase()} ${dayAndMonth(iso)}`
@@ -35,7 +38,14 @@ export function weekLabel(first: string, last: string): string {
   const sameYear = a.getFullYear() === b.getFullYear()
   const start =
     sameYear && a.getMonth() === b.getMonth()
-      ? String(a.getDate())
+      ? dayAndMonth(first).split(' ')[0]!
       : dayAndMonth(first) + (sameYear ? '' : ` ${a.getFullYear()}`)
   return `Semaine du ${start} au ${dayAndMonth(last)} ${b.getFullYear()}`
+}
+
+/** Aujourd'hui, ou lundi prochain pendant le week-end : le jour à ouvrir en premier. */
+export function nextSchoolDate(now = new Date()): string {
+  const today = toIsoDate(now)
+  const day = weekday(today)
+  return day > 5 ? addDays(today, 8 - day) : today
 }

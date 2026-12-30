@@ -31,6 +31,6 @@ it('compte les jours sans dépendre du fuseau horaire', () => {
   expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
   expect(weekLabel('2027-01-11', '2027-01-15')).toBe('Semaine du 11 au 15 janvier 2027')
   expect(weekLabel('2026-12-28', '2027-01-01')).toBe(
-    'Semaine du 28 décembre 2026 au 1 janvier 2027',
+    'Semaine du 28 décembre 2026 au 1er janvier 2027',
   )
 })

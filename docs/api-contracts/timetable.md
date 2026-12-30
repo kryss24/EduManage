@@ -1,6 +1,6 @@
 # Contrat — Emploi du temps
 
-- **Statut** : livré par le backend (`SCRUM-48`), écrans à suivre.
+- **Statut** : livré par le backend et les écrans (`SCRUM-48`).
 - **But** : la direction place à la main les cours de chaque classe ; l'appel et le pointage des enseignants s'appuieront dessus.
 
 ## 1. Routes
@@ -21,10 +21,11 @@ Objet d'une autre école : `404`, ou `400` s'il est donné dans les données. An
 
 ## 2. Réglages
 
-`{ school_days: [1..7], periods: [{ id, name, start_time, end_time, is_break }], rooms: [{ id, name, capacity, is_active }] }`
+`{ school_days: [1..7], periods: [{ id, name, start_time, end_time, is_break }], rooms: [{ id, name, capacity, is_active, usual_classroom }] }`
 
 - `1` est le lundi. Du lundi au vendredi au départ. `PATCH` ne change que `school_days`.
 - Les plages sont les mêmes chaque jour et ne se chevauchent pas. Une pause ne reçoit pas de cours.
+- `usual_classroom` : nom de la classe qui a le plus de cours dans la salle cette année, ou `null`.
 - Une salle ne se supprime pas : elle se désactive.
 - Ce qui sert encore à un cours est protégé : `day_has_lessons`, `period_has_lessons`, `room_has_lessons`. Autre refus : `period_overlap`.
 

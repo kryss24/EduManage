@@ -56,8 +56,23 @@ const settingsOf = (school: string) => ({
   periods: periodsOf(school),
   rooms: mockDb.timetable.rooms
     .filter((r) => r.school === school)
-    .map(({ id, name, capacity, is_active }) => ({ id, name, capacity, is_active })),
+    .map(({ id, name, capacity, is_active }) => ({
+      id,
+      name,
+      capacity,
+      is_active,
+      usual_classroom: usualClassroom(school, id),
+    })),
 })
+
+function usualClassroom(school: string, room: string): string | null {
+  const counts = new Map<string, number>()
+  for (const entry of entriesOf(school)) {
+    if (entry.room !== room) continue
+    counts.set(entry.classroom_name, (counts.get(entry.classroom_name) ?? 0) + 1)
+  }
+  return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null
+}
 
 const isUsed = (period: string) =>
   mockDb.timetable.entries.some((e) => e.period === period) ||

@@ -5,6 +5,7 @@ export type NavIconName =
   | 'dashboard'
   | 'schools'
   | 'classrooms'
+  | 'timetable'
   | 'students'
   | 'teachers'
   | 'subjects'
@@ -61,6 +62,16 @@ export const APP_NAV_ITEMS: NavItem[] = [
     roles: ['SUPER_ADMIN', 'SCHOOL_ADMIN'],
   },
   {
+    id: 'timetable',
+    section: 'Scolarité',
+    to: '/timetable',
+    label: 'Emploi du temps',
+    icon: 'timetable',
+    feature: 'classrooms',
+    minLevel: 'A',
+    roles: ['SUPER_ADMIN', 'SCHOOL_ADMIN'],
+  },
+  {
     id: 'my-classes',
     section: 'Scolarité',
     to: '/my-classes',
@@ -68,6 +79,14 @@ export const APP_NAV_ITEMS: NavItem[] = [
     icon: 'classrooms',
     feature: 'classrooms',
     minLevel: 'L',
+    roles: ['TEACHER'],
+  },
+  {
+    id: 'my-lessons',
+    section: 'Scolarité',
+    to: '/my-lessons',
+    label: 'Mes cours',
+    icon: 'timetable',
     roles: ['TEACHER'],
   },
   {

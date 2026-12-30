@@ -36,6 +36,18 @@ class RoomSerializer(serializers.ModelSerializer):
         fields = ["id", "name", "capacity", "is_active"]
 
 
+class ListedRoomSerializer(RoomSerializer):
+    usual_classroom = serializers.SerializerMethodField(
+        help_text="Classe qui y a le plus de cours cette année."
+    )
+
+    class Meta(RoomSerializer.Meta):
+        fields = [*RoomSerializer.Meta.fields, "usual_classroom"]
+
+    def get_usual_classroom(self, room) -> str | None:
+        return self.context["usual_classrooms"].get(room.pk)
+
+
 class SchoolDaysSerializer(serializers.Serializer):
     school_days = serializers.ListField(
         child=serializers.IntegerField(min_value=1, max_value=7),
@@ -46,7 +58,7 @@ class SchoolDaysSerializer(serializers.Serializer):
 
 class ScheduleSettingsSerializer(SchoolDaysSerializer):
     periods = PeriodSerializer(many=True)
-    rooms = RoomSerializer(many=True)
+    rooms = ListedRoomSerializer(many=True)
 
 
 class ScopeSerializer(serializers.Serializer):

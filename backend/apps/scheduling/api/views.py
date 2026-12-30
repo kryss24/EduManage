@@ -33,7 +33,13 @@ from .serializers import (
     WeekQuerySerializer,
 )
 from .services import add_entry, change_lesson, delete_entry, undo_change, update_entry
-from .settings_services import delete_period, save_period, save_room, set_school_days
+from .settings_services import (
+    delete_period,
+    save_period,
+    save_room,
+    set_school_days,
+    usual_classrooms,
+)
 
 CONFLICT = OpenApiResponse(ERROR_BODY, "Refus, voir `code`")
 
@@ -74,7 +80,8 @@ class ScheduleSettingsViewSet(DirectionViewSet):
             "periods": Period.objects.filter(school=school),
             "rooms": Room.objects.filter(school=school),
         }
-        return Response(ScheduleSettingsSerializer(data).data)
+        context = {"usual_classrooms": usual_classrooms(school)}
+        return Response(ScheduleSettingsSerializer(data, context=context).data)
 
     @extend_schema(
         summary="Choisir les jours de cours",

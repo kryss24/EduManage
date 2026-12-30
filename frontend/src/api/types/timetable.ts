@@ -16,13 +16,19 @@ export interface RoomDto {
   is_active: boolean
 }
 
+/** Salle de la liste des réglages */
+export interface ListedRoomDto extends RoomDto {
+  /** Nom de la classe qui y a le plus de cours */
+  usual_classroom: string | null
+}
+
 export type RoomInput = Omit<RoomDto, 'id' | 'is_active'>
 
 export interface ScheduleSettingsDto {
   /** 1 : lundi, 7 : dimanche */
   school_days: number[]
   periods: PeriodDto[]
-  rooms: RoomDto[]
+  rooms: ListedRoomDto[]
 }
 
 /** Cours de chaque semaine */

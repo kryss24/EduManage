@@ -23,11 +23,13 @@ import {
   ClassroomsPage,
   ClassroomDetailPage,
   MyClassesPage,
+  MyLessonsPage,
   MySalariesPage,
   StudentsPage,
   StudentDetailPage,
   StudentCardsPage,
   HonorRollsPage,
+  TimetablePage,
   TemplateEditorPage,
   TeachersPage,
   TeacherDetailPage,
@@ -42,6 +44,7 @@ import {
   SettingsPage,
   ParentHomePage,
   ParentResultsPage,
+  ParentTimetablePage,
   ParentSupportPage,
   ParentNotificationsPage,
   ParentProfilePage,
@@ -60,6 +63,7 @@ const PARENT_ROUTES = (
       }
     >
       <Route path="/parent" element={<ParentHomePage />} />
+      <Route path="/parent/timetable" element={<ParentTimetablePage />} />
       <Route path="/parent/results" element={<ParentResultsPage />} />
       <Route path="/parent/support" element={<ParentSupportPage />} />
       <Route path="/parent/notifications" element={<ParentNotificationsPage />} />
@@ -69,28 +73,26 @@ const PARENT_ROUTES = (
 )
 
 const TEACHER_ROUTES = (
-  <>
-    <Route
-      path="/my-classes"
-      element={
-        <ProtectedRoute allowedRoles={['TEACHER']} feature="classrooms">
-          <MyClassesPage />
-        </ProtectedRoute>
-      }
-    />
-    <Route
-      path="/my-salaries"
-      element={
-        <ProtectedRoute allowedRoles={['TEACHER']}>
-          <MySalariesPage />
-        </ProtectedRoute>
-      }
-    />
-  </>
-)
-
-const DOCUMENT_ROUTES = (
   [
+    ['/my-classes', MyClassesPage, 'classrooms'],
+    ['/my-lessons', MyLessonsPage, undefined],
+    ['/my-salaries', MySalariesPage, undefined],
+  ] as const
+).map(([path, Page, feature]) => (
+  <Route
+    key={path}
+    path={path}
+    element={
+      <ProtectedRoute allowedRoles={['TEACHER']} feature={feature}>
+        <Page />
+      </ProtectedRoute>
+    }
+  />
+))
+
+const DIRECTION_ROUTES = (
+  [
+    ['/timetable', 'classrooms', TimetablePage],
     ['/students/cards', 'students', StudentCardsPage],
     ['/grades/honor-rolls', 'grades', HonorRollsPage],
     ['/settings/templates/:id', 'school_settings', TemplateEditorPage],
@@ -177,7 +179,7 @@ export function AppRoutes() {
                   }
                 />
                 {TEACHER_ROUTES}
-                {DOCUMENT_ROUTES}
+                {DIRECTION_ROUTES}
                 <Route
                   path="/students"
                   element={

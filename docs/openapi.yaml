@@ -17036,6 +17036,35 @@ components:
       - can_message
       - id
       - name
+    ListedRoom:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          title: Nom
+          maxLength: 50
+        capacity:
+          type: integer
+          maximum: 32767
+          minimum: 1
+          nullable: true
+          title: Places
+        is_active:
+          type: boolean
+          title: Active
+        usual_classroom:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Classe qui y a le plus de cours cette année.
+      required:
+      - id
+      - name
+      - usual_classroom
     Login:
       type: object
       properties:
@@ -20269,7 +20298,7 @@ components:
         rooms:
           type: array
           items:
-            $ref: '#/components/schemas/Room'
+            $ref: '#/components/schemas/ListedRoom'
       required:
       - periods
       - rooms

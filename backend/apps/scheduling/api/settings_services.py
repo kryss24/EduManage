@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from django.db import transaction
+from django.db.models import Count
 
 from apps.academics.api.services.enrollments import lock_school
 from apps.core.audit import record_audit
@@ -26,6 +27,18 @@ def audit(request, action: str, instance, metadata: dict) -> None:
 def _current_entries(school: School):
     """Une année close garde ses cours sans bloquer les réglages de la nouvelle."""
     return TimetableEntry.objects.filter(school=school, academic_year__is_active=True)
+
+
+def usual_classrooms(school: School) -> dict:
+    """Salle : nom de la classe qui y a le plus de cours. Sans cours, la salle est absente."""
+    rows = (
+        _current_entries(school)
+        .exclude(room=None)
+        .values_list("room", "classroom__name")
+        .annotate(lessons=Count("pk"))
+        .order_by("lessons", "-classroom__name")
+    )
+    return {room: name for room, name, _lessons in rows}  # la dernière ligne l'emporte
 
 
 @transaction.atomic

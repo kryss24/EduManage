@@ -72,7 +72,7 @@ def test_settings(direction, first):  # noqa: F811
     body = direction.get(f"{URL}settings/").json()
     assert body["school_days"] == [1, 2, 3, 4, 5]
     assert [row["start_time"] for row in body["periods"]] == ["07:30", "08:30"]
-    assert [row["name"] for row in body["rooms"]] == ["Salle 1"]
+    assert [(row["name"], row["usual_classroom"]) for row in body["rooms"]] == [("Salle 1", None)]
     days = {"school_days": [6, 1, 2]}
     assert direction.patch(f"{URL}settings/", days, format="json").json()["school_days"] == [
         1,
@@ -86,6 +86,8 @@ def test_settings(direction, first):  # noqa: F811
 
 def test_what_is_used_is_protected(direction, subject, first, second, room):  # noqa: F811
     assert place(direction, subject, first, room=room).status_code == 201
+    listed = direction.get(f"{URL}settings/").json()["rooms"][0]
+    assert listed["usual_classroom"] == subject.classroom.name
     refused(direction.delete(f"{URL}periods/{first}/"), "period_has_lessons")
     detail = f"{URL}periods/{first}/"
     refused(direction.patch(detail, {"is_break": True}, format="json"), "period_has_lessons")
