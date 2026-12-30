@@ -129,6 +129,7 @@ def delete_teacher(teacher: Teacher, request) -> None:
     has_dependencies = (
         teacher.classroom_teachers.exists()
         or teacher.subjects.exists()
+        or teacher.check_ins.exists()
         or teacher.salary_payments.exists()
         or (
             teacher.user_id

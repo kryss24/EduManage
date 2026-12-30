@@ -35,7 +35,7 @@ Dans `/api/school-settings/`, modifiés par la direction :
 - Seuls les absents (`ABSENT`) et les retardataires (`LATE`) sont envoyés. Les autres élèves sont présents.
 - Les appels attendus viennent de l'emploi du temps, changements compris : un cours annulé n'est pas demandé, un remplaçant fait l'appel.
 - En demi-journée, une absence vaut la durée de tous les cours de la demi-journée.
-- L'enseignant fait l'appel le jour même, une fois le cours commencé. La direction peut le faire à sa place, aussi pour un jour passé.
+- L'enseignant fait l'appel le jour même, une fois le cours commencé, ou dès l'ouverture du [pointage](check-ins.md) si l'école l'utilise. La direction peut le faire à sa place, aussi pour un jour passé.
 - Un appel terminé garde son cours, son heure et sa durée, même si l'emploi du temps ou le réglage change ensuite. Un cours déjà couvert n'est pas demandé deux fois.
 
 Refus `409` : `roll_call_already_done`, `lesson_not_started`, `roll_call_day_over`, `classroom_empty`, `year_archived`. Cours d'un collègue : `404`.

@@ -17,6 +17,7 @@ from apps.academics.models import (
 )
 from apps.accounts.models import SchoolAccess, User
 from apps.attendance.models import Absence, Justification, RollCall, RollCallCorrection
+from apps.checkins.models import CheckIn, CheckInCorrection, TeacherPhone
 from apps.communications.models import (
     Notification,
     SchoolNotice,
@@ -76,6 +77,9 @@ _MODELS = {
     "roll_call_corrections": RollCallCorrection,
     "absences": Absence,
     "roll_calls": RollCall,
+    "check_in_corrections": CheckInCorrection,
+    "check_ins": CheckIn,
+    "teacher_phones": TeacherPhone,
     "timetable_changes": TimetableChange,
     "timetable_entries": TimetableEntry,
     "rooms": Room,

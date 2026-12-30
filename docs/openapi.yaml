@@ -2966,6 +2966,526 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/check-ins/:
+    post:
+      operationId: check_ins_create
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: Pointer en scannant le QR de la salle
+      tags:
+      - check-ins
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Scan'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Scan'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Scan'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mine'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+  /api/check-ins/arrivals/:
+    get:
+      operationId: check_ins_arrivals_retrieve
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: Arrivées des enseignants un jour donné
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - check-ins
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Arrivals'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: check_ins_arrivals_create
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: Noter ou corriger une arrivée, motif obligatoire
+      tags:
+      - check-ins
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Note'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Note'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Note'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Arrivals'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+  /api/check-ins/mine/:
+    get:
+      operationId: check_ins_mine_retrieve
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: 'Mon pointage : l''arrivée à noter et ma semaine'
+      tags:
+      - check-ins
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mine'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+  /api/check-ins/room-codes/:
+    get:
+      operationId: check_ins_room_codes_list
+      description: 'Réservé à la direction : qui lit un code peut imprimer le QR.'
+      summary: QR des salles à imprimer
+      tags:
+      - check-ins
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomCodes'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+  /api/check-ins/room-codes/{id}/renew/:
+    post:
+      operationId: check_ins_room_codes_renew_create
+      description: 'Réservé à la direction : qui lit un code peut imprimer le QR.'
+      summary: 'Renouveler le QR d''une salle : l''ancien ne marche plus'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - check-ins
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomCode'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/check-ins/teachers/{id}/:
+    get:
+      operationId: check_ins_teachers_retrieve
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: Arrivées d'un enseignant dans le mois, et son téléphone
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: month
+        schema:
+          type: string
+          pattern: ^20\d{2}-(0[1-9]|1[0-2])$
+          minLength: 1
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - check-ins
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherMonth'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/check-ins/teachers/{id}/unlink-phone/:
+    post:
+      operationId: check_ins_teachers_unlink_phone_create
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: 'Délier le téléphone : le prochain utilisé sera lié'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - check-ins
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherMonth'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/classrooms/{classroom_id}/grades-summary/:
     get:
       operationId: classrooms_grades_summary_retrieve
@@ -15052,6 +15572,52 @@ components:
         * `left` - left
         * `center` - center
         * `right` - right
+    ArrivalEnum:
+      enum:
+      - PRESENT
+      - ABSENT
+      type: string
+      description: |-
+        * `PRESENT` - Présent
+        * `ABSENT` - Absent
+    ArrivalStateEnum:
+      enum:
+      - ON_TIME
+      - LATE
+      - ABSENT
+      - MISSING
+      - WAITING
+      type: string
+      description: |-
+        * `ON_TIME` - ON_TIME
+        * `LATE` - LATE
+        * `ABSENT` - ABSENT
+        * `MISSING` - MISSING
+        * `WAITING` - WAITING
+    Arrivals:
+      type: object
+      description: '`active` faux : pointage non activé, ou absent de l''offre de
+        l''école.'
+      properties:
+        active:
+          type: boolean
+        date:
+          type: string
+          format: date
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Shift'
+        corrections:
+          type: array
+          items:
+            $ref: '#/components/schemas/NoteHistory'
+          description: Les dix dernières de l'école.
+      required:
+      - active
+      - corrections
+      - date
+      - results
     AssignTeacher:
       type: object
       properties:
@@ -15989,6 +16555,14 @@ components:
       - accepted_version
       - children
       - terms_version
+    ContractTypeEnum:
+      enum:
+      - PERMANENT
+      - HOURLY
+      type: string
+      description: |-
+        * `PERMANENT` - Permanent
+        * `HOURLY` - Vacataire
     Correction:
       type: object
       properties:
@@ -17691,6 +18265,27 @@ components:
       - subject_name
       - substitute_name
       - teacher_name
+    LessonHere:
+      type: object
+      properties:
+        subject:
+          type: string
+        classroom:
+          type: string
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        end_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        room:
+          type: string
+          nullable: true
+      required:
+      - classroom
+      - end_time
+      - start_time
+      - subject
     LessonStatusEnum:
       enum:
       - PLANNED
@@ -17953,6 +18548,39 @@ components:
         * `PRESENT` - Présent
         * `ABSENT` - Absent
         * `LATE` - En retard
+    Mine:
+      type: object
+      description: '`next` : l''arrivée à noter maintenant, ou la prochaine aujourd''hui.'
+      properties:
+        active:
+          type: boolean
+        open:
+          type: boolean
+          description: L'enseignant peut pointer maintenant.
+        next:
+          allOf:
+          - $ref: '#/components/schemas/Shift'
+          nullable: true
+        lesson:
+          allOf:
+          - $ref: '#/components/schemas/LessonHere'
+          nullable: true
+        roll_call:
+          allOf:
+          - $ref: '#/components/schemas/RollCallToDo'
+          nullable: true
+        week:
+          type: array
+          items:
+            $ref: '#/components/schemas/Shift'
+          description: Arrivées de la semaine, les récentes d'abord.
+      required:
+      - active
+      - lesson
+      - next
+      - open
+      - roll_call
+      - week
     ModuleEnum:
       enum:
       - students
@@ -18058,6 +18686,87 @@ components:
       - due_date
       - label
       - remaining_amount
+    Note:
+      type: object
+      properties:
+        teacher:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: Début prévu, comme dans la liste.
+        status:
+          $ref: '#/components/schemas/ArrivalEnum'
+        arrived_at:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          nullable: true
+        reason:
+          type: string
+          maxLength: 200
+      required:
+      - date
+      - reason
+      - start_time
+      - status
+      - teacher
+    NoteHistory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        teacher:
+          type: string
+        date:
+          type: string
+          format: date
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        old_status:
+          type: string
+          description: 'Vide : pas de pointage avant.'
+        old_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          nullable: true
+        new_status:
+          allOf:
+          - $ref: '#/components/schemas/ArrivalEnum'
+          title: Après
+        new_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          nullable: true
+        reason:
+          type: string
+          title: Motif
+          maxLength: 200
+        corrected_by:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Créé le
+      required:
+      - corrected_by
+      - created_at
+      - date
+      - id
+      - new_status
+      - new_time
+      - old_status
+      - old_time
+      - reason
+      - start_time
+      - teacher
     NoticeReject:
       type: object
       properties:
@@ -19761,6 +20470,23 @@ components:
           maximum: 60
           minimum: 1
           title: En retard à partir de (minutes)
+        check_in_enabled:
+          type: boolean
+          title: Pointage actif
+        check_in_mode:
+          allOf:
+          - $ref: '#/components/schemas/RollCallModeEnum'
+          title: Quand pointer
+        check_in_opens_before:
+          type: integer
+          maximum: 60
+          minimum: 0
+          title: Pointage possible avant le début (minutes)
+        check_in_late_after:
+          type: integer
+          maximum: 60
+          minimum: 1
+          title: Enseignant en retard à partir de (minutes)
         updated_at:
           type: string
           format: date-time
@@ -19948,6 +20674,16 @@ components:
           minimum: 0
           nullable: true
           title: Salaire mensuel (FCFA)
+        contract_type:
+          allOf:
+          - $ref: '#/components/schemas/ContractTypeEnum'
+          title: Contrat
+        hourly_rate:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+          nullable: true
+          title: Taux horaire (FCFA)
         is_active:
           type: boolean
           title: Actif
@@ -20164,6 +20900,17 @@ components:
       - end_time
       - name
       - start_time
+    Phone:
+      type: object
+      properties:
+        name:
+          type: string
+        linked_at:
+          type: string
+          format: date-time
+      required:
+      - linked_at
+      - name
     PhotoConsentEnum:
       enum:
       - ALLOWED
@@ -21077,6 +21824,21 @@ components:
       description: |-
         * `HALF_DAY` - Matin et après-midi
         * `LESSON` - À chaque cours
+    RollCallToDo:
+      type: object
+      properties:
+        classroom:
+          $ref: '#/components/schemas/Named'
+        date:
+          type: string
+          format: date
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+      required:
+      - classroom
+      - date
+      - start_time
     RollCallWrite:
       type: object
       properties:
@@ -21098,6 +21860,39 @@ components:
       - date
       - marks
       - start_time
+    RoomCode:
+      type: object
+      description: '`code` est ce que contient le QR à imprimer.'
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        usual_classroom:
+          type: string
+          nullable: true
+          readOnly: true
+        code:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - code
+      - created_at
+      - id
+      - name
+      - usual_classroom
+    RoomCodes:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomCode'
+      required:
+      - results
     RoomWrite:
       type: object
       properties:
@@ -21226,6 +22021,15 @@ components:
       - month
       - payment_method
       - teacher
+    Scan:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Ce que contient le QR de la salle.
+          maxLength: 100
+      required:
+      - code
     ScheduleSettings:
       type: object
       properties:
@@ -21627,6 +22431,23 @@ components:
           maximum: 60
           minimum: 1
           title: En retard à partir de (minutes)
+        check_in_enabled:
+          type: boolean
+          title: Pointage actif
+        check_in_mode:
+          allOf:
+          - $ref: '#/components/schemas/RollCallModeEnum'
+          title: Quand pointer
+        check_in_opens_before:
+          type: integer
+          maximum: 60
+          minimum: 0
+          title: Pointage possible avant le début (minutes)
+        check_in_late_after:
+          type: integer
+          maximum: 60
+          minimum: 1
+          title: Enseignant en retard à partir de (minutes)
         updated_at:
           type: string
           format: date-time
@@ -22146,6 +22967,60 @@ components:
       - late_after_minutes
       - pupils
       - slot
+    Shift:
+      type: object
+      description: Une arrivée attendue ou notée. Attend `now` et `late_after` dans
+        le contexte.
+      properties:
+        teacher:
+          allOf:
+          - $ref: '#/components/schemas/Named'
+          readOnly: true
+        date:
+          type: string
+          format: date
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        end_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        label:
+          type: string
+        expected_room:
+          type: string
+          description: Vide si aucune salle n'est prévue.
+        state:
+          allOf:
+          - $ref: '#/components/schemas/ArrivalStateEnum'
+          readOnly: true
+        arrived_at:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          nullable: true
+        late_minutes:
+          type: integer
+          default: 0
+        other_room:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Salle scannée, si ce n'est pas celle prévue.
+        noted_reason:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Motif, si l'arrivée a été notée par la direction.
+      required:
+      - date
+      - end_time
+      - expected_room
+      - label
+      - noted_reason
+      - other_room
+      - start_time
+      - state
+      - teacher
     Slot:
       type: object
       description: Un appel fait (`id` rempli) ou à faire.
@@ -22175,7 +23050,7 @@ components:
         started:
           type: boolean
           readOnly: true
-          description: Le cours a commencé.
+          description: L'appel est ouvert.
         done_at:
           type: string
           format: date-time
@@ -23234,6 +24109,16 @@ components:
           readOnly: true
           nullable: true
           title: Salaire mensuel (FCFA)
+        contract_type:
+          allOf:
+          - $ref: '#/components/schemas/ContractTypeEnum'
+          readOnly: true
+          title: Contrat
+        hourly_rate:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Taux horaire (FCFA)
       required:
       - account_is_active
       - assignments
@@ -23304,6 +24189,27 @@ components:
       - subject_name
       - substitute_name
       - teacher_name
+    TeacherMonth:
+      type: object
+      properties:
+        active:
+          type: boolean
+        month:
+          type: string
+        phone:
+          allOf:
+          - $ref: '#/components/schemas/Phone'
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Shift'
+          description: Du plus récent au plus ancien.
+      required:
+      - active
+      - month
+      - phone
+      - results
     TeacherSalary:
       type: object
       description: Attend un queryset de `salary_queries.teachers_for_month`.
@@ -23530,6 +24436,16 @@ components:
           readOnly: true
           nullable: true
           title: Salaire mensuel (FCFA)
+        contract_type:
+          allOf:
+          - $ref: '#/components/schemas/ContractTypeEnum'
+          readOnly: true
+          title: Contrat
+        hourly_rate:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Taux horaire (FCFA)
       required:
       - account_is_active
       - assignments
@@ -23579,6 +24495,16 @@ components:
           minimum: 0
           nullable: true
           title: Salaire mensuel (FCFA)
+        contract_type:
+          allOf:
+          - $ref: '#/components/schemas/ContractTypeEnum'
+          title: Contrat
+        hourly_rate:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+          nullable: true
+          title: Taux horaire (FCFA)
         is_active:
           type: boolean
           title: Actif

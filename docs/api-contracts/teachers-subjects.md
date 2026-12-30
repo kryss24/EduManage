@@ -13,6 +13,7 @@
   - `SUPER_ADMIN` (`A`), `SCHOOL_ADMIN` (`A`) : lecture et écriture complètes sur l'école cible.
   - `TEACHER` (`L`) : lecture seule de la liste et des fiches de son école, **sans champ salaire**.
   - `PARENT` (`-`), `CASHIER` (`-`) : `403`.
+- **Contrat** (`SCRUM-50`) : `contract_type` et `hourly_rate` suivent la même règle que `monthly_salary` ci-dessous ([détail](check-ins.md#7-contrat-de-lenseignant)).
 - **Règle stricte de confidentialité sur `monthly_salary`** :
   - `monthly_salary` (entier en FCFA ou `null`) est inclus dans les sérialiseurs **uniquement** si l'utilisateur a le rôle `SCHOOL_ADMIN`, `CASHIER` ou `SUPER_ADMIN`.
   - Pour `TEACHER` (et tout autre rôle), la clé `monthly_salary` est **strictement omise** de la réponse JSON (jamais `null`, absente de l'objet).

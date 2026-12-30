@@ -1,11 +1,15 @@
 """Emploi du temps : plages horaires, salles, cours de la semaine et changements ponctuels."""
 
+import uuid
+
 from django.conf import settings
+from django.contrib.postgres.functions import RandomUUID
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import F, Q
-from django.db.models.functions import Lower
+from django.db.models.functions import Lower, Now
+from django.utils import timezone
 
 from apps.core.models import TenantModel
 
@@ -41,6 +45,13 @@ class Room(TenantModel):
         "places", null=True, blank=True, validators=[MinValueValidator(1)]
     )
     is_active = models.BooleanField("active", default=True)
+    # Ce que contient le QR affiché dans la salle : un tirage impossible à deviner.
+    qr_token = models.UUIDField(
+        "code du QR", default=uuid.uuid4, db_default=RandomUUID(), editable=False
+    )
+    qr_created_at = models.DateTimeField(
+        "QR créé le", default=timezone.now, db_default=Now(), editable=False
+    )
 
     class Meta:
         verbose_name = "salle"

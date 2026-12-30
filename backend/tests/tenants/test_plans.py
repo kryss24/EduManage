@@ -1,6 +1,7 @@
 """Quotas et fonctionnalités par offre."""
 
 import threading
+from dataclasses import replace
 
 import pytest
 from django.db import connection, transaction
@@ -8,7 +9,7 @@ from django.db import connection, transaction
 from apps.academics.models import Classroom
 from apps.core.exceptions import BusinessError
 from apps.tenants.models import School
-from apps.tenants.plans import PLAN_LIMITS, PlanLimits, ensure_feature, ensure_quota
+from apps.tenants.plans import PLAN_LIMITS, ensure_feature, ensure_quota
 from tests.factories import (
     AcademicYearFactory,
     ClassroomFactory,
@@ -28,7 +29,7 @@ def small_plan(monkeypatch):
     monkeypatch.setitem(
         PLAN_LIMITS,
         School.Plan.STARTER,
-        PlanLimits(2, 2, 0, parent_space=True, parent_messages=False, logo=False),
+        replace(PLAN_LIMITS[School.Plan.STARTER], classrooms=2, students=2),
     )
 
 
@@ -41,13 +42,14 @@ def test_plan_table():
             p.parent_space,
             p.parent_messages,
             p.logo,
+            p.teacher_check_in,
         )
         for plan, p in PLAN_LIMITS.items()
     }
     assert table == {
-        "STARTER": (6, 200, 0, True, False, False),
-        "STANDARD": (15, 600, 200, True, True, True),
-        "PREMIUM": (None, None, None, True, True, True),
+        "STARTER": (6, 200, 0, True, False, False, False),
+        "STANDARD": (15, 600, 200, True, True, True, True),
+        "PREMIUM": (None, None, None, True, True, True, True),
     }
 
 

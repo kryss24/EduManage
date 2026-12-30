@@ -99,6 +99,10 @@ class SchoolSettingsSerializer(serializers.ModelSerializer):
             "roll_call_mode",
             "afternoon_starts_at",
             "late_after_minutes",
+            "check_in_enabled",
+            "check_in_mode",
+            "check_in_opens_before",
+            "check_in_late_after",
             "updated_at",
         ]
         read_only_fields = ["updated_at"]

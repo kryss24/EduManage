@@ -55,6 +55,14 @@
 | `/api/auth/password-reset/` | POST | — (Demande de lien, réponse toujours identique) | — | **Public** |
 | `/api/auth/password-reset/confirm/` | POST | — (Lien à usage unique) | — | **Public** |
 | `/api/auth/refresh/` | POST | — (Renouvellement par le cookie, origine vérifiée) | — | **Public** |
+| `/api/check-ins/` | POST | `attendance` | E | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
+| `/api/check-ins/arrivals/` | GET | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/check-ins/arrivals/` | POST | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/check-ins/mine/` | GET | `attendance` | E | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
+| `/api/check-ins/room-codes/` | GET | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/check-ins/room-codes/{pk}/renew/` | POST | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/check-ins/teachers/{pk}/` | GET | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/check-ins/teachers/{pk}/unlink-phone/` | POST | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/classrooms/{classroom_id}/grades-summary/` | GET | `grades` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
 | `/api/classrooms/{classroom_id}/report-cards/export/` | POST | `report_cards` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
 | `/api/classrooms/{classroom_id}/teachers/` | GET | `classrooms` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |

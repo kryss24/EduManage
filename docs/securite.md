@@ -344,6 +344,15 @@ Un modèle peut être un bulletin déjà rempli, donc porter **les données d'un
 - Le motif d'un retrait concerne un enfant : seule la direction le lit. Ni le parent ni l'enseignant ne savent qu'il y a eu un retrait.
 - Chaque retrait, remise, impression et changement de réglage est au journal de l'école.
 
+### Pointage (`SCRUM-50`)
+
+- Le QR ne contient qu'un code tiré au hasard (122 bits). Il n'ouvre rien seul : il faut aussi le compte de l'enseignant et son téléphone lié. **Une photo de l'affiche permet de pointer de loin** : la direction voit l'heure et peut renouveler le QR, mais rien ne prouve la présence dans la salle.
+- Cookie `edumanage_phone` : `HttpOnly`, `SameSite`, limité à `/api/check-ins/`. La base n'en garde que l'empreinte ; volée, elle ne permet pas de pointer.
+- Effacer les cookies du téléphone oblige la direction à le délier. C'est voulu : sinon un collègue pourrait se faire passer pour un nouveau téléphone.
+- L'heure est celle du serveur, jamais celle du téléphone.
+- Le motif d'une correction n'est pas copié dans le journal d'audit : il peut parler de la santé de l'enseignant.
+- La caméra n'est autorisée que pour le site lui-même (`camera=(self)`) ; les images ne quittent pas le téléphone.
+
 ## 7. Ce qui reste à faire
 
 - **Double authentification** : non prévue par les tickets actuels.

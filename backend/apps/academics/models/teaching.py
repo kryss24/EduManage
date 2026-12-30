@@ -2,6 +2,7 @@
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
@@ -13,6 +14,11 @@ from apps.core.models import TenantModel
 class LanguageSection(models.TextChoices):
     FR = "FR", "Français"
     EN = "EN", "Anglais"
+
+
+class ContractType(models.TextChoices):
+    PERMANENT = "PERMANENT", "Permanent"
+    HOURLY = "HOURLY", "Vacataire"
 
 
 class Teacher(TenantModel):
@@ -35,6 +41,16 @@ class Teacher(TenantModel):
         "section linguistique", max_length=2, choices=LanguageSection.choices
     )
     monthly_salary = models.PositiveIntegerField("salaire mensuel (FCFA)", null=True, blank=True)
+    contract_type = models.CharField(
+        "contrat",
+        max_length=9,
+        choices=ContractType.choices,
+        default=ContractType.PERMANENT,
+        db_default="PERMANENT",
+    )
+    hourly_rate = models.PositiveIntegerField(
+        "taux horaire (FCFA)", null=True, blank=True, validators=[MinValueValidator(1)]
+    )
     is_active = models.BooleanField("actif", default=True)
 
     class Meta:

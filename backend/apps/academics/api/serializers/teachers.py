@@ -1,15 +1,18 @@
 """Serializers des enseignants.
 
-Le salaire n'existe que dans les variantes `WithSalary` : pour les autres rôles
-la clé est absente de la réponse, et non vide.
+Le salaire et le contrat n'existent que dans les variantes `WithSalary` : pour les autres rôles
+ces clés sont absentes de la réponse, et non vides.
 """
 
 from rest_framework import serializers
 
 from apps.academics.models import Classroom, ClassroomTeacher, Teacher
+from apps.academics.models.teaching import ContractType
 from apps.core.tenancy import TenantModelSerializer, TenantPrimaryKeyRelatedField
 
 from .subjects import SubjectSerializer
+
+PAY_FIELDS = ["monthly_salary", "contract_type", "hourly_rate"]
 
 
 class TeacherAssignmentSerializer(serializers.ModelSerializer):
@@ -70,7 +73,7 @@ class TeacherSerializer(TenantModelSerializer):
 
 class TeacherWithSalarySerializer(TeacherSerializer):
     class Meta(TeacherSerializer.Meta):
-        fields = [*TeacherSerializer.Meta.fields, "monthly_salary"]
+        fields = [*TeacherSerializer.Meta.fields, *PAY_FIELDS]
         read_only_fields = fields
 
 
@@ -84,7 +87,7 @@ class TeacherDetailSerializer(TeacherSerializer):
 
 class TeacherDetailWithSalarySerializer(TeacherDetailSerializer):
     class Meta(TeacherDetailSerializer.Meta):
-        fields = [*TeacherDetailSerializer.Meta.fields, "monthly_salary"]
+        fields = [*TeacherDetailSerializer.Meta.fields, *PAY_FIELDS]
         read_only_fields = fields
 
 
@@ -105,7 +108,7 @@ class TeacherWriteSerializer(serializers.ModelSerializer):
             "email",
             "phone",
             "language_section",
-            "monthly_salary",
+            *PAY_FIELDS,
             "is_active",
             "classroom_ids",
             "create_account",
@@ -115,3 +118,12 @@ class TeacherWriteSerializer(serializers.ModelSerializer):
 
     def validate_email(self, value):
         return value.lower()
+
+    def validate(self, attrs):
+        hourly = attrs.get("contract_type") or getattr(self.instance, "contract_type", None)
+        rate = attrs.get("hourly_rate", getattr(self.instance, "hourly_rate", None))
+        if hourly == ContractType.HOURLY and not rate:
+            raise serializers.ValidationError(
+                {"hourly_rate": ["Indiquez le taux horaire d'un vacataire."]}
+            )
+        return attrs
