@@ -6069,6 +6069,66 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/parent/children/{student_id}/timetable/:
+    get:
+      operationId: parent_children_timetable_retrieve
+      description: Lecture seule, toutes écoles réunies. Un enfant d'une autre famille
+        répond 404.
+      summary: Emploi du temps d'un enfant
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: 'Un jour de la semaine voulue. Absente : cette semaine.'
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - parent
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Week'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/parent/children/{student_id}/tuition/:
     get:
       operationId: parent_children_tuition_retrieve
@@ -12542,6 +12602,638 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/timetable/changes/:
+    post:
+      operationId: timetable_changes_create
+      description: Tout est réservé à la direction, lecture comprise.
+      summary: Annuler, déplacer ou faire remplacer un cours à une date
+      tags:
+      - timetable
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangeWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangeWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+  /api/timetable/changes/{id}/:
+    delete:
+      operationId: timetable_changes_destroy
+      description: Tout est réservé à la direction, lecture comprise.
+      summary: Revenir au cours prévu
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - timetable
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/timetable/entries/:
+    get:
+      operationId: timetable_entries_list
+      description: Tout est réservé à la direction, lecture comprise.
+      summary: Semaine habituelle d'une classe, d'un enseignant ou d'une salle
+      parameters:
+      - in: query
+        name: classroom
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: room
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: teacher
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - timetable
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntryList'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: timetable_entries_create
+      description: Tout est réservé à la direction, lecture comprise.
+      summary: Placer un cours
+      tags:
+      - timetable
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntryWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EntryWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EntryWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entry'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+  /api/timetable/entries/{id}/:
+    patch:
+      operationId: timetable_entries_partial_update
+      description: Tout est réservé à la direction, lecture comprise.
+      summary: Changer la matière ou la salle d'un cours
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - timetable
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEntryUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEntryUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEntryUpdate'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entry'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: timetable_entries_destroy
+      description: Tout est réservé à la direction, lecture comprise.
+      summary: Retirer un cours et ses changements
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - timetable
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/timetable/mine/:
+    get:
+      operationId: timetable_mine_retrieve
+      description: Cours de l'enseignant connecté dans l'école ouverte, remplacements
+        compris.
+      summary: Mes cours de la semaine
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: 'Un jour de la semaine voulue. Absente : cette semaine.'
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - timetable
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherWeek'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/timetable/settings/:
+    get:
+      operationId: timetable_settings_retrieve
+      description: Tout est réservé à la direction, lecture comprise.
+      summary: Jours de cours, plages horaires et salles
+      tags:
+      - timetable
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduleSettings'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+    patch:
+      operationId: timetable_settings_partial_update
+      description: Tout est réservé à la direction, lecture comprise.
+      summary: Régler les jours, les plages et les salles, en une fois
+      tags:
+      - timetable
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedScheduleSettingsWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedScheduleSettingsWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedScheduleSettingsWrite'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduleSettings'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+  /api/timetable/week/:
+    get:
+      operationId: timetable_week_retrieve
+      description: Tout est réservé à la direction, lecture comprise.
+      summary: Une semaine précise, changements compris
+      parameters:
+      - in: query
+        name: classroom
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: 'Un jour de la semaine voulue. Absente : cette semaine.'
+      - in: query
+        name: room
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: teacher
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - timetable
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DirectionWeek'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/users/:
     get:
       operationId: users_list
@@ -13709,6 +14401,53 @@ components:
       required:
       - new_password
       - old_password
+    ChangeWrite:
+      type: object
+      properties:
+        entry:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+          description: Date du cours prévu.
+        kind:
+          $ref: '#/components/schemas/ChangeWriteKindEnum'
+        substitute:
+          type: string
+          format: uuid
+          description: Pour `REPLACED`.
+        new_date:
+          type: string
+          format: date
+          description: Pour `MOVED`.
+        new_period:
+          type: string
+          format: uuid
+          description: Pour `MOVED`.
+        new_room:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Pour `MOVED`. Absente : la salle habituelle.'
+        reason:
+          type: string
+          description: Lu par la direction seulement.
+          maxLength: 200
+      required:
+      - date
+      - entry
+      - kind
+    ChangeWriteKindEnum:
+      enum:
+      - CANCELLED
+      - MOVED
+      - REPLACED
+      type: string
+      description: |-
+        * `CANCELLED` - Annulé
+        * `MOVED` - Déplacé
+        * `REPLACED` - Enseignant remplacé
     Child:
       type: object
       description: Attend un `apps.communications.children.Child`.
@@ -14368,6 +15107,89 @@ components:
           type: string
       required:
       - detail
+    DirectionLesson:
+      type: object
+      description: Avec la décision, que les parents et les enseignants ne voient
+        pas.
+      properties:
+        entry:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        period:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/LessonStatusEnum'
+        classroom_name:
+          type: string
+        subject_name:
+          type: string
+        teacher_name:
+          type: string
+        substitute_name:
+          type: string
+          nullable: true
+          readOnly: true
+        room_name:
+          type: string
+          nullable: true
+        other_date:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'Cours déplacé : l''autre date, nouvelle ou d''origine.'
+        other_time:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Son heure de début.
+        change:
+          type: string
+          format: uuid
+          nullable: true
+        reason:
+          type: string
+          default: ''
+        changed_by_name:
+          type: string
+          nullable: true
+      required:
+      - classroom_name
+      - date
+      - entry
+      - other_date
+      - other_time
+      - period
+      - status
+      - subject_name
+      - substitute_name
+      - teacher_name
+    DirectionWeek:
+      type: object
+      properties:
+        monday:
+          type: string
+          format: date
+        school_days:
+          type: array
+          items:
+            type: integer
+        periods:
+          type: array
+          items:
+            $ref: '#/components/schemas/Period'
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/DirectionLesson'
+      required:
+      - lessons
+      - monday
+      - periods
+      - school_days
     DocumentKindEnum:
       enum:
       - report_card
@@ -14479,6 +15301,68 @@ components:
       - classroom
       - classroom_name
       - id
+    Entry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        day:
+          type: integer
+          maximum: 7
+          minimum: 1
+          title: Jour
+          description: '1 : lundi, 7 : dimanche.'
+        period:
+          type: string
+          format: uuid
+          title: Plage horaire
+        classroom:
+          type: string
+          format: uuid
+          title: Classe
+        classroom_name:
+          type: string
+        subject:
+          type: string
+          format: uuid
+          title: Matière
+        subject_name:
+          type: string
+        teacher:
+          type: string
+          format: uuid
+          title: Enseignant
+        teacher_name:
+          type: string
+        room:
+          type: string
+          format: uuid
+          nullable: true
+          title: Salle
+        room_name:
+          type: string
+          nullable: true
+      required:
+      - classroom
+      - classroom_name
+      - day
+      - id
+      - period
+      - subject
+      - subject_name
+      - teacher
+      - teacher_name
+    EntryList:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entry'
+      required:
+      - results
     EntryStatusEnum:
       enum:
       - NOT_STARTED
@@ -14489,6 +15373,28 @@ components:
         * `NOT_STARTED` - NOT_STARTED
         * `PARTIAL` - PARTIAL
         * `COMPLETE` - COMPLETE
+    EntryWrite:
+      type: object
+      description: La classe et l'enseignant viennent de la matière.
+      properties:
+        subject:
+          type: string
+          format: uuid
+        room:
+          type: string
+          format: uuid
+          nullable: true
+        day:
+          type: integer
+          maximum: 7
+          minimum: 1
+        period:
+          type: string
+          format: uuid
+      required:
+      - day
+      - period
+      - subject
     Evolution:
       type: object
       properties:
@@ -15616,6 +16522,69 @@ components:
       - paid_at
       - recorded_by_name
       - reference
+    Lesson:
+      type: object
+      description: Cours à une date. `status` dit s'il est annulé, remplacé ou déplacé.
+      properties:
+        entry:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        period:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/LessonStatusEnum'
+        classroom_name:
+          type: string
+        subject_name:
+          type: string
+        teacher_name:
+          type: string
+        substitute_name:
+          type: string
+          nullable: true
+          readOnly: true
+        room_name:
+          type: string
+          nullable: true
+        other_date:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'Cours déplacé : l''autre date, nouvelle ou d''origine.'
+        other_time:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Son heure de début.
+      required:
+      - classroom_name
+      - date
+      - entry
+      - other_date
+      - other_time
+      - period
+      - status
+      - subject_name
+      - substitute_name
+      - teacher_name
+    LessonStatusEnum:
+      enum:
+      - PLANNED
+      - CANCELLED
+      - REPLACED
+      - MOVED_AWAY
+      - MOVED_HERE
+      type: string
+      description: |-
+        * `PLANNED` - PLANNED
+        * `CANCELLED` - CANCELLED
+        * `REPLACED` - REPLACED
+        * `MOVED_AWAY` - MOVED_AWAY
+        * `MOVED_HERE` - MOVED_HERE
     Level:
       type: object
       description: Serializer pour les niveaux scolaires.
@@ -15706,9 +16675,43 @@ components:
           format: uuid
         name:
           type: string
+        can_message:
+          type: boolean
+          readOnly: true
+          description: Son offre comprend les mots, les demandes et les notifications.
+      required:
+      - can_message
+      - id
+      - name
+    ListedRoom:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          title: Nom
+          maxLength: 50
+        capacity:
+          type: integer
+          maximum: 32767
+          minimum: 1
+          nullable: true
+          title: Places
+        is_active:
+          type: boolean
+          title: Active
+        usual_classroom:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Classe qui y a le plus de cours cette année.
       required:
       - id
       - name
+      - usual_classroom
     Login:
       type: object
       properties:
@@ -15808,6 +16811,7 @@ components:
       enum:
       - students
       - teachers
+      - timetable
       - grades
       - offline_grades
       - report_cards
@@ -15825,6 +16829,7 @@ components:
       description: |-
         * `students` - Élèves et classes
         * `teachers` - Enseignants et matières
+        * `timetable` - Emploi du temps
         * `grades` - Saisie des notes
         * `offline_grades` - Notes sans réseau
         * `report_cards` - Bulletins
@@ -17106,6 +18111,16 @@ components:
           format: date-time
           readOnly: true
           title: Créé le
+    PatchedEntryUpdate:
+      type: object
+      properties:
+        subject:
+          type: string
+          format: uuid
+        room:
+          type: string
+          format: uuid
+          nullable: true
     PatchedGuardian:
       type: object
       description: Fiche d'un tuteur, partagée par tous ses enfants.
@@ -17369,6 +18384,31 @@ components:
           format: date-time
           readOnly: true
           nullable: true
+    PatchedScheduleSettingsWrite:
+      type: object
+      description: Seulement ce qui change ; le reste ne bouge pas.
+      properties:
+        school_days:
+          type: array
+          items:
+            type: integer
+            maximum: 7
+            minimum: 1
+          description: '1 : lundi, 7 : dimanche.'
+          minItems: 1
+        periods:
+          type: array
+          items:
+            $ref: '#/components/schemas/PeriodWrite'
+        deleted_periods:
+          type: array
+          items:
+            type: string
+            format: uuid
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomWrite'
     PatchedSchool:
       type: object
       description: École vue par un `SUPER_ADMIN`.
@@ -17858,6 +18898,55 @@ components:
       description: |-
         * `10` - 10
         * `8` - 8
+    Period:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          title: Nom
+          maxLength: 50
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        end_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        is_break:
+          type: boolean
+          title: Pause
+      required:
+      - end_time
+      - id
+      - name
+      - start_time
+    PeriodWrite:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: 'Absent : une nouvelle plage.'
+        name:
+          type: string
+          title: Nom
+          maxLength: 50
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        end_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        is_break:
+          type: boolean
+          title: Pause
+      required:
+      - end_time
+      - name
+      - start_time
     PhotoConsentEnum:
       enum:
       - ALLOWED
@@ -18707,6 +19796,28 @@ components:
         * `TEACHER` - Enseignant
         * `PARENT` - Parent
         * `CASHIER` - Caissier
+    RoomWrite:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: 'Absent : une nouvelle salle.'
+        name:
+          type: string
+          title: Nom
+          maxLength: 50
+        capacity:
+          type: integer
+          maximum: 32767
+          minimum: 1
+          nullable: true
+          title: Places
+        is_active:
+          type: boolean
+          title: Active
+      required:
+      - name
     SalaryPayment:
       type: object
       description: Attend un queryset de `salary_queries.salary_payments`.
@@ -18813,6 +19924,29 @@ components:
       - month
       - payment_method
       - teacher
+    ScheduleSettings:
+      type: object
+      properties:
+        school_days:
+          type: array
+          items:
+            type: integer
+            maximum: 7
+            minimum: 1
+          description: '1 : lundi, 7 : dimanche.'
+          minItems: 1
+        periods:
+          type: array
+          items:
+            $ref: '#/components/schemas/Period'
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListedRoom'
+      required:
+      - periods
+      - rooms
+      - school_days
     School:
       type: object
       description: École vue par un `SUPER_ADMIN`.
@@ -20733,6 +21867,60 @@ components:
       - subjects_count
       - updated_at
       - user
+    TeacherLesson:
+      type: object
+      description: Cours à une date. `status` dit s'il est annulé, remplacé ou déplacé.
+      properties:
+        entry:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        period:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/LessonStatusEnum'
+        classroom_name:
+          type: string
+        subject_name:
+          type: string
+        teacher_name:
+          type: string
+        substitute_name:
+          type: string
+          nullable: true
+          readOnly: true
+        room_name:
+          type: string
+          nullable: true
+        other_date:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'Cours déplacé : l''autre date, nouvelle ou d''origine.'
+        other_time:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Son heure de début.
+        is_substitute:
+          type: boolean
+          readOnly: true
+          description: Vous remplacez un collègue.
+      required:
+      - classroom_name
+      - date
+      - entry
+      - is_substitute
+      - other_date
+      - other_time
+      - period
+      - status
+      - subject_name
+      - substitute_name
+      - teacher_name
     TeacherSalary:
       type: object
       description: Attend un queryset de `salary_queries.teachers_for_month`.
@@ -20865,6 +22053,29 @@ components:
       - expected_count
       - subject
       - subject_name
+    TeacherWeek:
+      type: object
+      properties:
+        monday:
+          type: string
+          format: date
+        school_days:
+          type: array
+          items:
+            type: integer
+        periods:
+          type: array
+          items:
+            $ref: '#/components/schemas/Period'
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeacherLesson'
+      required:
+      - lessons
+      - monday
+      - periods
+      - school_days
     TeacherWithSalary:
       type: object
       description: Enseignant en lecture. Attend un queryset de `with_teacher_details`.
@@ -21201,6 +22412,29 @@ components:
       required:
       - payment
       - valid
+    Week:
+      type: object
+      properties:
+        monday:
+          type: string
+          format: date
+        school_days:
+          type: array
+          items:
+            type: integer
+        periods:
+          type: array
+          items:
+            $ref: '#/components/schemas/Period'
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lesson'
+      required:
+      - lessons
+      - monday
+      - periods
+      - school_days
     WorkRoleEnum:
       enum:
       - SCHOOL_ADMIN

@@ -6,6 +6,7 @@ from django.db import models
 class Module(models.TextChoices):
     STUDENTS = "students", "Élèves et classes"
     TEACHERS = "teachers", "Enseignants et matières"
+    TIMETABLE = "timetable", "Emploi du temps"
     GRADES = "grades", "Saisie des notes"
     OFFLINE_GRADES = "offline_grades", "Notes sans réseau"
     REPORT_CARDS = "report_cards", "Bulletins"

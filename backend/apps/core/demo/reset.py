@@ -44,6 +44,7 @@ from apps.grades.models import (
 )
 from apps.platform.models import ActiveDay, UsageCounter
 from apps.reports.models import DocumentTemplate, ExportJob
+from apps.scheduling.models import Period, Room, TimetableChange, TimetableEntry
 from apps.tenants.models import School, SchoolImage, SchoolSettings
 
 # Ordre imposé par les clés étrangères protégées : les dépendants d'abord.
@@ -70,6 +71,10 @@ _MODELS = {
     "payments": Payment,
     "salary_payments": SalaryPayment,
     "salary_counters": SalaryCounter,
+    "timetable_changes": TimetableChange,
+    "timetable_entries": TimetableEntry,
+    "rooms": Room,
+    "periods": Period,
     "fee_installments": FeeInstallment,
     "fee_configs": FeeConfig,
     "student_guardians": StudentGuardian,

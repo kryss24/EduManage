@@ -163,17 +163,9 @@ def test_create_validation(client, field, value):
     assert list(response.json()) == [field]
 
 
-def test_parent_needs_the_parent_space(auth_client):
-    starter = SchoolFactory(plan="STARTER")
-    client = auth_client(UserFactory(school=starter))
-    response = client.post(URL, payload("PARENT"), format="json")
-    assert response.status_code == 403
-    assert response.json()["code"] == "plan_feature_unavailable"
-
-    # Le changement de rôle ne contourne pas l'offre.
-    cashier = UserFactory(school=starter, role="CASHIER")
-    response = client.patch(f"{URL}{cashier.id}/", {"role": "PARENT"}, format="json")
-    assert response.json()["code"] == "plan_feature_unavailable"
+def test_every_plan_accepts_parent_accounts(auth_client):
+    client = auth_client(UserFactory(school=SchoolFactory(plan="STARTER")))
+    assert client.post(URL, payload("PARENT"), format="json").status_code == 201
 
 
 def test_update_and_role_change_are_audited(client, school):

@@ -46,7 +46,11 @@ export const parentSchoolHandlers = [
         }
       })
     return HttpResponse.json({
-      results: auth.schoolIds.map((id) => ({ id, name: schoolName(id) })),
+      results: auth.schoolIds.map((id) => ({
+        id,
+        name: schoolName(id),
+        can_message: mockDb.schools.find((s) => s.id === id)?.plan !== 'STARTER',
+      })),
       requests,
     })
   }),

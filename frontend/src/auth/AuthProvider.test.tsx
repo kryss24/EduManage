@@ -87,6 +87,7 @@ describe('Authentification réelle, navigation par rôle et accessibilité conne
     ).toEqual([
       'dashboard',
       'classrooms',
+      'timetable',
       'students',
       'teachers',
       'subjects',
@@ -100,6 +101,7 @@ describe('Authentification réelle, navigation par rôle et accessibilité conne
     expect(getVisibleNavItems('TEACHER', FEATURE_MATRIX.TEACHER).map((i) => i.id)).toEqual([
       'dashboard',
       'my-classes',
+      'my-lessons',
       'students',
       'teachers',
       'grades',
@@ -117,6 +119,7 @@ describe('Authentification réelle, navigation par rôle et accessibilité conne
       'dashboard',
       'schools',
       'classrooms',
+      'timetable',
       'students',
       'teachers',
       'subjects',

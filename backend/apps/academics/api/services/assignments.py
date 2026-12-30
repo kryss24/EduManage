@@ -7,6 +7,7 @@ from rest_framework.exceptions import NotFound, ValidationError
 
 from apps.academics.models import AcademicYear, Classroom, ClassroomTeacher, Teacher
 from apps.core.audit import record_audit
+from apps.scheduling.occupancy import give_lessons_to
 
 from .enrollments import lock_school
 from .errors import AcademicConflictError, check_year_not_archived
@@ -111,6 +112,7 @@ def replace_teacher(
     for subject in subjects:
         subject.teacher = teacher
         subject.save()
+    give_lessons_to(subjects, teacher)
     record_audit(
         request,
         action="replace_teacher",

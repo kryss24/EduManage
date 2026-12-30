@@ -15,6 +15,8 @@ ROLES = (User.Role.SCHOOL_ADMIN, User.Role.TEACHER, User.Role.PARENT)
 EMPTY_AT_FIRST = {"/api/documents/exports/"}
 # Tenues par EduManage, sans école à laquelle les rattacher.
 WITHOUT_SCHOOL = {"/api/schools/", "/api/licences/"}
+# Listes qui demandent d'abord une vue : ici, une classe qui a des cours.
+NEEDS_CLASSROOM = {"/api/timetable/entries/"}
 OBJECT_ROUTES = [
     (route.method, prefix, route.path.split("}", 1)[1], next(r for r in ROLES if r in route.roles))
     for route in api_routes()
@@ -39,7 +41,11 @@ def client_for(world, role):
 
 @pytest.mark.parametrize(("path", "role"), LISTS)
 def test_a_list_shows_one_school_only(world, path, role):
-    response = client_for(world, role).get(path, {"page_size": 100})
+    params = {"page_size": 100}
+    if path in NEEDS_CLASSROOM:
+        lesson = PATHS[path].objects.filter(school=world.school).first()
+        params = {"classroom": str(lesson.classroom_id)}
+    response = client_for(world, role).get(path, params)
     assert response.status_code == 200
     if role == User.Role.SCHOOL_ADMIN:
         assert response.json()["results"], "liste vide : ce test ne prouverait rien"

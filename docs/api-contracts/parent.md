@@ -100,7 +100,7 @@ Un parent a un seul compte pour tous ses enfants. Les routes `/api/parent/*` ré
 | `POST /notifications/read-all/` | `{ "school"? }` : ne marque que cette école |
 | `GET /support-requests/` | `school`, `school_name` par demande |
 | `POST /support-requests/` | `school?` : déduite de l'élève, sinon obligatoire si le parent a plusieurs écoles (`400` sur `school`) |
-| `GET /schools/` | Nouveau : `{ results: [{ id, name }], requests: [{ id, school_name, student_names, created_at }] }` |
+| `GET /schools/` | Nouveau : `{ results: [{ id, name, can_message }], requests: [{ id, school_name, student_names, created_at }] }` |
 | `POST /school-requests/{id}/accept/`, `…/refuse/` | Nouveau : `{ "ok": true }`, `404` si la demande n'existe plus ou vise un autre parent |
 
 Routes partagées avec l'école (`/school-settings/`, `/school-notices/`, `/payments/…`, reçu PDF) : le parent envoie l'école de l'enfant dans `X-School-Id`. Sans en-tête, c'est la première école du compte. Une école où il n'a pas d'enfant relié répond `404`, comme une école inconnue.

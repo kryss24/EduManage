@@ -334,6 +334,13 @@ les coefficients peuvent changer ensuite. Voir
 - `HonorRollRemoval` : élève retiré par la direction, avec le motif et l'auteur.
 - Réglages : fréquence et moyenne minimale dans `tenants.SchoolSettings`, moyenne propre à une classe dans `Classroom.honor_roll_min_average` (vide : celle de l'école).
 
+### Emploi du temps : `scheduling.Period`, `Room`, `TimetableEntry`, `TimetableChange`
+
+- `Period` : plage de la journée, la même chaque jour ; une pause ne reçoit pas de cours. `Room` : salle, désactivée plutôt que supprimée.
+- `TimetableEntry` : cours de chaque semaine. L'année et l'enseignant sont **copiés** de la classe et de la matière, pour que la base refuse elle-même qu'une classe, un enseignant ou une salle soit à deux endroits. Ils suivent un changement d'enseignant.
+- `TimetableChange` : cours annulé, déplacé ou remplacé à une seule date ; supprimé avec son cours.
+- Jours de cours : `tenants.SchoolSettings.school_days`, chiffres de 1 (lundi) à 7.
+
 ### Modèles de l'école : `reports.DocumentTemplate`, `TemplatePage`, `TemplateVersion`
 
 - `DocumentTemplate` : type (bulletin, carte ou tableau d'honneur), nom, taille en mm, `zones` (brouillon), `is_used`, `archived_at`. Un seul utilisé par école et par type.

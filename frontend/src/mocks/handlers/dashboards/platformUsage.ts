@@ -104,6 +104,7 @@ const usage = (
 export const MODULE_USAGE: PlatformModuleUsageDto[] = [
   usage('students', 3, 214, 0, 310),
   usage('teachers', 3, 46, 0, 280),
+  usage('timetable', 1, 64, 0, 270),
   usage('grades', 2, 3862, 3, 420),
   usage('offline_grades', 1, 318, 7, 640),
   usage('report_cards', 2, 181, 0, 1840),

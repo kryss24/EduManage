@@ -2,8 +2,10 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useEffect, useState } from 'react'
 import { queryKeys } from '../../api/queryKeys'
 import * as parentApi from '../../api/resources/parent'
+import { getChildWeek } from '../../api/resources/timetable'
 import type { ParentNotificationsResponseDto, ParentProfileUpdateInput } from '../../api/types/parent'
 import { useAuth } from '../../auth'
+import { mondayOf } from '../../utils/week'
 
 /** Un parent peut n'avoir aucune école ouverte : ses demandes en attente restent lisibles. */
 function useParentAccount() {
@@ -35,6 +37,17 @@ export function useParentChildResultsQuery(studentId: string | undefined, sequen
     queryKey: queryKeys.parent.results(effectiveSchoolId, studentId ?? '', sequenceId),
     queryFn: () => parentApi.getParentChildResults(studentId!, sequenceId),
     enabled: isParent && Boolean(studentId),
+  })
+}
+
+export function useChildWeekQuery(studentId: string, date: string) {
+  const { effectiveSchoolId, isParent } = useParentAccount()
+  const monday = mondayOf(date)
+  return useQuery({
+    queryKey: [...queryKeys.parent.all(effectiveSchoolId), 'timetable', studentId, monday],
+    queryFn: () => getChildWeek(studentId, monday),
+    placeholderData: keepPreviousData,
+    enabled: isParent,
   })
 }
 

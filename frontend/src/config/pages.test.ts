@@ -2,7 +2,7 @@ import routesSource from '../AppRoutes.tsx?raw'
 import vercel from '../../vercel-output.json'
 import { PRIVATE_PAGES, PUBLIC_PAGES } from './pages'
 
-// Adresse écrite sur une route, ou au début d'une ligne de `DOCUMENT_ROUTES`
+// Adresse écrite sur une route, ou au début d'une ligne de `DIRECTION_ROUTES`
 const declared = [...routesSource.matchAll(/(?:path="|^ +\[')(\/[^"']*)["']/gm)].map(
   (match) => match[1]!,
 )

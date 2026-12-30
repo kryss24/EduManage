@@ -180,13 +180,12 @@ def test_a_closed_school_disappears_alone(family, sibling, child):
     assert [row["name"] for row in family.get(SCHOOLS).json()["results"]] == [child.school.name]
 
 
-def test_a_school_without_parent_space_is_left_out(family, sibling, child):
+def test_each_school_says_if_it_takes_messages(family, sibling, child):
     sibling.school.plan = "STARTER"
     sibling.school.save()
-    assert [row["student_id"] for row in family.get(CHILDREN).json()["results"]] == [str(child.id)]
-    child.school.plan = "STARTER"
-    child.school.save()
-    assert family.get(CHILDREN).json()["code"] == "plan_feature_unavailable"
+    assert len(family.get(CHILDREN).json()["results"]) == 2
+    schools = {row["name"]: row["can_message"] for row in family.get(SCHOOLS).json()["results"]}
+    assert schools == {child.school.name: True, sibling.school.name: False}
 
 
 def test_an_account_has_one_access_per_school(parent_user, school):

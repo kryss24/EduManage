@@ -12,6 +12,24 @@ export const ClassroomsPage = lazy(() =>
   })),
 )
 
+export const TimetablePage = lazy(() =>
+  import('./features/timetable/TimetablePage').then((m) => ({
+    default: m.TimetablePage,
+  })),
+)
+
+export const MyLessonsPage = lazy(() =>
+  import('./features/timetable/MyLessonsPage').then((m) => ({
+    default: m.MyLessonsPage,
+  })),
+)
+
+export const ParentTimetablePage = lazy(() =>
+  import('./features/parent/ParentTimetablePage').then((m) => ({
+    default: m.ParentTimetablePage,
+  })),
+)
+
 export const MyClassesPage = lazy(() =>
   import('./features/academics/MyClassesPage').then((m) => ({
     default: m.MyClassesPage,

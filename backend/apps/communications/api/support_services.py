@@ -16,6 +16,7 @@ from apps.communications.notifications import (
 from apps.core.audit import record_audit
 from apps.core.exceptions import BusinessError
 from apps.tenants.models import School
+from apps.tenants.plans import ensure_feature
 from apps.tenants.school_settings import get_school_settings
 
 Status = SupportRequest.Status
@@ -34,6 +35,7 @@ def _audit(request, action: str, support: SupportRequest) -> None:
 
 
 def ensure_parents_can_write(school) -> None:
+    ensure_feature(school, "parent_messages")
     if not get_school_settings(school).parents_can_write:
         raise BusinessError(
             "L'école ne reçoit pas de messages dans l'application.",

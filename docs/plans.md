@@ -2,25 +2,29 @@
 
 Source unique : `backend/apps/tenants/plans.py` (`PLAN_LIMITS`).
 
-| Offre | Classes | Élèves | Espace parent | SMS par mois | Logo |
-|---|---|---|---|---|---|
-| `STARTER` | 6 | 200 | non | 0 | non |
-| `STANDARD` | 15 | 600 | oui | 200 | oui |
-| `PREMIUM` | illimité | illimité | oui | illimité | oui |
+| Offre | Classes | Élèves | Espace parent | Échanges avec les parents | SMS par mois | Logo |
+|---|---|---|---|---|---|---|
+| `STARTER` | 6 | 200 | oui | non | 0 | non |
+| `STANDARD` | 15 | 600 | oui | oui | 200 | oui |
+| `PREMIUM` | illimité | illimité | oui | oui | illimité | oui |
+
+**Espace parent** : consulter l'emploi du temps, les notes et les paiements. **Échanges** : mots, demandes et notifications (`SCRUM-48`).
 
 > **SCRUM-43** : le super administrateur prépare ses propres licences dans les paramètres ([contrat](api-contracts/licences.md)). Elles ne remplacent pas encore ce tableau, qui **reste appliqué**.
 
 ## Utilisation
 
 - `ensure_quota(school, "classrooms" | "students", academic_year=None)` : à appeler **dans la transaction** de la création. Verrouille l'école, compte, puis lève `409 plan_quota_exceeded` si la limite est atteinte.
-- `ensure_feature(school, "parent_space" | "logo")` : lève `403 plan_feature_unavailable`.
+- `ensure_feature(school, "parent_space" | "parent_messages" | "logo")` : lève `403 plan_feature_unavailable`.
 
 | Limite | Appliquée par |
 |---|---|
 | Classes | création d'une classe (`/api/academics/classrooms/`) |
-| Espace parent | création d'un compte `PARENT`, passage d'un compte au rôle `PARENT` |
+| Espace parent | création d'un compte `PARENT`, passage d'un compte au rôle `PARENT` (toutes les offres l'ont) |
+| Échanges avec les parents | écrire ou publier un mot, écrire une demande, créer une notification |
 | Élèves | inscription ou réactivation d'un élève (`/api/students/`) |
-| Logo, SMS | pas encore de module concerné |
+| Logo | envoi du logo (`/api/school-settings/images/`) |
+| SMS | pas encore de module concerné |
 
 ## Hypothèses de comptage (à valider)
 

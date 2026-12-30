@@ -17,6 +17,7 @@ from .payments import seed_payments
 from .people import seed_guardians, seed_students
 from .salaries import seed_salaries
 from .structure import seed_calendar, seed_classrooms, seed_teaching
+from .timetable import seed_timetable
 from .workflow import seed_grade_workflow
 
 STAFF = [
@@ -42,6 +43,7 @@ def _seed_school(ctx: DemoContext):
         ctx.user(local_part, role, "École", role.label, is_active=is_active)
     for classroom in classrooms:
         seed_teaching(ctx, classroom)
+    seed_timetable(ctx, year, classrooms)
     students = seed_students(ctx, year, classrooms)
     seed_guardians(ctx, students)
     seed_fees(ctx, classrooms)

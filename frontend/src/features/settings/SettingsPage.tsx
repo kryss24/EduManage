@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { extractFieldErrors, getHumanErrorMessage } from '../../api/errors'
 import type { SchoolSettingsDto } from '../../api/types/schoolSettings'
+import type { ScheduleSettingsDto } from '../../api/types/timetable'
 import { hasFeatureAccess, useAuth } from '../../auth'
 import { Alert, Button, DividerTabs } from '../../components/ui'
 import { HonorRollSettingsPanel } from '../honorRolls/HonorRollSettingsPanel'
 import { LicencesPanel } from '../licences/LicencesPanel'
 import { TemplatesPanel } from '../templates/TemplatesPanel'
+import { ScheduleSettingsPanel } from '../timetable/ScheduleSettingsPanel'
 import { AcademicYearsSection } from './AcademicYearsSection'
 import { IdentityPanel } from './IdentityPanel'
 import { LevelsSection } from './LevelsSection'
@@ -26,7 +28,7 @@ import {
 import { UsersSection } from './UsersSection'
 
 type SiteTab = 'licences' | 'publisher'
-type SettingsTab = RulesTab | 'identity' | 'templates' | 'honor-rolls' | 'general' | 'users'
+type SettingsTab = RulesTab | 'identity' | 'templates' | 'honor-rolls' | 'schedule' | 'general' | 'users'
 
 /** Réservés au super administrateur : ils ne dépendent d'aucune école. */
 const SITE_TABS: { id: SiteTab; label: string }[] = [
@@ -146,18 +148,20 @@ function SettingsBinder({
   const [errors, setErrors] = useState<Partial<Record<SettingsKey, string>>>({})
   const [saveError, setSaveError] = useState<string | null>(null)
   const [isSaved, setIsSaved] = useState(false)
+  const [schedule, setSchedule] = useState<ScheduleSettingsDto | null>(null)
 
   const initial = toDraft(settings)
   const draft: SettingsDraft = { ...initial, ...edits }
   const changed = changedKeys(initial, draft)
   const hasChanges = changed.length > 0
+  const isUnsaved = hasChanges || schedule !== null
 
   useEffect(() => {
-    if (!hasChanges) return
+    if (!isUnsaved) return
     const warn = (event: BeforeUnloadEvent) => event.preventDefault()
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
-  }, [hasChanges])
+  }, [isUnsaved])
 
   const tabs: Array<{ id: SettingsTab; label: string }> = [
     ...(canManageSchool
@@ -177,6 +181,7 @@ function SettingsBinder({
           { id: 'honor-rolls' as const, label: 'Tableaux d’honneur' },
         ]
       : []),
+    ...(canManageAcademics ? [{ id: 'schedule' as const, label: 'Horaires et salles' }] : []),
   ]
   const requestedTab = searchParams.get('tab')
   const activeTab = (tabs.find((tab) => tab.id === requestedTab) ?? tabs[0]!).id
@@ -245,6 +250,9 @@ function SettingsBinder({
         {activeTab === 'users' && <UsersSection />}
         {activeTab === 'templates' && <TemplatesPanel />}
         {activeTab === 'honor-rolls' && <HonorRollSettingsPanel />}
+        {activeTab === 'schedule' && (
+          <ScheduleSettingsPanel draft={schedule} onDraft={setSchedule} />
+        )}
       </DividerTabs>
 
       <div className="sticky -bottom-3 z-10 sm:-bottom-6">

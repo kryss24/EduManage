@@ -24,6 +24,7 @@ PARENT_ROUTES = [
     ("get", f"{CHILDREN}{ID}/overview/"),
     ("get", f"{CHILDREN}{ID}/results/"),
     ("get", f"{CHILDREN}{ID}/tuition/"),
+    ("get", f"{CHILDREN}{ID}/timetable/"),
     ("get", NOTIFICATIONS),
     ("get", UNREAD),
     ("post", f"{NOTIFICATIONS}{ID}/read/"),
@@ -91,15 +92,18 @@ def test_parent_routes_are_for_parents_only(auth_client, api_client, school):
         assert statuses == [404 if is_answer else 403] * 3, url
 
 
-def test_starter_plan_has_no_parent_space(parent, direction, school):
+def test_starter_parents_read_but_do_not_write(parent, child, direction, school):
     school.plan = "STARTER"
     school.save()
-    for method, url in [*PARENT_ROUTES, ("get", NOTICES)]:
-        response = call(parent, method, url)
-        assert response.status_code == 403, url
+    assert parent.get(SCHOOLS).json()["results"][0]["can_message"] is False
+    assert parent.get(f"{CHILDREN}{child.id}/tuition/").status_code == 200
+    message = {"subject": "Bonjour", "description": "Question", "student": str(child.id)}
+    for response in (
+        parent.post(MESSAGES, message, format="json"),
+        direction.post(NOTICES, {"message": "Bonjour"}, format="json"),
+    ):
+        assert response.status_code == 403
         assert response.json()["code"] == "plan_feature_unavailable"
-    refused = direction.post(NOTICES, {"message": "Bonjour"}, format="json")
-    assert refused.json()["code"] == "plan_feature_unavailable"
     assert listed(direction) == []  # l'historique reste lisible
 
 

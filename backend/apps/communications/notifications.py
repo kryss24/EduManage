@@ -27,7 +27,7 @@ Category = Notification.Category
 
 def _create(school: School, event: str, rows: list[dict]) -> None:
     """Une ligne par destinataire ; un évènement déjà notifié est ignoré."""
-    if not limits_for(school).parent_space:
+    if not limits_for(school).parent_messages:
         return
     # Sans `full_clean()` : tout est construit ici, à partir de l'école.
     Notification.objects.bulk_create(

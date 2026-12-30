@@ -33,6 +33,7 @@ _RULES = [
     (r"document-templates/", Module.REPORT_CARD_TEMPLATE),
     (r"student-cards/", Module.STUDENT_CARDS),
     (r"honor-rolls/", Module.HONOR_ROLL),
+    (r"timetable/|parent/children/.*timetable/", Module.TIMETABLE),
     (r"(parent/)?support-requests/", Module.SUPPORT_REQUESTS),
     (r"parent/", Module.PARENT_SPACE),
     (r"school-notices/", Module.NOTICES),

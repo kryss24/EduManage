@@ -102,6 +102,7 @@
 | `/api/parent/children/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/children/{student_id}/overview/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/children/{student_id}/results/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
+| `/api/parent/children/{student_id}/timetable/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/children/{student_id}/tuition/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/consents/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/consents/` | PATCH | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
@@ -198,6 +199,16 @@
 | `/api/teachers/{pk}/` | GET | `teachers` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
 | `/api/teachers/{pk}/` | PATCH | `teachers` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/teachers/{pk}/` | DELETE | `teachers` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/timetable/changes/` | POST | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/timetable/changes/{pk}/` | DELETE | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/timetable/entries/` | GET | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/timetable/entries/` | POST | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/timetable/entries/{pk}/` | PATCH | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/timetable/entries/{pk}/` | DELETE | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/timetable/mine/` | GET | — (Ses propres cours) | — | TEACHER |
+| `/api/timetable/settings/` | GET | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/timetable/settings/` | PATCH | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/timetable/week/` | GET | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/users/` | GET | `school_settings` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/users/` | POST | `school_settings` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/users/{pk}/` | GET | `school_settings` | A | SUPER_ADMIN, SCHOOL_ADMIN |

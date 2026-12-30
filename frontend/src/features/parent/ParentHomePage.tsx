@@ -95,6 +95,15 @@ function ChildHome({ child }: { child: ParentChildDto }) {
         </dl>
       )}
 
+      <p className="mt-3">
+        <Link
+          to={`/parent/timetable?child=${encodeURIComponent(child.student_id)}`}
+          className={LINK_CLASS}
+        >
+          Voir l’emploi du temps
+        </Link>
+      </p>
+
       <SchoolNotes child={child} />
 
       {overviewQuery.isError ? (

@@ -1,4 +1,4 @@
-import type { HonorPeriodKey, RemovedPupilDto } from '../../api/types/honorRolls'
+import type { HonorPeriodKey, HonorRollFrequency, RemovedPupilDto } from '../../api/types/honorRolls'
 import { classStandings, openHonorRolls } from '../honorRolls'
 import { SCHOOL_A_ID } from './constants'
 import type { MockDatabaseState } from './types'
@@ -9,6 +9,13 @@ export interface MockHonorRollRecord {
   period: HonorPeriodKey
   min_average: number
   removals: Pick<RemovedPupilDto, 'student' | 'reason' | 'removed_at' | 'removed_by_name'>[]
+}
+
+export interface MockHonorRollState {
+  honorRolls: MockHonorRollRecord[]
+  honorRollSettings: Map<string, { frequency: HonorRollFrequency; min_average: number }>
+  /** Moyenne minimale propre à une classe */
+  classHonorMinimums: Map<string, number>
 }
 
 /** Listes des trimestres publiés, avec 13 pour le CP1 et un élève retiré au trimestre 1. */

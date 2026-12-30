@@ -88,6 +88,7 @@ function NewRequestSheet({
     ? (schools.find((s) => s.id === target)?.id ??
       childrenList.find((c) => c.student_id === target)?.school)
     : schools[0]?.id
+  const canMessage = schools.find((s) => s.id === targetSchool)?.can_message
   const settingsQuery = useSchoolSettingsQuery(targetSchool)
   const settings = targetSchool ? settingsQuery.data : undefined
   const [subject, setSubject] = useState('')
@@ -144,7 +145,7 @@ function NewRequestSheet({
       )}
       <SchoolContact settings={settings} />
 
-      {settings?.parents_can_write === false ? (
+      {settings?.parents_can_write === false || canMessage === false ? (
         <p className="mt-4 text-sm">
           L’école ne reçoit pas de messages dans l’application. Contactez-la directement.
         </p>

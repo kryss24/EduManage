@@ -118,7 +118,7 @@ def test_a_failure_does_not_cancel_the_payment(commit, direction, classroom, stu
     assert response.status_code == 201
 
 
-def test_no_notification_without_the_parent_space(
+def test_no_notification_without_parent_messages(
     commit, direction, classroom, sequence, complete, school
 ):
     make_parent(complete[0])
