@@ -122,6 +122,7 @@ faisant foi) :
 | `students` | A | A | L | L | - |
 | `teachers` | A | A | L | - | - |
 | `grades` | A | A | E | - | - |
+| `attendance` | A | A | E | - | - |
 | `report_cards` | A | A | L | - | - |
 | `tuition_payments` | A | A | - | L | E |
 | `teacher_salaries` | A | A | - | - | E |

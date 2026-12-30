@@ -10,6 +10,7 @@ from rest_framework.test import APIClient
 
 from apps.academics import models as academics
 from apps.accounts.models import User
+from apps.attendance.models import Absence, Justification, RollCall
 from apps.communications import models as communications
 from apps.core.demo.seed import seed_demo_data
 from apps.finance import models as finance
@@ -56,6 +57,9 @@ FIELDS = {
 }
 # Début d'une route : la table de son `{id}`.
 PATHS = {
+    "/api/attendance/absences/": Absence,
+    "/api/attendance/justifications/": Justification,
+    "/api/attendance/roll-calls/": RollCall,
     "/api/academics/classrooms/": academics.Classroom,
     "/api/academics/levels/": academics.Level,
     "/api/academics/sequences/": academics.Sequence,

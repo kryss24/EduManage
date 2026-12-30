@@ -68,6 +68,13 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 | Moyenne minimale changée | Les listes déjà créées gardent la leur ; la direction applique la nouvelle elle-même (SCRUM-45) |
 | Motif d'un changement de cours | Lu par la direction seulement : il peut parler de la santé d'un enseignant (SCRUM-48) |
 | Emploi du temps modifié en cours d'année | Il vaut aussi pour les semaines passées à l'écran. Les dates de validité prévues au départ ne sont pas reprises : chaque appel gardera sa propre trace (SCRUM-48) |
+| Appel par demi-journée | Réglage de l'école : matin et après-midi (au départ), ou à chaque cours. La demande initiale ne prévoyait que l'appel par cours (SCRUM-49) |
+| Seuil de retard | Fixé par la direction, pas par l'enseignant : 10 minutes au départ (SCRUM-49) |
+| Appel fait par la direction | Possible à la place de l'enseignant, aussi pour un jour passé (SCRUM-49) |
+| Motif proposé par un parent | À partir de Standard : en Starter, l'espace parent est en lecture seule (SCRUM-49) |
+| Pièce jointe d'une absence | Photo PNG ou JPG seulement, pas de PDF (SCRUM-49) |
+| Appels du jour dans « Mes cours » | L'enseignant ouvre l'appel depuis une liste ajoutée à cette page, absente des maquettes (SCRUM-49) |
+| Décision sur un motif | La direction peut la changer après coup, avec une réponse facultative au parent (SCRUM-49) |
 | Bilan financier | Onglet « Bilan » de la Finance, avec un export mois par mois (SCRUM-47) |
 | Identité de l'école | La direction envoie le logo, le cachet et la signature depuis les Paramètres (SCRUM-47) |
 
@@ -75,7 +82,7 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 
 | Sujet | État |
 |---|---|
-| Appel, pointage par QR, badges, contrôles, paie à l'heure | SCRUM-49 à SCRUM-53, dans cet ordre |
+| Pointage par QR, badges, contrôles, paie à l'heure | SCRUM-50 à SCRUM-53, dans cet ordre |
 | Établissements secondaires et universités | Après l'analyse du porteur du projet. La limite de deux enseignants par classe ne vaudra que pour le primaire |
 | Application des licences aux écoles | Après les offres du porteur du projet. Les limites actuelles ([`plans.md`](plans.md)) restent appliquées |
 | Branchement du frontend sur la vraie API | Prêt : la CI construit l'application sans données simulées. Attend le serveur et le nom de domaine ([`ci.md`](ci.md#publication-sur-vercel)) |

@@ -18,6 +18,9 @@ const DEFAULTS: SchoolSettingsValues = {
   parents_see_rank: true,
   parents_see_class_average: true,
   parents_can_write: true,
+  roll_call_mode: 'HALF_DAY',
+  afternoon_starts_at: '12:00',
+  late_after_minutes: 10,
 }
 
 export function getMockSchoolSettings(schoolId: string) {

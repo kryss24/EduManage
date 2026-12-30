@@ -41,6 +41,27 @@ test('un double clic n’enregistre qu’un seul paiement', async ({ page }) => 
   await expect(heading).toHaveText(`Paiements enregistrés (${before + 1})`)
 })
 
+test.describe('Appel sur un petit téléphone', () => {
+  test.use({ viewport: { width: 360, height: 740 } })
+
+  test("l'enseignant fait l'appel de sa classe", async ({ page }) => {
+    // Un mercredi matin : les appels suivent la date du jour
+    await page.clock.setFixedTime(new Date('2027-01-13T10:00:00'))
+    await login(page, 'teacher')
+    await page.getByRole('button', { name: 'Ouvrir le menu' }).click()
+    await page.getByRole('link', { name: 'Mes cours' }).click()
+    await page.getByRole('link', { name: 'Faire l’appel, Matin, CP1' }).click()
+    await page.getByRole('button', { name: 'Absent' }).first().click()
+    await expect(page.getByText(/présents, 1 absent, 0 retard$/)).toBeVisible()
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    )
+    expect(overflow).toBeLessThanOrEqual(0)
+    await page.getByRole('button', { name: 'Terminer l’appel' }).click()
+    await expect(page.getByText('Terminé à 10:00')).toBeVisible()
+  })
+})
+
 test.describe('Espace parent sur un petit téléphone', () => {
   test.use({ viewport: { width: 360, height: 740 } })
 

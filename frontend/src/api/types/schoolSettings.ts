@@ -2,6 +2,9 @@ import type { PaymentMethod } from './payments'
 
 export type GradeStep = 0.25 | 0.5 | 1
 
+/** Un appel le matin et un l'après-midi, ou un appel par cours */
+export type RollCallMode = 'HALF_DAY' | 'LESSON'
+
 export interface AppreciationBand {
   /** Moyenne ou note minimale, sur 20 */
   min: number
@@ -27,6 +30,11 @@ export interface SchoolSettingsValues {
   parents_see_rank: boolean
   parents_see_class_average: boolean
   parents_can_write: boolean
+  roll_call_mode: RollCallMode
+  /** `HH:MM` */
+  afternoon_starts_at: string
+  /** Avant ce délai, l'élève compte comme présent */
+  late_after_minutes: number
 }
 
 export type SchoolSettingsInput = Partial<SchoolSettingsValues>

@@ -31,6 +31,9 @@ class ZoneKey(models.TextChoices):
     AVERAGE = "average", "Moyenne"
     RANK = "rank", "Rang"
     APPRECIATION = "appreciation", "Appréciation"
+    ABSENCE_HOURS = "absence_hours", "Heures d'absence"
+    UNJUSTIFIED_HOURS = "unjustified_hours", "Heures non justifiées"
+    LATE_COUNT = "late_count", "Retards"
     SCHOOL_NAME = "school_name", "Nom de l'école"
     SCHOOL_CONTACT = "school_contact", "Adresse et téléphone"
     LOGO = "logo", "Logo"
@@ -57,7 +60,8 @@ _SHARED = {_Z.STUDENT_NAME, _Z.MATRICULE, _Z.CLASSROOM, _Z.PHOTO}
 _SHARED |= {_Z.SCHOOL_NAME, _Z.LOGO, _Z.YEAR, _Z.HEAD_SIGNATURE, _Z.MASK}
 ALLOWED = {
     Kind.REPORT_CARD: _SHARED
-    | {_Z.MARKS, _Z.AVERAGE, _Z.RANK, _Z.APPRECIATION, _Z.PERIOD, _Z.TEACHER_SIGNATURE},
+    | {_Z.MARKS, _Z.AVERAGE, _Z.RANK, _Z.APPRECIATION, _Z.PERIOD, _Z.TEACHER_SIGNATURE}
+    | {_Z.ABSENCE_HOURS, _Z.UNJUSTIFIED_HOURS, _Z.LATE_COUNT},
     Kind.STUDENT_CARD: _SHARED | {_Z.BIRTH_DATE, _Z.SCHOOL_CONTACT},
     Kind.HONOR_ROLL: _SHARED | {_Z.AVERAGE, _Z.RANK, _Z.PERIOD, _Z.ISSUED_ON, _Z.TEACHER_SIGNATURE},
 }

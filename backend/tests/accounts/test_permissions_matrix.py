@@ -51,6 +51,7 @@ EXPECTED_MATRIX = {
         "CASHIER": N,
     },
     "grades": {"SUPER_ADMIN": A, "SCHOOL_ADMIN": A, "TEACHER": E, "PARENT": N, "CASHIER": N},
+    "attendance": {"SUPER_ADMIN": A, "SCHOOL_ADMIN": A, "TEACHER": E, "PARENT": N, "CASHIER": N},
     "report_cards": {
         "SUPER_ADMIN": A,
         "SCHOOL_ADMIN": A,

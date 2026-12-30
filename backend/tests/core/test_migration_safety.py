@@ -28,6 +28,8 @@ ACCEPTED: dict[str, str] = {
     "ajoutée, vide partout",
     "tenants.0004_honor_roll": "une ligne par école ; la colonne vérifiée vient d'être ajoutée, "
     "avec 14 partout",
+    "tenants.0006_roll_call_settings": "une ligne par école ; la colonne vérifiée vient d'être "
+    "ajoutée, avec 10 partout",
     "academics.0006_guardian_several_schools": "table des tuteurs, courte ; `user` y était "
     "déjà unique, donc (user, school) ne peut pas avoir de doublon",
     "academics.0007_teacher_several_schools": "table des enseignants, courte ; `user` y était "

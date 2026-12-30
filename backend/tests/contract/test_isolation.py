@@ -17,6 +17,8 @@ EMPTY_AT_FIRST = {"/api/documents/exports/"}
 WITHOUT_SCHOOL = {"/api/schools/", "/api/licences/"}
 # Listes qui demandent d'abord une vue : ici, une classe qui a des cours.
 NEEDS_CLASSROOM = {"/api/timetable/entries/"}
+# Liste d'un seul jour : ici, un jour où les deux écoles ont fait un appel.
+NEEDS_DAY = {"/api/attendance/roll-calls/"}
 OBJECT_ROUTES = [
     (route.method, prefix, route.path.split("}", 1)[1], next(r for r in ROLES if r in route.roles))
     for route in api_routes()
@@ -45,6 +47,10 @@ def test_a_list_shows_one_school_only(world, path, role):
     if path in NEEDS_CLASSROOM:
         lesson = PATHS[path].objects.filter(school=world.school).first()
         params = {"classroom": str(lesson.classroom_id)}
+    if path in NEEDS_DAY:
+        calls = PATHS[path].objects
+        abroad = calls.filter(school=world.other).values("date")
+        params = {"date": str(calls.filter(school=world.school, date__in=abroad).first().date)}
     response = client_for(world, role).get(path, params)
     assert response.status_code == 200
     if role == User.Role.SCHOOL_ADMIN:

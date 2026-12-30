@@ -2,6 +2,7 @@
 
 from django.urls import path
 
+from .attendance_views import ParentAttendanceViewSet
 from .notice_views import SchoolNoticeViewSet
 from .notification_views import NotificationViewSet
 from .parent_views import ParentChildViewSet, ParentProfileViewSet
@@ -31,6 +32,16 @@ urlpatterns = [
     _child("results"),
     _child("tuition"),
     _child("timetable"),
+    path(
+        "parent/children/<uuid:student_id>/attendance/",
+        ParentAttendanceViewSet.as_view({"get": "show"}),
+        name="parent-child-attendance",
+    ),
+    path(
+        "parent/children/<uuid:student_id>/absence-reasons/",
+        ParentAttendanceViewSet.as_view({"post": "send_reason"}),
+        name="parent-child-absence-reasons",
+    ),
     path(
         "parent/profile/",
         ParentProfileViewSet.as_view({"get": "retrieve", "patch": "partial_update"}),

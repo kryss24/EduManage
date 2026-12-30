@@ -9,6 +9,7 @@ export const MODULE_GROUPS = [
       { key: 'students', label: 'Élèves et classes' },
       { key: 'teachers', label: 'Enseignants et matières' },
       { key: 'timetable', label: 'Emploi du temps' },
+      { key: 'attendance', label: 'Présences' },
       { key: 'grades', label: 'Saisie des notes' },
       { key: 'offline_grades', label: 'Notes sans réseau' },
       { key: 'report_cards', label: 'Bulletins' },

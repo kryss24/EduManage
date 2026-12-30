@@ -18,6 +18,7 @@ const METHODS = ['CASH', 'MOBILE_MONEY', 'BANK_TRANSFER', 'CHECK']
 const isIntegerBetween = (value: unknown, min: number, max: number) =>
   Number.isInteger(value) && (value as number) >= min && (value as number) <= max
 const isGrade = (value: unknown) => typeof value === 'number' && value >= 0 && value <= 20
+const isTime = (value: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value)
 
 function validate(input: SchoolSettingsInput): Record<string, string[]> {
   const errors: Record<string, string[]> = {}
@@ -47,6 +48,18 @@ function validate(input: SchoolSettingsInput): Record<string, string[]> {
     !isIntegerBetween(input.overdue_grace_days, 0, 60)
   ) {
     errors.overdue_grace_days = ['Indiquez un nombre de jours entre 0 et 60.']
+  }
+  if (input.roll_call_mode !== undefined && !['HALF_DAY', 'LESSON'].includes(input.roll_call_mode)) {
+    errors.roll_call_mode = ['Choix invalide.']
+  }
+  if (input.afternoon_starts_at !== undefined && !isTime(input.afternoon_starts_at)) {
+    errors.afternoon_starts_at = ['Heure invalide.']
+  }
+  if (
+    input.late_after_minutes !== undefined &&
+    !isIntegerBetween(input.late_after_minutes, 1, 60)
+  ) {
+    errors.late_after_minutes = ['Indiquez un nombre de minutes entre 1 et 60.']
   }
   const methods = input.accepted_payment_methods
   if (methods !== undefined && (!methods.length || methods.some((m) => !METHODS.includes(m)))) {

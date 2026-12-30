@@ -34,6 +34,7 @@ Fichiers relatifs à `frontend/src/`, sauf `e2e/` (dans `frontend/`).
 | | Modèles de l'école | Import, zones à la souris et au clavier, caches, brouillon, exemple, mise en service, suppression | `features/templates/Templates.test.tsx`, `features/templates/zones.test.ts` | Partiel : PDF produit par le backend ; en démo, un PDF importé est remplacé par une page neutre |
 | | Cartes d'élève | Classe, sélection, carte seule, élèves sans photo, accès direction seule | `features/studentCards/StudentCards.test.tsx` | Partiel : impression sur une vraie imprimante à faire |
 | | Emploi du temps | Semaine habituelle, refus des doublons, changement à une date, horaires et salles, vues enseignant et parent | `features/timetable/Timetable.test.tsx` | Partiel : impression sur une vraie imprimante à faire |
+| | Présences | Appel par l'enseignant ou la direction, retard sous le délai compté présent, correction avec motif, justification, motifs des parents acceptés ou refusés, vue du parent, Starter sans motif, réglages | `features/attendance/Attendance.test.tsx` | Partiel : la photo jointe est redessinée par le backend |
 | | Tableaux d'honneur | Liste, aperçu, retrait et remise, impression, réglages, encadré du parent sans téléchargement | `features/honorRolls/HonorRolls.test.tsx` | Partiel : impression sur une vraie imprimante à faire |
 | | Rapports, salaires | Rapports, export CSV, salaires | `features/documents/DocumentsAndReports.test.tsx` | Couvert |
 | | Bilan | Période, totaux par mois, exports | `features/reports/BalancePanel.test.tsx` | Couvert |

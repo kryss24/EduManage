@@ -136,6 +136,7 @@ export function clashOn(
 /** `seen` : ce que l'API montre ; le reste sert à filtrer. */
 interface Lesson {
   seen: DirectionLessonDto
+  classroom: string
   teacher: string
   substitute: string | null
   room: string | null
@@ -170,7 +171,7 @@ function toLesson(
     reason: change?.reason ?? '',
     changed_by_name: change?.created_by_name ?? null,
   }
-  return { seen, teacher: entry.teacher, substitute, room: place.room }
+  return { seen, classroom: entry.classroom, teacher: entry.teacher, substitute, room: place.room }
 }
 
 function lessonsOf(entry: TimetableEntryDto, monday: string): Lesson[] {
@@ -194,9 +195,10 @@ function lessonsOf(entry: TimetableEntryDto, monday: string): Lesson[] {
 
 /**
  * Semaine de `date`. L'année de démonstration est passée : contrairement à l'API,
- * les cours sont montrés aussi en dehors d'elle.
+ * les cours sont montrés aussi en dehors d'elle. Sans vue choisie : toute l'école.
  */
-export function weekOf(school: string, { kind, id }: TimetableScope, date: string) {
+export function weekOf(school: string, scope: TimetableScope | null, date: string) {
+  const { kind, id } = scope ?? {}
   const monday = mondayOf(date)
   const lessons = entriesOf(school)
     .filter((entry) => kind !== 'classroom' || entry.classroom === id)

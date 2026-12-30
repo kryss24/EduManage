@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useEffect, useState } from 'react'
 import { queryKeys } from '../../api/queryKeys'
 import * as parentApi from '../../api/resources/parent'
+import { getChildAttendance, sendAbsenceReason } from '../../api/resources/attendance'
 import { getChildWeek } from '../../api/resources/timetable'
 import type { ParentNotificationsResponseDto, ParentProfileUpdateInput } from '../../api/types/parent'
 import { useAuth } from '../../auth'
@@ -48,6 +49,27 @@ export function useChildWeekQuery(studentId: string, date: string) {
     queryFn: () => getChildWeek(studentId, monday),
     placeholderData: keepPreviousData,
     enabled: isParent,
+  })
+}
+
+export function useChildAttendanceQuery(studentId: string) {
+  const { effectiveSchoolId, isParent } = useParentAccount()
+  return useQuery({
+    queryKey: [...queryKeys.parent.all(effectiveSchoolId), 'attendance', studentId],
+    queryFn: () => getChildAttendance(studentId),
+    enabled: isParent,
+  })
+}
+
+export function useSendAbsenceReasonMutation() {
+  const queryClient = useQueryClient()
+  const { effectiveSchoolId } = useParentAccount()
+  return useMutation({
+    mutationFn: sendAbsenceReason,
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: [...queryKeys.parent.all(effectiveSchoolId), 'attendance'],
+      }),
   })
 }
 

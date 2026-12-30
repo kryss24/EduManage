@@ -17,6 +17,8 @@ from reportlab.platypus import (
     Table,
 )
 
+from apps.attendance.summary import AttendanceTotals, hours_label
+
 from .base import (
     BOLD,
     INK,
@@ -66,6 +68,7 @@ class ReportCardData:
     pass_threshold: Decimal
     published_on: str = ""  # vide : aperçu, sans signature ni cachet
     photo: bytes | None = None
+    attendance: AttendanceTotals | None = None  # vide : aucun appel sur la période
 
     @property
     def is_preview(self) -> bool:
@@ -190,6 +193,17 @@ def _summary(card: ReportCardData) -> Table:
     )
 
 
+def _attendance(totals: AttendanceTotals) -> Table:
+    return _pairs(
+        [
+            ("Heures d'absence", paragraph(hours_label(totals.absent_minutes), 11, BOLD)),
+            ("Dont non justifiées", paragraph(hours_label(totals.unjustified_minutes), 11, BOLD)),
+            ("Retards", paragraph(str(totals.late_count), 11, BOLD)),
+        ],
+        (0.35, 0.35, 0.3),
+    )
+
+
 def _signatures(card: ReportCardData, school: Letterhead) -> Table:
     if card.is_preview:
         place = "Aperçu : résultats provisoires, sans valeur officielle"
@@ -232,6 +246,7 @@ def _pupil(card: ReportCardData) -> Table:
 
 
 def _story(card: ReportCardData, school: Letterhead) -> list:
+    attendance = [Spacer(0, 6), _attendance(card.attendance)] if card.attendance else []
     return [
         _header(card, school),
         Spacer(0, 12),
@@ -239,7 +254,7 @@ def _story(card: ReportCardData, school: Letterhead) -> list:
         Spacer(0, 12),
         _marks(card),
         Spacer(0, 12),
-        KeepTogether([_summary(card), Spacer(0, 14), _signatures(card, school)]),
+        KeepTogether([_summary(card), *attendance, Spacer(0, 14), _signatures(card, school)]),
     ]
 
 

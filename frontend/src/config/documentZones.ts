@@ -106,6 +106,21 @@ export const ZONE_GROUPS: readonly { label: string; zones: readonly ZoneInfo[] }
         label: 'Appréciation',
         places: { report_card: at(65, 205, 70, 8) },
       },
+      {
+        key: 'absence_hours',
+        label: 'Heures d’absence',
+        places: { report_card: at(15, 217, 45, 8) },
+      },
+      {
+        key: 'unjustified_hours',
+        label: 'Heures non justifiées',
+        places: { report_card: at(65, 217, 45, 8) },
+      },
+      {
+        key: 'late_count',
+        label: 'Retards',
+        places: { report_card: at(115, 217, 25, 8) },
+      },
     ],
   },
   {

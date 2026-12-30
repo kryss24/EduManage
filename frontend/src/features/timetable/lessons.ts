@@ -32,13 +32,17 @@ const minutes = (time: string) => {
 }
 
 /** « 18 heures », « 1 heure », « 4 h 30 ». */
+export function hoursText(total: number): string {
+  const hours = Math.floor(total / 60)
+  const rest = total % 60
+  if (rest) return `${hours} h ${String(rest).padStart(2, '0')}`
+  return `${hours} ${hours > 1 ? 'heures' : 'heure'}`
+}
+
 export function totalHours(lessons: LessonDto[], periods: PeriodDto[]): string {
   const total = lessons.reduce((sum, lesson) => {
     const period = periods.find((p) => p.id === lesson.period)
     return period ? sum + minutes(period.end_time) - minutes(period.start_time) : sum
   }, 0)
-  const hours = Math.floor(total / 60)
-  const rest = total % 60
-  if (rest) return `${hours} h ${String(rest).padStart(2, '0')}`
-  return `${hours} ${hours > 1 ? 'heures' : 'heure'}`
+  return hoursText(total)
 }

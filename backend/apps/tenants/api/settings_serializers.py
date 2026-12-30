@@ -3,6 +3,7 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.core.clock import ClockField
 from apps.tenants.models import PaymentMethod, SchoolSettings
 from apps.tenants.validators import (
     MAX_BAND_LABEL_LENGTH,
@@ -70,6 +71,7 @@ class SchoolSettingsSerializer(serializers.ModelSerializer):
     )
     grade_step = GradeStepField()
     appreciation_bands = AppreciationBandsField(validators=[validate_appreciation_bands])
+    afternoon_starts_at = ClockField()
     accepted_payment_methods = PaymentMethodsField(choices=PaymentMethod.choices, allow_empty=False)
 
     class Meta:
@@ -94,6 +96,9 @@ class SchoolSettingsSerializer(serializers.ModelSerializer):
             "parents_see_rank",
             "parents_see_class_average",
             "parents_can_write",
+            "roll_call_mode",
+            "afternoon_starts_at",
+            "late_after_minutes",
             "updated_at",
         ]
         read_only_fields = ["updated_at"]

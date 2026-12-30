@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 from PIL import Image, ImageDraw
 
+from apps.attendance.summary import AttendanceTotals
 from apps.grades.models import HonorPeriod
 
 from .cards import card_content
@@ -63,6 +64,7 @@ def _report_card() -> ReportCardData:
         pass_threshold=Decimal(10),
         published_on="15/12/2026",
         photo=_portrait(),
+        attendance=AttendanceTotals(300, 120, 1),
     )
 
 

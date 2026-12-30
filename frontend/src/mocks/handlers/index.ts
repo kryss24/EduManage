@@ -1,4 +1,6 @@
 import { academicsHandlers } from './academics'
+import { attendanceHandlers } from './attendance'
+import { attendanceReasonsHandlers } from './attendanceReasons'
 import { authHandlers } from './auth'
 import { balanceHandlers } from './balance'
 import { dashboardsHandlers } from './dashboards'
@@ -34,6 +36,8 @@ export const handlers = [
   ...schoolSettingsHandlers,
   ...documentTemplatesHandlers,
   ...honorRollHandlers,
+  ...attendanceHandlers,
+  ...attendanceReasonsHandlers,
   ...timetableHandlers,
   ...timetableChangeHandlers,
   ...timetableSettingsHandlers,

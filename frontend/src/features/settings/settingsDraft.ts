@@ -5,7 +5,7 @@ import type {
 } from '../../api/types/schoolSettings'
 import { formatGradeNumber } from '../../utils/gradeCalculations'
 
-type NumericKey = 'default_class_capacity' | 'pass_threshold' | 'overdue_grace_days'
+type NumericKey = 'default_class_capacity' | 'pass_threshold' | 'overdue_grace_days' | 'late_after_minutes'
 
 /** Copie en cours de modification : les nombres restent du texte jusqu'à l'enregistrement. */
 export type SettingsDraft = Omit<SchoolSettingsValues, NumericKey | 'appreciation_bands'> &
@@ -13,7 +13,7 @@ export type SettingsDraft = Omit<SchoolSettingsValues, NumericKey | 'appreciatio
 
 export type SettingsKey = keyof SettingsDraft
 
-export type RulesTab = 'school' | 'grades' | 'payments' | 'parents'
+export type RulesTab = 'school' | 'grades' | 'payments' | 'parents' | 'attendance'
 
 /** Onglet où se trouve chaque réglage, pour y conduire en cas d'erreur. */
 export const TAB_OF_SETTING: Record<SettingsKey, RulesTab> = {
@@ -32,6 +32,9 @@ export const TAB_OF_SETTING: Record<SettingsKey, RulesTab> = {
   parents_see_rank: 'parents',
   parents_see_class_average: 'parents',
   parents_can_write: 'parents',
+  roll_call_mode: 'attendance',
+  afternoon_starts_at: 'attendance',
+  late_after_minutes: 'attendance',
 }
 
 const toNumber = (text: string) =>
@@ -57,6 +60,9 @@ export function toDraft(settings: SchoolSettingsDto): SettingsDraft {
     parents_see_rank: settings.parents_see_rank,
     parents_see_class_average: settings.parents_see_class_average,
     parents_can_write: settings.parents_can_write,
+    roll_call_mode: settings.roll_call_mode,
+    afternoon_starts_at: settings.afternoon_starts_at,
+    late_after_minutes: settings.late_after_minutes.toString(),
   }
 }
 
@@ -76,6 +82,13 @@ export function validateDraft(draft: SettingsDraft): Partial<Record<SettingsKey,
   const days = toNumber(draft.overdue_grace_days)
   if (!Number.isInteger(days) || days < 0 || days > 60) {
     errors.overdue_grace_days = 'Indiquez un nombre de jours entre 0 et 60.'
+  }
+  const late = toNumber(draft.late_after_minutes)
+  if (!Number.isInteger(late) || late < 1 || late > 60) {
+    errors.late_after_minutes = 'Indiquez un nombre de minutes entre 1 et 60.'
+  }
+  if (!draft.afternoon_starts_at) {
+    errors.afternoon_starts_at = 'Indiquez l’heure où commence l’après-midi.'
   }
   const capacity = draft.default_class_capacity
   if (capacity.trim() && !(Number.isInteger(toNumber(capacity)) && toNumber(capacity) > 0)) {
@@ -112,6 +125,7 @@ export function toPayload(draft: SettingsDraft, keys: SettingsKey[]): SchoolSett
       : null,
     pass_threshold: toNumber(draft.pass_threshold),
     overdue_grace_days: toNumber(draft.overdue_grace_days),
+    late_after_minutes: toNumber(draft.late_after_minutes),
     appreciation_bands: draft.appreciation_bands.map((band) => ({
       min: toNumber(band.min),
       label: band.label.trim(),

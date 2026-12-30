@@ -1,5 +1,6 @@
 """Modification des réglages d'une école."""
 
+from datetime import time
 from decimal import Decimal
 
 from django.db import transaction
@@ -13,6 +14,8 @@ def _audit_value(field: str, value):
     """Valeur enregistrable en JSON ; une adresse e-mail est toujours masquée."""
     if field == "email" and value:
         return mask_email(value)
+    if isinstance(value, time):
+        return f"{value:%H:%M}"
     return float(value) if isinstance(value, Decimal) else value
 
 

@@ -6,6 +6,7 @@ export type NavIconName =
   | 'schools'
   | 'classrooms'
   | 'timetable'
+  | 'attendance'
   | 'students'
   | 'teachers'
   | 'subjects'
@@ -70,6 +71,15 @@ export const APP_NAV_ITEMS: NavItem[] = [
     feature: 'classrooms',
     minLevel: 'A',
     roles: ['SUPER_ADMIN', 'SCHOOL_ADMIN'],
+  },
+  {
+    id: 'attendance',
+    section: 'Scolarité',
+    to: '/attendance',
+    label: 'Absences',
+    icon: 'attendance',
+    feature: 'attendance',
+    minLevel: 'A',
   },
   {
     id: 'my-classes',

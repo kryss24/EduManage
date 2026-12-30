@@ -18,6 +18,24 @@ export const TimetablePage = lazy(() =>
   })),
 )
 
+export const AttendancePage = lazy(() =>
+  import('./features/attendance/AttendancePage').then((m) => ({
+    default: m.AttendancePage,
+  })),
+)
+
+export const RollCallPage = lazy(() =>
+  import('./features/attendance/RollCallPage').then((m) => ({
+    default: m.RollCallPage,
+  })),
+)
+
+export const ParentAttendancePage = lazy(() =>
+  import('./features/parent/ParentAttendancePage').then((m) => ({
+    default: m.ParentAttendancePage,
+  })),
+)
+
 export const MyLessonsPage = lazy(() =>
   import('./features/timetable/MyLessonsPage').then((m) => ({
     default: m.MyLessonsPage,
