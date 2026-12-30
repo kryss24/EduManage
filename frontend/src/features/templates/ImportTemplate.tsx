@@ -5,13 +5,13 @@ import { KIND_LABELS } from '../../config/documentZones'
 import { useTemplateMutations } from './hooks'
 
 const MAX_BYTES = 4 * 1024 * 1024
-const MAX_FILES: Record<DocumentKind, number> = { report_card: 1, student_card: 2 }
+const MAX_FILES: Record<DocumentKind, number> = { report_card: 1, student_card: 2, honor_roll: 1 }
 
 function refusal(kind: DocumentKind, files: File[]): string | null {
   if (files.length > MAX_FILES[kind]) {
-    return kind === 'report_card'
-      ? 'Choisissez un seul fichier pour le bulletin.'
-      : 'Choisissez deux fichiers au plus : le recto, puis le verso.'
+    return kind === 'student_card'
+      ? 'Choisissez deux fichiers au plus : le recto, puis le verso.'
+      : 'Choisissez un seul fichier.'
   }
   if (files.some((file) => !/\.(pdf|png|jpe?g)$/i.test(file.name))) {
     return 'Choisissez un PDF, ou une image PNG ou JPG.'

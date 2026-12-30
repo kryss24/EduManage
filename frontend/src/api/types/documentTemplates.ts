@@ -1,4 +1,4 @@
-export type DocumentKind = 'report_card' | 'student_card'
+export type DocumentKind = 'report_card' | 'student_card' | 'honor_roll'
 export type TemplateSide = 'front' | 'back'
 
 export type ZoneKey =
@@ -16,6 +16,7 @@ export type ZoneKey =
   | 'logo'
   | 'year'
   | 'period'
+  | 'issued_on'
   | 'head_signature'
   | 'teacher_signature'
   | 'mask'

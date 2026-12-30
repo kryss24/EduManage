@@ -5,7 +5,7 @@ import type {
   ZoneKey,
 } from '../api/types/documentTemplates'
 
-/** Emplacement proposé, sur une page A4 en hauteur ou une carte en largeur. */
+/** Emplacement proposé, sur une page A4 (en largeur pour le tableau d'honneur) ou une carte. */
 interface Place {
   x: number
   y: number
@@ -37,17 +37,29 @@ export const ZONE_GROUPS: readonly { label: string; zones: readonly ZoneInfo[] }
       {
         key: 'student_name',
         label: 'Nom et prénom',
-        places: { report_card: at(15, 55, 90, 9, 14), student_card: at(32, 16, 49, 7, 11) },
+        places: {
+          honor_roll: at(60, 95, 177, 18, 30),
+          report_card: at(15, 55, 90, 9, 14),
+          student_card: at(32, 16, 49, 7, 11),
+        },
       },
       {
         key: 'matricule',
         label: 'Matricule',
-        places: { report_card: at(15, 66, 45, 7), student_card: at(32, 40, 45, 5, 9) },
+        places: {
+          honor_roll: at(60, 116, 60, 8, 12),
+          report_card: at(15, 66, 45, 7),
+          student_card: at(32, 40, 45, 5, 9),
+        },
       },
       {
         key: 'classroom',
         label: 'Classe',
-        places: { report_card: at(65, 66, 40, 7), student_card: at(32, 25, 45, 5, 9) },
+        places: {
+          honor_roll: at(125, 116, 60, 8, 14),
+          report_card: at(65, 66, 40, 7),
+          student_card: at(32, 25, 45, 5, 9),
+        },
       },
       {
         key: 'birth_date',
@@ -57,7 +69,11 @@ export const ZONE_GROUPS: readonly { label: string; zones: readonly ZoneInfo[] }
       {
         key: 'photo',
         label: 'Photo',
-        places: { report_card: at(165, 52, 30, 37), student_card: at(4, 17, 24, 31) },
+        places: {
+          honor_roll: at(22, 88, 34, 44),
+          report_card: at(165, 52, 30, 37),
+          student_card: at(4, 17, 24, 31),
+        },
       },
     ],
   },
@@ -69,8 +85,22 @@ export const ZONE_GROUPS: readonly { label: string; zones: readonly ZoneInfo[] }
         label: 'Tableau des notes',
         places: { report_card: at(15, 98, 180, 100, 10) },
       },
-      { key: 'average', label: 'Moyenne', places: { report_card: at(145, 205, 50, 10, 14) } },
-      { key: 'rank', label: 'Rang', places: { report_card: at(15, 205, 45, 8) } },
+      {
+        key: 'average',
+        label: 'Moyenne',
+        places: {
+          honor_roll: at(60, 130, 60, 10, 16),
+          report_card: at(145, 205, 50, 10, 14),
+        },
+      },
+      {
+        key: 'rank',
+        label: 'Rang',
+        places: {
+          honor_roll: at(125, 130, 60, 10, 14),
+          report_card: at(15, 205, 45, 8),
+        },
+      },
       {
         key: 'appreciation',
         label: 'Appréciation',
@@ -84,7 +114,11 @@ export const ZONE_GROUPS: readonly { label: string; zones: readonly ZoneInfo[] }
       {
         key: 'school_name',
         label: 'Nom de l’école',
-        places: { report_card: at(45, 12, 150, 11, 16), student_card: at(15, 4, 46, 7, 9) },
+        places: {
+          honor_roll: at(60, 22, 177, 12, 18),
+          report_card: at(45, 12, 150, 11, 16),
+          student_card: at(15, 4, 46, 7, 9),
+        },
       },
       {
         key: 'school_contact',
@@ -94,14 +128,31 @@ export const ZONE_GROUPS: readonly { label: string; zones: readonly ZoneInfo[] }
       {
         key: 'logo',
         label: 'Logo',
-        places: { report_card: at(15, 12, 25, 25), student_card: at(4, 3, 9, 9) },
+        places: {
+          honor_roll: at(22, 18, 28, 21),
+          report_card: at(15, 12, 25, 25),
+          student_card: at(4, 3, 9, 9),
+        },
       },
       {
         key: 'year',
         label: 'Année scolaire',
-        places: { report_card: at(45, 25, 70, 7), student_card: at(62, 4, 20, 7, 7) },
+        places: {
+          honor_roll: at(215, 23, 60, 9, 12),
+          report_card: at(45, 25, 70, 7),
+          student_card: at(62, 4, 20, 7, 7),
+        },
       },
-      { key: 'period', label: 'Période', places: { report_card: at(15, 43, 90, 8) } },
+      {
+        key: 'period',
+        label: 'Période',
+        places: { report_card: at(15, 43, 90, 8), honor_roll: at(190, 130, 60, 10, 14) },
+      },
+      {
+        key: 'issued_on',
+        label: 'Lieu et date',
+        places: { honor_roll: at(22, 176, 75, 9, 11) },
+      },
     ],
   },
   {
@@ -110,9 +161,17 @@ export const ZONE_GROUPS: readonly { label: string; zones: readonly ZoneInfo[] }
       {
         key: 'head_signature',
         label: 'Direction',
-        places: { report_card: at(130, 230, 65, 38), student_card: at(50, 36, 32, 15, 7) },
+        places: {
+          report_card: at(130, 230, 65, 38),
+          student_card: at(50, 36, 32, 15, 7),
+          honor_roll: at(207, 160, 56, 35, 10),
+        },
       },
-      { key: 'teacher_signature', label: 'Enseignant', places: { report_card: at(15, 240, 65, 8) } },
+      {
+        key: 'teacher_signature',
+        label: 'Enseignant',
+        places: { report_card: at(15, 240, 65, 8), honor_roll: at(115, 176, 70, 9) },
+      },
     ],
   },
 ]
@@ -121,7 +180,11 @@ export const ZONE_GROUPS: readonly { label: string; zones: readonly ZoneInfo[] }
 export const MASK: ZoneInfo = {
   key: 'mask',
   label: 'Cache',
-  places: { report_card: at(60, 130, 60, 12), student_card: at(30, 22, 25, 7) },
+  places: {
+    report_card: at(60, 130, 60, 12),
+    student_card: at(30, 22, 25, 7),
+    honor_roll: at(110, 95, 80, 18),
+  },
 }
 
 const ALL_ZONES = [...ZONE_GROUPS.flatMap((group) => group.zones), MASK]
@@ -138,6 +201,7 @@ export const zoneGroupsOf = (kind: DocumentKind) =>
 export const REQUIRED_ZONES: Record<DocumentKind, readonly ZoneKey[]> = {
   report_card: ['student_name', 'classroom', 'period', 'marks', 'average'],
   student_card: ['student_name', 'matricule', 'photo'],
+  honor_roll: ['student_name', 'period'],
 }
 
 export const MARK_COLUMNS: readonly {
@@ -159,6 +223,7 @@ export const MARK_COLUMNS: readonly {
 export const KIND_LABELS: Record<DocumentKind, string> = {
   report_card: 'Bulletin',
   student_card: 'Carte d’élève',
+  honor_roll: 'Tableau d’honneur',
 }
 
 export const SIDE_LABELS: Record<TemplateSide, string> = { front: 'Recto', back: 'Verso' }

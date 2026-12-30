@@ -102,6 +102,12 @@ export const StudentDetailPage = lazy(() =>
   })),
 )
 
+export const HonorRollsPage = lazy(() =>
+  import('./features/honorRolls/HonorRollsPage').then((m) => ({
+    default: m.HonorRollsPage,
+  })),
+)
+
 export const StudentCardsPage = lazy(() =>
   import('./features/studentCards/StudentCardsPage').then((m) => ({
     default: m.StudentCardsPage,

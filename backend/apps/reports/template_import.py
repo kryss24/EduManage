@@ -22,8 +22,12 @@ Kind = DocumentTemplate.Kind
 # Le serveur refuse une requête de plus de 5 Mo.
 MAX_UPLOAD_BYTES = 4 * 1024 * 1024
 # Petit côté, grand côté en millimètres, et points par pouce de l'image gardée.
-_FORMATS = {Kind.REPORT_CARD: (210, 297, 200), Kind.STUDENT_CARD: (54, 85.6, 300)}
-_MAX_PAGES = {Kind.REPORT_CARD: 1, Kind.STUDENT_CARD: 2}
+_FORMATS = {
+    Kind.REPORT_CARD: (210, 297, 200),
+    Kind.STUDENT_CARD: (54, 85.6, 300),
+    Kind.HONOR_ROLL: (210, 297, 200),
+}
+_MAX_PAGES = {Kind.REPORT_CARD: 1, Kind.STUDENT_CARD: 2, Kind.HONOR_ROLL: 1}
 _PDF_LOCK = Lock()  # la bibliothèque PDF ne supporte pas deux fils à la fois
 _UNREADABLE = "Fichier illisible. Envoyez un PDF sans mot de passe, ou une image PNG ou JPG."
 

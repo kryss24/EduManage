@@ -23,6 +23,8 @@ export const queryKeys = {
     ['school', tenantScope(schoolId), 'images'] as const,
   documentTemplates: (schoolId: string | null | undefined) =>
     ['school', tenantScope(schoolId), 'document-templates'] as const,
+  honorRolls: (schoolId: string | null | undefined) =>
+    ['school', tenantScope(schoolId), 'honor-rolls'] as const,
   schoolNotices: (schoolId: string | null | undefined) =>
     ['school', tenantScope(schoolId), 'notices'] as const,
   users: {

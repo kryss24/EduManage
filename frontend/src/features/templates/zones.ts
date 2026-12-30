@@ -1,4 +1,5 @@
 import type {
+  DocumentKind,
   DocumentTemplateDto,
   MarkColumn,
   TemplateSide,
@@ -18,7 +19,11 @@ export const isPicture = (key: ZoneKey) => key === 'photo' || key === 'logo'
 
 const MIN_SIDE = 2
 const MIN_COLUMN = 5
-const BASE = { report_card: { width: 210, height: 297 }, student_card: { width: 85.6, height: 54 } }
+export const BASE_PAPER: Record<DocumentKind, Paper> = {
+  report_card: { width: 210, height: 297 },
+  student_card: { width: 85.6, height: 54 },
+  honor_roll: { width: 297, height: 210 },
+}
 
 export const round = (value: number) => Math.round(value * 10) / 10
 
@@ -87,7 +92,7 @@ export function createZone(
   center?: { x: number; y: number },
 ): DraftZone {
   const place = zoneInfo(key).places[template.kind]!
-  const base = BASE[template.kind]
+  const base = BASE_PAPER[template.kind]
   // Une page dans l'autre sens : même place, en proportion
   const width = round(Math.min(place.width, template.width * 0.95))
   const height = round(Math.min(place.height, template.height * 0.8))

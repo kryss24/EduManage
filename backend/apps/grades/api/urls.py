@@ -2,6 +2,7 @@
 
 from django.urls import path
 
+from .honor_roll_views import HonorRollSettingsView, HonorRollViewSet
 from .views import GradeRecordViewSet, GradeViewSet
 from .workflow_views import GradeWorkflowViewSet, ReportCardViewSet
 
@@ -53,6 +54,23 @@ urlpatterns = [
         GradeWorkflowViewSet.as_view({"post": "publish"}),
         name="grade-workflow-publish",
     ),
+    path("honor-rolls/", HonorRollViewSet.as_view({"get": "show"}), name="honor-roll"),
+    path(
+        "honor-rolls/apply/",
+        HonorRollViewSet.as_view({"post": "apply"}),
+        name="honor-roll-apply",
+    ),
+    path(
+        "honor-rolls/remove/",
+        HonorRollViewSet.as_view({"post": "remove"}),
+        name="honor-roll-remove",
+    ),
+    path(
+        "honor-rolls/restore/",
+        HonorRollViewSet.as_view({"post": "restore"}),
+        name="honor-roll-restore",
+    ),
+    path("honor-rolls/settings/", HonorRollSettingsView.as_view(), name="honor-roll-settings"),
     path("report-cards/", ReportCardViewSet.as_view({"get": "list"}), name="report-cards"),
     path(
         "report-cards/<uuid:pk>/",

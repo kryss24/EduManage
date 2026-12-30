@@ -1,6 +1,6 @@
-# Contrat — Modèles de l'école : bulletin et carte d'élève
+# Contrat — Modèles de l'école : bulletin, carte d'élève et tableau d'honneur
 
-- **Statut** : livré par le backend et les écrans (`SCRUM-44`).
+- **Statut** : livré par le backend et les écrans (`SCRUM-44`, tableau d'honneur `SCRUM-45`).
 - **But** : l'école importe son propre bulletin et sa propre carte d'élève, puis place dessus le nom, la photo, les notes, etc. Sans modèle, les documents d'EduManage restent utilisés.
 
 ## 1. Routes
@@ -19,9 +19,9 @@ Une autre école : `404`.
 
 ## 2. Import
 
-`multipart/form-data` : `kind` (`report_card` ou `student_card`), `file`, `back` (verso d'une carte, facultatif), `name` (facultatif).
+`multipart/form-data` : `kind` (`report_card`, `student_card` ou `honor_roll`), `file`, `back` (verso d'une carte, facultatif), `name` (facultatif).
 
-- PDF, PNG ou JPEG reconnus **au contenu**, 4 Mo en tout. Un bulletin a une page ; une carte en a une ou deux.
+- PDF, PNG ou JPEG reconnus **au contenu**, 4 Mo en tout. Un bulletin et un tableau d'honneur ont une page ; une carte en a une ou deux.
 - **Le document peut être vierge ou déjà rempli** : voir « Effacer » plus bas.
 - Le fichier reçu n'est pas gardé : chaque page devient une image JPEG. Format A4 ou carte (85,6 × 54 mm), en hauteur ou en largeur selon le fichier.
 - Dix modèles au plus par type de document.
@@ -34,21 +34,24 @@ Une zone est une information et son emplacement, en **millimètres** depuis le c
 
 `{ key, side, x, y, width, height, size, bold, align, color, cover }`
 
-| Groupe | `key` | Bulletin | Carte |
-|---|---|---|---|
-| Élève | `student_name` | Obligatoire | Obligatoire |
-| | `matricule` | Oui | Obligatoire |
-| | `classroom` | Obligatoire | Oui |
-| | `birth_date` | | Oui |
-| | `photo` | Oui | Obligatoire |
-| Résultats | `marks`, `average` | Obligatoires | |
-| | `rank`, `appreciation` | Oui | |
-| École | `school_name`, `logo`, `year` | Oui | Oui |
-| | `school_contact` | | Oui |
-| | `period` | Obligatoire | |
-| Signatures | `head_signature` | Oui | Oui |
-| | `teacher_signature` | Oui | |
-| Document déjà rempli | `mask` | Oui, plusieurs fois | Oui, plusieurs fois |
+| Groupe | `key` | Bulletin | Carte | Tableau d'honneur |
+|---|---|---|---|---|
+| Élève | `student_name` | Obligatoire | Obligatoire | Obligatoire |
+| | `matricule` | Oui | Obligatoire | Oui |
+| | `classroom` | Obligatoire | Oui | Oui |
+| | `birth_date` | | Oui | |
+| | `photo` | Oui | Obligatoire | Oui |
+| Résultats | `marks` | Obligatoire | | |
+| | `average` | Obligatoire | | Oui |
+| | `rank` | Oui | | Oui |
+| | `appreciation` | Oui | | |
+| École | `school_name`, `logo`, `year` | Oui | Oui | Oui |
+| | `school_contact` | | Oui | |
+| | `period` | Obligatoire | | Obligatoire |
+| | `issued_on` (lieu et date) | | | Oui |
+| Signatures | `head_signature` | Oui | Oui | Oui |
+| | `teacher_signature` | Oui | | Oui |
+| Document déjà rempli | `mask` | Oui, plusieurs fois | Oui, plusieurs fois | Oui, plusieurs fois |
 
 Le tableau des notes (`marks`) a en plus `columns` (`[{ key, width }]`), `header`, `borders` et `row_height`. Colonnes : `subject`, `teacher`, `value`, `coefficient`, `points`, `class_average`, `appreciation`. Sa largeur est celle de ses colonnes.
 

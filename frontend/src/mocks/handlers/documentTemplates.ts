@@ -13,7 +13,7 @@ import { toDataUrl } from './students/photo'
 import type { MockDocumentTemplateRecord } from '../seed/documentTemplates'
 
 const MAX_TEMPLATES = 10
-const PAPER = { report_card: [210, 297], student_card: [85.6, 54] } as const
+const PAPER = { report_card: [210, 297], student_card: [85.6, 54], honor_roll: [210, 297] } as const
 
 /** La démonstration ne sait pas lire un PDF : une page neutre le remplace. */
 const PDF_PAGE = `data:image/svg+xml;utf8,${encodeURIComponent(
@@ -89,7 +89,7 @@ async function importTemplate(schoolId: string, body: FormData) {
     )
   }
   const [short, long] = [...PAPER[kind]].sort((a, b) => a - b) as [number, number]
-  const landscape = (await isLandscape(files[0])) ?? kind === 'student_card'
+  const landscape = (await isLandscape(files[0])) ?? kind !== 'report_card'
   const pages = await Promise.all(
     files.map(async (file, index) => ({
       side: index === 0 ? ('front' as const) : ('back' as const),

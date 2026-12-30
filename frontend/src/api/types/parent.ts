@@ -1,4 +1,5 @@
 import type { SequenceEvolutionPointDto } from './grades'
+import type { ChildHonorRollDto } from './honorRolls'
 import type { StudentTuitionStatus } from './payments'
 
 /** École d'un des enfants du parent. */
@@ -96,6 +97,8 @@ export interface ParentChildResultsDto {
   class_size: number
   appreciation: string | null
   subjects: ParentResultSubjectDto[]
+  /** Toutes années confondues, du plus récent au plus ancien */
+  honor_rolls: ChildHonorRollDto[]
 }
 
 export type ParentNotificationCategory = 'GRADES' | 'PAYMENT' | 'GENERAL'

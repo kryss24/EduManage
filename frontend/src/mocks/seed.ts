@@ -8,6 +8,7 @@ import {
 } from './seed/constants'
 import type { MockDatabaseState, MockPasswordResetToken, MockDocumentExportJob } from './seed/types'
 import { seedDocumentTemplates } from './seed/documentTemplates'
+import { seedHonorRolls } from './seed/honorRolls'
 import { seedSchoolImages } from './seed/schoolImages'
 import { seedSchools } from './seed/schools'
 import { seedStructure } from './seed/structure'
@@ -152,6 +153,9 @@ export function createInitialMockDb(): MockDatabaseState {
     licences: seedLicences(),
     parentConsents: new Map(),
     documentTemplates: seedDocumentTemplates(),
+    honorRolls: [],
+    honorRollSettings: new Map(),
+    classHonorMinimums: new Map(),
     schoolImages: seedSchoolImages(),
     schoolSettings: new Map([
       [
@@ -211,6 +215,7 @@ export function createInitialMockDb(): MockDatabaseState {
   seedSeveralRoles(db)
   seedConsents(db)
   seedNewSchools(db)
+  seedHonorRolls(db)
   return db
 }
 

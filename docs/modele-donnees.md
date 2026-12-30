@@ -328,9 +328,15 @@ Ni modifiable ni supprimable. C'est une duplication voulue : les réglages et
 les coefficients peuvent changer ensuite. Voir
 [`api-grade-workflow.md`](api-grade-workflow.md#6-publication).
 
+### Tableaux d'honneur : `grades.HonorRoll`, `HonorRollRemoval`
+
+- `HonorRoll` : une classe et une période, avec une **copie** de la moyenne minimale. Les élèves ne sont pas enregistrés : ils se déduisent des bulletins, qui ne changent plus.
+- `HonorRollRemoval` : élève retiré par la direction, avec le motif et l'auteur.
+- Réglages : fréquence et moyenne minimale dans `tenants.SchoolSettings`, moyenne propre à une classe dans `Classroom.honor_roll_min_average` (vide : celle de l'école).
+
 ### Modèles de l'école : `reports.DocumentTemplate`, `TemplatePage`, `TemplateVersion`
 
-- `DocumentTemplate` : type (bulletin ou carte), nom, taille en mm, `zones` (brouillon), `is_used`, `archived_at`. Un seul utilisé par école et par type.
+- `DocumentTemplate` : type (bulletin, carte ou tableau d'honneur), nom, taille en mm, `zones` (brouillon), `is_used`, `archived_at`. Un seul utilisé par école et par type.
 - `TemplatePage` : image d'une face (JPEG en base), jamais modifiée.
 - `TemplateVersion` : zones figées à chaque mise en service. `grades.ReportCard.template_version` y renvoie : un bulletin publié garde son modèle. Un modèle qui a servi est archivé, pas supprimé.
 

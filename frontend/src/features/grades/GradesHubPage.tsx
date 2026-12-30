@@ -105,6 +105,11 @@ export function GradesHubPage() {
               : 'Suivez l’avancement de saisie, validez et publiez les notes par classe et séquence.'}
           </p>
         </div>
+        {canAdminGrades && (
+          <Link to="/grades/honor-rolls" className="text-action text-sm text-[var(--color-action)]">
+            Tableaux d’honneur
+          </Link>
+        )}
       </div>
 
       {offlineGrids.length > 0 && (

@@ -88,6 +88,13 @@
 | `/api/guardians/{pk}/` | GET | `students` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/guardians/{pk}/` | PATCH | `students` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/health/` | GET | — (Sonde de vie) | — | **Public** |
+| `/api/honor-rolls/` | GET | `grades` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/honor-rolls/apply/` | POST | `grades` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/honor-rolls/print/` | POST | `grades` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/honor-rolls/remove/` | POST | `grades` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/honor-rolls/restore/` | POST | `grades` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/honor-rolls/settings/` | GET | `school_settings` | L | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/honor-rolls/settings/` | PATCH | `school_settings` | E | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/licences/` | GET | `tenants` | A | SUPER_ADMIN |
 | `/api/licences/` | POST | `tenants` | A | SUPER_ADMIN |
 | `/api/licences/{pk}/` | PATCH | `tenants` | A | SUPER_ADMIN |

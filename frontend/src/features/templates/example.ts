@@ -38,3 +38,10 @@ export const EXAMPLE_PUPIL: SheetContent = {
     appreciation,
   })),
 }
+
+/** Ce qui change sur un tableau d'honneur */
+export const EXAMPLE_HONOR: SheetContent['texts'] = {
+  average: '16,40 / 20',
+  period: 'Trimestre 1',
+  issued_on: 'Douala, le 12/01/2027',
+}

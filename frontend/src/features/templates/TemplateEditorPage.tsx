@@ -140,4 +140,5 @@ const USED = {
   report_card:
     'Les prochains bulletins publiés auront ce modèle. Ceux déjà publiés ne changent pas.',
   student_card: 'Les prochaines cartes imprimées auront ce modèle.',
+  honor_roll: 'Les prochains tableaux d’honneur imprimés auront ce modèle.',
 }

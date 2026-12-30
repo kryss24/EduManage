@@ -14,6 +14,7 @@
 | [`fees`](fees.md) | 7 | 6 | Conforme |
 | [`grade-workflow`](grade-workflow.md) | 7 | 1 | Conforme |
 | [`grades`](grades.md) | 6 | 6 | Conforme |
+| [`honor-rolls`](honor-rolls.md) | 7 | 0 | Conforme |
 | [`idempotence`](idempotence.md) | 1 | 2 | Conforme |
 | [`legal`](legal.md) | 5 | 2 | Conforme |
 | [`licences`](licences.md) | 4 | 1 | Conforme |

@@ -124,8 +124,12 @@ def _ids_of(school: School) -> frozenset:
 
 
 def _create_templates(school: School) -> None:
-    """Un bulletin prêt à servir et une carte encore vide."""
-    paper = {"report_card": (210, 297, REPORT_ZONES), "student_card": (85.6, 54, [])}
+    """Un bulletin prêt à servir, une carte et un tableau d'honneur encore vides."""
+    paper = {
+        "report_card": (210, 297, REPORT_ZONES),
+        "student_card": (85.6, 54, []),
+        "honor_roll": (297, 210, []),
+    }
     for kind, (width, height, zones) in paper.items():
         zones = [{**ZONE_DEFAULTS, **zone} for zone in zones]
         template = DocumentTemplate.objects.create(
@@ -142,6 +146,18 @@ def _create_templates(school: School) -> None:
         )
 
 
+def _create_honor_rolls(school: School) -> None:
+    """Une liste par séquence publiée, où tous les élèves figurent."""
+    published = grades.ClassroomSequence.objects.filter(school=school, status="PUBLISHED")
+    for state in published.select_related("sequence"):
+        grades.HonorRoll.objects.create(
+            school=school,
+            classroom=state.classroom,
+            period=f"S{state.sequence.number}",
+            min_average=0,
+        )
+
+
 def create_world() -> World:
     seed_demo_data(PASSWORD)
     with connection.cursor() as cursor:
@@ -152,6 +168,7 @@ def create_world() -> World:
     school, other = School.objects.order_by("created_at")
     for owner in (school, other):
         _create_templates(owner)
+        _create_honor_rolls(owner)
     staff = User.objects.filter(school=school, is_active=True).order_by("date_joined")
     guardians = academics.StudentGuardian.objects.filter(school=school)
     users = {

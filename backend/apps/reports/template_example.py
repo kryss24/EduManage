@@ -9,9 +9,13 @@ from types import SimpleNamespace
 
 from PIL import Image, ImageDraw
 
+from apps.grades.models import HonorPeriod
+
 from .cards import card_content
 from .documents import get_letterhead
+from .honor_rolls import HonoredPupil, honor_content
 from .models import DocumentTemplate
+from .pdf.honor_roll import render_honor_rolls
 from .pdf.report_card import ReportCardData, SubjectLine
 from .pdf.school_report_card import render_school_report_card
 from .pdf.student_card import render_card_example
@@ -62,12 +66,31 @@ def _report_card() -> ReportCardData:
     )
 
 
+def _honored() -> HonoredPupil:
+    return HonoredPupil(
+        name="Awa EXEMPLE",
+        matricule="EX-2026-0001",
+        classroom="CM2 A",
+        year=_YEAR,
+        average=Decimal("16.40"),
+        rank=2,
+        class_size=30,
+        period=HonorPeriod.T1,
+        teachers="M. Exemple",
+        issued_on="15/12/2026",
+        photo=_portrait(),
+    )
+
+
 def example_pdf(template: DocumentTemplate) -> bytes:
     """Zones du brouillon, telles qu'enregistrées."""
     layout = layout_of(template, template.zones)
     school = get_letterhead(template.school)
     if template.kind == DocumentTemplate.Kind.REPORT_CARD:
         return render_school_report_card(_report_card(), school, layout, mark="EXEMPLE")
+    if template.kind == DocumentTemplate.Kind.HONOR_ROLL:
+        content = honor_content(_honored(), school)
+        return render_honor_rolls([content], layout, "Exemple", mark="EXEMPLE")
     student = SimpleNamespace(
         first_name="Awa",
         last_name="EXEMPLE",

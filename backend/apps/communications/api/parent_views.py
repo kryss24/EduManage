@@ -8,6 +8,7 @@ from rest_framework.viewsets import ViewSet
 from apps.communications.children import children_of, get_child, list_children
 from apps.core.audit import record_audit
 from apps.core.rls import AdminReason, admin_context
+from apps.grades.honor_roll import honor_rolls_of
 
 from .access import PARENT_PERMISSIONS, validated
 from .parent_queries import child_overview, child_results, child_tuition
@@ -55,6 +56,7 @@ class ParentChildViewSet(ViewSet):
     def results(self, request, student_id=None):
         child = self._child(student_id)
         data = child_results(child.student.school, child, self._sequence_id())
+        data["honor_rolls"] = honor_rolls_of(child.student)
         return Response(ChildResultsSerializer(data).data)
 
     @extend_schema(

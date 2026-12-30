@@ -14,6 +14,7 @@ from apps.academics.models import Classroom, Sequence, Subject
 from apps.accounts.models import User
 from apps.core.audit import record_audit
 from apps.core.exceptions import BusinessError
+from apps.grades.honor_roll import open_honor_roll
 from apps.grades.models import ClassroomSequence, GradeWorkflowEvent, WorkflowStatus
 from apps.grades.publication import create_report_cards
 from apps.grades.signals import grades_published, grades_submitted
@@ -174,6 +175,8 @@ def apply_transition(
     if action == Action.PUBLISHED:
         policy = school_policy(school)
         metadata["report_cards"] = create_report_cards(state, book, subjects, policy)
+        if roll := open_honor_roll(classroom, sequence):
+            metadata["honor_roll"] = roll.period
     if action in _SIGNALS:
         # `robust` : un abonné en échec n'annule pas une étape déjà enregistrée.
         transaction.on_commit(

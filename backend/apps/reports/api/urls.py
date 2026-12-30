@@ -3,6 +3,7 @@
 from django.urls import include, path
 from rest_framework.routers import SimpleRouter
 
+from .honor_roll_views import HonorRollDocumentViewSet
 from .template_views import DocumentTemplateViewSet, StudentCardViewSet
 from .views import (
     ExportViewSet,
@@ -20,6 +21,11 @@ urlpatterns = [
         "student-cards/print/",
         StudentCardViewSet.as_view({"post": "print"}),
         name="student-cards-print",
+    ),
+    path(
+        "honor-rolls/print/",
+        HonorRollDocumentViewSet.as_view({"post": "print"}),
+        name="honor-roll-print",
     ),
     path(
         "payments/<uuid:pk>/receipt.pdf",

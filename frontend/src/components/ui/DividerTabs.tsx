@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 
 export interface DividerTab<T extends string> {
   id: T
@@ -25,16 +25,28 @@ export function DividerTabs<T extends string>({
   children,
 }: DividerTabsProps<T>) {
   const baseId = useId()
+  const scroller = useRef<HTMLDivElement>(null)
+  const activeTab = useRef<HTMLButtonElement>(null)
+
+  // Quand les onglets dépassent, celui qui est choisi reste visible en entier
+  useEffect(() => {
+    const box = scroller.current?.getBoundingClientRect()
+    const tab = activeTab.current?.getBoundingClientRect()
+    if (!box || !tab) return
+    if (tab.right > box.right) scroller.current!.scrollLeft += tab.right - box.right + 12
+    if (tab.left < box.left) scroller.current!.scrollLeft -= box.left - tab.left + 12
+  }, [active])
 
   return (
     <div>
-      <div className="no-print overflow-x-auto">
+      <div ref={scroller} className="no-print overflow-x-auto">
         <div role="tablist" aria-label={label} className="flex w-max gap-1.5 px-2 sm:px-3">
           {tabs.map((tab) => {
             const isActive = tab.id === active
             return (
               <button
                 key={tab.id}
+                ref={isActive ? activeTab : undefined}
                 id={`${baseId}-${tab.id}`}
                 type="button"
                 role="tab"

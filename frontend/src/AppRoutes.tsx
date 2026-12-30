@@ -27,6 +27,7 @@ import {
   StudentsPage,
   StudentDetailPage,
   StudentCardsPage,
+  HonorRollsPage,
   TemplateEditorPage,
   TeachersPage,
   TeacherDetailPage,
@@ -89,25 +90,22 @@ const TEACHER_ROUTES = (
 )
 
 const DOCUMENT_ROUTES = (
-  <>
-    <Route
-      path="/students/cards"
-      element={
-        <ProtectedRoute feature="students" minLevel="A">
-          <StudentCardsPage />
-        </ProtectedRoute>
-      }
-    />
-    <Route
-      path="/settings/templates/:id"
-      element={
-        <ProtectedRoute feature="school_settings" minLevel="A">
-          <TemplateEditorPage />
-        </ProtectedRoute>
-      }
-    />
-  </>
-)
+  [
+    ['/students/cards', 'students', StudentCardsPage],
+    ['/grades/honor-rolls', 'grades', HonorRollsPage],
+    ['/settings/templates/:id', 'school_settings', TemplateEditorPage],
+  ] as const
+).map(([path, feature, Page]) => (
+  <Route
+    key={path}
+    path={path}
+    element={
+      <ProtectedRoute feature={feature} minLevel="A">
+        <Page />
+      </ProtectedRoute>
+    }
+  />
+))
 
 export function AppRoutes() {
   return (

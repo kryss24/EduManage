@@ -35,7 +35,7 @@ export const MODULE_GROUPS = [
       { key: 'school_logo', label: 'Logo de l’école' },
       { key: 'report_card_template', label: 'Bulletin personnalisé' },
       { key: 'student_cards', label: 'Cartes d’élève' },
-      { key: 'honor_roll', label: 'Tableaux d’honneur', soon: true },
+      { key: 'honor_roll', label: 'Tableaux d’honneur' },
     ],
   },
 ] as const satisfies readonly {

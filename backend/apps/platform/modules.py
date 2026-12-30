@@ -22,5 +22,5 @@ class Module(models.TextChoices):
 
 
 # Prévu, pas encore dans l'application : aucun usage à mesurer.
-COMING_SOON = {Module.HONOR_ROLL}
+COMING_SOON: set[Module] = set()
 MEASURED_MODULES = [module for module in Module if module not in COMING_SOON]
