@@ -6,6 +6,7 @@ from django.db import models
 class Module(models.TextChoices):
     STUDENTS = "students", "Élèves et classes"
     TEACHERS = "teachers", "Enseignants et matières"
+    TIMETABLE = "timetable", "Emploi du temps"
     GRADES = "grades", "Saisie des notes"
     OFFLINE_GRADES = "offline_grades", "Notes sans réseau"
     REPORT_CARDS = "report_cards", "Bulletins"
@@ -19,7 +20,6 @@ class Module(models.TextChoices):
     REPORT_CARD_TEMPLATE = "report_card_template", "Bulletin personnalisé"
     STUDENT_CARDS = "student_cards", "Cartes d'élève"
     HONOR_ROLL = "honor_roll", "Tableaux d'honneur"
-    TIMETABLE = "timetable", "Emploi du temps"
 
 
 # Prévu, pas encore dans l'application : aucun usage à mesurer.

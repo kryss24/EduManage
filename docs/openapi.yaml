@@ -16811,6 +16811,7 @@ components:
       enum:
       - students
       - teachers
+      - timetable
       - grades
       - offline_grades
       - report_cards
@@ -16824,11 +16825,11 @@ components:
       - report_card_template
       - student_cards
       - honor_roll
-      - timetable
       type: string
       description: |-
         * `students` - Élèves et classes
         * `teachers` - Enseignants et matières
+        * `timetable` - Emploi du temps
         * `grades` - Saisie des notes
         * `offline_grades` - Notes sans réseau
         * `report_cards` - Bulletins
@@ -16842,7 +16843,6 @@ components:
         * `report_card_template` - Bulletin personnalisé
         * `student_cards` - Cartes d'élève
         * `honor_roll` - Tableaux d'honneur
-        * `timetable` - Emploi du temps
     MonthBalance:
       type: object
       properties:
