@@ -9,38 +9,13 @@ from apps.scheduling.models import Period, TimetableChange, TimetableEntry
 from tests.academics.student_helpers import make_classroom, make_student
 from tests.factories import ClassroomTeacherFactory, SchoolFactory, UserFactory
 from tests.finance.payment_helpers import make_parent
-from tests.grades.conftest import auth_client, classroom, direction, subject  # noqa: F401
 from tests.grades.grade_helpers import make_subject, make_teacher
 
+from .schedule_helpers import URL, add_period, place, refused
+
 pytestmark = pytest.mark.django_db
-URL = "/api/timetable/"
 MONDAY = datetime.date(2027, 1, 11)  # année 2026-2027 des tests
 TUESDAY = MONDAY + datetime.timedelta(days=1)
-
-
-def period(client, name, start, end, **fields):
-    data = {"name": name, "start_time": start, "end_time": end, **fields}
-    return client.post(f"{URL}periods/", data, format="json")
-
-
-@pytest.fixture
-def first(direction):  # noqa: F811
-    return period(direction, "1re heure", "07:30", "08:30").json()["id"]
-
-
-@pytest.fixture
-def second(direction):  # noqa: F811
-    return period(direction, "2e heure", "08:30", "09:30").json()["id"]
-
-
-@pytest.fixture
-def room(direction):  # noqa: F811
-    return direction.post(f"{URL}rooms/", {"name": "Salle 6"}, format="json").json()["id"]
-
-
-def place(client, subject, slot, day=1, **fields):  # noqa: F811
-    data = {"subject": str(subject.id), "period": slot, "day": day, **fields}
-    return client.post(f"{URL}entries/", data, format="json")
 
 
 def change(client, entry, date, kind, **fields):
@@ -58,49 +33,7 @@ def statuses(body):
     return [(row["date"][-2:], row["status"]) for row in body["lessons"]]
 
 
-def refused(response, code):
-    assert (response.status_code, response.json()["code"]) == (409, code), response.content
-
-
-def test_settings(direction, first):  # noqa: F811
-    refused(period(direction, "Trop tôt", "08:00", "09:00"), "period_overlap")
-    assert period(direction, "Inverse", "10:00", "09:00").status_code == 400
-    assert period(direction, "Récréation", "08:30", "09:00", is_break=True).status_code == 201
-    direction.post(f"{URL}rooms/", {"name": "Salle 1", "capacity": 40}, format="json")
-    again = direction.post(f"{URL}rooms/", {"name": "salle 1"}, format="json")
-    assert again.status_code == 400
-    body = direction.get(f"{URL}settings/").json()
-    assert body["school_days"] == [1, 2, 3, 4, 5]
-    assert [row["start_time"] for row in body["periods"]] == ["07:30", "08:30"]
-    assert [(row["name"], row["usual_classroom"]) for row in body["rooms"]] == [("Salle 1", None)]
-    days = {"school_days": [6, 1, 2]}
-    assert direction.patch(f"{URL}settings/", days, format="json").json()["school_days"] == [
-        1,
-        2,
-        6,
-    ]
-    assert (
-        direction.patch(f"{URL}settings/", {"school_days": [8]}, format="json").status_code == 400
-    )
-
-
-def test_what_is_used_is_protected(direction, subject, first, second, room):  # noqa: F811
-    assert place(direction, subject, first, room=room).status_code == 201
-    listed = direction.get(f"{URL}settings/").json()["rooms"][0]
-    assert listed["usual_classroom"] == subject.classroom.name
-    refused(direction.delete(f"{URL}periods/{first}/"), "period_has_lessons")
-    detail = f"{URL}periods/{first}/"
-    refused(direction.patch(detail, {"is_break": True}, format="json"), "period_has_lessons")
-    off = {"is_active": False}
-    refused(direction.patch(f"{URL}rooms/{room}/", off, format="json"), "room_has_lessons")
-    no_monday = {"school_days": [2, 3]}
-    refused(direction.patch(f"{URL}settings/", no_monday, format="json"), "day_has_lessons")
-    deleted = direction.delete(f"/api/subjects/{subject.id}/")
-    refused(deleted, "subject_has_lessons")
-    assert direction.delete(f"{URL}periods/{second}/").status_code == 204
-
-
-def test_nobody_is_in_two_places(direction, school, subject, first, second, room):  # noqa: F811
+def test_nobody_is_in_two_places(direction, school, subject, first, second, room):
     created = place(direction, subject, first, room=room)
     assert created.status_code == 201
     assert created.json()["teacher_name"] == str(subject.teacher)
@@ -119,14 +52,14 @@ def test_nobody_is_in_two_places(direction, school, subject, first, second, room
     assert place(direction, same_teacher, second, room=room).status_code == 201
 
 
-def _assigned(classroom, teacher):  # noqa: F811
+def _assigned(classroom, teacher):
     ClassroomTeacherFactory(classroom=classroom, teacher=teacher, section=teacher.language_section)
     return teacher
 
 
-def test_a_lesson_needs_a_school_day_and_a_working_period(direction, subject, first):  # noqa: F811
+def test_a_lesson_needs_a_school_day_and_a_working_period(direction, subject, first):
     assert "day" in place(direction, subject, first, day=6).json()
-    pause = period(direction, "Pause", "12:00", "13:00", is_break=True).json()["id"]
+    pause = add_period(direction, "Pause", "12:00", "13:00", True)
     assert "period" in place(direction, subject, pause).json()
     foreign = Period.objects.create(
         school=SchoolFactory(), name="X", start_time="07:30", end_time="08:30"
@@ -134,7 +67,7 @@ def test_a_lesson_needs_a_school_day_and_a_working_period(direction, subject, fi
     assert "period" in place(direction, subject, str(foreign.id)).json()
 
 
-def test_replacing_the_teacher_moves_the_lessons(direction, school, subject, first):  # noqa: F811
+def test_replacing_the_teacher_moves_the_lessons(direction, school, subject, first):
     place(direction, subject, first)
     other = make_classroom(school, "CM1")
     newcomer = make_teacher(other)
@@ -148,7 +81,7 @@ def test_replacing_the_teacher_moves_the_lessons(direction, school, subject, fir
     assert TimetableEntry.objects.get().teacher == newcomer
 
 
-def test_cancel_then_undo(direction, subject, first):  # noqa: F811
+def test_cancel_then_undo(direction, subject, first):
     entry = place(direction, subject, first).json()["id"]
     scope = {"classroom": str(subject.classroom_id)}
     assert "date" in change(direction, entry, TUESDAY, "CANCELLED").json()
@@ -167,7 +100,7 @@ def test_cancel_then_undo(direction, subject, first):  # noqa: F811
     assert statuses(week(direction, **scope)) == [("11", "PLANNED")]
 
 
-def test_move(direction, subject, first, second, room):  # noqa: F811
+def test_move(direction, subject, first, second, room):
     entry = place(direction, subject, first, room=room).json()["id"]
     place(direction, subject, second, day=2)
     to = {"new_date": str(TUESDAY), "new_period": second}
@@ -185,7 +118,7 @@ def test_move(direction, subject, first, second, room):  # noqa: F811
         refused(place(direction, subject, first, day=2), "classroom_busy")
 
 
-def test_replace_then_the_place_is_taken(direction, school, subject, first):  # noqa: F811
+def test_replace_then_the_place_is_taken(direction, school, subject, first):
     entry = place(direction, subject, first).json()["id"]
     other = make_classroom(school, "CM1")
     colleague = make_teacher(other)
@@ -207,7 +140,7 @@ def test_replace_then_the_place_is_taken(direction, school, subject, first):  # 
     ] == ["REPLACED", "CANCELLED"]
 
 
-def test_teacher_and_parent_views(auth_client, direction, school, subject, first):  # noqa: F811
+def test_teacher_and_parent_views(auth_client, direction, school, subject, first):
     entry = place(direction, subject, first).json()["id"]
     other = make_classroom(school, "CM1")
     colleague = make_teacher(other)
@@ -229,7 +162,7 @@ def test_teacher_and_parent_views(auth_client, direction, school, subject, first
     assert foreign.status_code == 404
 
 
-def test_rights(auth_client, school, subject, first):  # noqa: F811
+def test_rights(auth_client, school, subject, first):
     entry = TimetableEntry.objects.create(
         school=school,
         academic_year=subject.classroom.academic_year,
@@ -242,9 +175,6 @@ def test_rights(auth_client, school, subject, first):  # noqa: F811
     routes = [
         ("get", "settings/"),
         ("patch", "settings/"),
-        ("post", "periods/"),
-        ("delete", f"periods/{first}/"),
-        ("post", "rooms/"),
         ("get", "entries/"),
         ("post", "entries/"),
         ("patch", f"entries/{entry.id}/"),
@@ -263,7 +193,7 @@ def test_rights(auth_client, school, subject, first):  # noqa: F811
     assert stranger.get(f"{URL}week/", {"classroom": entry.classroom_id}).status_code == 400
 
 
-def test_an_archived_year_is_closed(direction, subject, first):  # noqa: F811
+def test_an_archived_year_is_closed(direction, subject, first):
     entry = place(direction, subject, first).json()["id"]
     year = subject.classroom.academic_year
     year.is_active, year.is_archived = False, True
@@ -273,8 +203,8 @@ def test_an_archived_year_is_closed(direction, subject, first):  # noqa: F811
 
 
 def test_a_full_week_is_read_in_few_queries(
-    direction,  # noqa: F811
-    subject,  # noqa: F811
+    direction,
+    subject,
     first,
     second,
     django_assert_max_num_queries,

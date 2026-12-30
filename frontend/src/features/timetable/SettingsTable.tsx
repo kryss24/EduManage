@@ -1,5 +1,13 @@
 import type { ReactNode } from 'react'
 
+/** Lignes du brouillon ; `edited` est l'identifiant de la ligne ouverte. */
+export interface EditableRows<T> {
+  rows: T[]
+  edited: string | null
+  onEdit: (id: string | null) => void
+  onSave: (row: T) => void
+}
+
 /** Tableau des réglages, avec ses lignes de saisie. Sur téléphone, les actions passent dessous. */
 export function SettingsTable({
   caption,

@@ -1,29 +1,29 @@
 import { useState } from 'react'
-import { getHumanErrorMessage } from '../../api/errors'
-import * as api from '../../api/resources/timetable'
 import type { PeriodDto } from '../../api/types/timetable'
 import { Alert, Button } from '../../components/ui'
-import { useTimetableMutation } from './hooks'
-import { RowAction, SettingsTable } from './SettingsTable'
+import { newId, periodProblem } from './scheduleDraft'
+import { RowAction, SettingsTable, type EditableRows } from './SettingsTable'
 
 const FIELD =
   'min-h-10 w-full min-w-28 rounded-lg border border-[var(--color-border)] bg-white px-2 text-sm'
 
-export function PeriodsTable({ periods }: { periods: PeriodDto[] }) {
-  /** Ligne en cours de saisie : son identifiant, ou `new`. */
-  const [edited, setEdited] = useState<string | null>(null)
-  const remove = useTimetableMutation(api.deletePeriod)
-  const close = () => setEdited(null)
+export function PeriodsTable({
+  rows: periods,
+  edited,
+  onEdit,
+  onSave,
+  onDelete,
+}: EditableRows<PeriodDto> & { onDelete: (id: string) => void }) {
+  const form = { periods, onSave, onClose: () => onEdit(null) }
   return (
     <div className="space-y-3">
-      {remove.isError && <Alert variant="danger">{getHumanErrorMessage(remove.error)}</Alert>}
       <SettingsTable
         caption="Plages horaires"
         columns={['Nom', 'Début', 'Fin', 'Type', 'Actions']}
       >
         {periods.map((period) =>
           edited === period.id ? (
-            <PeriodForm key={period.id} period={period} onClose={close} />
+            <PeriodForm key={period.id} period={period} {...form} />
           ) : (
             <tr key={period.id}>
               <td className="px-4 py-3 font-medium">{period.name}</td>
@@ -34,25 +34,24 @@ export function PeriodsTable({ periods }: { periods: PeriodDto[] }) {
                 <RowAction
                   label="Modifier"
                   target={period.name}
-                  onClick={() => setEdited(period.id)}
+                  onClick={() => onEdit(period.id)}
                 />
                 <RowAction
                   label="Supprimer"
                   target={period.name}
                   danger
-                  disabled={remove.isPending}
-                  onClick={() => remove.mutate(period.id)}
+                  onClick={() => onDelete(period.id)}
                 />
               </td>
             </tr>
           ),
         )}
-        {edited === 'new' && <PeriodForm onClose={close} />}
+        {edited === 'new-period' && <PeriodForm {...form} />}
       </SettingsTable>
-      {edited !== 'new' && (
+      {edited !== 'new-period' && (
         <button
           type="button"
-          onClick={() => setEdited('new')}
+          onClick={() => onEdit('new-period')}
           className="text-action text-sm text-[var(--color-primary)]"
         >
           Ajouter une plage
@@ -64,10 +63,20 @@ export function PeriodsTable({ periods }: { periods: PeriodDto[] }) {
 
 const EMPTY = { name: '', start_time: '', end_time: '', is_break: false }
 
-function PeriodForm({ period, onClose }: { period?: PeriodDto; onClose: () => void }) {
-  const [draft, setDraft] = useState(period ?? EMPTY)
-  const save = useTimetableMutation(api.savePeriod)
-  const isComplete = draft.name.trim() && draft.start_time && draft.end_time
+function PeriodForm({
+  period,
+  periods,
+  onSave,
+  onClose,
+}: {
+  period?: PeriodDto
+  periods: PeriodDto[]
+  onSave: (period: PeriodDto) => void
+  onClose: () => void
+}) {
+  const [draft, setDraft] = useState<PeriodDto>(() => period ?? { id: newId(), ...EMPTY })
+  const isComplete = Boolean(draft.name.trim() && draft.start_time && draft.end_time)
+  const problem = isComplete ? periodProblem(draft, periods) : null
   const edit = (changes: Partial<PeriodDto>) => setDraft((d) => ({ ...d, ...changes }))
   const timeField = (key: 'start_time' | 'end_time', label: string) => (
     <td className="px-2 py-2">
@@ -108,21 +117,20 @@ function PeriodForm({ period, onClose }: { period?: PeriodDto; onClose: () => vo
         <td className="space-x-2 px-2 py-2 whitespace-nowrap">
           <Button
             size="sm"
-            disabled={!isComplete}
-            isLoading={save.isPending}
-            onClick={() => save.mutate(draft, { onSuccess: onClose })}
+            disabled={!isComplete || Boolean(problem)}
+            onClick={() => onSave({ ...draft, name: draft.name.trim() })}
           >
-            {period ? 'Enregistrer' : 'Ajouter'}
+            {period ? 'Valider' : 'Ajouter'}
           </Button>
           <Button size="sm" variant="secondary" onClick={onClose}>
             Annuler
           </Button>
         </td>
       </tr>
-      {save.isError && (
+      {problem && (
         <tr>
           <td colSpan={5} className="p-2">
-            <Alert variant="danger">{getHumanErrorMessage(save.error)}</Alert>
+            <Alert variant="danger">{problem}</Alert>
           </td>
         </tr>
       )}

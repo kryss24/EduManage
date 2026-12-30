@@ -23,23 +23,15 @@ from .serializers import (
     EntrySerializer,
     EntryUpdateSerializer,
     EntryWriteSerializer,
-    PeriodSerializer,
-    RoomSerializer,
     ScheduleSettingsSerializer,
-    SchoolDaysSerializer,
+    ScheduleSettingsWriteSerializer,
     ScopedWeekQuerySerializer,
     ScopeSerializer,
     TeacherWeekSerializer,
     WeekQuerySerializer,
 )
 from .services import add_entry, change_lesson, delete_entry, undo_change, update_entry
-from .settings_services import (
-    delete_period,
-    save_period,
-    save_room,
-    set_school_days,
-    usual_classrooms,
-)
+from .settings_services import save_settings, usual_classrooms
 
 CONFLICT = OpenApiResponse(ERROR_BODY, "Refus, voir `code`")
 
@@ -84,59 +76,14 @@ class ScheduleSettingsViewSet(DirectionViewSet):
         return Response(ScheduleSettingsSerializer(data, context=context).data)
 
     @extend_schema(
-        summary="Choisir les jours de cours",
-        request=SchoolDaysSerializer,
+        summary="Régler les jours, les plages et les salles, en une fois",
+        request=ScheduleSettingsWriteSerializer,
         responses={200: ScheduleSettingsSerializer, 409: CONFLICT},
     )
-    def set_days(self, request):
-        days = self._validated(SchoolDaysSerializer)["school_days"]
-        set_school_days(self.get_scoped_school(), days, request)
+    def update_settings(self, request):
+        data = self._validated(ScheduleSettingsWriteSerializer)
+        save_settings(self.get_scoped_school(), data, request)
         return self.show(request)
-
-
-class PeriodViewSet(DirectionViewSet):
-    queryset = Period.objects.select_related("school")
-    serializer_class = PeriodSerializer
-
-    @extend_schema(
-        summary="Ajouter une plage horaire", responses={201: PeriodSerializer, 409: CONFLICT}
-    )
-    def create(self, request):
-        period = Period(school=self.get_scoped_school())
-        period = save_period(period, self._validated(PeriodSerializer), request)
-        return Response(PeriodSerializer(period).data, status=status.HTTP_201_CREATED)
-
-    @extend_schema(
-        summary="Modifier une plage horaire", responses={200: PeriodSerializer, 409: CONFLICT}
-    )
-    def partial_update(self, request, pk=None):
-        period = self.get_object()
-        data = self._validated(PeriodSerializer, instance=period)
-        return Response(PeriodSerializer(save_period(period, data, request)).data)
-
-    @extend_schema(summary="Supprimer une plage sans cours", responses={204: None, 409: CONFLICT})
-    def destroy(self, request, pk=None):
-        delete_period(self.get_object(), request)
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-
-class RoomViewSet(DirectionViewSet):
-    queryset = Room.objects.select_related("school")
-    serializer_class = RoomSerializer
-
-    @extend_schema(summary="Ajouter une salle", responses={201: RoomSerializer})
-    def create(self, request):
-        room = Room(school=self.get_scoped_school())
-        room = save_room(room, self._validated(RoomSerializer), request)
-        return Response(RoomSerializer(room).data, status=status.HTTP_201_CREATED)
-
-    @extend_schema(
-        summary="Modifier ou désactiver une salle", responses={200: RoomSerializer, 409: CONFLICT}
-    )
-    def partial_update(self, request, pk=None):
-        room = self.get_object()
-        data = self._validated(RoomSerializer, instance=room)
-        return Response(RoomSerializer(save_room(room, data, request)).data)
 
 
 class TimetableViewSet(DirectionViewSet):

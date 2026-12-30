@@ -3,11 +3,8 @@ import type {
   DirectionLessonDto,
   LessonChangeInput,
   LessonDto,
-  PeriodDto,
-  PeriodInput,
-  RoomDto,
-  RoomInput,
   ScheduleSettingsDto,
+  ScheduleSettingsInput,
   TeacherLessonDto,
   TimetableEntryDto,
   TimetableEntryInput,
@@ -28,19 +25,9 @@ const withDate = (date?: string) => (date ? `?${new URLSearchParams({ date })}` 
 
 export const getScheduleSettings = () => apiFetch<ScheduleSettingsDto>(`${BASE}settings/`)
 
-export const updateSchoolDays = (school_days: number[]) =>
-  apiFetch<ScheduleSettingsDto>(`${BASE}settings/`, { method: 'PATCH', body: { school_days } })
-
-export const savePeriod = ({ id, ...body }: PeriodInput & { id?: string }) =>
-  save<PeriodDto>('periods', id, body)
-
-export const deletePeriod = remove('periods')
-
-export const saveRoom = ({
-  id,
-  ...body
-}: Partial<RoomInput> & { id?: string; is_active?: boolean }) =>
-  save<RoomDto>('rooms', id, body)
+/** Tout est enregistré, ou rien. */
+export const saveScheduleSettings = (body: ScheduleSettingsInput) =>
+  apiFetch<ScheduleSettingsDto>(`${BASE}settings/`, { method: 'PATCH', body })
 
 export async function listEntries({ kind, id }: TimetableScope): Promise<TimetableEntryDto[]> {
   const params = new URLSearchParams({ [kind]: id })

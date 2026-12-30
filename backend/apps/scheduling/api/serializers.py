@@ -48,17 +48,46 @@ class ListedRoomSerializer(RoomSerializer):
         return self.context["usual_classrooms"].get(room.pk)
 
 
-class SchoolDaysSerializer(serializers.Serializer):
-    school_days = serializers.ListField(
-        child=serializers.IntegerField(min_value=1, max_value=7),
-        min_length=1,
-        help_text="1 : lundi, 7 : dimanche.",
+class SchoolDaysField(serializers.ListField):
+    """1 : lundi, 7 : dimanche."""
+
+    child = serializers.IntegerField(min_value=1, max_value=7)
+
+    def __init__(self, **kwargs):
+        super().__init__(min_length=1, help_text="1 : lundi, 7 : dimanche.", **kwargs)
+
+
+class ScheduleSettingsSerializer(serializers.Serializer):
+    school_days = SchoolDaysField()
+    periods = PeriodSerializer(many=True)
+    rooms = ListedRoomSerializer(many=True)
+
+
+class PeriodWriteSerializer(PeriodSerializer):
+    id = TenantPrimaryKeyRelatedField(
+        queryset=Period.objects.select_related("school"),
+        required=False,
+        help_text="Absent : une nouvelle plage.",
     )
 
 
-class ScheduleSettingsSerializer(SchoolDaysSerializer):
-    periods = PeriodSerializer(many=True)
-    rooms = ListedRoomSerializer(many=True)
+class RoomWriteSerializer(RoomSerializer):
+    id = TenantPrimaryKeyRelatedField(
+        queryset=Room.objects.select_related("school"),
+        required=False,
+        help_text="Absent : une nouvelle salle.",
+    )
+
+
+class ScheduleSettingsWriteSerializer(serializers.Serializer):
+    """Seulement ce qui change ; le reste ne bouge pas."""
+
+    school_days = SchoolDaysField(required=False)
+    periods = PeriodWriteSerializer(many=True, required=False, max_length=50)
+    deleted_periods = TenantPrimaryKeyRelatedField(
+        queryset=Period.objects.select_related("school"), many=True, required=False
+    )
+    rooms = RoomWriteSerializer(many=True, required=False, max_length=200)
 
 
 class ScopeSerializer(serializers.Serializer):

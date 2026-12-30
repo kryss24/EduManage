@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from collections import Counter
+from datetime import time
+from itertools import pairwise
+
 from django.db import transaction
 from django.db.models import Count
 
@@ -42,8 +46,18 @@ def usual_classrooms(school: School) -> dict:
 
 
 @transaction.atomic
-def set_school_days(school: School, days: list[int], request) -> None:
+def save_settings(school: School, data: dict, request) -> None:
+    """Tout est enregistré, ou rien. Ce qui n'est pas envoyé ne change pas."""
     lock_school(school)
+    for period in data.get("deleted_periods", []):
+        _delete_period(period, request)
+    _save_periods(school, data.get("periods", []), request)
+    _save_rooms(school, data.get("rooms", []), request)
+    if "school_days" in data:
+        _set_school_days(school, data["school_days"], request)
+
+
+def _set_school_days(school: School, days: list[int], request) -> None:
     lost = _current_entries(school).exclude(day__in=days).order_by("day").first()
     if lost is not None:
         raise BusinessError(
@@ -63,66 +77,88 @@ def _is_used(period: Period) -> bool:
     )
 
 
-@transaction.atomic
-def save_period(period: Period, data: dict, request) -> Period:
-    lock_school(period.school)
-    is_new = period._state.adding
-    if not is_new and data.get("is_break") and not period.is_break and _is_used(period):
-        raise BusinessError(
-            "Des cours sont placés sur cette plage : elle ne peut pas devenir une pause.",
-            code="period_has_lessons",
-        )
-    for name, value in data.items():
-        setattr(period, name, value)
-    if period.end_time > period.start_time:  # sinon le modèle refuse, avec son message
-        clash = (
-            Period.objects.filter(
-                school=period.school,
-                start_time__lt=period.end_time,
-                end_time__gt=period.start_time,
-            )
-            .exclude(pk=period.pk)
-            .first()
-        )
-        if clash is not None:
-            raise BusinessError(
-                f"Ces heures chevauchent « {clash.name} » "
-                f"({clash.start_time:%H:%M} - {clash.end_time:%H:%M}).",
-                code="period_overlap",
-            )
-    period.save()
-    hours = f"{period.start_time:%H:%M}-{period.end_time:%H:%M}"
-    metadata = {"name": period.name, "hours": hours, "is_break": period.is_break}
-    audit(request, "create_period" if is_new else "update_period", period, metadata)
-    return period
-
-
-@transaction.atomic
-def delete_period(period: Period, request) -> None:
-    lock_school(period.school)
+def _delete_period(period: Period, request) -> None:
     if _is_used(period):
         raise BusinessError(
-            "Des cours sont placés sur cette plage : retirez-les d'abord.",
+            f"Des cours sont placés sur « {period.name} » : retirez-les d'abord.",
             code="period_has_lessons",
         )
     audit(request, "delete_period", period, {"name": period.name})
     period.delete()
 
 
-@transaction.atomic
-def save_room(room: Room, data: dict, request) -> Room:
-    lock_school(room.school)
-    is_new = room._state.adding
-    if not is_new and data.get("is_active") is False and room.is_active:
-        used = _current_entries(room.school).filter(room=room).count()
-        if used:
+def _apply(model, school: School, row: dict):
+    """Objet existant ou nouveau, avec ses nouvelles valeurs, pas encore enregistré."""
+    instance = row.get("id") or model(school=school)
+    for name, value in row.items():
+        if name != "id":
+            setattr(instance, name, value)
+    return instance
+
+
+def _hours(period: Period) -> str:
+    return f"{period.start_time:%H:%M} - {period.end_time:%H:%M}"
+
+
+def _check_day(periods: list[Period]) -> None:
+    """La journée entière, une fois tous les changements faits."""
+    for period in periods:
+        if period.end_time <= period.start_time:
+            raise BusinessError(
+                f"« {period.name} » : la fin doit venir après le début.",
+                code="period_end_before_start",
+                status_code=400,
+            )
+    for before, after in pairwise(sorted(periods, key=lambda period: period.start_time)):
+        if after.start_time < before.end_time:
+            raise BusinessError(
+                f"« {after.name} » ({_hours(after)}) chevauche "
+                f"« {before.name} » ({_hours(before)}).",
+                code="period_overlap",
+            )
+
+
+def _save_periods(school: School, rows: list[dict], request) -> None:
+    changed = {period.pk: period for period in (_apply(Period, school, row) for row in rows)}
+    current = {period.pk: period for period in Period.objects.filter(school=school)}
+    for pk in changed.keys() & current.keys():
+        if changed[pk].is_break and not current[pk].is_break and _is_used(current[pk]):
+            raise BusinessError(
+                f"Des cours sont placés sur « {current[pk].name} » : "
+                "elle ne peut pas devenir une pause.",
+                code="period_has_lessons",
+            )
+    _check_day([*(current | changed).values()])
+    # Heures d'attente, toutes différentes : sinon décaler la journée heurterait l'unicité
+    for rank, pk in enumerate(changed.keys() & current.keys(), start=1):
+        waiting = {"start_time": time(microsecond=rank), "end_time": time.max}
+        Period.objects.filter(pk=pk).update(**waiting)
+    for period in changed.values():
+        period.save()
+        metadata = {"name": period.name, "hours": _hours(period), "is_break": period.is_break}
+        action = "update_period" if period.pk in current else "create_period"
+        audit(request, action, period, metadata)
+
+
+def _save_rooms(school: School, rows: list[dict], request) -> None:
+    changed = {room.pk: room for room in (_apply(Room, school, row) for row in rows)}
+    current = {room.pk: room for room in Room.objects.filter(school=school)}
+    names = Counter(room.name.lower() for room in (current | changed).values())
+    for pk, room in changed.items():
+        if names[room.name.lower()] > 1:
+            raise BusinessError(
+                f"Deux salles ne peuvent pas s'appeler « {room.name} ».",
+                code="room_name_taken",
+                status_code=400,
+            )
+        used = 0 if room.is_active else _current_entries(school).filter(room=pk).count()
+        if used and current[pk].is_active:
             raise BusinessError(
                 f"{room.name} sert encore à {used} cours : changez d'abord leur salle.",
                 code="room_has_lessons",
             )
-    for name, value in data.items():
-        setattr(room, name, value)
-    room.save()
-    metadata = {"name": room.name, "capacity": room.capacity, "is_active": room.is_active}
-    audit(request, "create_room" if is_new else "update_room", room, metadata)
-    return room
+        Room.objects.filter(pk=pk).update(name=str(pk))  # deux salles peuvent échanger leur nom
+    for pk, room in changed.items():
+        room.save()
+        metadata = {"name": room.name, "capacity": room.capacity, "is_active": room.is_active}
+        audit(request, "update_room" if pk in current else "create_room", room, metadata)

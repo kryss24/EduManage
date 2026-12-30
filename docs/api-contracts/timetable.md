@@ -8,8 +8,6 @@
 | Route | Droits |
 |---|---|
 | `GET`, `PATCH /api/timetable/settings/` | `classrooms` niveau A |
-| `POST /api/timetable/periods/` ; `PATCH`, `DELETE /api/timetable/periods/{id}/` | idem |
-| `POST /api/timetable/rooms/` ; `PATCH /api/timetable/rooms/{id}/` | idem |
 | `GET /api/timetable/entries/` avec `classroom`, `teacher` **ou** `room` | idem |
 | `POST /api/timetable/entries/` ; `PATCH`, `DELETE /api/timetable/entries/{id}/` | idem |
 | `GET /api/timetable/week/` avec `classroom`, `teacher` ou `room`, et `date` (facultatif) | idem |
@@ -23,11 +21,12 @@ Objet d'une autre école : `404`, ou `400` s'il est donné dans les données. An
 
 `{ school_days: [1..7], periods: [{ id, name, start_time, end_time, is_break }], rooms: [{ id, name, capacity, is_active, usual_classroom }] }`
 
-- `1` est le lundi. Du lundi au vendredi au départ. `PATCH` ne change que `school_days`.
+- `1` est le lundi. Du lundi au vendredi au départ.
+- `PATCH` reçoit seulement ce qui change : `{ school_days?, periods?, deleted_periods?: [id], rooms? }`. Une plage ou une salle sans `id` est nouvelle. Tout est enregistré, ou rien : le contrôle porte sur l'état final, on peut donc décaler toute la journée en une fois.
 - Les plages sont les mêmes chaque jour et ne se chevauchent pas. Une pause ne reçoit pas de cours.
 - `usual_classroom` : nom de la classe qui a le plus de cours dans la salle cette année, ou `null`.
 - Une salle ne se supprime pas : elle se désactive.
-- Ce qui sert encore à un cours est protégé : `day_has_lessons`, `period_has_lessons`, `room_has_lessons`. Autre refus : `period_overlap`.
+- Ce qui sert encore à un cours est protégé : `day_has_lessons`, `period_has_lessons`, `room_has_lessons`. Autres refus : `period_overlap`, `period_end_before_start` (`400`), `room_name_taken` (`400`).
 
 ## 3. Semaine habituelle
 

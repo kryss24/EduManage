@@ -7,8 +7,6 @@ export interface PeriodDto {
   is_break: boolean
 }
 
-export type PeriodInput = Omit<PeriodDto, 'id'>
-
 export interface RoomDto {
   id: string
   name: string
@@ -22,13 +20,19 @@ export interface ListedRoomDto extends RoomDto {
   usual_classroom: string | null
 }
 
-export type RoomInput = Omit<RoomDto, 'id' | 'is_active'>
-
 export interface ScheduleSettingsDto {
   /** 1 : lundi, 7 : dimanche */
   school_days: number[]
   periods: PeriodDto[]
   rooms: ListedRoomDto[]
+}
+
+/** Seulement ce qui change ; sans `id`, une plage ou une salle est nouvelle */
+export interface ScheduleSettingsInput {
+  school_days?: number[]
+  periods?: (Omit<PeriodDto, 'id'> & { id?: string })[]
+  deleted_periods?: string[]
+  rooms?: (Omit<RoomDto, 'id'> & { id?: string })[]
 }
 
 /** Cours de chaque semaine */

@@ -78,8 +78,6 @@ PATHS = {
     "/api/teachers/": academics.Teacher,
     "/api/timetable/changes/": TimetableChange,
     "/api/timetable/entries/": TimetableEntry,
-    "/api/timetable/periods/": Period,
-    "/api/timetable/rooms/": Room,
     "/api/users/": User,
 }
 

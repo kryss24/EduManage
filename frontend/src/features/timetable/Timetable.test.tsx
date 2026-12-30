@@ -11,6 +11,7 @@ const PARENT = 'parent@ecole-demo-a.test'
 const school = () => mockDb.users.find((user) => user.email === ADMIN)!.schoolId!
 const room = (name: string) =>
   mockDb.classrooms.find((c) => c.name === name && c.school === school())!.id
+const rooms = () => mockDb.timetable.rooms.map((r) => r.name)
 const monday = mondayOf(toIsoDate(new Date()))
 const lessonsOf = (name: string) => entriesOf(school()).filter((e) => e.classroom_name === name)
 
@@ -78,22 +79,46 @@ describe('Emploi du temps', () => {
     expect(mockDb.timetable.changes).toHaveLength(0)
   })
 
-  it('règle les plages et les salles, et explique les refus', async () => {
+  it('n’enregistre les horaires et les salles qu’au bouton du bas', async () => {
     seedMockSessionCookie(ADMIN)
     const user = userEvent.setup()
     renderApp(['/settings?tab=schedule'])
-    await user.click(await screen.findByRole('button', { name: 'Supprimer 1re heure' }))
-    expect(await screen.findByText(/Des cours sont placés sur cette plage/)).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Ajouter une salle' }))
+    await user.click(await screen.findByRole('button', { name: 'Ajouter une salle' }))
+    const save = screen.getByRole('button', { name: 'Enregistrer' })
+    await user.type(screen.getByLabelText('Nom de la salle'), 'salle 1')
+    expect(screen.getByRole('alert')).toHaveTextContent('Une salle porte déjà ce nom.')
+    await user.clear(screen.getByLabelText('Nom de la salle'))
     await user.type(screen.getByLabelText('Nom de la salle'), 'Atelier')
+    expect(save).toBeDisabled() // la ligne ouverte n'est pas encore ajoutée
     await user.click(screen.getByRole('button', { name: 'Ajouter' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Samedi' }))
+    expect(rooms()).not.toContain('Atelier')
+
+    // Changer d'onglet ne perd rien, « Annuler » remet tout
+    await user.click(screen.getByRole('tab', { name: 'Notes' }))
+    await user.click(screen.getByRole('tab', { name: 'Horaires et salles' }))
     expect(await screen.findByRole('cell', { name: 'Atelier' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Annuler' }))
+    expect(screen.queryByRole('cell', { name: 'Atelier' })).toBeNull()
+    expect(screen.getByRole('checkbox', { name: 'Samedi' })).not.toBeChecked()
 
     await user.click(screen.getByRole('checkbox', { name: 'Samedi' }))
-    await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Samedi' })).toBeChecked())
-    await user.click(screen.getByRole('checkbox', { name: 'Lundi' }))
-    expect(await screen.findByText(/encore placés le lundi/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    expect(await screen.findByText('Horaires et salles enregistrés.')).toBeInTheDocument()
+    expect(mockDb.timetable.schoolDays.get(school())).toContain(6)
+  })
+
+  it('refuse tout l’enregistrement si une plage sert encore', async () => {
+    seedMockSessionCookie(ADMIN)
+    const user = userEvent.setup()
+    renderApp(['/settings?tab=schedule'])
+    await user.click(await screen.findByRole('button', { name: 'Désactiver Bibliothèque' }))
+    await user.click(screen.getByRole('button', { name: 'Supprimer 1re heure' }))
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    expect(await screen.findByText(/Des cours sont placés sur « 1re heure »/)).toBeInTheDocument()
+    const library = mockDb.timetable.rooms.find((r) => r.name === 'Bibliothèque')!
+    expect(library.is_active).toBe(true)
+    expect(screen.getByRole('button', { name: 'Réactiver Bibliothèque' })).toBeInTheDocument()
   })
 
   it('montre au parent le cours annulé, sans le motif', async () => {

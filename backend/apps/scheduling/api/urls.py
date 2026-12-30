@@ -4,8 +4,6 @@ from django.urls import path
 
 from .views import (
     MyTimetableViewSet,
-    PeriodViewSet,
-    RoomViewSet,
     ScheduleSettingsViewSet,
     TimetableChangeViewSet,
     TimetableViewSet,
@@ -16,16 +14,8 @@ _DETAIL = {"patch": "partial_update", "delete": "destroy"}
 urlpatterns = [
     path(
         "settings/",
-        ScheduleSettingsViewSet.as_view({"get": "show", "patch": "set_days"}),
+        ScheduleSettingsViewSet.as_view({"get": "show", "patch": "update_settings"}),
         name="timetable-settings",
-    ),
-    path("periods/", PeriodViewSet.as_view({"post": "create"}), name="timetable-periods"),
-    path("periods/<uuid:pk>/", PeriodViewSet.as_view(_DETAIL), name="timetable-period-detail"),
-    path("rooms/", RoomViewSet.as_view({"post": "create"}), name="timetable-rooms"),
-    path(
-        "rooms/<uuid:pk>/",
-        RoomViewSet.as_view({"patch": "partial_update"}),
-        name="timetable-room-detail",
     ),
     path(
         "entries/",

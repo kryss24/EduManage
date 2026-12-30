@@ -13047,359 +13047,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-  /api/timetable/periods/:
-    post:
-      operationId: timetable_periods_create
-      description: Tout est réservé à la direction, lecture comprise.
-      summary: Ajouter une plage horaire
-      tags:
-      - timetable
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Period'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/Period'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/Period'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Period'
-          description: ''
-        '409':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: Refus, voir `code`
-        '400':
-          description: Requête invalide
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationError'
-        '401':
-          description: Non connecté, ou session expirée
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403':
-          description: Rôle, offre ou école non autorisés
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: Introuvable, ou dans une autre école
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '415':
-          description: Format du corps non pris en charge
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '429':
-          description: Trop de requêtes, voir l'en-tête `Retry-After`
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-      parameters:
-      - $ref: '#/components/parameters/SchoolId'
-  /api/timetable/periods/{id}/:
-    patch:
-      operationId: timetable_periods_partial_update
-      description: Tout est réservé à la direction, lecture comprise.
-      summary: Modifier une plage horaire
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      - $ref: '#/components/parameters/SchoolId'
-      tags:
-      - timetable
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedPeriod'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PatchedPeriod'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PatchedPeriod'
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Period'
-          description: ''
-        '409':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: Refus, voir `code`
-        '400':
-          description: Requête invalide
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationError'
-        '401':
-          description: Non connecté, ou session expirée
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403':
-          description: Rôle, offre ou école non autorisés
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: Introuvable, ou dans une autre école
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '415':
-          description: Format du corps non pris en charge
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '429':
-          description: Trop de requêtes, voir l'en-tête `Retry-After`
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-    delete:
-      operationId: timetable_periods_destroy
-      description: Tout est réservé à la direction, lecture comprise.
-      summary: Supprimer une plage sans cours
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      - $ref: '#/components/parameters/SchoolId'
-      tags:
-      - timetable
-      security:
-      - jwtAuth: []
-      responses:
-        '204':
-          description: No response body
-        '409':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: Refus, voir `code`
-        '400':
-          description: Requête invalide
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationError'
-        '401':
-          description: Non connecté, ou session expirée
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403':
-          description: Rôle, offre ou école non autorisés
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: Introuvable, ou dans une autre école
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '429':
-          description: Trop de requêtes, voir l'en-tête `Retry-After`
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-  /api/timetable/rooms/:
-    post:
-      operationId: timetable_rooms_create
-      description: Tout est réservé à la direction, lecture comprise.
-      summary: Ajouter une salle
-      tags:
-      - timetable
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Room'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/Room'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/Room'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Room'
-          description: ''
-        '400':
-          description: Requête invalide
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationError'
-        '401':
-          description: Non connecté, ou session expirée
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403':
-          description: Rôle, offre ou école non autorisés
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: Introuvable, ou dans une autre école
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '409':
-          description: Contraire à une règle métier, voir `code`
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '415':
-          description: Format du corps non pris en charge
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '429':
-          description: Trop de requêtes, voir l'en-tête `Retry-After`
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-      parameters:
-      - $ref: '#/components/parameters/SchoolId'
-  /api/timetable/rooms/{id}/:
-    patch:
-      operationId: timetable_rooms_partial_update
-      description: Tout est réservé à la direction, lecture comprise.
-      summary: Modifier ou désactiver une salle
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      - $ref: '#/components/parameters/SchoolId'
-      tags:
-      - timetable
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedRoom'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PatchedRoom'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PatchedRoom'
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Room'
-          description: ''
-        '409':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: Refus, voir `code`
-        '400':
-          description: Requête invalide
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationError'
-        '401':
-          description: Non connecté, ou session expirée
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403':
-          description: Rôle, offre ou école non autorisés
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: Introuvable, ou dans une autre école
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '415':
-          description: Format du corps non pris en charge
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '429':
-          description: Trop de requêtes, voir l'en-tête `Retry-After`
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
   /api/timetable/settings/:
     get:
       operationId: timetable_settings_retrieve
@@ -13451,20 +13098,20 @@ paths:
     patch:
       operationId: timetable_settings_partial_update
       description: Tout est réservé à la direction, lecture comprise.
-      summary: Choisir les jours de cours
+      summary: Régler les jours, les plages et les salles, en une fois
       tags:
       - timetable
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedSchoolDays'
+              $ref: '#/components/schemas/PatchedScheduleSettingsWrite'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PatchedSchoolDays'
+              $ref: '#/components/schemas/PatchedScheduleSettingsWrite'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PatchedSchoolDays'
+              $ref: '#/components/schemas/PatchedScheduleSettingsWrite'
       security:
       - jwtAuth: []
       responses:
@@ -18677,26 +18324,6 @@ components:
         children_count:
           type: integer
           readOnly: true
-    PatchedPeriod:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
-        name:
-          type: string
-          title: Nom
-          maxLength: 50
-        start_time:
-          type: string
-          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
-        end_time:
-          type: string
-          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
-        is_break:
-          type: boolean
-          title: Pause
     PatchedPublisher:
       type: object
       properties:
@@ -18757,26 +18384,31 @@ components:
           format: date-time
           readOnly: true
           nullable: true
-    PatchedRoom:
+    PatchedScheduleSettingsWrite:
       type: object
+      description: Seulement ce qui change ; le reste ne bouge pas.
       properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
-        name:
-          type: string
-          title: Nom
-          maxLength: 50
-        capacity:
-          type: integer
-          maximum: 32767
-          minimum: 1
-          nullable: true
-          title: Places
-        is_active:
-          type: boolean
-          title: Active
+        school_days:
+          type: array
+          items:
+            type: integer
+            maximum: 7
+            minimum: 1
+          description: '1 : lundi, 7 : dimanche.'
+          minItems: 1
+        periods:
+          type: array
+          items:
+            $ref: '#/components/schemas/PeriodWrite'
+        deleted_periods:
+          type: array
+          items:
+            type: string
+            format: uuid
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomWrite'
     PatchedSchool:
       type: object
       description: École vue par un `SUPER_ADMIN`.
@@ -18818,17 +18450,6 @@ components:
           format: date-time
           readOnly: true
           title: Modifié le
-    PatchedSchoolDays:
-      type: object
-      properties:
-        school_days:
-          type: array
-          items:
-            type: integer
-            maximum: 7
-            minimum: 1
-          description: '1 : lundi, 7 : dimanche.'
-          minItems: 1
     PatchedSchoolSettings:
       type: object
       properties:
@@ -19300,6 +18921,30 @@ components:
       required:
       - end_time
       - id
+      - name
+      - start_time
+    PeriodWrite:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: 'Absent : une nouvelle plage.'
+        name:
+          type: string
+          title: Nom
+          maxLength: 50
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        end_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        is_break:
+          type: boolean
+          title: Pause
+      required:
+      - end_time
       - name
       - start_time
     PhotoConsentEnum:
@@ -20151,13 +19796,13 @@ components:
         * `TEACHER` - Enseignant
         * `PARENT` - Parent
         * `CASHIER` - Caissier
-    Room:
+    RoomWrite:
       type: object
       properties:
         id:
           type: string
           format: uuid
-          readOnly: true
+          description: 'Absent : une nouvelle salle.'
         name:
           type: string
           title: Nom
@@ -20172,7 +19817,6 @@ components:
           type: boolean
           title: Active
       required:
-      - id
       - name
     SalaryPayment:
       type: object

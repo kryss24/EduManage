@@ -206,11 +206,6 @@
 | `/api/timetable/entries/{pk}/` | PATCH | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/timetable/entries/{pk}/` | DELETE | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/timetable/mine/` | GET | — (Ses propres cours) | — | TEACHER |
-| `/api/timetable/periods/` | POST | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
-| `/api/timetable/periods/{pk}/` | PATCH | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
-| `/api/timetable/periods/{pk}/` | DELETE | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
-| `/api/timetable/rooms/` | POST | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
-| `/api/timetable/rooms/{pk}/` | PATCH | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/timetable/settings/` | GET | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/timetable/settings/` | PATCH | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/timetable/week/` | GET | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |

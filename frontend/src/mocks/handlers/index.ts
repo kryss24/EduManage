@@ -24,6 +24,7 @@ import { studentsHandlers } from './students'
 import { teacherSchoolHandlers } from './teacherSchools'
 import { timetableHandlers } from './timetable'
 import { timetableChangeHandlers } from './timetableChanges'
+import { timetableSettingsHandlers } from './timetableSettings'
 import { teachersSubjectsHandlers } from './teachersSubjects'
 
 export const handlers = [
@@ -35,6 +36,7 @@ export const handlers = [
   ...honorRollHandlers,
   ...timetableHandlers,
   ...timetableChangeHandlers,
+  ...timetableSettingsHandlers,
   ...schoolImagesHandlers,
   ...schoolNoticesHandlers,
   ...supportHandlers,
