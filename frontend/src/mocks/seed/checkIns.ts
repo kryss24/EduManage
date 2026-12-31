@@ -1,3 +1,4 @@
+import type { Doubt } from '../../api/types/attendance'
 import type { ArrivalCorrectionDto, ArrivalStatus } from '../../api/types/checkIns'
 
 export interface MockCheckInRecord {
@@ -14,6 +15,7 @@ export interface MockCheckInRecord {
   late_minutes: number
   other_room: string | null
   noted_reason: string | null
+  doubt?: Doubt
 }
 
 export interface MockCheckIns {

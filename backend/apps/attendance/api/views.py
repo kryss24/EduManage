@@ -136,7 +136,9 @@ class RollCallViewSet(AttendanceViewSet):
             return status.HTTP_201_CREATED, self._sheet(slot).data
 
         if HEADER in request.headers:
-            return run_idempotent(request, school, get_idempotency_key(request), operation)
+            # L'heure d'envoi du téléphone change à chaque essai
+            key = get_idempotency_key(request)
+            return run_idempotent(request, school, key, operation, ignored=("phone_time",))
         code, sheet = operation()
         return Response(sheet, status=code)
 

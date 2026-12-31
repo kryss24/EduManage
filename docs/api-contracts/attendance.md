@@ -57,3 +57,20 @@ Refus `409` : `roll_call_already_done`, `lesson_not_started`, `roll_call_day_ove
 ## 6. Bulletin
 
 `absent_minutes`, `unjustified_minutes` et `late_count` sont figés à la publication de la séquence. Une correction ou une justification tardive ne change plus un bulletin publié. Ils restent vides si aucun appel n'a été fait dans la classe pendant la séquence. Un document de l'école peut les placer : zones `absence_hours`, `unjustified_hours` et `late_count`.
+
+## 7. Cartes scannées et envoi différé
+
+Le `POST` accepte en plus (`SCRUM-51`) :
+
+| Champ | Sens |
+|---|---|
+| `scans` : `[{ code, at }]` | Cartes lues. L'écran calcule le retard avec l'heure du scan et l'envoie dans `marks` |
+| `without_card` : `[uuid]` | Élèves présents ou en retard, notés à la main |
+| `phone_time` : `{ at, sent_at }` | Appel gardé dans le téléphone : heure de l'appel et heure de l'envoi, sur le même téléphone |
+| En-tête `Idempotency-Key` | Un second envoi rend la même réponse, sans second appel ([`idempotence.md`](idempotence.md)) |
+
+- Une carte inconnue ou remplacée ne bloque jamais l'appel : l'élève compte comme venu sans carte.
+- Chaque élève de la feuille a `photo_url`, `card_code` (avant l'appel seulement), `read_at` et `without_card`.
+- Chaque appel a `without_card` (nombre) et `doubt` : `CLOCK` (horloge du téléphone décalée de plus de 5 minutes), `LATE` (envoyé plus de 48 h après) ou `null`. L'appel compte quand même ; la direction voit l'indication.
+- Appel fait par la direction entre-temps : `409 roll_call_already_done`. Le sien reste, celui du téléphone est refusé et l'enseignant le voit.
+- Plus de 30 jours après : `409 phone_record_too_old`.

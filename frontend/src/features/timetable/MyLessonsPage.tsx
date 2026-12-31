@@ -1,12 +1,18 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { isRefused } from '../../api/client'
 import { getHumanErrorMessage } from '../../api/errors'
 import type { TeacherLessonDto, WeekDto } from '../../api/types/timetable'
 import { Alert } from '../../components/ui'
 import { longDay, nextSchoolDate, toIsoDate } from '../../utils/week'
 import { TodayRollCalls } from '../attendance/TodayRollCalls'
 import { CheckInCard } from '../checkins/CheckInCard'
+import { OfflineLessons } from '../offline/OfflineLessons'
+import { useOfflineRecords, useOfflineWeek } from '../offline/useOfflineAttendance'
+import { useIsOnline } from '../offline/useOfflineGrids'
+import { WaitingRecords } from '../offline/WaitingRecords'
 import { DayAgenda } from './DayAgenda'
 import { useMyWeekQuery } from './hooks'
+import { useClock } from './useClock'
 import { changeText, hoursOf, isTaught, totalHours } from './lessons'
 
 /** Cours de l'enseignant connecté. Consultation seule. */
@@ -14,6 +20,12 @@ export function MyLessonsPage() {
   const [date, setDate] = useState(nextSchoolDate)
   const query = useMyWeekQuery(date)
   const week = query.data
+  const kept = useOfflineWeek()
+  const isOnline = useIsOnline()
+  const hasUnsent = useOfflineRecords().some((record) => record.state !== 'SENT')
+  if (kept && (!isOnline || (query.isError && !isRefused(query.error)))) {
+    return <OfflineLessons kept={kept} />
+  }
   return (
     <div className="max-w-2xl space-y-5">
       <div>
@@ -22,6 +34,7 @@ export function MyLessonsPage() {
           {longDay(toIsoDate(new Date()))}
         </p>
       </div>
+      {hasUnsent && <WaitingRecords />}
       <Now />
       <CheckInCard />
       <TodayRollCalls />
@@ -52,16 +65,6 @@ export function MyLessonsPage() {
       )}
     </div>
   )
-}
-
-/** Heure de l'appareil, relue chaque demi-minute. */
-function useClock() {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 30_000)
-    return () => clearInterval(timer)
-  }, [])
-  return { today: toIsoDate(now), time: now.toTimeString().slice(0, 5) }
 }
 
 function findNow(week: WeekDto<TeacherLessonDto>, today: string, time: string) {

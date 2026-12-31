@@ -15,7 +15,11 @@ type Paper = Pick<DocumentTemplateDto, 'width' | 'height'>
 type Box = Pick<ZoneDto, 'x' | 'y' | 'width' | 'height'>
 
 /** Image, sans texte à mettre en forme */
-export const isPicture = (key: ZoneKey) => key === 'photo' || key === 'logo'
+export const isPicture = (key: ZoneKey) =>
+  key === 'photo' || key === 'logo' || key === 'qr_code'
+
+/** En millimètres. Même limite que `SMALLEST_QR` dans `backend/apps/reports/zones.py`. */
+export const SMALLEST_QR = 18
 
 const MIN_SIDE = 2
 const MIN_COLUMN = 5
@@ -67,7 +71,16 @@ function scaleColumns(columns: MarkColumn[], width: number): MarkColumn[] {
   }))
 }
 
+/** Un QR reste carré, et assez grand pour être lu. */
+function resizeQr(zone: DraftZone, box: Box, paper: Paper): DraftZone {
+  const isTaller = Math.abs(box.height - zone.height) > Math.abs(box.width - zone.width)
+  const wanted = isTaller ? box.height : box.width
+  const side = round(clamp(wanted, SMALLEST_QR, Math.min(paper.width, paper.height)))
+  return moveTo({ ...zone, width: side, height: side }, box.x, box.y, paper)
+}
+
 export function resizeTo(zone: DraftZone, box: Box, paper: Paper): DraftZone {
+  if (zone.key === 'qr_code') return resizeQr(zone, box, paper)
   const x = clamp(box.x, 0, paper.width - MIN_SIDE)
   const y = clamp(box.y, 0, paper.height - MIN_SIDE)
   const height = round(clamp(box.height, MIN_SIDE, paper.height - y))

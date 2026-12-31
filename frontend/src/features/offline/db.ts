@@ -57,6 +57,13 @@ interface OfflineProfile {
   expires_at: number
 }
 
+interface Owned {
+  id?: string
+  key?: string
+  owner: string
+  state?: string
+}
+
 const DB_NAME = 'edumanage-hors-ligne'
 const CHANGED = 'changed'
 
@@ -65,7 +72,7 @@ const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastCh
 channel?.addEventListener('message', () => listeners.forEach((listener) => listener()))
 
 /** Prévient cet onglet et les autres que les données locales ont changé. */
-function notifyChange() {
+export function notifyChange() {
   listeners.forEach((listener) => listener())
   channel?.postMessage(CHANGED)
 }
@@ -75,22 +82,35 @@ export function onOfflineChange(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-function request<T>(req: IDBRequest<T>): Promise<T> {
+export function request<T>(req: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     req.onsuccess = () => resolve(req.result)
     req.onerror = () => reject(req.error)
   })
 }
 
-async function withStore<T>(
-  name: 'grids' | 'profile',
+type StoreName = 'grids' | 'profile' | 'weeks' | 'records' | 'drafts'
+
+const KEYS: Record<StoreName, string> = {
+  grids: 'key',
+  profile: 'id',
+  weeks: 'key',
+  records: 'id',
+  drafts: 'key',
+}
+
+export async function withStore<T>(
+  name: StoreName,
   mode: IDBTransactionMode,
   run: (store: IDBObjectStore) => Promise<T>,
 ): Promise<T> {
-  const opening = indexedDB.open(DB_NAME, 1)
+  const opening = indexedDB.open(DB_NAME, 2)
   opening.onupgradeneeded = () => {
-    opening.result.createObjectStore('grids', { keyPath: 'key' })
-    opening.result.createObjectStore('profile', { keyPath: 'id' })
+    for (const [store, keyPath] of Object.entries(KEYS)) {
+      if (!opening.result.objectStoreNames.contains(store)) {
+        opening.result.createObjectStore(store, { keyPath })
+      }
+    }
   }
   const db = await request(opening)
   try {
@@ -148,15 +168,32 @@ export async function deleteGrid(key: string): Promise<void> {
   await updateGrid(key, () => null)
 }
 
+let purges = 0
+/** Change à chaque effacement : une écriture commencée avant une déconnexion est abandonnée. */
+export const purgeCount = () => purges
+
 /** Session de l'enseignant, pour rouvrir l'application sans réseau. Aucun jeton. */
-export async function saveOfflineSession(session: AuthSession, now = Date.now()): Promise<void> {
+export async function saveOfflineSession(
+  session: AuthSession,
+  now = Date.now(),
+  lifetime = OFFLINE_TTL_MS,
+  startedAt = purges,
+): Promise<void> {
   const { user, school, permissions, spaces, posts } = session
   const profile: OfflineProfile = {
     id: 'current',
     session: { user, school, permissions, spaces, posts },
-    expires_at: now + OFFLINE_TTL_MS,
+    expires_at: now + lifetime,
   }
-  await withStore('profile', 'readwrite', (store) => request(store.put(profile)))
+  await withStore('profile', 'readwrite', async (store) => {
+    if (startedAt !== purges) return
+    const kept = await request(store.get('current') as IDBRequest<OfflineProfile | undefined>)
+    // Une grille préparée ne raccourcit pas l'accès donné par la semaine de cours
+    if (kept?.session.user.id === user.id) {
+      profile.expires_at = Math.max(profile.expires_at, kept.expires_at)
+    }
+    await request(store.put(profile))
+  })
 }
 
 export async function loadOfflineSession(now = Date.now()): Promise<AuthSession | null> {
@@ -213,12 +250,13 @@ export const loadLastSpace = (owner: string) => loadOpened(lastSpaceKey(owner))
 
 export const loadLastPost = (owner: string) => loadOpened(lastPostKey(owner))
 
-/** Déconnexion : efface la session locale et les grilles de cette personne. */
+/** Déconnexion : efface la session locale et tout ce que cette personne gardait ici. */
 export async function purgeOfflineData(
   owner: string,
   { keepPending = false }: { keepPending?: boolean } = {},
 ): Promise<void> {
   if (typeof indexedDB === 'undefined') return
+  purges += 1
   await withStore('profile', 'readwrite', (store) => request(store.delete('current')))
   await withStore('grids', 'readwrite', async (store) => {
     const all = await request(store.getAll() as IDBRequest<OfflineGrid[]>)
@@ -226,6 +264,15 @@ export async function purgeOfflineData(
       .filter((g) => g.owner === owner && !(keepPending && countPending(g) > 0))
       .forEach((g) => store.delete(g.key))
   })
+  for (const name of ['weeks', 'drafts', 'records'] as const) {
+    await withStore(name, 'readwrite', async (store) => {
+      const all = await request(store.getAll() as IDBRequest<Owned[]>)
+      all
+        .filter((row) => row.owner === owner && !(keepPending && row.state === 'WAITING'))
+        .forEach((row) => store.delete((row.id ?? row.key)!))
+    })
+  }
+  purges += 1
   notifyChange()
 }
 

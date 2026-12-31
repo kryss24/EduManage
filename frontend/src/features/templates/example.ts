@@ -13,6 +13,9 @@ const PORTRAIT = `data:image/svg+xml;utf8,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" preserveAspectRatio="xMidYMid slice"><path d="M0 0h240v300H0z" fill="#eef3fa"/><g fill="#a9b8cf"><ellipse cx="120" cy="108" rx="45" ry="52"/><ellipse cx="120" cy="302" rx="95" ry="117"/></g></svg>',
 )}`
 
+/** Code sans carte derrière lui */
+export const SAMPLE_CODE = 'E0E0E0E0E0E04E0E8E0EE0E0E0E0E0E0'
+
 /** Élève fictif, le même que dans l'exemple en PDF. */
 export const EXAMPLE_PUPIL: SheetContent = {
   texts: {
@@ -29,6 +32,7 @@ export const EXAMPLE_PUPIL: SheetContent = {
     year: '2026-2027',
     period: 'Trimestre 1, séquence 1',
     teacher_signature: 'M. Exemple',
+    qr_code: SAMPLE_CODE,
   },
   images: { photo: PORTRAIT },
   marks: MARKS.map(([subject, coefficient, value, points, appreciation]) => ({

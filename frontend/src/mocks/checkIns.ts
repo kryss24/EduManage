@@ -121,12 +121,13 @@ export function describeShift(school: string, shift: Shift): ShiftDto {
     late_minutes: record?.late_minutes ?? 0,
     other_room: record?.other_room ?? null,
     noted_reason: record?.noted_reason ?? null,
+    doubt: record?.doubt ?? null,
   }
 }
 
 /** Le cours commencé, sinon le premier. */
-export const lessonNow = ({ lessons }: Shift) =>
-  lessons.filter((l) => l.start_time <= timeNow()).at(-1) ?? lessons[0]
+export const lessonNow = ({ lessons }: Shift, time = timeNow()) =>
+  lessons.filter((l) => l.start_time <= time).at(-1) ?? lessons[0]
 
 /** Sous le délai choisi par la direction, l'enseignant est à l'heure. */
 export function lateMinutes(school: string, start: string, arrived: string): number {

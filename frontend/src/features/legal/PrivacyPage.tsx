@@ -5,7 +5,7 @@ import { PublisherEmail, PublisherValue } from './PublisherText'
 const DATA = [
   [
     'Élève',
-    'nom, date de naissance, sexe, matricule, photo, classe, notes',
+    'nom, date de naissance, sexe, matricule, photo, classe, notes, absences et heure de passage de la carte',
     'Suivi scolaire et édition des bulletins',
   ],
   [
@@ -30,6 +30,14 @@ const KEPT = [
   ['Notifications aux parents', '180 jours'],
   ['Sauvegardes chiffrées', '30 jours'],
   ['Notes saisies sans réseau, sur l’appareil de l’enseignant', '24 heures'],
+  [
+    'Noms, photos et codes de carte des élèves, sur le téléphone de leur enseignant',
+    '7 jours, ou jusqu’à sa déconnexion',
+  ],
+  [
+    'Appels et arrivées pas encore envoyés, sur le téléphone de l’enseignant',
+    'Jusqu’à l’envoi, ou jusqu’à sa déconnexion',
+  ],
 ]
 
 const SECTIONS: LegalSection[] = [

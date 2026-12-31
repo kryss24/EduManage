@@ -4,7 +4,7 @@ import { CheckField, NumberField } from './fields'
 import { FIELD } from './fieldStyle'
 import { MarksSettings } from './MarksSettings'
 import type { Paper } from './sheetStyle'
-import { isPicture, moveTo, resizeTo, type DraftZone } from './zones'
+import { SMALLEST_QR, isPicture, moveTo, resizeTo, type DraftZone } from './zones'
 
 interface ZoneSettingsProps {
   zone: DraftZone
@@ -23,6 +23,9 @@ const ALIGNMENTS = { left: 'À gauche', center: 'Au centre', right: 'À droite' 
 
 /** À droite : réglages de la zone choisie. */
 export function ZoneSettings({ zone, paper, onChange, onRemove }: ZoneSettingsProps) {
+  if (zone.key === 'qr_code') {
+    return <QrSettings zone={zone} paper={paper} onChange={onChange} onRemove={onRemove} />
+  }
   const hasText = zone.key !== 'mask' && !isPicture(zone.key)
   return (
     <section aria-labelledby="zone-title" className="space-y-5">
@@ -72,6 +75,38 @@ export function ZoneSettings({ zone, paper, onChange, onRemove }: ZoneSettingsPr
         className="min-h-11 w-full cursor-pointer rounded-lg text-sm font-medium text-[var(--color-red-ink)] hover:bg-[var(--color-danger-light)] focus-visible:outline-2 focus-visible:outline-[var(--color-red-ink)]"
       >
         Retirer cette zone
+      </button>
+    </section>
+  )
+}
+
+function QrSettings({ zone, paper, onChange, onRemove }: ZoneSettingsProps) {
+  return (
+    <section aria-labelledby="zone-title" className="space-y-5">
+      <h2 id="zone-title" className="text-lg font-semibold text-[var(--color-primary)]">
+        {zoneInfo(zone.key).label}
+      </h2>
+      <div>
+        <NumberField
+          label="Taille (mm)"
+          value={zone.width}
+          onChange={(side) =>
+            onChange(resizeTo(zone, { ...zone, width: side, height: side }, paper))
+          }
+        />
+        <p className="mt-2 text-sm text-[var(--color-text-muted)]">
+          Au moins {SMALLEST_QR} mm pour être lu par tous les téléphones.
+        </p>
+      </div>
+      <p className="text-sm text-[var(--color-text-muted)]">
+        Le fond blanc autour du QR est ajouté automatiquement.
+      </p>
+      <button
+        type="button"
+        onClick={onRemove}
+        className="min-h-11 w-full cursor-pointer rounded-lg text-sm font-medium text-[var(--color-red-ink)] hover:bg-[var(--color-danger-light)] focus-visible:outline-2 focus-visible:outline-[var(--color-red-ink)]"
+      >
+        Retirer du modèle
       </button>
     </section>
   )

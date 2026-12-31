@@ -349,9 +349,17 @@ Un modèle peut être un bulletin déjà rempli, donc porter **les données d'un
 - Le QR ne contient qu'un code tiré au hasard (122 bits). Il n'ouvre rien seul : il faut aussi le compte de l'enseignant et son téléphone lié. **Une photo de l'affiche permet de pointer de loin** : la direction voit l'heure et peut renouveler le QR, mais rien ne prouve la présence dans la salle.
 - Cookie `edumanage_phone` : `HttpOnly`, `SameSite`, limité à `/api/check-ins/`. La base n'en garde que l'empreinte ; volée, elle ne permet pas de pointer.
 - Effacer les cookies du téléphone oblige la direction à le délier. C'est voulu : sinon un collègue pourrait se faire passer pour un nouveau téléphone.
-- L'heure est celle du serveur, jamais celle du téléphone.
+- L'heure est celle du serveur, sauf sans réseau (voir ci-dessous).
 - Le motif d'une correction n'est pas copié dans le journal d'audit : il peut parler de la santé de l'enseignant.
 - La caméra n'est autorisée que pour le site lui-même (`camera=(self)`) ; les images ne quittent pas le téléphone.
+
+### Cartes à scanner et travail sans réseau (`SCRUM-51`)
+
+- Le QR d'une carte ne contient qu'un code tiré au hasard. Il n'ouvre rien, et ne dit rien sur l'élève à qui le lit.
+- **Un élève peut présenter la carte d'un camarade.** La photo et le nom affichés à chaque scan servent à le voir.
+- Le téléphone de l'enseignant garde les noms, les photos et les codes de carte de ses classes, dans la base locale du navigateur, sans chiffrement propre à EduManage. Ils sont effacés à la déconnexion ou après sept jours. **Un téléphone perdu doit être verrouillé par un code.** Seuls les élèves de ses cours y sont.
+- Une écriture commencée avant une déconnexion est abandonnée : rien ne revient après l'effacement.
+- **Sans réseau, l'heure vient du téléphone.** L'application la corrige avec la dernière heure du serveur, et signale une horloge décalée de plus de 5 minutes ou un envoi après 48 h. Quelqu'un qui règle son horloge avant le geste et la remet juste avant l'envoi n'est pas détecté : la direction garde la possibilité de corriger.
 
 ## 7. Ce qui reste à faire
 

@@ -9,6 +9,8 @@ import { triggerBlobDownload } from '../../utils/download'
 import { useAcademicContext } from '../academics/academicContextStore'
 import { useClassroomsQuery } from '../academics/hooks'
 import { useSchoolContent } from '../templates/useSchoolContent'
+import { SAMPLE_CODE } from '../templates/example'
+import { usePupilCardQuery } from '../badges/hooks'
 import { useCardDesign, useClassroomStudentsQuery } from './hooks'
 import { PrintPanel, type PrintOptions } from './PrintPanel'
 import { StudentCard } from './StudentCard'
@@ -48,6 +50,8 @@ function StudentCards() {
   })
 
   const students = query.data ?? []
+  const hasScan = usePupilCardQuery(students[0]?.id).data?.active ?? false
+  const hasQr = design.zones.some((zone) => zone.key === 'qr_code')
   const withoutPhoto = students.filter((student) => !student.photo_url || student.photo_refused)
   const shown = isWithoutPhoto ? withoutPhoto : students
   const count = selected.size || students.length
@@ -103,6 +107,13 @@ function StudentCards() {
       </div>
       {print.isError && <Alert variant="danger">{getHumanErrorMessage(print.error)}</Alert>}
       {query.isError && <Alert variant="danger">{getHumanErrorMessage(query.error)}</Alert>}
+      {hasScan && (
+        <p className="text-sm text-[var(--color-text-muted)]">
+          {hasQr
+            ? 'Chaque carte est imprimée avec son propre QR, à scanner pendant l’appel. Les cartes imprimées avant n’en ont pas : réimprimez-les.'
+            : 'Votre modèle n’a pas de QR : ces cartes ne pourront pas être scannées. Ajoutez-le avec « Modifier le modèle ».'}
+        </p>
+      )}
       {withoutPhoto.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-lg bg-[var(--color-warning-light)] px-4 py-2 text-sm">
           <p>
@@ -135,6 +146,7 @@ function StudentCards() {
                 student={student}
                 design={design}
                 school={school}
+                sampleCode={hasScan ? SAMPLE_CODE : undefined}
                 isSelected={selected.has(student.id)}
                 isPrinting={print.isPending}
                 onToggle={() => toggle(student.id)}

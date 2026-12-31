@@ -24,6 +24,20 @@ export class ApiError extends Error {
   }
 }
 
+/** Un réseau trop faible ne doit pas bloquer la classe : après 20 s, l'envoi attendra. */
+export function giveUp(): AbortSignal {
+  const controller = new AbortController()
+  setTimeout(() => controller.abort(), 20_000)
+  return controller.signal
+}
+
+/** Le serveur a répondu non : recommencer donnerait la même réponse. */
+export const isRefused = (error: unknown): boolean =>
+  error instanceof ApiError &&
+  error.status >= 400 &&
+  error.status < 500 &&
+  ![401, 408, 429].includes(error.status)
+
 export interface ApiFetchOptions extends Omit<RequestInit, 'body'> {
   body?: unknown
   accessToken?: string | null

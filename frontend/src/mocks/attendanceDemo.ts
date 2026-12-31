@@ -47,6 +47,7 @@ export function seedAttendance(): MockAttendance {
       const pick = (offset: number) => pupils[(dayIndex * 3 + offset) % pupils.length]!.id
       if (index % 2 === 0) addMark(db, call, pick(index), 0)
       if (index % 3 === 0) addMark(db, call, pick(index + 1), 10 + 5 * (index % 4))
+      if (index % 3 === 1) addReadings(db, call, pupils, pick(index + 2))
     })
   })
   addFamily(db, school, days)
@@ -73,6 +74,21 @@ function addCall(db: MockAttendance, school: string, slot: Slot, index: number) 
   }
   db.rollCalls.push(call)
   return call
+}
+
+/** Classe qui scanne ses cartes ; un élève a oublié la sienne. */
+function addReadings(
+  db: MockAttendance,
+  call: MockRollCallRecord,
+  pupils: { id: string }[],
+  forgetful: string,
+) {
+  const absent = db.absences.filter((a) => a.roll_call === call.id).map((a) => a.student)
+  call.readings = Object.fromEntries(
+    pupils
+      .filter(({ id }) => !absent.includes(id))
+      .map(({ id }, rank) => [id, id === forgetful ? null : at(call.date, call.start_time, rank % 6)]),
+  )
 }
 
 /** Sans minutes : absent. */

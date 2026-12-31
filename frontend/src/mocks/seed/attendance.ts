@@ -1,4 +1,4 @@
-import type { MarkStatus, ReasonStatus } from '../../api/types/attendance'
+import type { Doubt, MarkStatus, ReasonStatus } from '../../api/types/attendance'
 
 /** Appel terminé. */
 export interface MockRollCallRecord {
@@ -13,6 +13,11 @@ export interface MockRollCallRecord {
   done_at: string
   done_by: string
   done_by_name: string
+  /** Clé du téléphone : un second envoi rend la même réponse */
+  key?: string
+  doubt?: Doubt
+  /** `{élève: heure du scan}` ; `null` : venu sans sa carte */
+  readings?: Record<string, string | null>
 }
 
 export interface MockAbsenceRecord {

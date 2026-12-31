@@ -32,7 +32,7 @@ Le début de l'après-midi est celui de l'appel (`afternoon_starts_at`). Rien n'
 
 ## 3. Une arrivée attendue
 
-`{ teacher, date, start_time, end_time, label, expected_room, state, arrived_at, late_minutes, other_room, noted_reason }`
+`{ teacher, date, start_time, end_time, label, expected_room, state, arrived_at, late_minutes, other_room, noted_reason, doubt }`
 
 - `state` : `ON_TIME`, `LATE`, `ABSENT`, `MISSING` (pas de pointage après le délai) ou `WAITING`.
 - Les arrivées viennent de l'emploi du temps, changements compris : un cours annulé n'est pas attendu, un remplaçant l'est à la place du titulaire.
@@ -42,7 +42,7 @@ Le début de l'après-midi est celui de l'appel (`afternoon_starts_at`). Rien n'
 
 ## 4. Pointer
 
-Le QR contient seulement un code tiré au hasard (UUID), sans adresse ni donnée. La réponse est celle de `mine` : `{ active, open, next, lesson, roll_call, week }`, où `roll_call` est l'appel qui reste à faire. Scanner deux fois ne change rien : la première heure reste. L'heure est celle du serveur.
+Le QR contient seulement un code tiré au hasard (UUID), sans adresse ni donnée. La réponse est celle de `mine` : `{ active, open, next, lesson, roll_call, week }`, où `roll_call` est l'appel qui reste à faire. Scanner deux fois ne change rien : la première heure reste. L'heure est celle du serveur, sauf [sans réseau](#8-arrivée-scannée-sans-réseau).
 
 **Un téléphone par enseignant.** Le premier pointage pose le cookie `edumanage_phone` (`HttpOnly`, 400 jours) et lie le téléphone. La base n'en garde qu'une empreinte et un nom simple (« Téléphone Android »).
 
@@ -67,3 +67,9 @@ Refus `409` : `lesson_not_started`, `nothing_to_correct`. Aucune arrivée attend
 ## 7. Contrat de l'enseignant
 
 `contract_type` (`PERMANENT` au départ, ou `HOURLY`) et `hourly_rate` (FCFA, obligatoire pour `HOURLY`) sont dans `/api/teachers/`, avec les mêmes droits que `monthly_salary`. Ils existent dans toutes les offres. La paie à l'heure viendra avec `SCRUM-53`.
+
+## 8. Arrivée scannée sans réseau
+
+`POST /api/check-ins/` avec `{ code, phone_time: { at, sent_at } }` (`SCRUM-51`). L'heure du téléphone compte. `doubt` (`CLOCK`, `LATE` ou `null`) la signale à la direction, avec les mêmes règles que [l'appel](attendance.md#7-cartes-scannées-et-envoi-différé).
+
+Sans réseau, le téléphone ne connaît pas les QR des salles : il ne peut pas dire si c'est la bonne. Le serveur contrôle à l'envoi. Si le QR a été renouvelé entre-temps, l'arrivée est refusée (`room_qr_unknown`) et la direction peut la noter.

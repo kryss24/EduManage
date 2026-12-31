@@ -1,9 +1,11 @@
 import { createIdempotencyKey } from '../../utils/idempotencyKey'
-import { ApiError } from '../../api/client'
+import { ApiError, isRefused } from '../../api/client'
 import { getHumanErrorMessage } from '../../api/errors'
 import { saveGradeGrid } from '../../api/resources/grades'
 import type { GradeGridDto, GradeGridSaveRowResultDto } from '../../api/types/grades'
 import type { AuthSession } from '../../types/auth'
+import { syncRecords } from './records'
+import { retryDelay } from './retry'
 import {
   countPending,
   gridKey,
@@ -16,15 +18,6 @@ import {
   type OfflineGrid,
   type OfflineRow,
 } from './db'
-
-const FIRST_RETRY_MS = 5_000
-const MAX_RETRY_MS = 5 * 60_000
-
-/** 5 s, 10 s, 20 s... jusqu'à 5 min, avec un écart aléatoire pour ne pas tous revenir ensemble. */
-export function retryDelay(attempts: number, random = Math.random()): number {
-  const base = Math.min(MAX_RETRY_MS, FIRST_RETRY_MS * 2 ** Math.max(0, attempts - 1))
-  return Math.round(base * (0.8 + random * 0.4))
-}
 
 function toRows(grid: GradeGridDto): OfflineRow[] {
   return grid.rows.map((row) => ({
@@ -165,12 +158,7 @@ async function syncGrid(key: string): Promise<boolean> {
     await updateGrid(key, (current) => dropIfDone(applyResults(current, response.results)))
     return true
   } catch (error) {
-    const refused =
-      error instanceof ApiError &&
-      error.status >= 400 &&
-      error.status < 500 &&
-      ![401, 408, 429].includes(error.status)
-    if (refused) {
+    if (error instanceof ApiError && isRefused(error)) {
       // Refus de tout le lot : chaque note reste visible, à départager par l'enseignant
       const message = getHumanErrorMessage(error)
       await updateGrid(key, (current) =>
@@ -215,7 +203,7 @@ async function syncOwner(owner: string, force: boolean): Promise<boolean> {
         answered = (await syncGrid(grid.key)) || answered
       }
     }
-    return answered
+    return (await syncRecords(owner, force)) || answered
   }
   // Un seul onglet envoie à la fois
   if (typeof navigator.locks === 'undefined') return run()

@@ -1,7 +1,8 @@
-import { apiFetch } from '../client'
+import { apiFetch, giveUp } from '../client'
 import type {
   ArrivalInput,
   ArrivalsDto,
+  CheckInInput,
   MyCheckInDto,
   RoomCodeDto,
   TeacherArrivalsDto,
@@ -12,8 +13,8 @@ const BASE = '/check-ins/'
 export const getMyCheckIn = () => apiFetch<MyCheckInDto>(`${BASE}mine/`)
 
 /** Le serveur reconnaît le téléphone à son cookie, posé au premier pointage. */
-export const checkIn = (code: string) =>
-  apiFetch<MyCheckInDto>(BASE, { method: 'POST', body: { code } })
+export const checkIn = (body: CheckInInput, school?: string) =>
+  apiFetch<MyCheckInDto>(BASE, { method: 'POST', body, schoolId: school, signal: giveUp() })
 
 export const listArrivals = (date: string) =>
   apiFetch<ArrivalsDto>(`${BASE}arrivals/?${new URLSearchParams({ date })}`)

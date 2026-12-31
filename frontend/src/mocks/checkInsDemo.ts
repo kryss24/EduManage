@@ -46,6 +46,9 @@ export function seedCheckIns(): MockCheckIns {
     }
   }
   noteForgotten(db, own)
+  // Une arrivée scannée sans réseau et envoyée bien plus tard
+  const [late] = db.records.filter((r) => r.date < today && r.teacher !== own)
+  if (late) late.doubt = 'LATE'
   return db
 }
 

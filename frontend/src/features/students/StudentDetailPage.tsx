@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { getHumanErrorMessage } from '../../api/errors'
 import { hasFeatureAccess, useAuth } from '../../auth'
 import { Alert } from '../../components/ui'
+import { PupilCardSection } from '../badges/PupilCardSection'
 import { useAcademicContext } from '../academics/academicContextStore'
 import { useClassroomsQuery } from '../academics/hooks'
 import { useStudentReportCardDownload } from '../documents/useDocumentDownloads'
@@ -146,6 +147,8 @@ export function StudentDetailPage() {
           student={student}
         />
       </div>
+
+      {canWrite && <PupilCardSection student={student} />}
 
       <StudentFormModal
         isOpen={editOpen}

@@ -5,6 +5,7 @@ import { mockDb, resetMockDb } from '../../mocks/db'
 import { getMockSchoolSettings } from '../../mocks/schoolSettings'
 import { SCHOOL_A_ID } from '../../mocks/seed'
 import { renderApp, seedMockSessionCookie } from '../../test/renderApp'
+import { purgeOfflineData } from '../offline/db'
 
 const ADMIN = 'admin@ecole-demo-a.test'
 const TEACHER = 'enseignant.cp1.fr@ecole-demo-a.test'
@@ -22,7 +23,11 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${TODAY}T10:00:00`) })
   resetMockDb({ latencyMs: 0 })
 })
-afterEach(() => vi.useRealTimers())
+afterEach(async () => {
+  vi.useRealTimers()
+  // Chaque test part d'un téléphone vide
+  for (const { id } of mockDb.users) await purgeOfflineData(id)
+})
 
 describe('Faire l’appel', () => {
   it('n’envoie que les absents et les retardataires, puis revient à « Mes cours »', async () => {

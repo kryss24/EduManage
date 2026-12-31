@@ -28,7 +28,7 @@ Aucun contexte n'existe dans un `on_commit`, un fil, une commande ou le worker. 
 
 ## Inventaire
 
-**57 tables protégées** : toutes celles des `TenantModel`, plus quatre cas particuliers.
+**59 tables protégées** : toutes celles des `TenantModel`, plus quatre cas particuliers.
 
 | Table | Règle |
 |---|---|

@@ -1,4 +1,4 @@
-import { apiFetch } from '../client'
+import { apiFetch, giveUp } from '../client'
 import type {
   AbsenceDto,
   ChildAttendanceDto,
@@ -7,6 +7,7 @@ import type {
   MarkInput,
   ReasonInput,
   RollCallDayDto,
+  RollCallInput,
   RollCallSheetDto,
   RollCallTarget,
 } from '../types/attendance'
@@ -44,9 +45,15 @@ export const getRollCallSheet = ({ classroom, date, start_time }: RollCallTarget
     `${BASE}roll-calls/sheet/?${new URLSearchParams({ classroom, date, start_time })}`,
   )
 
-/** Seuls les absents et les retardataires sont envoyés. */
-export const closeRollCall = (body: RollCallTarget & { marks: MarkInput[] }) =>
-  apiFetch<RollCallSheetDto>(`${BASE}roll-calls/`, { method: 'POST', body })
+/** Seuls les absents et les retardataires sont envoyés. Avec la même clé, un second envoi ne compte pas. */
+export const closeRollCall = (body: RollCallInput, key: string, school?: string) =>
+  apiFetch<RollCallSheetDto>(`${BASE}roll-calls/`, {
+    method: 'POST',
+    body,
+    schoolId: school,
+    headers: { 'Idempotency-Key': key },
+    signal: giveUp(),
+  })
 
 /** Seuls les élèves à changer sont envoyés. */
 export const correctRollCall = ({

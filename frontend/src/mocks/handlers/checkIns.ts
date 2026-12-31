@@ -1,7 +1,8 @@
 import { http, HttpResponse } from 'msw'
-import type { ArrivalInput, MyCheckInDto, RoomCodeDto } from '../../api/types/checkIns'
+import type { ArrivalInput, CheckInInput, MyCheckInDto, RoomCodeDto } from '../../api/types/checkIns'
 import { mondayOf, toIsoDate } from '../../utils/week'
 import { slotsOfDay } from '../attendance'
+import { doubtOf, phoneMoment } from '../badges'
 import {
   checkIns,
   describeShift,
@@ -51,6 +52,7 @@ function route(
   })
 }
 
+const timeOf = (moment: Date) => moment.toTimeString().slice(0, 5)
 const isActive = (school: string) => getMockSchoolSettings(school).check_in_enabled
 const disabled = () =>
   refuse("Le pointage n'est pas activé dans cette école.", 'check_in_disabled')
@@ -59,9 +61,9 @@ const profileOf = ({ school, user }: Context) =>
   mockDb.teachers.find((t) => t.school === school && t.user === user.id && t.is_active)
 
 /** L'arrivée à noter maintenant, sinon la prochaine. */
-function currentShift(school: string, teacher: string) {
-  const left = shiftsOfDay(school, toIsoDate(new Date())).filter(
-    (shift) => shift.teacher === teacher && shift.end_time > timeNow(),
+function currentShift(school: string, teacher: string, at = new Date()) {
+  const left = shiftsOfDay(school, toIsoDate(at)).filter(
+    (shift) => shift.teacher === teacher && shift.end_time > timeOf(at),
   )
   const opened = left.filter((shift) => isOpen(school, shift)).at(-1)
   return { shift: opened ?? left[0], open: Boolean(opened) }
@@ -112,7 +114,8 @@ async function scan(context: Context) {
   const teacher = profileOf(context)
   if (!teacher) return notFound()
   if (!isActive(school)) return disabled()
-  const { code } = (await request.json()) as { code: string }
+  const { code, phone_time } = (await request.json()) as CheckInInput
+  const at = phoneMoment(phone_time)
   const room = roomCodes(school).find((r) => r.code === code)
   if (!room) {
     return refuse(
@@ -120,7 +123,7 @@ async function scan(context: Context) {
       'room_qr_unknown',
     )
   }
-  const { shift, open } = currentShift(school, teacher.id)
+  const { shift, open } = currentShift(school, teacher.id, at)
   if (!shift) return refuse("Vous n'avez plus de cours aujourd'hui.", 'no_lesson_today')
   if (!open) return refuse('Le pointage n’est pas encore ouvert.', 'too_early')
   const { records, phones } = checkIns()
@@ -128,11 +131,12 @@ async function scan(context: Context) {
     phones.set(teacher.id, { name: 'Ce téléphone', linked_at: new Date().toISOString() })
   }
   if (!shift.record) {
-    const lesson = lessonNow(shift)
-    const arrived_at = timeNow()
+    const arrived_at = timeOf(at)
+    const lesson = lessonNow(shift, arrived_at)
     records.push(
       newRecord(school, shift, {
         arrived_at,
+        doubt: doubtOf(phone_time),
         late_minutes: lateMinutes(school, shift.start_time, arrived_at),
         other_room: lesson?.room && lesson.room !== room.id ? room.name : null,
       }),
@@ -199,6 +203,7 @@ async function noteArrival({ school, user, request }: Context) {
     arrived_at,
     late_minutes: arrived_at ? lateMinutes(school, shift.start_time, arrived_at) : 0,
     noted_reason: reason,
+    doubt: undefined,
   }
   if (old) Object.assign(old, changes)
   else checkIns().records.push(newRecord(school, shift, changes))

@@ -116,6 +116,12 @@ function TemplateEditor({ template }: { template: DocumentTemplateDto }) {
           {message.text}
         </Alert>
       )}
+      {template.kind === 'student_card' && missingZones(['qr_code'], draft.zones).length > 0 && (
+        <Alert variant="info">
+          Placez le QR pour que les enseignants puissent scanner les cartes. Sans QR, l’appel se
+          fait à la main.
+        </Alert>
+      )}
       {missing.length > 0 && (
         <p className="text-sm text-[var(--color-text-muted)]">
           À placer avant de l’utiliser :{' '}

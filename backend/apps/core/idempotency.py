@@ -44,22 +44,28 @@ def get_idempotency_key(request) -> uuid.UUID:
         raise ValidationError({"detail": f"L'en-tête {HEADER} doit être un UUID."}) from exc
 
 
-def _fingerprint(request) -> str:
-    body = json.dumps(request.data, sort_keys=True, default=str)
+def _fingerprint(request, ignored: tuple[str, ...]) -> str:
+    data = request.data
+    if ignored and isinstance(data, dict):
+        data = {name: value for name, value in data.items() if name not in ignored}
+    body = json.dumps(data, sort_keys=True, default=str)
     return hashlib.sha256(f"{request.method} {request.path}\n{body}".encode()).hexdigest()
 
 
 @transaction.atomic
-def run_idempotent(request, school, key: uuid.UUID, operation: Callable) -> Response:
+def run_idempotent(
+    request, school, key: uuid.UUID, operation: Callable, ignored: tuple[str, ...] = ()
+) -> Response:
     """Exécute `operation() -> (code, données)` une seule fois par clé.
 
     Un rejeu renvoie la première réponse, avec le code 200. Si la même clé
     arrive deux fois en même temps, la seconde attend la fin de la première.
+    `ignored` : champs qui changent à chaque essai sans changer la demande.
     """
     now = timezone.now()
     owned = IdempotencyRecord.objects.filter(school=school, user=request.user)
     owned.filter(expires_at__lte=now).delete()
-    fingerprint = _fingerprint(request)
+    fingerprint = _fingerprint(request, ignored)
     record, created = owned.get_or_create(
         key=key,
         defaults={

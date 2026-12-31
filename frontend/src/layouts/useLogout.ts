@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
-import { countPending, listGrids } from '../features/offline/db'
+import { readPending, type Pending } from '../features/offline/pending'
 
-/** Déconnexion, avec un avertissement si des notes gardées sur l'appareil seraient perdues. */
+/** Déconnexion, avec un avertissement si du travail gardé sur l'appareil serait perdu. */
 export function useLogout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
-  /** Notes qui seraient perdues ; `null` : pas de confirmation en cours. */
-  const [pendingGrades, setPendingGrades] = useState<number | null>(null)
+  /** Ce qui serait perdu ; `null` : pas de confirmation en cours. */
+  const [pending, setPending] = useState<Pending | null>(null)
 
   const confirm = async () => {
     await logout()
@@ -17,13 +17,12 @@ export function useLogout() {
 
   // Lu au moment du clic : une note vient peut-être d'être gardée sur l'appareil
   const request = async () => {
-    const grids = user ? await listGrids(user.id).catch(() => []) : []
-    const pending = grids.reduce((sum, grid) => sum + countPending(grid), 0)
-    if (pending > 0) setPendingGrades(pending)
+    const found = user ? await readPending(user.id).catch(() => null) : null
+    if (found && found.grades + found.records > 0) setPending(found)
     else await confirm()
   }
 
-  return { pendingGrades, request, confirm, cancel: () => setPendingGrades(null) }
+  return { pending, request, confirm, cancel: () => setPending(null) }
 }
 
 export type Logout = ReturnType<typeof useLogout>

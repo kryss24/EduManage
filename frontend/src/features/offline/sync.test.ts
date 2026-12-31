@@ -1,3 +1,4 @@
+import { retryDelay } from './retry'
 import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { configureApiClient } from '../../api/client'
@@ -14,7 +15,7 @@ import {
   OFFLINE_TTL_MS,
   purgeOfflineData,
 } from './db'
-import { addEdits, prepareGrid, resolveConflict, retryDelay, syncPending } from './sync'
+import { addEdits, prepareGrid, resolveConflict, syncPending } from './sync'
 
 const EMAIL = 'enseignant.cp1.fr@ecole-demo-a.test'
 let session: AuthSession

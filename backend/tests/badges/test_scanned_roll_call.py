@@ -67,6 +67,15 @@ def test_the_same_send_twice_counts_once(teacher, classroom, students, cards):
     refused(close(teacher, classroom), "roll_call_already_done")
 
 
+def test_a_later_try_after_a_cut_is_the_same_send(teacher, classroom, students, cards):
+    key, mark = uuid.uuid4(), absent(students[0])
+    assert close(teacher, classroom, mark, key=key).status_code == 201
+    for sent in ("07:25", "07:26"):
+        when = phone_time("07:25", sent)
+        assert close(teacher, classroom, mark, key=key, phone_time=when).status_code == 200
+    assert RollCall.objects.count() == 1
+
+
 def test_an_offline_call_keeps_the_time_of_the_phone(teacher, classroom, students, cards, clock):
     clock.move_to(at("16:00", MONDAY + datetime.timedelta(days=1)))
     when = phone_time("07:40", "16:01", sent_day=MONDAY + datetime.timedelta(days=1))

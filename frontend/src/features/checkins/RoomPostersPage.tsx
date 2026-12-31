@@ -6,7 +6,7 @@ import { useAuth } from '../../auth'
 import { Alert, Button, EmptyState } from '../../components/ui'
 import { dayAndMonth, toIsoDate } from '../../utils/week'
 import { useRoomCodesQuery } from './hooks'
-import { RoomQr } from './RoomQr'
+import { QrCode } from '../../components/QrCode'
 
 /** Affiches A4 à coller près des portes : une salle, ou toutes. */
 export function RoomPostersPage() {
@@ -77,7 +77,7 @@ function Poster({ room }: { room: RoomCodeDto }) {
         {room.usual_classroom && <p className="mt-2 text-2xl">{room.usual_classroom}</p>}
       </div>
       <div className="w-3/5">
-        <RoomQr code={room.code} label={`QR de la ${room.name}`} />
+        <QrCode code={room.code} label={`QR de la ${room.name}`} />
       </div>
       <p className="max-w-md text-lg">
         Enseignants : scannez ce QR en arrivant, depuis « Mes cours » dans EduManage.

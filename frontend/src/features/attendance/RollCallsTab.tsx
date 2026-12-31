@@ -5,7 +5,7 @@ import type { RollCallSlotDto } from '../../api/types/attendance'
 import { Alert } from '../../components/ui'
 import { CorrectionPanel } from './CorrectionPanel'
 import { DayField } from './DayField'
-import { clock, plural, rollCallPath } from './format'
+import { clock, doubtText, plural, rollCallPath } from './format'
 import { useRollCallsQuery } from './hooks'
 
 export function RollCallsTab({ date, onDate }: { date: string; onDate: (date: string) => void }) {
@@ -128,6 +128,12 @@ function SlotState({
         <span className="whitespace-nowrap text-[var(--color-primary)]">
           Terminé à {clock(slot.done_at!)}
         </span>
+        {slot.without_card > 0 && (
+          <span className="whitespace-nowrap text-[var(--color-text-muted)]">
+            {slot.without_card} sans carte
+          </span>
+        )}
+        {slot.doubt && <span className="font-medium text-[#a63b00]">{doubtText(slot.doubt)}</span>}
         <button
           type="button"
           aria-pressed={isSelected}

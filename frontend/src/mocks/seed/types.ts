@@ -1,4 +1,5 @@
 import type { MockAttendance } from './attendance'
+import type { MockCard } from './badges'
 import type { MockCheckIns } from './checkIns'
 import type { MockDocumentTemplateRecord } from './documentTemplates'
 import type { MockHonorRollState } from './honorRolls'
@@ -277,6 +278,7 @@ export interface MockDatabaseState extends MockHonorRollState {
   /** Créés au premier usage, voir `mocks/attendance.ts` et `mocks/checkIns.ts` */
   attendance: MockAttendance | null
   checkIns: MockCheckIns | null
+  badges: Map<string, MockCard> | null
   /** Réglages modifiés ; le reste vient des valeurs par défaut */
   schoolSettings: Map<string, Partial<SchoolSettingsValues> & { updated_at?: string }>
   users: MockUserRecord[]
