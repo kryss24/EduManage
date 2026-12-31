@@ -10,6 +10,7 @@ from apps.academics.api.services.enrollments import lock_school
 from apps.academics.models import Student
 from apps.attendance.models import Absence, Justification
 from apps.attendance.proofs import read_proof, save_proof
+from apps.attendance.signals import justification_changed
 from apps.communications.notifications import notify_justification_decided
 from apps.core.exceptions import BusinessError
 from apps.tenants.plans import ensure_feature
@@ -21,6 +22,12 @@ Status = Justification.Status
 
 def _absences_between(student: Student, start, end):
     return Absence.objects.filter(student=student, roll_call__date__range=(start, end))
+
+
+def _announce(justification: Justification) -> None:
+    transaction.on_commit(
+        lambda: justification_changed.send_robust(Justification, justification=justification)
+    )
 
 
 def _create(student: Student, data: dict, request, **fields) -> Justification:
@@ -45,6 +52,7 @@ def _create(student: Student, data: dict, request, **fields) -> Justification:
     # Sans le motif : il peut parler de la santé de l'élève.
     metadata = {"student": str(student.pk), "from": str(start), "to": str(end)}
     audit(request, "create_justification", justification, metadata)
+    _announce(justification)
     return justification
 
 
@@ -98,4 +106,5 @@ def decide(justification: Justification, data: dict, request) -> Justification:
     audit(request, "decide_justification", justification, {"old": old, "new": status})
     if justification.from_parent:
         notify_justification_decided(justification)
+    _announce(justification)
     return justification

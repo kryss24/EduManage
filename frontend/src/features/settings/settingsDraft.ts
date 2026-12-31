@@ -12,6 +12,7 @@ type NumericKey =
   | 'late_after_minutes'
   | 'check_in_opens_before'
   | 'check_in_late_after'
+  | 'repeated_absence_hours'
 
 /** Copie en cours de modification : les nombres restent du texte jusqu'à l'enregistrement. */
 export type SettingsDraft = Omit<SchoolSettingsValues, NumericKey | 'appreciation_bands'> &
@@ -19,7 +20,14 @@ export type SettingsDraft = Omit<SchoolSettingsValues, NumericKey | 'appreciatio
 
 export type SettingsKey = keyof SettingsDraft
 
-export type RulesTab = 'school' | 'grades' | 'payments' | 'parents' | 'attendance' | 'check-in'
+export type RulesTab =
+  | 'school'
+  | 'grades'
+  | 'payments'
+  | 'parents'
+  | 'attendance'
+  | 'check-in'
+  | 'checks'
 
 /** Onglet où se trouve chaque réglage, pour y conduire en cas d'erreur. */
 export const TAB_OF_SETTING: Record<SettingsKey, RulesTab> = {
@@ -45,6 +53,14 @@ export const TAB_OF_SETTING: Record<SettingsKey, RulesTab> = {
   check_in_mode: 'check-in',
   check_in_opens_before: 'check-in',
   check_in_late_after: 'check-in',
+  absence_alerts: 'checks',
+  check_missing_check_in: 'checks',
+  check_missing_roll_call: 'checks',
+  check_wrong_room: 'checks',
+  check_left_during_day: 'checks',
+  check_phone_clock: 'checks',
+  check_repeated_absences: 'checks',
+  repeated_absence_hours: 'checks',
 }
 
 const toNumber = (text: string) =>
@@ -77,6 +93,14 @@ export function toDraft(settings: SchoolSettingsDto): SettingsDraft {
     check_in_mode: settings.check_in_mode,
     check_in_opens_before: settings.check_in_opens_before.toString(),
     check_in_late_after: settings.check_in_late_after.toString(),
+    absence_alerts: settings.absence_alerts,
+    check_missing_check_in: settings.check_missing_check_in,
+    check_missing_roll_call: settings.check_missing_roll_call,
+    check_wrong_room: settings.check_wrong_room,
+    check_left_during_day: settings.check_left_during_day,
+    check_phone_clock: settings.check_phone_clock,
+    check_repeated_absences: settings.check_repeated_absences,
+    repeated_absence_hours: settings.repeated_absence_hours.toString(),
   }
 }
 
@@ -107,6 +131,10 @@ export function validateDraft(draft: SettingsDraft): Partial<Record<SettingsKey,
     if (!Number.isInteger(minutes) || minutes < min || minutes > 60) {
       errors[key] = `Indiquez un nombre de minutes entre ${min} et 60.`
     }
+  }
+  const hours = toNumber(draft.repeated_absence_hours)
+  if (!Number.isInteger(hours) || hours < 1 || hours > 200) {
+    errors.repeated_absence_hours = 'Indiquez un nombre d’heures entre 1 et 200.'
   }
   if (!draft.afternoon_starts_at) {
     errors.afternoon_starts_at = 'Indiquez l’heure où commence l’après-midi.'
@@ -149,6 +177,7 @@ export function toPayload(draft: SettingsDraft, keys: SettingsKey[]): SchoolSett
     late_after_minutes: toNumber(draft.late_after_minutes),
     check_in_opens_before: toNumber(draft.check_in_opens_before),
     check_in_late_after: toNumber(draft.check_in_late_after),
+    repeated_absence_hours: toNumber(draft.repeated_absence_hours),
     appreciation_bands: draft.appreciation_bands.map((band) => ({
       min: toNumber(band.min),
       label: band.label.trim(),

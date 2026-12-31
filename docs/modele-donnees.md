@@ -364,6 +364,13 @@ les coefficients peuvent changer ensuite. Voir
 - `CardReading` : élève passé à l'appel par sa carte, avec l'heure. Sans heure, il était là sans sa carte.
 - `RollCall.doubt` et `CheckIn.doubt` : heure donnée par un téléphone, à vérifier par la direction.
 
+### Contrôles et alertes : `checks.Finding`, `alerts.PushDevice`, `PushDelivery`
+
+- `Finding` : situation à vérifier. `key` la désigne : la même n'est jamais créée deux fois. Fermée sans auteur, elle s'est réglée d'elle-même.
+- `PushDevice` : téléphone d'un compte, sans école. L'adresse d'envoi est unique par son empreinte ; un téléphone n'appartient qu'à un compte.
+- `PushDelivery` : file des alertes à envoyer, vidée après l'envoi ou trois échecs.
+- `communications.Notification.category` : `ATTENDANCE` pour les absences.
+
 ### Modèles de l'école : `reports.DocumentTemplate`, `TemplatePage`, `TemplateVersion`
 
 - `DocumentTemplate` : type (bulletin, carte ou tableau d'honneur), nom, taille en mm, `zones` (brouillon), `is_used`, `archived_at`. Un seul utilisé par école et par type.

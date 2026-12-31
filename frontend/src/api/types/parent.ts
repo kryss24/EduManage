@@ -103,7 +103,7 @@ export interface ParentChildResultsDto {
   honor_rolls: ChildHonorRollDto[]
 }
 
-export type ParentNotificationCategory = 'GRADES' | 'PAYMENT' | 'GENERAL'
+export type ParentNotificationCategory = 'GRADES' | 'PAYMENT' | 'GENERAL' | 'ATTENDANCE'
 
 export interface ParentNotificationDto {
   id: string

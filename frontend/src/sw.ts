@@ -60,6 +60,40 @@ self.addEventListener('message', (event) => {
   }
 })
 
+interface PhoneAlert {
+  title: string
+  body: string
+  url: string
+  tag: string
+}
+
+self.addEventListener('push', (event) => {
+  const { title, body, url, tag } = event.data!.json() as PhoneAlert
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      tag,
+      data: { url },
+      icon: '/icons/icon-192.png',
+      lang: 'fr',
+    }),
+  )
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const { url } = event.notification.data as { url: string }
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window' }).then(async (windows) => {
+      const [open] = windows
+      if (!open) return self.clients.openWindow(url)
+      // L'application change de page elle-même : la recharger perdrait une saisie en cours
+      open.postMessage({ type: 'OPEN_PAGE', url })
+      return open.focus()
+    }),
+  )
+})
+
 if (isDemo) {
   // La démo simule l'API avec MSW, dans ce même service worker. Les écouteurs ci-dessous passent
   // avant ceux de MSW et lui laissent uniquement les requêtes `/api/`.

@@ -20,6 +20,7 @@ EXEMPT_TABLES = {
     "auth_group": "référentiel Django, non utilisé",
     "auth_group_permissions": "référentiel Django, non utilisé",
     "auth_permission": "référentiel Django",
+    "alerts_pushdevice": "téléphone d'un compte, pour toutes ses écoles",
     "axes_accessattempt": "force brute, avant de connaître l'école",
     "axes_accessattemptexpiration": "force brute, avant de connaître l'école",
     "axes_accessfailurelog": "force brute, avant de connaître l'école",

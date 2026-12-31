@@ -1,4 +1,5 @@
 import { addDays, toIsoDate, weekday } from '../utils/week'
+import { alertParents } from './attendanceAlerts'
 import { expectedSlots, hasStarted, pupilsOf, type Slot } from './attendance'
 import { mockDb } from './db'
 import { SCHOOL_A_ID, deterministicUuid } from './seed/constants'
@@ -145,6 +146,11 @@ function addFamily(db: MockAttendance, school: string, days: string[]) {
     }
   }
   for (const call of callsOn(late).slice(0, 1)) addMark(db, call, child.student, 10)
+  for (const date of [late, absent]) {
+    const [call] = callsOn(date)
+    const mine = db.absences.filter((a) => a.roll_call === call?.id && a.student === child.student)
+    if (call) alertParents(call, mine, db)
+  }
   const student = child.student
   addReason(db, school, {
     student,

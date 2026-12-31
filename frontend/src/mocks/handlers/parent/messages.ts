@@ -1,4 +1,5 @@
 import { http, HttpResponse } from 'msw'
+import { attendance } from '../../attendance'
 import { applySimulation, mockDb } from '../../db'
 import { isValidPhone } from '../../helpers'
 import { accountOf } from '../../spaces'
@@ -12,6 +13,8 @@ export const parentMessageHandlers = [
     const auth = requireParentUser(request)
     if ('error' in auth) return auth.error
 
+    // Les alertes d'absence de démonstration suivent la date du jour
+    attendance()
     const mine = mockDb.parentNotifications.filter(
       (n) => auth.schoolIds.includes(n.school) && n.parent_user === auth.user.id,
     )
@@ -48,6 +51,7 @@ export const parentMessageHandlers = [
 
     const auth = requireParentUser(request)
     if ('error' in auth) return auth.error
+    attendance()
     const unread = mockDb.parentNotifications.filter(
       (n) => auth.schoolIds.includes(n.school) && n.parent_user === auth.user.id && !n.is_read,
     )

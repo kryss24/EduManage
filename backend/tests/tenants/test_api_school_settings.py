@@ -40,6 +40,14 @@ DEFAULTS = {
     "check_in_mode": "HALF_DAY",
     "check_in_opens_before": 10,
     "check_in_late_after": 15,
+    "absence_alerts": True,
+    "check_missing_check_in": True,
+    "check_missing_roll_call": True,
+    "check_wrong_room": True,
+    "check_left_during_day": True,
+    "check_phone_clock": True,
+    "check_repeated_absences": True,
+    "repeated_absence_hours": 10,
 }
 
 

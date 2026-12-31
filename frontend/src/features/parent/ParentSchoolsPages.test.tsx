@@ -29,7 +29,7 @@ describe('Un parent, plusieurs écoles : pages', () => {
   it('nomme l’école de chaque notification et filtre par école', async () => {
     const { user, container } = open('/parent/notifications')
     const filter = await screen.findByRole('group', { name: 'Filtrer par école' })
-    expect(await screen.findAllByText(PALMIERS)).toHaveLength(3)
+    expect(await screen.findAllByText(PALMIERS)).toHaveLength(5)
     expect(screen.getAllByText(HORIZON)).toHaveLength(2)
 
     await user.click(within(filter).getByRole('button', { name: /Horizon.*1 non lue/ }))
@@ -41,7 +41,7 @@ describe('Un parent, plusieurs écoles : pages', () => {
     // Seule l'école affichée est marquée comme lue
     await user.click(screen.getByRole('button', { name: 'Tout marquer comme lu' }))
     await screen.findByText('Toutes les notifications sont lues')
-    await screen.findByRole('link', { name: 'Notifications (2 non lues)' })
+    await screen.findByRole('link', { name: 'Notifications (3 non lues)' })
   })
 
   it('affiche l’école, les mots et les reçus de l’enfant choisi', async () => {
@@ -98,7 +98,7 @@ describe('Un parent, plusieurs écoles : pages', () => {
     keepOnlyFirstSchool()
     const { user } = open('/parent/notifications')
     // L'école est tout de même nommée sur chaque notification
-    await waitFor(() => expect(screen.getAllByText(PALMIERS)).toHaveLength(4))
+    await waitFor(() => expect(screen.getAllByText(PALMIERS)).toHaveLength(6))
     expect(screen.queryByRole('group', { name: 'Filtrer par école' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('link', { name: 'Profil' }))
     await screen.findByRole('heading', { name: 'Mes enfants (2)' })

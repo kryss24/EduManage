@@ -18,6 +18,7 @@ from apps.attendance.slots import Slot
 from apps.checkins.models import Arrival, CheckIn, CheckInCorrection, TeacherPhone
 from apps.checkins.phones import use_phone
 from apps.checkins.shifts import Shift, shifts_between
+from apps.checkins.signals import check_in_noted
 from apps.core.exceptions import BusinessError
 from apps.scheduling.models import Room
 from apps.tenants.models import School, SchoolSettings
@@ -212,6 +213,7 @@ def note(school: School, data: dict, request) -> CheckIn:
     # Sans le motif : il peut parler de la santé de l'enseignant.
     metadata = {"date": str(row.date), "old": old[0] or None, "new": row.status}
     audit(request, "note_check_in", row, metadata)
+    transaction.on_commit(lambda: check_in_noted.send_robust(CheckIn, check_in=row))
     return row
 
 

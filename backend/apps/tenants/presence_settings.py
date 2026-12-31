@@ -1,4 +1,4 @@
-"""Réglages de l'appel des élèves et du pointage des enseignants."""
+"""Réglages de l'appel, du pointage, des alertes aux parents et des contrôles."""
 
 from datetime import time
 
@@ -10,6 +10,10 @@ from django.db.models import Q
 class RollCallMode(models.TextChoices):
     HALF_DAY = "HALF_DAY", "Matin et après-midi"
     LESSON = "LESSON", "À chaque cours"
+
+
+def _switch(label: str) -> models.BooleanField:
+    return models.BooleanField(label, default=True, db_default=True)
 
 
 class PresenceSettings(models.Model):
@@ -55,6 +59,20 @@ class PresenceSettings(models.Model):
         validators=[MinValueValidator(1), MaxValueValidator(60)],
     )
 
+    absence_alerts = _switch("prévenir les parents des absences et des retards")
+    check_missing_check_in = _switch("signaler un cours sans pointage")
+    check_missing_roll_call = _switch("signaler un appel non fait")
+    check_wrong_room = _switch("signaler une autre salle scannée")
+    check_left_during_day = _switch("signaler un élève présent puis absent")
+    check_phone_clock = _switch("signaler une heure de téléphone douteuse")
+    check_repeated_absences = _switch("signaler les absences répétées")
+    repeated_absence_hours = models.PositiveSmallIntegerField(
+        "absences répétées à partir de (heures non justifiées)",
+        default=10,
+        db_default=10,
+        validators=[MinValueValidator(1), MaxValueValidator(200)],
+    )
+
     class Meta:
         abstract = True
 
@@ -69,5 +87,9 @@ PRESENCE_CONSTRAINTS = [
             check_in_opens_before__lte=60, check_in_late_after__gte=1, check_in_late_after__lte=60
         ),
         name="settings_check_in_range",
+    ),
+    models.CheckConstraint(
+        condition=Q(repeated_absence_hours__gte=1, repeated_absence_hours__lte=200),
+        name="settings_repeated_absence_range",
     ),
 ]

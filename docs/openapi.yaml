@@ -3669,6 +3669,299 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/checks/:
+    get:
+      operationId: checks_list
+      description: '`open_count` : tous les constats à traiter, quel que soit le filtre.'
+      summary: Constats à traiter, ou déjà traités
+      parameters:
+      - in: query
+        name: closed
+        schema:
+          type: boolean
+          default: false
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - in: query
+        name: subject
+        schema:
+          enum:
+          - ROLL_CALL
+          - CHECK_IN
+          - ABSENCE
+          type: string
+          minLength: 1
+        description: |-
+          * `ROLL_CALL` - Appel
+          * `CHECK_IN` - Pointage
+          * `ABSENCE` - Absence
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - checks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFindingList'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/checks/{id}/:
+    get:
+      operationId: checks_retrieve
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: Un constat et ses détails
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - checks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FindingDetail'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/checks/{id}/close/:
+    post:
+      operationId: checks_close_create
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: Marquer comme traité
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - checks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Close'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Close'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Close'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FindingDetail'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/checks/{id}/reopen/:
+    post:
+      operationId: checks_reopen_create
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: Remettre à traiter
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - checks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FindingDetail'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/classrooms/{classroom_id}/grades-summary/:
     get:
       operationId: classrooms_grades_summary_retrieve
@@ -7265,6 +7558,294 @@ paths:
                 $ref: '#/components/schemas/Error'
         '409':
           description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/parent/alerts/:
+    get:
+      operationId: parent_alerts_retrieve
+      summary: Mes téléphones alertés
+      tags:
+      - parent
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Alerts'
+          description: ''
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/parent/alerts/devices/:
+    post:
+      operationId: parent_alerts_devices_create
+      summary: Activer les alertes sur ce téléphone
+      tags:
+      - parent
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeviceWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeviceWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/parent/alerts/devices/{id}/:
+    patch:
+      operationId: parent_alerts_devices_partial_update
+      summary: Choisir ce qui s'affiche sur l'écran verrouillé
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - parent
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDevice'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDevice'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDevice'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: parent_alerts_devices_destroy
+      summary: Ne plus alerter ce téléphone
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - parent
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/parent/alerts/devices/{id}/test/:
+    post:
+      operationId: parent_alerts_devices_test_create
+      summary: Envoyer un essai
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - parent
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Done'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
           content:
             application/json:
               schema:
@@ -15745,6 +16326,20 @@ components:
       - students_count
       - teachers_count
       - tuition
+    Alerts:
+      type: object
+      properties:
+        public_key:
+          type: string
+          nullable: true
+          description: '`null` : les alertes ne sont pas configurées.'
+        devices:
+          type: array
+          items:
+            $ref: '#/components/schemas/Device'
+      required:
+      - devices
+      - public_key
     AlignEnum:
       enum:
       - left
@@ -16003,11 +16598,13 @@ components:
       enum:
       - GRADES
       - PAYMENT
+      - ATTENDANCE
       - GENERAL
       type: string
       description: |-
         * `GRADES` - Résultats
         * `PAYMENT` - Paiement
+        * `ATTENDANCE` - Absence
         * `GENERAL` - Général
     ChangePassword:
       type: object
@@ -16765,6 +17362,13 @@ components:
       - en_teacher
       - fr_teacher
       - is_complete
+    Close:
+      type: object
+      properties:
+        comment:
+          type: string
+          default: ''
+          maxLength: 300
     Consents:
       type: object
       properties:
@@ -16963,6 +17567,51 @@ components:
           type: string
       required:
       - detail
+    Device:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+          title: Appareil
+        fingerprint:
+          type: string
+          readOnly: true
+          title: Empreinte SHA-256 de l'adresse
+          description: 'SHA-256 de l''adresse : le téléphone s''y reconnaît.'
+        discreet:
+          type: boolean
+          title: Sans prénom sur l'écran verrouillé
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Créé le
+      required:
+      - created_at
+      - fingerprint
+      - id
+      - name
+    DeviceWrite:
+      type: object
+      properties:
+        endpoint:
+          type: string
+          maxLength: 1000
+        p256dh:
+          type: string
+          maxLength: 100
+        auth:
+          type: string
+          maxLength: 40
+      required:
+      - auth
+      - endpoint
+      - p256dh
     DirectionLesson:
       type: object
       description: Avec la décision, que les parents et les enseignants ne voient
@@ -17599,6 +18248,179 @@ components:
       - total_collected
       - total_expected
       - total_remaining
+    Finding:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/FindingKindEnum'
+          readOnly: true
+          title: Contrôle
+        label:
+          type: string
+          readOnly: true
+          title: Constat
+        day:
+          type: string
+          format: date
+          readOnly: true
+          title: Jour
+        time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          nullable: true
+        who:
+          type: string
+          readOnly: true
+          description: Élève, sinon enseignant ; vide sans l'un.
+        student:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+          title: Élève
+        teacher:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+          title: Enseignant
+        classroom:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+          title: Classe
+        classroom_name:
+          type: string
+          nullable: true
+        comment:
+          type: string
+          readOnly: true
+          title: Commentaire
+        closed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Traité le
+        closed_by:
+          type: string
+          nullable: true
+      required:
+      - classroom
+      - closed_at
+      - comment
+      - day
+      - id
+      - kind
+      - label
+      - student
+      - teacher
+      - time
+      - who
+    FindingDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/FindingKindEnum'
+          readOnly: true
+          title: Contrôle
+        label:
+          type: string
+          readOnly: true
+          title: Constat
+        day:
+          type: string
+          format: date
+          readOnly: true
+          title: Jour
+        time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          nullable: true
+        who:
+          type: string
+          readOnly: true
+          description: Élève, sinon enseignant ; vide sans l'un.
+        student:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+          title: Élève
+        teacher:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+          title: Enseignant
+        classroom:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+          title: Classe
+        classroom_name:
+          type: string
+          nullable: true
+        comment:
+          type: string
+          readOnly: true
+          title: Commentaire
+        closed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Traité le
+        closed_by:
+          type: string
+          nullable: true
+        lines:
+          type: array
+          items:
+            type: string
+          readOnly: true
+          description: Ce qui a été noté, quand et par qui.
+      required:
+      - classroom
+      - closed_at
+      - comment
+      - day
+      - id
+      - kind
+      - label
+      - lines
+      - student
+      - teacher
+      - time
+      - who
+    FindingKindEnum:
+      enum:
+      - MISSING_CHECK_IN
+      - MISSING_ROLL_CALL
+      - WRONG_ROOM
+      - LEFT_DURING_DAY
+      - PHONE_CLOCK
+      - REPEATED_ABSENCES
+      type: string
+      description: |-
+        * `MISSING_CHECK_IN` - Cours sans pointage
+        * `MISSING_ROLL_CALL` - Appel non fait
+        * `WRONG_ROOM` - Autre salle scannée
+        * `LEFT_DURING_DAY` - Élève présent puis absent
+        * `PHONE_CLOCK` - Heure du téléphone à vérifier
+        * `REPEATED_ABSENCES` - Absences répétées
     FirstAdmin:
       type: object
       description: Premier administrateur, invité à la création de l'école.
@@ -19427,6 +20249,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DocumentTemplate'
+    PaginatedFindingList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Finding'
     PaginatedGradeRecordList:
       type: object
       required:
@@ -20278,6 +21123,30 @@ components:
               * `REFUSED` - Refusée
           description: Réponse par identifiant d'élève. Un enfant absent garde la
             sienne.
+    PatchedDevice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+          title: Appareil
+        fingerprint:
+          type: string
+          readOnly: true
+          title: Empreinte SHA-256 de l'adresse
+          description: 'SHA-256 de l''adresse : le téléphone s''y reconnaît.'
+        discreet:
+          type: boolean
+          title: Sans prénom sur l'écran verrouillé
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Créé le
     PatchedDocumentTemplate:
       type: object
       description: '`zones` : le brouillon. `missing_zones` : à placer avant de pouvoir
@@ -20795,6 +21664,32 @@ components:
           maximum: 60
           minimum: 1
           title: Enseignant en retard à partir de (minutes)
+        absence_alerts:
+          type: boolean
+          title: Prévenir les parents des absences et des retards
+        check_missing_check_in:
+          type: boolean
+          title: Signaler un cours sans pointage
+        check_missing_roll_call:
+          type: boolean
+          title: Signaler un appel non fait
+        check_wrong_room:
+          type: boolean
+          title: Signaler une autre salle scannée
+        check_left_during_day:
+          type: boolean
+          title: Signaler un élève présent puis absent
+        check_phone_clock:
+          type: boolean
+          title: Signaler une heure de téléphone douteuse
+        check_repeated_absences:
+          type: boolean
+          title: Signaler les absences répétées
+        repeated_absence_hours:
+          type: integer
+          maximum: 200
+          minimum: 1
+          title: Absences répétées à partir de (heures non justifiées)
         updated_at:
           type: string
           format: date-time
@@ -22863,6 +23758,32 @@ components:
           maximum: 60
           minimum: 1
           title: Enseignant en retard à partir de (minutes)
+        absence_alerts:
+          type: boolean
+          title: Prévenir les parents des absences et des retards
+        check_missing_check_in:
+          type: boolean
+          title: Signaler un cours sans pointage
+        check_missing_roll_call:
+          type: boolean
+          title: Signaler un appel non fait
+        check_wrong_room:
+          type: boolean
+          title: Signaler une autre salle scannée
+        check_left_during_day:
+          type: boolean
+          title: Signaler un élève présent puis absent
+        check_phone_clock:
+          type: boolean
+          title: Signaler une heure de téléphone douteuse
+        check_repeated_absences:
+          type: boolean
+          title: Signaler les absences répétées
+        repeated_absence_hours:
+          type: integer
+          maximum: 200
+          minimum: 1
+          title: Absences répétées à partir de (heures non justifiées)
         updated_at:
           type: string
           format: date-time

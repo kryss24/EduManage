@@ -16,6 +16,7 @@ from apps.academics.models import Classroom, Student
 from apps.accounts.features import AccessLevel, access_level_for, level_satisfies
 from apps.attendance.models import Absence, Mark, RollCall, RollCallCorrection
 from apps.attendance.phone_clock import Moment, moment_of
+from apps.attendance.signals import roll_call_closed, roll_call_corrected
 from apps.attendance.slots import Slot, slots_of_day
 from apps.badges.readings import save_readings
 from apps.core.audit import record_audit
@@ -148,6 +149,7 @@ def close_roll_call(school: School, data: dict, request) -> RollCall:
             "scanned": scanned,
         },
     )
+    transaction.on_commit(lambda: roll_call_closed.send_robust(RollCall, roll_call=roll_call))
     return roll_call
 
 
@@ -177,7 +179,7 @@ def correct_roll_call(roll_call: RollCall, data: dict, request) -> None:
     settings = get_school_settings(roll_call.school)
     pupils = {pupil.pk: pupil for pupil in pupils_of(roll_call)}
     current = {row.student_id: (row.status, row.late_minutes) for row in roll_call.absences.all()}
-    changed = 0
+    changed = []
     for student, mark in _by_student(data["marks"], pupils).items():
         old, new = current.get(student.pk, (Mark.PRESENT.value, 0)), _settled(mark, settings)
         if old == new:
@@ -194,11 +196,14 @@ def correct_roll_call(roll_call: RollCall, data: dict, request) -> None:
             reason=data["reason"],
             corrected_by=request.user,
         )
-        changed += 1
+        changed.append(student.pk)
     if not changed:
         raise BusinessError("Cette correction ne change rien.", code="nothing_to_correct")
     # Sans le motif : il peut parler de la santé d'un élève.
-    audit(request, "correct_roll_call", roll_call, {"pupils": changed})
+    audit(request, "correct_roll_call", roll_call, {"pupils": len(changed)})
+    transaction.on_commit(
+        lambda: roll_call_corrected.send_robust(RollCall, roll_call=roll_call, students=changed)
+    )
 
 
 def requested_day(school: School, day: date | None) -> date:

@@ -2,11 +2,11 @@
 
 Source unique : `backend/apps/tenants/plans.py` (`PLAN_LIMITS`).
 
-| Offre | Classes | Élèves | Espace parent | Échanges avec les parents | Pointage et cartes à scanner | SMS par mois | Logo |
-|---|---|---|---|---|---|---|---|
-| `STARTER` | 6 | 200 | oui | non | non | 0 | non |
-| `STANDARD` | 15 | 600 | oui | oui | oui | 200 | oui |
-| `PREMIUM` | illimité | illimité | oui | oui | oui | illimité | oui |
+| Offre | Classes | Élèves | Espace parent | Échanges avec les parents | Pointage et cartes à scanner | Contrôles automatiques | SMS par mois | Logo |
+|---|---|---|---|---|---|---|---|---|
+| `STARTER` | 6 | 200 | oui | non | non | non | 0 | non |
+| `STANDARD` | 15 | 600 | oui | oui | oui | non | 200 | oui |
+| `PREMIUM` | illimité | illimité | oui | oui | oui | oui | illimité | oui |
 
 **Espace parent** : consulter l'emploi du temps, les notes et les paiements. **Échanges** : mots, demandes et notifications (`SCRUM-48`).
 
@@ -15,7 +15,7 @@ Source unique : `backend/apps/tenants/plans.py` (`PLAN_LIMITS`).
 ## Utilisation
 
 - `ensure_quota(school, "classrooms" | "students", academic_year=None)` : à appeler **dans la transaction** de la création. Verrouille l'école, compte, puis lève `409 plan_quota_exceeded` si la limite est atteinte.
-- `ensure_feature(school, "parent_space" | "parent_messages" | "logo" | "teacher_check_in" | "pupil_badges")` : lève `403 plan_feature_unavailable`.
+- `ensure_feature(school, "parent_space" | "parent_messages" | "logo" | "teacher_check_in" | "pupil_badges" | "automatic_checks")` : lève `403 plan_feature_unavailable`.
 
 | Limite | Appliquée par |
 |---|---|
@@ -25,6 +25,8 @@ Source unique : `backend/apps/tenants/plans.py` (`PLAN_LIMITS`).
 | Élèves | inscription ou réactivation d'un élève (`/api/students/`) |
 | Pointage des enseignants | activation du réglage, pointer, noter une arrivée, renouveler un QR. Si l'offre baisse, il s'arrête sans rien effacer |
 | Cartes à scanner | QR imprimé, lecture des cartes à l'appel, remplacement d'une carte. Si l'offre baisse, l'appel se fait à la main, sans rien effacer |
+| Alertes d'absence aux parents | comprises dans les échanges avec les parents |
+| Contrôles automatiques | recherche des situations et liste « À vérifier ». Si l'offre baisse, ils s'arrêtent sans rien effacer |
 | Logo | envoi du logo (`/api/school-settings/images/`) |
 | SMS | pas encore de module concerné |
 

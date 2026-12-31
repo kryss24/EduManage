@@ -17,6 +17,8 @@ urlpatterns = [
     path("api/check-ins/", include("apps.checkins.api.urls")),
     path("api/", include("apps.reports.api.urls")),
     path("api/", include("apps.communications.api.urls")),
+    path("api/parent/alerts/", include("apps.alerts.api.urls")),
+    path("api/checks/", include("apps.checks.api.urls")),
     path("api/", include("apps.consents.api.urls")),
     path("api/", include("apps.platform.api.urls")),
     path("api/", include("apps.finance.api.salary_urls")),

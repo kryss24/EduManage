@@ -20,6 +20,7 @@ pytestmark = pytest.mark.django_db
 ID = uuid.UUID(int=1)
 CONSENTS = "/api/parent/consents/"
 PARENT_ROUTES = [
+    ("get", "/api/parent/alerts/"),
     ("get", CHILDREN),
     ("get", f"{CHILDREN}{ID}/overview/"),
     ("get", f"{CHILDREN}{ID}/results/"),

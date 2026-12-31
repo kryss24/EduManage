@@ -11,7 +11,7 @@
 1. **Isolation par parent** : chaque requête `/api/parent/*` filtre impérativement sur les élèves rattachés à `request.user` via `Guardian` / `StudentGuardian`.
 2. Toute tentative d'accès aux résultats ou à la pension d'un enfant non rattaché renvoie **`404 Not Found`** (jamais `403`, afin de ne pas divulguer l'existence d'un élève).
 3. **Publication des notes** : le parent ne voit **jamais** les notes d'une séquence dont `workflow_status !== "PUBLISHED"`. Si la séquence n'est pas publiée, `is_published` vaut `false` et `overall_average`, `rank`, `grades` restent masqués.
-4. **Notifications in-app** : aucune dépendance push/SMS en F5 ; les notifications sont une liste consultée et rafraîchie dans l'application (interrogation toutes les 60 s tant que l'onglet est actif).
+4. **Notifications in-app** : aucune dépendance push/SMS en F5 (les alertes sur le téléphone sont venues avec `SCRUM-52`, voir [`alerts.md`](alerts.md)) ; les notifications sont une liste consultée et rafraîchie dans l'application (interrogation toutes les 60 s tant que l'onglet est actif).
 
 ---
 
@@ -77,7 +77,7 @@ Résultats détaillés par matière pour une séquence donnée.
 Échange suivi jusqu'à l'accord des deux parties : voir [`support-requests.md`](support-requests.md).
 
 ### 2.5 `GET /api/parent/notifications/`, `POST /api/parent/notifications/{id}/read/` & `POST /api/parent/notifications/read-all/`
-Liste des notifications in-app du parent (`unread_count`, `results[]` avec `id`, `title`, `message`, `category`: `"GRADES" | "PAYMENT" | "GENERAL"`, `is_read`, `created_at`, `student_id`).
+Liste des notifications in-app du parent (`unread_count`, `results[]` avec `id`, `title`, `message`, `category`: `"GRADES" | "PAYMENT" | "GENERAL" | "ATTENDANCE"`, `is_read`, `created_at`, `student_id`).
 
 ### 2.6 `GET /api/parent/profile/` & `PATCH /api/parent/profile/`
 Profil du parent connecté :

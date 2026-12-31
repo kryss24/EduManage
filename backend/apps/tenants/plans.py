@@ -20,6 +20,7 @@ class PlanLimits:
     logo: bool
     teacher_check_in: bool
     pupil_badges: bool  # QR des cartes d'élève et appel par scan
+    automatic_checks: bool  # absences et pointages à vérifier
 
 
 PLAN_LIMITS = {
@@ -32,6 +33,7 @@ PLAN_LIMITS = {
         logo=False,
         teacher_check_in=False,
         pupil_badges=False,
+        automatic_checks=False,
     ),
     School.Plan.STANDARD: PlanLimits(
         classrooms=15,
@@ -42,6 +44,7 @@ PLAN_LIMITS = {
         logo=True,
         teacher_check_in=True,
         pupil_badges=True,
+        automatic_checks=False,
     ),
     School.Plan.PREMIUM: PlanLimits(
         classrooms=None,
@@ -52,6 +55,7 @@ PLAN_LIMITS = {
         logo=True,
         teacher_check_in=True,
         pupil_badges=True,
+        automatic_checks=True,
     ),
 }
 
@@ -65,6 +69,7 @@ _FEATURE_LABELS = {
     "logo": "le logo de l'école",
     "teacher_check_in": "le pointage des enseignants",
     "pupil_badges": "le scan des cartes d'élève",
+    "automatic_checks": "les contrôles automatiques",
 }
 
 

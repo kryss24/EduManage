@@ -66,6 +66,10 @@
 | `/api/check-ins/room-codes/{pk}/renew/` | POST | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/check-ins/teachers/{pk}/` | GET | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/check-ins/teachers/{pk}/unlink-phone/` | POST | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/checks/` | GET | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/checks/{pk}/` | GET | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/checks/{pk}/close/` | POST | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/checks/{pk}/reopen/` | POST | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/classrooms/{classroom_id}/grades-summary/` | GET | `grades` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
 | `/api/classrooms/{classroom_id}/report-cards/export/` | POST | `report_cards` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
 | `/api/classrooms/{classroom_id}/teachers/` | GET | `classrooms` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
@@ -119,6 +123,11 @@
 | `/api/licences/` | POST | `tenants` | A | SUPER_ADMIN |
 | `/api/licences/{pk}/` | PATCH | `tenants` | A | SUPER_ADMIN |
 | `/api/licences/{pk}/` | DELETE | `tenants` | A | SUPER_ADMIN |
+| `/api/parent/alerts/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
+| `/api/parent/alerts/devices/` | POST | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
+| `/api/parent/alerts/devices/{pk}/` | PATCH | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
+| `/api/parent/alerts/devices/{pk}/` | DELETE | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
+| `/api/parent/alerts/devices/{pk}/test/` | POST | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/children/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/children/{student_id}/absence-reasons/` | POST | — (Réservées aux parents, pour leurs enfants) | — | PARENT |
 | `/api/parent/children/{student_id}/attendance/` | GET | — (Réservées aux parents, pour leurs enfants) | — | PARENT |

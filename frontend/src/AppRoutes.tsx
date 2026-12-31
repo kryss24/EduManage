@@ -56,7 +56,7 @@ import {
 } from './lazyPages'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { UpdatePrompt } from './pwa/UpdatePrompt'
+import { AppSignals } from './pwa/AppSignals'
 
 const PARENT_ROUTES = (
   <Route element={<ProtectedRoute allowedRoles={['PARENT']} />}>
@@ -301,7 +301,7 @@ export function AppRoutes() {
       <CookieNotice />
       <ReauthDialog />
       <OfflineSync />
-      <UpdatePrompt />
+      <AppSignals />
     </>
   )
 }

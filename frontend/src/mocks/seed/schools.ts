@@ -13,7 +13,7 @@ export function seedSchools({ now }: SeedSchoolsParams) {
       id: SCHOOL_A_ID,
       name: '[DEMO] École Les Palmiers',
       city: 'Douala',
-      plan: 'STANDARD',
+      plan: 'PREMIUM',
       currency: 'XAF',
       timezone: 'Africa/Douala',
       is_active: true,

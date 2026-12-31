@@ -1,8 +1,8 @@
 import type { ClassroomDto } from '../../api/generated/schema'
+import type { MockParentNotificationRecord } from './alerts'
 import { deterministicUuid, SCHOOL_A_ID } from './constants'
 import type {
   MockSupportRecord,
-  MockParentNotificationRecord,
   MockEnrollmentRecord,
   MockUserRecord,
 } from './types'

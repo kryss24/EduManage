@@ -20,6 +20,7 @@ class Notification(TenantModel):
     class Category(models.TextChoices):
         GRADES = "GRADES", "Résultats"
         PAYMENT = "PAYMENT", "Paiement"
+        ATTENDANCE = "ATTENDANCE", "Absence"
         GENERAL = "GENERAL", "Général"
 
     user = models.ForeignKey(

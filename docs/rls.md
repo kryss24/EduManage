@@ -28,7 +28,7 @@ Aucun contexte n'existe dans un `on_commit`, un fil, une commande ou le worker. 
 
 ## Inventaire
 
-**59 tables protégées** : toutes celles des `TenantModel`, plus quatre cas particuliers.
+**61 tables protégées** : toutes celles des `TenantModel`, plus quatre cas particuliers.
 
 | Table | Règle |
 |---|---|
@@ -46,6 +46,7 @@ Aucun contexte n'existe dans un `on_commit`, un fil, une commande ou le worker. 
 | `auth_*`, `accounts_user_groups`, `accounts_user_user_permissions`, `django_content_type` | Référentiels de Django, sans donnée d'école |
 | `platform_licence*`, `platform_publisher` | Données d'EduManage, sans école |
 | `consents_termsacceptance` | Version acceptée par un compte, pour toutes ses écoles. Le parent ne lit que la sienne. |
+| `alerts_pushdevice` | Téléphones d'un compte, pour toutes ses écoles. Le parent ne lit que les siens, sans l'adresse d'envoi. |
 | `django_session`, `django_admin_log` | Administration Django, absente en production |
 | `django_cache`, `django_migrations` | Techniques, hors modèles. Le cache contient des compteurs de débit. |
 

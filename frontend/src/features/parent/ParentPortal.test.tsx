@@ -35,7 +35,7 @@ describe('Espace parent mobile-first (360 px), bulletins publiés et cloisonneme
       await screen.findByRole('heading', { name: 'Grace Kamga' })
       expect(screen.getAllByText('[DEMO] École Les Palmiers')[0]).toBeInTheDocument()
       await screen.findByRole('link', {
-        name: /Notifications \(3 non lues\)/i,
+        name: /Notifications \(4 non lues\)/i,
       })
       expect(await axe(container)).toHaveNoViolations()
 
@@ -124,7 +124,7 @@ describe('Espace parent mobile-first (360 px), bulletins publiés et cloisonneme
       })
       await user.click(markReadBtns[0]!)
       await screen.findByRole('link', {
-        name: /Notifications \(2 non lues\)/i,
+        name: /Notifications \(3 non lues\)/i,
       })
       await user.click(screen.getByRole('button', { name: 'Tout marquer comme lu' }))
       await screen.findByText('Toutes les notifications sont lues')

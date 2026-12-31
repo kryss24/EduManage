@@ -81,7 +81,8 @@ def test_a_parent_proposes_and_the_school_answers(direction, parent, child, miss
 def test_the_parent_is_told_without_any_detail(direction, parent, child, missing):
     pk = send(parent, child).json()["id"]
     decide(direction, pk, False, "Certificat demandé")
-    text = " ".join(Notification.objects.values_list("message", flat=True))
+    rows = Notification.objects.values_list("title", "message")
+    text = " ".join(f"{title} {message}" for title, message in rows)
     assert child.first_name in text
     assert "Fièvre" not in text and "Certificat" not in text
 

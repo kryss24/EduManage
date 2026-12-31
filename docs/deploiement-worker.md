@@ -1,6 +1,6 @@
-# Déployer le processus d'export (`run_worker`)
+# Déployer le processus d'export et d'alertes (`run_worker`)
 
-Les archives de bulletins sont créées par un processus séparé de l'API. Il est inclus dans `deploy/production/compose.yml` ([`deploiement-vps.md`](deploiement-vps.md)) ; pour un autre hébergement, voir ci-dessous. Sans lui, tout fonctionne sauf l'export d'une classe, qui reste « en attente ».
+Les archives de bulletins et les alertes sur les téléphones partent d'un processus séparé de l'API. Il est inclus dans `deploy/production/compose.yml` ([`deploiement-vps.md`](deploiement-vps.md)) ; pour un autre hébergement, voir ci-dessous. Sans lui, tout fonctionne sauf l'export d'une classe, qui reste « en attente », et les alertes sur les téléphones : les parents ne voient les messages que dans EduManage.
 
 ## Service à ajouter au fichier compose de production
 
@@ -19,7 +19,7 @@ Les archives de bulletins sont créées par un processus séparé de l'API. Il e
         condition: service_healthy
 ```
 
-- **Variables** : exactement celles de l'API, dont `RECEIPT_SIGNING_KEY` (les réglages de production refusent de démarrer sans elle). Aucune nouvelle variable.
+- **Variables** : exactement celles de l'API, dont `RECEIPT_SIGNING_KEY` (les réglages de production refusent de démarrer sans elle). `PUSH_PRIVATE_KEY` active les alertes sur les téléphones, avec la même valeur pour l'API et le worker.
 - **Aucun port, aucun volume** : la file et les archives sont dans PostgreSQL.
 - **Migrations** : elles restent faites par l'API. Au premier déploiement, démarrer le worker après elles ; s'il démarre trop tôt, il s'arrête et `restart` le relance.
 - **Arrêt** : `SIGTERM` laisse finir l'export en cours, d'où les 60 secondes.
@@ -38,6 +38,18 @@ Après la mise à jour de l'image, relancer les deux services ensemble : `docker
 ## Sans service supplémentaire
 
 `python manage.py run_worker --once` traite la file, supprime les archives expirées et s'arrête. Lancée chaque minute par `cron`, cette commande remplace le service, avec jusqu'à une minute d'attente.
+
+## Alertes sur les téléphones
+
+Le serveur doit pouvoir joindre en HTTPS `fcm.googleapis.com`, `updates.push.services.mozilla.com`, `*.push.apple.com` et `*.notify.windows.com`. Une alerte est essayée trois fois, à deux minutes d'écart.
+
+`PUSH_PRIVATE_KEY` est créée par `init.sh`. Sur un serveur installé avant `SCRUM-52`, l'ajouter au `.env` :
+
+```sh
+echo "PUSH_PRIVATE_KEY=$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=')" >> .env
+```
+
+Sans elle, l'application ne propose pas les alertes. **Ne plus la changer ensuite** : chaque parent devrait les réactiver.
 
 ## Surveiller
 

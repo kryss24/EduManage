@@ -1,6 +1,8 @@
-# Tâches quotidiennes (`cron`)
+# Tâches planifiées (`cron`)
 
 La sauvegarde de la base à 1 h 30 ([`deploiement-vps.md`](deploiement-vps.md)), et `delete_old_notifications`, qui supprime les notifications de plus de 180 jours, chaque nuit à 2 h 15, et `delete_old_usage`, qui supprime la mesure d'usage de plus de 100 jours, à 2 h 25.
+
+`run_checks` cherche les situations à vérifier des écoles en Premium ([contrat](api-contracts/checks.md)) : toutes les 15 minutes, et sur les huit derniers jours à 2 h 35.
 
 | Fichier | Rôle |
 |---|---|
