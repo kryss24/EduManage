@@ -41,6 +41,7 @@ Une zone est une information et son emplacement, en **millimètres** depuis le c
 | | `classroom` | Obligatoire | Oui | Oui |
 | | `birth_date` | | Oui | |
 | | `photo` | Oui | Obligatoire | Oui |
+| | `qr_code` | | Oui | |
 | Résultats | `marks` | Obligatoire | | |
 | | `average` | Obligatoire | | Oui |
 | | `rank` | Oui | | Oui |
@@ -56,6 +57,8 @@ Une zone est une information et son emplacement, en **millimètres** depuis le c
 Le tableau des notes (`marks`) a en plus `columns` (`[{ key, width }]`), `header`, `borders` et `row_height`. Colonnes : `subject`, `teacher`, `value`, `coefficient`, `points`, `class_average`, `appreciation`. Sa largeur est celle de ses colonnes.
 
 Une information se place une seule fois, sauf `mask`. 60 zones au plus. Une zone qui dépasse du document est refusée (`400`).
+
+Le QR (`qr_code`) est carré, de 18 mm au moins, sur un fond blanc ajouté automatiquement. Il n'est imprimé que si l'offre a le scan ([`badges.md`](badges.md)).
 
 ### Effacer ce qui est déjà écrit
 

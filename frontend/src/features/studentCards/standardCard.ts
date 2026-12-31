@@ -31,9 +31,10 @@ export const STANDARD_ZONES: ZoneDto[] = [
   zone('year', 'front', [62, 4, 19.6, 7], { size: 7, align: 'right', color: '#5b6472' }),
   zone('photo', 'front', [4.3, 17.3, 23.4, 30.4]),
   zone('student_name', 'front', [32, 16.5, 49, 7], { size: 11, bold: true }),
-  zone('classroom', 'front', [45, 24.5, 36, 5], { size: 9 }),
-  zone('birth_date', 'front', [45, 32, 36, 5], { size: 9 }),
-  zone('matricule', 'front', [45, 39.5, 36, 5], { size: 9, bold: true }),
+  zone('classroom', 'front', [43, 24.5, 18.5, 5], { size: 9 }),
+  zone('birth_date', 'front', [43, 32, 18.5, 5], { size: 9 }),
+  zone('matricule', 'front', [43, 39.5, 18.5, 5], { size: 9, bold: true }),
+  zone('qr_code', 'front', [62, 25.5, 21, 21]),
   zone('school_contact', 'back', [6, 9, 73.6, 6], { align: 'center' }),
   zone('head_signature', 'back', [45, 29, 34, 21], { size: 7, align: 'center' }),
 ]

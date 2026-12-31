@@ -24,6 +24,7 @@ Ce dossier regroupe les spécifications d'API rédigées par le frontend pour le
 - Emploi du temps (`SCRUM-48`) : [`timetable.md`](timetable.md)
 - Présences (`SCRUM-49`) : [`attendance.md`](attendance.md)
 - Pointage des enseignants (`SCRUM-50`) : [`check-ins.md`](check-ins.md)
+- Cartes à scanner et appel sans réseau (`SCRUM-51`) : [`badges.md`](badges.md)
 - Tableaux d'honneur (`SCRUM-45`) : [`honor-rolls.md`](honor-rolls.md)
 - Réglages de l'établissement (`SCRUM-33`) : [`docs/api-school-settings.md`](../api-school-settings.md), écarts avec le contrat : [`school-settings-ecarts.md`](school-settings-ecarts.md)
 - Élèves, inscriptions, tuteurs et photos (`SCRUM-12`) : [`docs/api-students.md`](../api-students.md), écarts avec le contrat : [`students-ecarts.md`](students-ecarts.md)

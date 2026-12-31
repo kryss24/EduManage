@@ -118,8 +118,8 @@ class CheckInViewSet(CheckInBase):
         responses={201: MineSerializer, 409: CONFLICT},
     )
     def create(self, request):
-        code = self._validated(ScanSerializer)["code"]
-        _shift, cookie = scan(self.get_scoped_school(), code, request)
+        data = self._validated(ScanSerializer)
+        _shift, cookie = scan(self.get_scoped_school(), data, request)
         response = self._mine(status.HTTP_201_CREATED)
         set_phone_cookie(response, cookie)
         return response

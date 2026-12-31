@@ -13,6 +13,7 @@ from apps.academics.api.services.context import school_zone
 from apps.academics.api.services.enrollments import lock_school
 from apps.academics.models import Teacher
 from apps.attendance.api.services import audit, visible_slots
+from apps.attendance.phone_clock import moment_of
 from apps.attendance.slots import Slot
 from apps.checkins.models import Arrival, CheckIn, CheckInCorrection, TeacherPhone
 from apps.checkins.phones import use_phone
@@ -93,13 +94,17 @@ def _open_shift(shifts: list[Shift], settings: SchoolSettings, now: datetime) ->
 
 
 @transaction.atomic
-def scan(school: School, code: str, request) -> tuple[Shift, str]:
-    """Une seconde lecture du QR ne change rien : la première heure reste."""
+def scan(school: School, data: dict, request) -> tuple[Shift, str]:
+    """Une seconde lecture du QR ne change rien : la première heure reste.
+
+    Sans réseau, le scan arrive plus tard : l'heure du téléphone compte.
+    """
+    moment = moment_of(school, data.get("phone_time"))
     lock_school(school)
     settings = get_school_settings(school)
     ensure_active(school, settings)
     teacher = own_profile(school, request.user)
-    room, now = _scanned_room(school, code), local_now(school)
+    room, now = _scanned_room(school, data["code"]), moment.at
     shifts = shifts_between(school, settings, now.date(), now.date(), teacher)
     shift = _open_shift(shifts, settings, now)
     cookie = use_phone(teacher, request)
@@ -121,6 +126,8 @@ def scan(school: School, code: str, request) -> tuple[Shift, str]:
         late_minutes=_late_minutes(shift.start_time, arrived, settings),
         scanned_room=room.name,
         wrong_room=expected is not None and expected != room,
+        offline=moment.from_phone,
+        doubt=moment.doubt,
     )
     metadata = {"date": str(shift.date), "room": str(room.pk)}
     audit(request, "check_in", shift.check_in, metadata)
@@ -190,7 +197,7 @@ def note(school: School, data: dict, request) -> CheckIn:
     )
     row.status, row.arrived_at = data["status"], arrived
     row.late_minutes = _late_minutes(shift.start_time, arrived, settings) if arrived else 0
-    row.noted_by, row.reason = request.user, data["reason"]
+    row.noted_by, row.reason, row.doubt = request.user, data["reason"], ""
     row.save()
     CheckInCorrection.objects.create(
         school=school,

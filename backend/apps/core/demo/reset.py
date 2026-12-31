@@ -17,6 +17,7 @@ from apps.academics.models import (
 )
 from apps.accounts.models import SchoolAccess, User
 from apps.attendance.models import Absence, Justification, RollCall, RollCallCorrection
+from apps.badges.models import CardReading, PupilCard
 from apps.checkins.models import CheckIn, CheckInCorrection, TeacherPhone
 from apps.communications.models import (
     Notification,
@@ -75,6 +76,8 @@ _MODELS = {
     "salary_counters": SalaryCounter,
     "justifications": Justification,  # et leurs pièces jointes
     "roll_call_corrections": RollCallCorrection,
+    "card_readings": CardReading,
+    "pupil_cards": PupilCard,
     "absences": Absence,
     "roll_calls": RollCall,
     "check_in_corrections": CheckInCorrection,

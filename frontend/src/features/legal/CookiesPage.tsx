@@ -40,6 +40,16 @@ const SECTIONS: LegalSection[] = [
           rows={[
             ['Notes hors connexion', 'Garder les notes d’un enseignant sans réseau', '24 heures'],
             [
+              'Classes de l’enseignant',
+              'Faire l’appel sans réseau : noms, photos et codes de carte de ses élèves',
+              '7 jours, ou jusqu’à la déconnexion',
+            ],
+            [
+              'Appels et arrivées à envoyer',
+              'Les transmettre à l’école au retour du réseau',
+              'Jusqu’à l’envoi, ou jusqu’à la déconnexion',
+            ],
+            [
               'Dernier espace ouvert',
               'Rouvrir la même école à la prochaine connexion',
               'Jusqu’à ce que vous l’effaciez',
@@ -69,8 +79,8 @@ const SECTIONS: LegalSection[] = [
     content: (
       <p>
         Vous pouvez tout effacer dans les réglages de votre navigateur, à la rubrique des données de
-        sites. Vous devrez alors vous reconnecter, et les notes saisies sans réseau qui ne sont pas
-        encore envoyées seront perdues.
+        sites. Vous devrez alors vous reconnecter, et ce qui a été saisi sans réseau et pas
+        encore envoyé sera perdu.
       </p>
     ),
   },

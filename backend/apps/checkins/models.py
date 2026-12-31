@@ -4,6 +4,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
 
+from apps.attendance.models import Doubt
 from apps.core.models import ImmutableMixin, TenantModel
 
 
@@ -49,6 +50,10 @@ class CheckIn(TenantModel):
         related_name="+",
     )
     reason = models.CharField("motif", max_length=200, blank=True)
+    offline = models.BooleanField("scannée sans réseau", default=False, db_default=False)
+    doubt = models.CharField(
+        "à vérifier", max_length=5, choices=Doubt.choices, blank=True, db_default=""
+    )
 
     class Meta:
         verbose_name = "arrivée"

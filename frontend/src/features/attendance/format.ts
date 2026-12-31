@@ -1,4 +1,4 @@
-import type { MarkStatus, RollCallTarget } from '../../api/types/attendance'
+import type { Doubt, MarkStatus, RollCallTarget } from '../../api/types/attendance'
 import { dayAndMonth, weekday, addDays, toIsoDate } from '../../utils/week'
 
 /** « 3 absences », « 1 retard », « 0 présent » */
@@ -35,3 +35,16 @@ export function readMinutes(text: string): number | null {
 
 export const FILTER =
   'min-h-10 rounded-lg border border-[var(--color-border)] bg-white px-3 text-sm'
+
+/** L'appel ou le pointage est ouvert, à l'heure du serveur. */
+export function hasBegun(
+  { date, start_time }: { date: string; start_time: string },
+  opensBefore: number,
+  offset: number,
+): boolean {
+  const now = new Date(Date.now() + offset + opensBefore * 60_000)
+  return `${date} ${start_time}` <= `${toIsoDate(now)} ${now.toTimeString().slice(0, 5)}`
+}
+
+export const doubtText = (doubt: Doubt) =>
+  doubt === 'CLOCK' ? 'Heure du téléphone à vérifier' : 'Envoyé plus de 48 h après'

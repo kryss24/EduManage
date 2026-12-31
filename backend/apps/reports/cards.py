@@ -5,6 +5,7 @@ from __future__ import annotations
 from rest_framework.exceptions import ValidationError
 
 from apps.academics.models import Classroom, Enrollment
+from apps.badges.cards import codes_to_print
 from apps.consents.photos import printable_photos
 from apps.core.files import safe_name
 
@@ -16,7 +17,9 @@ from .pdf.zones import Content
 from .templates import used_version, version_layout
 
 
-def card_content(student, classroom: str, year: str, school: Letterhead, photo=None) -> Content:
+def card_content(
+    student, classroom: str, year: str, school: Letterhead, photo=None, code: str = ""
+) -> Content:
     images = {**school.images, "photo": photo}
     return Content(
         {
@@ -28,6 +31,7 @@ def card_content(student, classroom: str, year: str, school: Letterhead, photo=N
             "school_contact": school.contact or school.city,
             "year": year,
             "head_name": school.head_name,
+            "qr_code": code,
         },
         {kind: data for kind, data in images.items() if data},
     )
@@ -54,8 +58,16 @@ def cards_pdf(classroom: Classroom, wanted: list | None, options: SheetOptions):
     school = get_letterhead(classroom.school)
     photos = printable_photos([student.pk for student in students])
     year = classroom.academic_year.label
+    codes = codes_to_print(classroom, students)
     contents = [
-        card_content(student, classroom.name, year, school, photos.get(student.pk))
+        card_content(
+            student,
+            classroom.name,
+            year,
+            school,
+            photos.get(student.pk),
+            codes.get(student.pk, ""),
+        )
         for student in students
     ]
     version = used_version(classroom.school_id, DocumentTemplate.Kind.STUDENT_CARD)

@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import type { MarkInput, MarkStatus, RollCallSheetDto } from '../../api/types/attendance'
+import type { MarkInput, MarkStatus, RollCallInput, RollCallSheetDto } from '../../api/types/attendance'
 import { toIsoDate } from '../../utils/week'
 import {
   absencesOf,
@@ -12,6 +12,7 @@ import {
   slotsOfDay,
   type Slot,
 } from '../attendance'
+import { doubtOf, phoneMoment, readingsOf, withCard } from '../badges'
 import { applySimulation, mockDb } from '../db'
 import { paginate, requireFeatureAccess } from '../helpers'
 import { getMockSchoolSettings } from '../schoolSettings'
@@ -76,10 +77,14 @@ function sheetOf({ school, user }: Context, slot: Slot): RollCallSheetDto {
   return {
     slot: describeSlot(slot),
     late_after_minutes: getMockSchoolSettings(school).late_after_minutes,
+    server_time: new Date().toISOString(),
     pupils: pupilsOf(slot.classroom).map((pupil) => {
       const mark = marks.find((a) => a.student === pupil.id)
       return {
-        ...pupil,
+        ...withCard(pupil),
+        ...(slot.rollCall && { card_code: null }),
+        read_at: slot.rollCall?.readings?.[pupil.id] ?? null,
+        without_card: slot.rollCall?.readings?.[pupil.id] === null,
         status: mark?.status ?? 'PRESENT',
         late_minutes: mark?.late_minutes ?? 0,
       }
@@ -119,19 +124,19 @@ function writeMark(call: string, student: string, [status, late_minutes]: [MarkS
 
 async function closeRollCall(context: Context) {
   const { school, user, request } = context
-  const body = (await request.json()) as {
-    classroom: string
-    date: string
-    start_time: string
-    marks: MarkInput[]
-  }
+  const body = (await request.json()) as RollCallInput
+  const key = request.headers.get('Idempotency-Key') ?? undefined
+  const at = phoneMoment(body.phone_time)
   const slot = findSlot(context, body)
   if (!slot) return notFound()
+  if (slot.rollCall?.key && slot.rollCall.key === key) {
+    return HttpResponse.json(sheetOf(context, slot))
+  }
   if (slot.rollCall) return refuse('Cet appel est déjà terminé.', 'roll_call_already_done')
   if (!hasStarted(slot)) {
     return refuse("Ce cours n'a pas encore commencé.", 'lesson_not_started')
   }
-  if (slot.date < toIsoDate(new Date()) && !isDirection(user)) {
+  if (slot.date < toIsoDate(at) && !isDirection(user)) {
     return refuse(
       "Cette journée est passée : demandez à la direction de faire l'appel.",
       'roll_call_day_over',
@@ -150,7 +155,10 @@ async function closeRollCall(context: Context) {
     end_time,
     label,
     minutes,
-    done_at: new Date().toISOString(),
+    done_at: at.toISOString(),
+    key,
+    doubt: doubtOf(body.phone_time),
+    readings: readingsOf(body),
     done_by: user.id,
     done_by_name: fullName(user),
   }

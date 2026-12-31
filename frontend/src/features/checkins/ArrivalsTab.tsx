@@ -5,7 +5,7 @@ import type { ArrivalCorrectionDto, ShiftDto } from '../../api/types/checkIns'
 import { Alert } from '../../components/ui'
 import { dayAndMonth, toIsoDate } from '../../utils/week'
 import { DayField } from '../attendance/DayField'
-import { clock } from '../attendance/format'
+import { clock, doubtText } from '../attendance/format'
 import { ArrivalPanel } from './ArrivalPanel'
 import { daySummary, shiftText } from './format'
 import { useArrivalsQuery } from './hooks'
@@ -141,6 +141,11 @@ function ArrivalsTable({ shifts, selected, onSelect }: TableProps) {
                 <td className="px-4 py-3 tabular-nums">{shift.arrived_at ?? '—'}</td>
                 <td className={`px-4 py-3 ${isWarning ? 'font-semibold' : ''}`}>
                   {shiftText(shift)}
+                  {shift.doubt && (
+                    <span className="block text-xs font-medium text-[#a63b00]">
+                      {doubtText(shift.doubt)}
+                    </span>
+                  )}
                 </td>
               </tr>
             )

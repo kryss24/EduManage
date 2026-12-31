@@ -157,6 +157,7 @@ export function createInitialMockDb(): MockDatabaseState {
     timetable: emptyTimetable(),
     attendance: null,
     checkIns: null,
+    badges: null,
     honorRolls: [],
     honorRollSettings: new Map(),
     classHonorMinimums: new Map(),

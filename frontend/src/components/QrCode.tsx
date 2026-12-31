@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { encode } from 'uqr'
 
-/** QR dessiné dans la page : le code d'une salle ne part vers aucun autre site. */
-export function RoomQr({ code, label }: { code: string; label: string }) {
+/** QR dessiné dans la page : le code d'une salle ou d'une carte ne part vers aucun autre site. */
+export function QrCode({ code, label }: { code: string; label: string }) {
   const { size, path } = useMemo(() => {
     // Quatre cases blanches autour : sans elles, certains téléphones ne lisent pas le QR
     const { data, size } = encode(code, { ecc: 'M', border: 4 })

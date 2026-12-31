@@ -10,6 +10,13 @@ from apps.core.models import ImmutableMixin, TenantModel
 MAX_PROOF_BYTES = 400 * 1024
 
 
+class Doubt(models.TextChoices):
+    """Enregistré sans réseau, avec l'heure d'un téléphone."""
+
+    CLOCK = "CLOCK", "Heure du téléphone à vérifier"
+    LATE = "LATE", "Reçu plus de 48 h après"
+
+
 class RollCall(TenantModel):
     """Appel terminé, pour un cours ou une demi-journée.
 
@@ -35,6 +42,10 @@ class RollCall(TenantModel):
         verbose_name="fait par",
         on_delete=models.PROTECT,
         related_name="+",
+    )
+    noted_at = models.DateTimeField("heure du téléphone, sans réseau", null=True, blank=True)
+    doubt = models.CharField(
+        "à vérifier", max_length=5, choices=Doubt.choices, blank=True, db_default=""
     )
 
     class Meta:

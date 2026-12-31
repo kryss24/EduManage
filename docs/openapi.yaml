@@ -2362,16 +2362,14 @@ paths:
                 $ref: '#/components/schemas/Error'
     post:
       operationId: attendance_roll_calls_create
-      description: |-
-        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
-
-        - `get_queryset()` filtre toujours sur l'école de la requête.
-        - `perform_create()` injecte cette même école, quoi que le corps de la
-          requête ait pu envoyer.
-        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
-          révéler l'existence) : le filtrage du queryset avant résolution de
-          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      description: Avec `Idempotency-Key`, un second envoi rend la première réponse.
       summary: 'Terminer un appel : seulement les absents et les retardataires'
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+      - $ref: '#/components/parameters/SchoolId'
       tags:
       - attendance
       requestBody:
@@ -2437,8 +2435,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-      parameters:
-      - $ref: '#/components/parameters/SchoolId'
   /api/attendance/roll-calls/{id}/correct/:
     post:
       operationId: attendance_roll_calls_correct_create
@@ -2960,6 +2956,193 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: Origine non autorisée
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/badges/offline/:
+    get:
+      operationId: badges_offline_retrieve
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: Mes cours, mes classes et leurs cartes pour sept jours
+      tags:
+      - badges
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offline'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+  /api/badges/students/{id}/:
+    get:
+      operationId: badges_students_retrieve
+      description: 'Réservé à la direction : qui lit un code peut imprimer la carte.'
+      summary: Carte en service d'un élève, et ses anciennes cartes
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - badges
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardState'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/badges/students/{id}/replace/:
+    post:
+      operationId: badges_students_replace_create
+      description: 'Réservé à la direction : qui lit un code peut imprimer la carte.'
+      summary: 'Remplacer une carte perdue : l''ancienne est refusée'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - badges
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReplaceCard'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReplaceCard'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReplaceCard'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardState'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '429':
           description: Trop de requêtes, voir l'en-tête `Retry-After`
           content:
@@ -15746,6 +15929,38 @@ components:
           minLength: 5
       required:
       - reason
+    CardScan:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Ce que contient le QR de la carte.
+          maxLength: 100
+        at:
+          type: string
+          format: date-time
+      required:
+      - at
+      - code
+    CardState:
+      type: object
+      description: '`active` faux : l''offre n''a pas le scan. `current` vide : carte
+        jamais imprimée.'
+      properties:
+        active:
+          type: boolean
+        current:
+          allOf:
+          - $ref: '#/components/schemas/CurrentCard'
+          nullable: true
+        previous:
+          type: array
+          items:
+            $ref: '#/components/schemas/PreviousCard'
+      required:
+      - active
+      - current
+      - previous
     CardsPrint:
       type: object
       properties:
@@ -16268,6 +16483,22 @@ components:
             $ref: '#/components/schemas/Child'
       required:
       - results
+    ClassList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        pupils:
+          type: array
+          items:
+            $ref: '#/components/schemas/PupilCard'
+      required:
+      - id
+      - name
+      - pupils
     ClassMinimum:
       type: object
       properties:
@@ -16638,6 +16869,23 @@ components:
         * `GNF` - GNF
         * `EUR` - EUR
         * `USD` - USD
+    CurrentCard:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Ce que contient le QR.
+        created_at:
+          type: string
+          format: date-time
+        last_read_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - code
+      - created_at
+      - last_read_at
     CurrentSequence:
       type: object
       properties:
@@ -16880,6 +17128,11 @@ components:
           type: boolean
       required:
       - ok
+    DoubtEnum:
+      enum:
+      - CLOCK
+      - LATE
+      type: string
     EnrollmentSummary:
       type: object
       properties:
@@ -18883,6 +19136,61 @@ components:
     NullEnum:
       enum:
       - null
+    Offline:
+      type: object
+      description: Ce que l'enseignant garde dans son téléphone pour travailler sans
+        réseau.
+      properties:
+        server_time:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+        until:
+          type: string
+          format: date
+        late_after_minutes:
+          type: integer
+        opens_before:
+          type: integer
+          description: Minutes avant le cours où l'appel s'ouvre.
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/Slot'
+        classrooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassList'
+        check_in:
+          $ref: '#/components/schemas/OfflineCheckIn'
+      required:
+      - check_in
+      - classrooms
+      - late_after_minutes
+      - opens_before
+      - server_time
+      - slots
+      - timezone
+      - until
+    OfflineCheckIn:
+      type: object
+      properties:
+        active:
+          type: boolean
+        opens_before:
+          type: integer
+        late_after:
+          type: integer
+        shifts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Shift'
+      required:
+      - active
+      - late_after
+      - opens_before
+      - shifts
     OwnSalary:
       type: object
       description: Ce que voit l'enseignant. La note et les auteurs restent internes.
@@ -20911,6 +21219,20 @@ components:
       required:
       - linked_at
       - name
+    PhoneTime:
+      type: object
+      description: 'Enregistré sans réseau : l''heure du geste, et celle de l''envoi,
+        sur le même téléphone.'
+      properties:
+        at:
+          type: string
+          format: date-time
+        sent_at:
+          type: string
+          format: date-time
+      required:
+      - at
+      - sent_at
     PhotoConsentEnum:
       enum:
       - ALLOWED
@@ -21168,6 +21490,29 @@ components:
       - grades_to_enter
       - role
       - school
+    PreviousCard:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        ended_on:
+          type: string
+          format: date
+        remark:
+          type: string
+        replaced_by:
+          type: string
+          nullable: true
+      required:
+      - created_at
+      - ended_on
+      - id
+      - remark
+      - replaced_by
     Publish:
       type: object
       properties:
@@ -21262,8 +21607,10 @@ components:
           nullable: true
       required:
       - updated_at
-    PupilMark:
+    PupilCard:
       type: object
+      description: '`card_code` : le contenu du QR de sa carte en service, s''il en
+        a une.'
       properties:
         id:
           type: string
@@ -21272,16 +21619,58 @@ components:
           type: string
         last_name:
           type: string
+        photo_url:
+          type: string
+          nullable: true
+        card_code:
+          type: string
+          nullable: true
+      required:
+      - card_code
+      - first_name
+      - id
+      - last_name
+      - photo_url
+    PupilMark:
+      type: object
+      description: '`card_code` : le contenu du QR de sa carte en service, s''il en
+        a une.'
+      properties:
+        id:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+        last_name:
+          type: string
+        photo_url:
+          type: string
+          nullable: true
+        card_code:
+          type: string
+          nullable: true
         status:
           $ref: '#/components/schemas/MarkEnum'
         late_minutes:
           type: integer
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Heure du scan de sa carte.
+        without_card:
+          type: boolean
+          description: Noté à la main, sans sa carte.
       required:
+      - card_code
       - first_name
       - id
       - last_name
       - late_minutes
+      - photo_url
+      - read_at
       - status
+      - without_card
     PupilName:
       type: object
       properties:
@@ -21574,6 +21963,13 @@ components:
       - removed_at
       - removed_by_name
       - student
+    ReplaceCard:
+      type: object
+      properties:
+        remark:
+          type: string
+          default: ''
+          maxLength: 200
     ReportCard:
       type: object
       properties:
@@ -21855,6 +22251,21 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Mark'
+        scans:
+          type: array
+          items:
+            $ref: '#/components/schemas/CardScan'
+        without_card:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Élèves notés à la main alors que la classe scannait ses cartes.
+          maxItems: 200
+        phone_time:
+          allOf:
+          - $ref: '#/components/schemas/PhoneTime'
+          description: Seulement si fait sans réseau.
       required:
       - classroom
       - date
@@ -22028,6 +22439,10 @@ components:
           type: string
           description: Ce que contient le QR de la salle.
           maxLength: 100
+        phone_time:
+          allOf:
+          - $ref: '#/components/schemas/PhoneTime'
+          description: Seulement si fait sans réseau.
       required:
       - code
     ScheduleSettings:
@@ -22954,6 +23369,9 @@ components:
           $ref: '#/components/schemas/Slot'
         late_after_minutes:
           type: integer
+        server_time:
+          type: string
+          format: date-time
         pupils:
           type: array
           items:
@@ -22966,6 +23384,7 @@ components:
       - corrections
       - late_after_minutes
       - pupils
+      - server_time
       - slot
     Shift:
       type: object
@@ -23011,8 +23430,16 @@ components:
           nullable: true
           readOnly: true
           description: Motif, si l'arrivée a été notée par la direction.
+        doubt:
+          description: Scannée sans réseau, heure à vérifier.
+          nullable: true
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/DoubtEnum'
+          - $ref: '#/components/schemas/NullEnum'
       required:
       - date
+      - doubt
       - end_time
       - expected_room
       - label
@@ -23055,14 +23482,28 @@ components:
           type: string
           format: date-time
           nullable: true
+          readOnly: true
         done_by:
           type: string
           nullable: true
           readOnly: true
+        doubt:
+          description: Fait sans réseau, heure à vérifier.
+          nullable: true
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/DoubtEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        without_card:
+          type: integer
+          default: 0
+          description: Élèves venus sans leur carte.
       required:
       - classroom
       - date
+      - done_at
       - done_by
+      - doubt
       - end_time
       - label
       - start_time
@@ -25069,6 +25510,7 @@ components:
       - issued_on
       - head_signature
       - teacher_signature
+      - qr_code
       - mask
       type: string
       description: |-
@@ -25092,6 +25534,7 @@ components:
         * `issued_on` - Lieu et date
         * `head_signature` - Signature de la direction
         * `teacher_signature` - Signature de l'enseignant
+        * `qr_code` - QR de l'élève
         * `mask` - Cache
     Error:
       type: object

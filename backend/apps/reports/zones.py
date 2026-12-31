@@ -42,6 +42,7 @@ class ZoneKey(models.TextChoices):
     ISSUED_ON = "issued_on", "Lieu et date"
     HEAD_SIGNATURE = "head_signature", "Signature de la direction"
     TEACHER_SIGNATURE = "teacher_signature", "Signature de l'enseignant"
+    QR_CODE = "qr_code", "QR de l'élève"
     MASK = "mask", "Cache"
 
 
@@ -62,9 +63,10 @@ ALLOWED = {
     Kind.REPORT_CARD: _SHARED
     | {_Z.MARKS, _Z.AVERAGE, _Z.RANK, _Z.APPRECIATION, _Z.PERIOD, _Z.TEACHER_SIGNATURE}
     | {_Z.ABSENCE_HOURS, _Z.UNJUSTIFIED_HOURS, _Z.LATE_COUNT},
-    Kind.STUDENT_CARD: _SHARED | {_Z.BIRTH_DATE, _Z.SCHOOL_CONTACT},
+    Kind.STUDENT_CARD: _SHARED | {_Z.BIRTH_DATE, _Z.SCHOOL_CONTACT, _Z.QR_CODE},
     Kind.HONOR_ROLL: _SHARED | {_Z.AVERAGE, _Z.RANK, _Z.PERIOD, _Z.ISSUED_ON, _Z.TEACHER_SIGNATURE},
 }
+SMALLEST_QR = 18  # millimètres : en dessous, certains téléphones ne le lisent pas
 # Sans elles, le document ne dirait pas à qui il est, ou ce qu'il annonce.
 REQUIRED = {
     Kind.REPORT_CARD: [_Z.STUDENT_NAME, _Z.CLASSROOM, _Z.PERIOD, _Z.MARKS, _Z.AVERAGE],
@@ -89,6 +91,8 @@ def zone_errors(template: DocumentTemplate, zones: list[dict], sides: set[str]) 
             return f"« {label} » n'existe pas sur ce document."
         if zone["side"] not in sides:
             return f"« {label} » est sur une face que ce modèle n'a pas."
+        if zone["key"] == ZoneKey.QR_CODE and min(zone["width"], zone["height"]) < SMALLEST_QR:
+            return f"« {label} » doit faire au moins {SMALLEST_QR} mm de côté."
         # Un dixième de millimètre de tolérance : l'écran arrondit.
         if (
             zone["x"] + zone["width"] > template.width + 0.1

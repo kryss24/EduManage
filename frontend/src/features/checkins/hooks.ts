@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { isRefused } from '../../api/client'
 import { queryKeys } from '../../api/queryKeys'
 import * as api from '../../api/resources/checkIns'
 import { useAuth } from '../../auth'
+import { loadWeek } from '../offline/week'
+import { keepArrival } from './offlineArrival'
 
 // Sous les présences : un appel terminé change aussi ce que montre le pointage
 const useKey = () => [...queryKeys.attendance(useAuth().effectiveSchoolId), 'check-ins']
@@ -18,11 +21,24 @@ export function useMyCheckInQuery() {
 
 export function useCheckInMutation() {
   const queryClient = useQueryClient()
-  const { effectiveSchoolId } = useAuth()
+  const { user, effectiveSchoolId } = useAuth()
   const key = useKey()
   return useMutation({
-    mutationFn: api.checkIn,
+    networkMode: 'always',
+    mutationFn: async (code: string) => {
+      try {
+        return await api.checkIn({ code })
+      } catch (error) {
+        if (isRefused(error)) throw error
+        const kept = await loadWeek(user!.id, effectiveSchoolId!).catch(() => null)
+        if (!kept) throw error
+        await keepArrival(kept, code)
+        return null
+      }
+    },
     onSuccess: (saved) => {
+      // Gardée dans le téléphone : le serveur n'a encore rien à dire
+      if (!saved) return
       queryClient.setQueryData([...key, 'mine'], saved)
       void queryClient.invalidateQueries({ queryKey: queryKeys.attendance(effectiveSchoolId) })
     },

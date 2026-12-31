@@ -57,6 +57,7 @@ FIELDS = {
 }
 # Début d'une route : la table de son `{id}`.
 PATHS = {
+    "/api/badges/students/": academics.Student,
     "/api/check-ins/room-codes/": Room,
     "/api/check-ins/teachers/": academics.Teacher,
     "/api/attendance/absences/": Absence,

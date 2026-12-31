@@ -36,6 +36,7 @@ En-tête `Idempotency-Key: <uuid>` : une clé par lot. Le frontend renvoie le **
 - Cette recherche passe **avant** le contrôle de verrouillage : un lot accepté puis suivi d'une soumission doit renvoyer son succès.
 - Même clé, corps différent : `409` avec `code: "idempotency_key_reused"`.
 - Deux requêtes simultanées avec la même clé : une seule écrit, l'autre attend sa réponse.
+- La même clé protège l'envoi d'un appel ([`attendance.md`](attendance.md#7-cartes-scannées-et-envoi-différé)). L'heure d'envoi (`phone_time`), qui change à chaque essai, n'entre pas dans la comparaison du corps.
 - Conservation : **au moins 48 h** (une grille vit 24 h sur l'appareil).
 
 ## 3. Réponse `200 OK`

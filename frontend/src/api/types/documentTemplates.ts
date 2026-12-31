@@ -7,6 +7,7 @@ export type ZoneKey =
   | 'classroom'
   | 'birth_date'
   | 'photo'
+  | 'qr_code'
   | 'marks'
   | 'average'
   | 'rank'

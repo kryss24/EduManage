@@ -7,7 +7,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cached_property
 
-from reportlab.lib.colors import HexColor
+from reportlab.graphics.barcode.qr import QrCodeWidget
+from reportlab.lib.colors import HexColor, black, white
 from reportlab.lib.units import mm
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase.pdfmetrics import stringWidth
@@ -92,6 +93,28 @@ def _signature(canvas, zone, box, content) -> None:
         _write(canvas, name, (x, y, width, label), zone["size"], **_style(zone))
 
 
+def _qr(canvas, text: str, box) -> None:
+    """Carré centré dans `box`, avec le fond blanc sans lequel un téléphone ne lit rien."""
+    x, y, width, height = box
+    widget = QrCodeWidget(text, barLevel="M")
+    widget.qr.make()
+    modules = widget.qr.modules
+    margin = 4
+    side = min(width, height)
+    step = side / (len(modules) + 2 * margin)
+    left, top = x + (width - side) / 2, y + (height + side) / 2
+    canvas.setFillColor(white)
+    canvas.rect(left, top - side, side, side, stroke=0, fill=1)
+    canvas.setFillColor(black)
+    path = canvas.beginPath()
+    for row, cells in enumerate(modules):
+        for column, is_dark in enumerate(cells):
+            if is_dark:
+                corner = top - (row + margin + 1) * step
+                path.rect(left + (column + margin) * step, corner, step, step)
+    canvas.drawPath(path, stroke=0, fill=1)
+
+
 def _style(zone: dict) -> dict:
     return {key: zone[key] for key in ("bold", "align", "color")}
 
@@ -146,5 +169,8 @@ def draw_side(canvas, layout: Layout, side: str, content: Content, titles=None) 
         elif key in ("photo", "logo"):
             if image := content.images.get(key):
                 draw_image(canvas, image, *box)
+        elif key == "qr_code":
+            if text := content.texts.get(key):
+                _qr(canvas, text, box)
         elif text := content.texts.get(key):
             _write(canvas, text, box, zone["size"], **_style(zone))

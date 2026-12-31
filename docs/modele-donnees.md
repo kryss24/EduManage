@@ -358,6 +358,12 @@ les coefficients peuvent changer ensuite. Voir
 - `scheduling.Room.qr_token` : code du QR de la salle, remplacé quand la direction le renouvelle.
 - `academics.Teacher.contract_type` et `hourly_rate` : permanent ou vacataire, avec son taux horaire.
 
+### Cartes d'élève : `badges.PupilCard`, `CardReading`
+
+- `PupilCard` : carte d'un élève pour une année scolaire. La base refuse deux cartes en service. Une carte remplacée est gardée, avec sa date, sa remarque et son auteur.
+- `CardReading` : élève passé à l'appel par sa carte, avec l'heure. Sans heure, il était là sans sa carte.
+- `RollCall.doubt` et `CheckIn.doubt` : heure donnée par un téléphone, à vérifier par la direction.
+
 ### Modèles de l'école : `reports.DocumentTemplate`, `TemplatePage`, `TemplateVersion`
 
 - `DocumentTemplate` : type (bulletin, carte ou tableau d'honneur), nom, taille en mm, `zones` (brouillon), `is_used`, `archived_at`. Un seul utilisé par école et par type.

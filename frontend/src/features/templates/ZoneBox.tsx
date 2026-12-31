@@ -1,6 +1,8 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
+import { QrCode } from '../../components/QrCode'
 import { zoneInfo } from '../../config/documentZones'
 import { MarksTable } from './DocumentSheet'
+import { SAMPLE_CODE } from './example'
 import { textStyle, zoneStyle, type Paper } from './sheetStyle'
 import { moveTo, resizeTo, type DraftZone } from './zones'
 
@@ -154,6 +156,7 @@ function ZoneLabel({ zone, paper, label }: { zone: DraftZone; paper: Paper; labe
     const empty = Array.from({ length: Math.floor(zone.height / (zone.row_height ?? 7)) - 1 })
     return <MarksTable zone={zone} paper={paper} rows={empty.map(() => ({}))} />
   }
+  if (zone.key === 'qr_code') return <QrCode code={SAMPLE_CODE} label={label} />
   const isBig = zone.key === 'photo' || zone.key === 'logo' || zone.key === 'head_signature'
   return (
     <span

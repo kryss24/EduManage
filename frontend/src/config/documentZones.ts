@@ -75,6 +75,11 @@ export const ZONE_GROUPS: readonly { label: string; zones: readonly ZoneInfo[] }
           student_card: at(4, 17, 24, 31),
         },
       },
+      {
+        key: 'qr_code',
+        label: 'QR de l’élève',
+        places: { student_card: at(62, 25.5, 21, 21) },
+      },
     ],
   },
   {

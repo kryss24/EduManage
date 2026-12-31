@@ -1,7 +1,9 @@
 import type { ReactNode, Ref } from 'react'
 import type { ZoneDto } from '../../api/types/documentTemplates'
+import { QrCode } from '../../components/QrCode'
 import { MARK_COLUMNS } from '../../config/documentZones'
 import { isPicture } from './zones'
+import { FittedText } from './FittedText'
 import { textStyle, zoneStyle, type Paper } from './sheetStyle'
 
 interface DocumentSheetProps {
@@ -80,6 +82,9 @@ function Filled({ zone, paper, content }: { zone: ZoneDto; paper: Paper; content
   if (zone.key === 'marks') {
     return <MarksTable zone={zone} paper={paper} rows={content.marks ?? []} />
   }
+  if (zone.key === 'qr_code') {
+    return texts.qr_code ? <QrCode code={texts.qr_code} label="QR de l’élève" /> : null
+  }
   if (isPicture(zone.key)) {
     const source = images[zone.key as 'photo' | 'logo']
     return source ? <img src={source} alt="" className="size-full object-contain" /> : null
@@ -101,7 +106,7 @@ function Filled({ zone, paper, content }: { zone: ZoneDto; paper: Paper; content
   }
   return (
     <span className="flex size-full items-center whitespace-nowrap" style={textStyle(zone, paper)}>
-      <span className="w-full">{texts[zone.key]}</span>
+      <FittedText text={texts[zone.key]} />
     </span>
   )
 }

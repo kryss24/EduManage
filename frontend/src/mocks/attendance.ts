@@ -103,6 +103,8 @@ export const describeSlot = (slot: Slot): RollCallSlotDto => ({
   started: hasStarted(slot),
   done_at: slot.rollCall?.done_at ?? null,
   done_by: slot.rollCall?.done_by_name ?? null,
+  doubt: slot.rollCall?.doubt ?? null,
+  without_card: Object.values(slot.rollCall?.readings ?? {}).filter((at) => at === null).length,
 })
 
 export function pupilName(id: string): PupilNameDto {

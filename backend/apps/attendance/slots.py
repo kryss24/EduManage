@@ -6,6 +6,8 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
 
+from django.db.models import Count, Q
+
 from apps.academics.models import Classroom, Teacher
 from apps.scheduling.weeks import CANCELLED, MOVED_AWAY, Lesson, active_year, lessons_of_week
 from apps.tenants.models import School, SchoolSettings
@@ -99,6 +101,7 @@ def slots_of_day(
     """
     expected = expected_slots(school, settings, day, classroom)
     done = RollCall.objects.filter(school=school, date=day).select_related("classroom", "done_by")
+    done = done.annotate(without_card=Count("readings", filter=Q(readings__read_at__isnull=True)))
     if classroom is not None:
         done = done.filter(classroom=classroom)
     done = list(done)

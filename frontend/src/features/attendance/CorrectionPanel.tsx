@@ -10,7 +10,7 @@ import type {
 import { Alert, Button } from '../../components/ui'
 import { dayAndMonth, toIsoDate } from '../../utils/week'
 import { SidePanel } from '../timetable/SidePanel'
-import { clock, markText, plural, readMinutes } from './format'
+import { clock, doubtText, markText, plural, readMinutes } from './format'
 import { useAttendanceMutation, useRollCallSheetQuery } from './hooks'
 import { MarkButtons, MinutesField, type MarkDraft } from './MarkFields'
 import { ReasonField } from './ReasonFields'
@@ -58,8 +58,8 @@ function CorrectionForm({ sheet, onSaved, onClose }: FormProps) {
   const [showsAll, setShowsAll] = useState(false)
   const [reason, setReason] = useState('')
   const errors = extractFieldErrors(save.error)
-  const present = pupils.filter((pupil) => pupil.status === 'PRESENT')
-  const visible = pupils.filter((p) => showsAll || p.status !== 'PRESENT' || drafts[p.id])
+  const present = pupils.filter((pupil) => pupil.status === 'PRESENT' && !pupil.without_card)
+  const visible = pupils.filter((p) => showsAll || p.status !== 'PRESENT' || p.without_card || drafts[p.id])
   const changed = pupils.filter((pupil) => {
     const draft = drafts[pupil.id]
     if (!draft) return false
@@ -99,6 +99,11 @@ function CorrectionForm({ sheet, onSaved, onClose }: FormProps) {
       subtitle={`Terminé à ${clock(slot.done_at!)} par ${slot.done_by}`}
       onSubmit={submit}
     >
+      {slot.doubt && (
+        <p className="text-sm font-medium text-[#a63b00]">
+          Appel fait sans réseau. {doubtText(slot.doubt)}.
+        </p>
+      )}
       {visible.length === 0 && <p className="text-sm">Tous les élèves étaient présents.</p>}
       <ul className="divide-y divide-[var(--color-ruling)]">
         {visible.map((pupil) => (
@@ -164,7 +169,12 @@ function PupilLine({ pupil, draft, lateAfter, onChange }: PupilLineProps) {
   const shown = draft ?? { status: pupil.status, minutes: String(pupil.late_minutes || lateAfter) }
   return (
     <li className="space-y-2 py-3">
-      <p className="text-sm font-medium">{name}</p>
+      <p className="text-sm font-medium">
+        {name}
+        {pupil.without_card && (
+          <span className="font-normal text-[var(--color-text-muted)]">, sans carte</span>
+        )}
+      </p>
       <MarkButtons
         pupil={name}
         choices={['PRESENT', 'ABSENT', 'LATE']}

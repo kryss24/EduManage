@@ -1,4 +1,4 @@
-import type { RollCallTarget } from './attendance'
+import type { Doubt, PhoneTime, RollCallTarget } from './attendance'
 
 /** À l'heure, en retard, absent, pas de pointage, ou pas encore attendu */
 export type ShiftState = 'ON_TIME' | 'LATE' | 'ABSENT' | 'MISSING' | 'WAITING'
@@ -20,6 +20,13 @@ export interface ShiftDto {
   other_room: string | null
   /** Motif de la direction quand elle a noté l'arrivée elle-même */
   noted_reason: string | null
+  doubt: Doubt | null
+}
+
+export interface CheckInInput {
+  code: string
+  /** Seulement si scanné sans réseau */
+  phone_time?: PhoneTime
 }
 
 export interface MyCheckInDto {

@@ -80,13 +80,22 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 | Pointage par demi-journée | Réglage de l'école : matin et après-midi (au départ), ou à chaque cours (SCRUM-50) |
 | Autre salle scannée | L'arrivée est notée et signalée à la direction, jamais bloquée (SCRUM-50) |
 | Un téléphone pour deux enseignants | Refusé dans une même école : un collègue ne peut pas pointer pour un autre (SCRUM-50) |
-| Pointage sans réseau | Impossible pour l'instant : la direction note l'arrivée. Prévu avec les badges, SCRUM-51 (SCRUM-50) |
+| Pointage sans réseau | Le téléphone garde l'arrivée et l'envoie plus tard. Il ne sait pas dire si c'est la bonne salle : le serveur contrôle à l'envoi (SCRUM-51) |
 | Ouverture de l'appel | Avec le pointage actif, l'appel s'ouvre 10 minutes avant le cours, comme lui (SCRUM-50) |
 | Arrivée d'un directeur qui enseigne | Il peut noter la sienne ; l'historique montre son nom (SCRUM-50) |
 | Jours fériés et congés | EduManage ne les connaît pas : ces jours affichent « Pas de pointage », sauf si les cours sont annulés (SCRUM-50) |
 | Contrat et taux horaire | Dans toutes les offres. Ils ne changent pas encore la paie : SCRUM-53 (SCRUM-50) |
 | Cookie du téléphone de pointage | Troisième cookie, gardé 400 jours sur le téléphone d'un enseignant ; les pages « Cookies » et « Confidentialité » le disent. **Texte à faire relire avec les autres pages légales** (SCRUM-50) |
 | Accès à la caméra | Autorisé pour le site lui-même, afin de lire les QR. Les images restent dans le téléphone (SCRUM-50) |
+| Données d'élèves sur le téléphone | Noms, photos et codes de carte des classes de l'enseignant, gardés sept jours ou jusqu'à la déconnexion. Les pages « Cookies » et « Confidentialité » le disent. **Texte à faire relire avec les autres pages légales** (SCRUM-51) |
+| Nouvelle carte chaque année | Le QR change à chaque année scolaire et après une perte. La carte est créée à la première impression (SCRUM-51) |
+| Cartes déjà imprimées | Elles n'ont pas de QR : à réimprimer (SCRUM-51) |
+| Carte inconnue ou remplacée | Elle est refusée à l'écran mais ne bloque jamais l'appel : l'enseignant note l'élève à la main, « sans carte » (SCRUM-51) |
+| Appel à la main sans réseau | Possible dans toutes les offres ; le scan des cartes à partir de Standard (SCRUM-51) |
+| Appel fait des deux côtés | Si la direction l'a fait pendant la coupure, le sien reste. Celui du téléphone est refusé et l'enseignant le voit (SCRUM-51) |
+| Heure du téléphone | Elle compte sans réseau. La direction voit une indication si l'horloge est décalée ou si l'envoi arrive plus de 48 h après ; au-delà de 30 jours, l'envoi est refusé (SCRUM-51) |
+| Retirer un scan | Bouton « Retirer » dans la liste des élèves scannés, absent des maquettes (SCRUM-51) |
+| Aperçu des cartes et modèles | Un texte trop long est réduit à l'écran, comme dans le PDF (SCRUM-51) |
 | Bilan financier | Onglet « Bilan » de la Finance, avec un export mois par mois (SCRUM-47) |
 | Identité de l'école | La direction envoie le logo, le cachet et la signature depuis les Paramètres (SCRUM-47) |
 
@@ -94,7 +103,7 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 
 | Sujet | État |
 |---|---|
-| Badges, contrôles, paie à l'heure | SCRUM-51 à SCRUM-53, dans cet ordre |
+| Contrôles et alertes, paie à l'heure | SCRUM-52 puis SCRUM-53 |
 | Établissements secondaires et universités | Après l'analyse du porteur du projet. La limite de deux enseignants par classe ne vaudra que pour le primaire |
 | Application des licences aux écoles | Après les offres du porteur du projet. Les limites actuelles ([`plans.md`](plans.md)) restent appliquées |
 | Branchement du frontend sur la vraie API | Prêt : la CI construit l'application sans données simulées. Attend le serveur et le nom de domaine ([`ci.md`](ci.md#publication-sur-vercel)) |

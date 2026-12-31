@@ -1,7 +1,6 @@
 import { getHumanErrorMessage } from '../../api/errors'
 import { useAuth } from '../../auth/AuthContext'
-import { countPending } from '../offline/db'
-import { useOfflineGrids } from '../offline/useOfflineGrids'
+import { usePending } from '../offline/pending'
 import { useBackToWork, useOpenSpaceMutation, useSpacesQuery } from './hooks'
 
 const TABS = [
@@ -19,7 +18,8 @@ export function SpaceTabs({
 }) {
   const { spaces, openedSpace } = useAuth()
   const { data } = useSpacesQuery()
-  const toSend = useOfflineGrids().reduce((sum, grid) => sum + countPending(grid), 0)
+  const pending = usePending()
+  const toSend = pending.grades + pending.records
   const openParent = useOpenSpaceMutation()
   const openWork = useBackToWork()
   const isParent = spaces.includes('PARENT')
