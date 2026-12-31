@@ -8,9 +8,11 @@
 
 | Contrat | Routes | Exemples | Résultat |
 |---|---|---|---|
+| [`alerts`](alerts.md) | 0 | 0 | Conforme |
 | [`attendance`](attendance.md) | 10 | 0 | Conforme |
 | [`badges`](badges.md) | 3 | 0 | Conforme |
 | [`check-ins`](check-ins.md) | 8 | 0 | Conforme |
+| [`checks`](checks.md) | 4 | 0 | Conforme |
 | [`dashboards`](dashboards.md) | 4 | 3 | Conforme |
 | [`document-templates`](document-templates.md) | 7 | 0 | Conforme |
 | [`documents`](documents.md) | 6 | 1 | Conforme |

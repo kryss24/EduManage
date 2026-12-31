@@ -19,6 +19,7 @@ from apps.grades.models import ClassroomSequence, ReportCard
 from apps.tenants.models import School
 from apps.tenants.plans import limits_for
 
+from .attendance_texts import day_label
 from .audience import Audience, parents_by_student
 from .models import Notification, SchoolNotice, SupportMessage, SupportRequest
 
@@ -143,11 +144,18 @@ def notify_justification_decided(justification: Justification) -> None:
     """Sans le motif ni la réponse : ils peuvent parler de la santé de l'enfant."""
     student = justification.student
     moment = int(justification.decided_at.timestamp())
+    accepted = justification.status == Justification.Status.ACCEPTED
+    title = "L'absence de {} est justifiée" if accepted else "Motif d'absence de {} refusé"
+    answer = (
+        "L'école a accepté votre motif." if accepted else "L'école n'a pas accepté votre motif."
+    )
+    first, last = day_label(justification.start_date), day_label(justification.end_date)
+    days = first if first == last else f"Du {first} au {last}"
     row = {
         "user_id": justification.created_by_id,
-        "category": Category.GENERAL,
-        "title": "Réponse à votre motif d'absence",
-        "message": f"L'école a répondu au motif d'absence de {student.first_name}.",
+        "category": Category.ATTENDANCE,
+        "title": title.format(student.first_name)[:120],
+        "message": f"{days[0].upper()}{days[1:]}. {answer}",
         "link": _child_link("/parent/attendance", student.id),
         "student_id": student.id,
     }

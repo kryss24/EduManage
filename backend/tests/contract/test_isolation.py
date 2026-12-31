@@ -14,7 +14,8 @@ ROLES = (User.Role.SCHOOL_ADMIN, User.Role.TEACHER, User.Role.PARENT)
 # Créés par une action de l'école, donc absents des données de démonstration.
 EMPTY_AT_FIRST = {"/api/documents/exports/"}
 # Tenues par EduManage, sans école à laquelle les rattacher.
-WITHOUT_SCHOOL = {"/api/schools/", "/api/licences/"}
+# Un téléphone appartient à un compte (tests/alerts/test_devices.py).
+WITHOUT_SCHOOL = {"/api/schools/", "/api/licences/", "/api/parent/alerts/devices/"}
 # Listes qui demandent d'abord une vue : ici, une classe qui a des cours.
 NEEDS_CLASSROOM = {"/api/timetable/entries/"}
 # Liste d'un seul jour : ici, un jour où les deux écoles ont fait un appel.

@@ -52,7 +52,7 @@ Refus `409` : `roll_call_already_done`, `lesson_not_started`, `roll_call_day_ove
 - `state` d'une absence : `TO_JUSTIFY`, `PENDING`, `ACCEPTED` ou `REFUSED`.
 - `proof` : photo PNG ou JPG, 4 Mo au plus, redessinée sans ses métadonnées. Lue par la direction seulement.
 - Un second motif de parent pour les mêmes dates, avant la réponse : `409 justification_pending`.
-- Le parent est prévenu de la réponse, sans le motif. Le journal d'audit ne contient jamais le motif : il peut parler de la santé d'un enfant.
+- Le parent est prévenu de l'absence ([`alerts.md`](alerts.md)), puis de la réponse, sans le motif. Le journal d'audit ne contient jamais le motif : il peut parler de la santé d'un enfant.
 
 ## 6. Bulletin
 

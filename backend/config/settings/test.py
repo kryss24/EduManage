@@ -39,6 +39,9 @@ ADMIN_ENABLED = True
 
 BACKGROUND_TASKS_EAGER = True
 
+# Aucun test n'écrit à un vrai téléphone ; ceux des alertes posent leur propre clé.
+PUSH_PRIVATE_KEY = ""
+
 # Fausserait le nombre de requêtes attendu ; les tests de la mesure l'activent.
 USAGE_TRACKING = False
 

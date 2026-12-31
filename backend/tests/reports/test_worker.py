@@ -160,7 +160,10 @@ def test_run_once(job, capsys):
         expires_at=timezone.now(),
     )
     call_command("run_worker", "--once")
-    assert "1 export(s) traité(s), 1 archive(s) expirée(s)." in capsys.readouterr().out
+    assert (
+        "1 export(s) traité(s), 1 archive(s) expirée(s), 0 alerte(s) envoyée(s)."
+        in capsys.readouterr().out
+    )
     job.refresh_from_db()
     assert job.status == "COMPLETED"
 

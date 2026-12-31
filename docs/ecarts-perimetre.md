@@ -96,6 +96,15 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 | Heure du téléphone | Elle compte sans réseau. La direction voit une indication si l'horloge est décalée ou si l'envoi arrive plus de 48 h après ; au-delà de 30 jours, l'envoi est refusé (SCRUM-51) |
 | Retirer un scan | Bouton « Retirer » dans la liste des élèves scannés, absent des maquettes (SCRUM-51) |
 | Aperçu des cartes et modèles | Un texte trop long est réduit à l'écran, comme dans le PDF (SCRUM-51) |
+| Prénom sur l'écran verrouillé | L'alerte montre le prénom de l'enfant. Le parent peut choisir un message discret, appareil par appareil (SCRUM-52) |
+| Appel corrigé après une alerte | Un second message rassure le parent si l'enfant était présent (SCRUM-52) |
+| Appel fait pour un jour passé | Message dans EduManage seulement : le téléphone ne sonne pas (SCRUM-52) |
+| Absences répétées | Signalées à partir de 10 heures non justifiées dans la séquence, nombre modifiable, puis à chaque nouveau palier (SCRUM-52) |
+| Constat réglé seul | Il quitte la liste sans action de la direction. Un constat traité peut être remis à traiter ; ce bouton n'est pas dans les maquettes (SCRUM-52) |
+| Jour sans appel ni arrivée | Aucun cours sans pointage ni appel non fait n'est signalé : EduManage ne connaît pas les jours fériés (SCRUM-52) |
+| Alertes sur un ordinateur | Possibles aussi, avec les mêmes choix que sur un téléphone (SCRUM-52) |
+| Déconnexion du parent | Elle arrête les alertes de l'appareil, pour ne pas prévenir la mauvaise famille (SCRUM-52) |
+| Services de Google, Apple, Mozilla et Microsoft | Ils acheminent les alertes, chiffrées. Les pages « Cookies » et « Confidentialité » le disent. **Texte à faire relire avec les autres pages légales** (SCRUM-52) |
 | Bilan financier | Onglet « Bilan » de la Finance, avec un export mois par mois (SCRUM-47) |
 | Identité de l'école | La direction envoie le logo, le cachet et la signature depuis les Paramètres (SCRUM-47) |
 
@@ -103,7 +112,8 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 
 | Sujet | État |
 |---|---|
-| Contrôles et alertes, paie à l'heure | SCRUM-52 puis SCRUM-53 |
+| Paie à l'heure | SCRUM-53 |
+| Alertes par WhatsApp et SMS | Hors de SCRUM-52, sans ticket |
 | Établissements secondaires et universités | Après l'analyse du porteur du projet. La limite de deux enseignants par classe ne vaudra que pour le primaire |
 | Application des licences aux écoles | Après les offres du porteur du projet. Les limites actuelles ([`plans.md`](plans.md)) restent appliquées |
 | Branchement du frontend sur la vraie API | Prêt : la CI construit l'application sans données simulées. Attend le serveur et le nom de domaine ([`ci.md`](ci.md#publication-sur-vercel)) |

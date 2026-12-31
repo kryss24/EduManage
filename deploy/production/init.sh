@@ -16,6 +16,8 @@ for name in SECRET_KEY JWT_SIGNING_KEY RECEIPT_SIGNING_KEY POSTGRES_PASSWORD APP
   # En hexadécimal : aucun caractère à protéger dans une adresse de base de données.
   set_value "$name" "$(openssl rand -hex 32)"
 done
+# Clé des alertes sur les téléphones : 32 octets, dans l'écriture que ce format demande.
+set_value PUSH_PRIVATE_KEY "$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=')"
 mv "$draft" .env
 echo ".env créé. Reste à remplir : EMAIL_*, DEFAULT_FROM_EMAIL et BACKUP_*."
 echo "Garder une copie de ce fichier hors du serveur : les sauvegardes ne le contiennent pas."

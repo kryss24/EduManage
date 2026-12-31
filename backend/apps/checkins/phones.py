@@ -6,6 +6,7 @@ import secrets
 from django.conf import settings
 
 from apps.academics.models import Teacher
+from apps.core.devices import device_name
 from apps.core.exceptions import BusinessError
 
 from .models import TeacherPhone
@@ -13,15 +14,10 @@ from .models import TeacherPhone
 COOKIE_NAME = "edumanage_phone"
 COOKIE_PATH = "/api/check-ins/"
 COOKIE_DAYS = 400  # le maximum accepté par les navigateurs ; relancé à chaque pointage
-_NAMES = [("Android", "Téléphone Android"), ("iPhone", "iPhone"), ("iPad", "iPad")]
 
 
 def _fingerprint(value: str) -> str:
     return hashlib.sha256(value.encode()).hexdigest()
-
-
-def _device_name(user_agent: str) -> str:
-    return next((name for sign, name in _NAMES if sign in user_agent), "Ordinateur")
 
 
 def use_phone(teacher: Teacher, request) -> str:
@@ -46,7 +42,7 @@ def use_phone(teacher: Teacher, request) -> str:
         school=teacher.school,
         teacher=teacher,
         fingerprint=fingerprint,
-        name=_device_name(request.headers.get("User-Agent", "")),
+        name=device_name(request),
     )
     return value
 

@@ -32,6 +32,8 @@ x-app-environment: &app-environment
   SECRET_KEY: ${SECRET_KEY:?}
   JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?}
   RECEIPT_SIGNING_KEY: ${RECEIPT_SIGNING_KEY:?}
+  # Vide : pas d'alerte sur les téléphones.
+  PUSH_PRIVATE_KEY: ${PUSH_PRIVATE_KEY:-}
   # Rôle restreint : PostgreSQL lui cache les autres écoles (docs/rls.md).
   DATABASE_URL: postgres://edumanage_app:${APP_DB_PASSWORD:?}@db:5432/${DB_NAME:?}
   RLS_ENFORCED: "True"

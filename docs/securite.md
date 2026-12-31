@@ -361,6 +361,15 @@ Un modèle peut être un bulletin déjà rempli, donc porter **les données d'un
 - Une écriture commencée avant une déconnexion est abandonnée : rien ne revient après l'effacement.
 - **Sans réseau, l'heure vient du téléphone.** L'application la corrige avec la dernière heure du serveur, et signale une horloge décalée de plus de 5 minutes ou un envoi après 48 h. Quelqu'un qui règle son horloge avant le geste et la remet juste avant l'envoi n'est pas détecté : la direction garde la possibilité de corriger.
 
+### Contrôles et alertes (`SCRUM-52`)
+
+- **Un écran verrouillé se lit sans code.** Le prénom de l'enfant s'y affiche au départ, choix du porteur du projet ; le parent peut préférer un message discret, appareil par appareil. Aucun motif, aucune note, aucun montant n'est envoyé.
+- Le message est chiffré pour le téléphone : le service du navigateur (Google, Apple, Mozilla ou Microsoft) l'achemine sans pouvoir le lire. Il connaît en revanche l'adresse d'envoi et l'heure.
+- Le serveur n'écrit qu'aux adresses de ces quatre services, sans suivre de redirection : une fausse adresse ne permet pas d'atteindre le réseau interne.
+- `PUSH_PRIVATE_KEY` signe les envois. La changer oblige chaque parent à réactiver ses alertes. L'adresse d'envoi n'est jamais renvoyée par l'API.
+- Se déconnecter arrête les alertes de l'appareil : le suivant ne reçoit pas les messages d'une autre famille. Une session qui expire ne les arrête pas.
+- Le commentaire d'un constat n'est pas copié dans le journal d'audit.
+
 ## 7. Ce qui reste à faire
 
 - **Double authentification** : non prévue par les tickets actuels.

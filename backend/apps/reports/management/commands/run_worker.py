@@ -1,4 +1,4 @@
-"""Processus qui crée les archives de bulletins, avec la même image que l'API."""
+"""Processus qui crée les archives de bulletins et envoie les alertes aux téléphones."""
 
 import signal
 import threading
@@ -7,13 +7,14 @@ import time
 from django.core.management.base import BaseCommand
 from django.db import close_old_connections
 
+from apps.alerts.queue import send_pending
 from apps.reports.exports import delete_expired, run_pending
 
 CLEANUP_EVERY = 600  # secondes
 
 
 class Command(BaseCommand):
-    help = "Traite les exports en attente et supprime les archives expirées."
+    help = "Traite les exports et les alertes en attente, et supprime les archives expirées."
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -25,8 +26,11 @@ class Command(BaseCommand):
 
     def handle(self, *args, once, interval, **options):
         if once:
-            deleted, done = delete_expired(), run_pending()
-            self.stdout.write(f"{done} export(s) traité(s), {deleted} archive(s) expirée(s).")
+            sent, deleted, done = send_pending(), delete_expired(), run_pending()
+            self.stdout.write(
+                f"{done} export(s) traité(s), {deleted} archive(s) expirée(s), "
+                f"{sent} alerte(s) envoyée(s)."
+            )
             return
         self._stop = threading.Event()
         for signum in (signal.SIGTERM, signal.SIGINT):
@@ -43,5 +47,6 @@ class Command(BaseCommand):
             if time.monotonic() >= next_cleanup:
                 delete_expired()
                 next_cleanup = time.monotonic() + CLEANUP_EVERY
+            send_pending(self._stop.is_set)
             run_pending(self._stop.is_set)
             self._stop.wait(interval)

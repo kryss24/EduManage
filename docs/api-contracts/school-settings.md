@@ -30,7 +30,7 @@ L'école est celle du compte ; un `SUPER_ADMIN` la désigne par `X-School-Id`. `
 | `parents_see_class_average` | Booléen | `true` | `class_average` vaut `null` dans `/api/parent/` |
 | `parents_can_write` | Booléen | `true` | `POST /api/parent/support-requests/` renvoie `403` si `false` |
 
-Les réglages de l'appel sont décrits dans [`attendance.md`](attendance.md#2-réglages), ceux du pointage dans [`check-ins.md`](check-ins.md#2-réglages).
+Les réglages de l'appel sont décrits dans [`attendance.md`](attendance.md#2-réglages), ceux du pointage dans [`check-ins.md`](check-ins.md#2-réglages), ceux des contrôles et des alertes dans [`checks.md`](checks.md#3-réglages) et [`alerts.md`](alerts.md).
 
 `updated_at` accompagne la réponse. Erreurs `400` : `{ "<champ>": ["message"] }`.
 

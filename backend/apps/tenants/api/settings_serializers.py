@@ -103,6 +103,14 @@ class SchoolSettingsSerializer(serializers.ModelSerializer):
             "check_in_mode",
             "check_in_opens_before",
             "check_in_late_after",
+            "absence_alerts",
+            "check_missing_check_in",
+            "check_missing_roll_call",
+            "check_wrong_room",
+            "check_left_during_day",
+            "check_phone_clock",
+            "check_repeated_absences",
+            "repeated_absence_hours",
             "updated_at",
         ]
         read_only_fields = ["updated_at"]

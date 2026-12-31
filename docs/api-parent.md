@@ -53,10 +53,12 @@ Une tranche se paie en autant de versements que voulu ; chaque paiement a son re
 | Réponse à une demande | Le parent qui a écrit | `GENERAL` |
 | Demande réglée pour l'école, accord du parent attendu | Le parent qui a écrit | `GENERAL` |
 | Mot publié | Parents visés | `GENERAL` |
+| Enfant absent ou en retard, à la fin de l'appel ([détails](api-contracts/alerts.md)) | Parents de l'élève | `ATTENDANCE` |
+| Réponse à un motif d'absence | Parents de l'élève | `ATTENDANCE` |
 
 - **Une seule par évènement et par parent**, garantie par la base, même avec deux enfants dans la classe.
 - Seuls les comptes actifs sont notifiés.
-- **Rien de sensible dans le texte** : ni note, ni montant, ni contenu d'un message. Un téléphone se prête et son écran se voit ; la page ouverte par `link` refait tous les contrôles.
+- **Rien de sensible dans le texte** : ni note, ni montant, ni contenu d'un message, ni motif d'absence. Seule exception, décidée pour les alertes : le prénom de l'enfant et son absence. Un téléphone se prête et son écran se voit ; la page ouverte par `link` refait tous les contrôles.
 - Un abonné en panne n'annule ni une publication, ni un paiement, ni son annulation.
 - L'annulation d'un paiement ne donne ni le montant ni le motif, qui reste interne à l'école.
 - La direction n'a pas de notifications : elle voit les demandes à traiter dans leur liste.

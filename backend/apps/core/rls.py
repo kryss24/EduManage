@@ -33,6 +33,7 @@ class AdminReason(StrEnum):
     SCHOOL_ACCESS = "school_access"  # demandes et accès d'un compte à plusieurs écoles
     OWN_PASSWORD = "own_password"  # un super administrateur n'a pas d'école
     SCHOOLS = "schools"  # gestion des écoles par le super administrateur
+    PHONE_ALERTS = "phone_alerts"  # un téléphone sert à toutes les écoles d'un parent
     WORKER = "worker"  # file d'attente commune à toutes les écoles
     MAINTENANCE = "maintenance"  # nettoyages et commandes d'administration
 

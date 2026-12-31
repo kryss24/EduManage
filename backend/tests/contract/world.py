@@ -2,6 +2,7 @@
 
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from datetime import timedelta
 
 from django.apps import apps
 from django.core.signals import request_finished, request_started
@@ -10,8 +11,13 @@ from rest_framework.test import APIClient
 
 from apps.academics import models as academics
 from apps.accounts.models import User
+from apps.alerts.models import PushDevice
 from apps.attendance.models import Absence, Justification, RollCall
+from apps.checkins.models import CheckIn
+from apps.checks.models import Finding
+from apps.checks.runner import check_school
 from apps.communications import models as communications
+from apps.core.demo.attendance import FIRST_DAY
 from apps.core.demo.seed import seed_demo_data
 from apps.finance import models as finance
 from apps.grades import models as grades
@@ -67,6 +73,8 @@ PATHS = {
     "/api/academics/levels/": academics.Level,
     "/api/academics/sequences/": academics.Sequence,
     "/api/academics/years/": academics.AcademicYear,
+    "/api/checks/": Finding,
+    "/api/parent/alerts/devices/": PushDevice,
     "/api/document-templates/": DocumentTemplate,
     "/api/documents/exports/": ExportJob,
     "/api/fees/configs/": finance.FeeConfig,
@@ -174,6 +182,27 @@ def _create_honor_rolls(school: School) -> None:
         )
 
 
+def _create_findings(school: School) -> None:
+    """Les contrôles sont en Premium : des salles et des heures douteuses dans la semaine."""
+    school.plan = School.Plan.PREMIUM
+    school.save()
+    CheckIn.objects.filter(school=school, date=FIRST_DAY + timedelta(days=1)).update(
+        wrong_room=True, doubt="CLOCK"
+    )
+    RollCall.objects.filter(school=school, date=FIRST_DAY).update(doubt="LATE")
+    check_school(school, [FIRST_DAY, FIRST_DAY + timedelta(days=1)])
+
+
+def _create_phones(school: School) -> None:
+    for user in User.objects.filter(school=school, role=User.Role.PARENT):
+        PushDevice.objects.create(
+            user=user,
+            endpoint=f"https://fcm.googleapis.com/{user.pk}",
+            fingerprint=user.pk.hex,
+            name="Téléphone Android",
+        )
+
+
 def create_world() -> World:
     seed_demo_data(PASSWORD)
     with connection.cursor() as cursor:
@@ -185,6 +214,8 @@ def create_world() -> World:
     for owner in (school, other):
         _create_templates(owner)
         _create_honor_rolls(owner)
+        _create_findings(owner)
+        _create_phones(owner)
     staff = User.objects.filter(school=school, is_active=True).order_by("date_joined")
     guardians = academics.StudentGuardian.objects.filter(school=school)
     users = {

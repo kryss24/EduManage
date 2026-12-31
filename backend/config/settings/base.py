@@ -56,6 +56,8 @@ INSTALLED_APPS = [
     "apps.badges",
     "apps.reports",
     "apps.communications",
+    "apps.alerts",
+    "apps.checks",
     "apps.dashboards",
     "apps.consents",
     "apps.platform",
@@ -207,6 +209,8 @@ REST_FRAMEWORK = {
         # Demandes d'un parent à l'école.
         "support_request": "5/hour",
         "support_message": "20/hour",
+        # Message d'essai envoyé à un téléphone.
+        "alert_test": "10/hour",
         "password_reset": "30/min",
         "password_reset_email": "5/hour",
         "password_reset_confirm": "30/min",
@@ -245,6 +249,8 @@ SPECTACULAR_SETTINGS = {
         "SupportStatusEnum": "apps.communications.models.SupportRequest.Status",
         "ModuleEnum": "apps.platform.modules.Module",
         "LessonStatusEnum": "apps.scheduling.weeks.STATUSES",
+        "FindingKindEnum": "apps.checks.models.FindingKind",
+        "FindingSubjectEnum": "apps.checks.api.serializers.FindingSubject",
         "DoubtEnum": "apps.attendance.models.Doubt",
         "ArrivalEnum": "apps.checkins.models.Arrival",
         "ArrivalStateEnum": "apps.checkins.shifts.STATES",
@@ -286,6 +292,9 @@ RECEIPT_SIGNING_KEY = env(
     "RECEIPT_SIGNING_KEY",
     default="dev-only-receipt-signing-key-change-me-32chars+",
 )
+# Clé des alertes sur les téléphones (docs/api-contracts/alerts.md). Vide : pas d'alerte.
+# En changer désactive les alertes de tous les téléphones : ne pas la faire tourner.
+PUSH_PRIVATE_KEY = env("PUSH_PRIVATE_KEY", default="")
 JWT_ISSUER = env("JWT_ISSUER", default="edumanage-api")
 JWT_AUDIENCE = env("JWT_AUDIENCE", default="edumanage-frontend")
 
