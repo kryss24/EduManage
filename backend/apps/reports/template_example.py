@@ -99,5 +99,5 @@ def example_pdf(template: DocumentTemplate) -> bytes:
         matricule="EX-2026-0001",
         birth_date=datetime.date(2016, 3, 14),
     )
-    content = card_content(student, "CM2 A", _YEAR, school, _portrait())
+    content = card_content(student, "CM2 A", _YEAR, school, _portrait(), "0" * 32)
     return render_card_example(layout, content, list(layout.backgrounds))

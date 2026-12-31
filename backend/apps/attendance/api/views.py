@@ -1,7 +1,8 @@
 """Présences : l'enseignant fait l'appel, la direction corrige et justifie."""
 
+from django.utils import timezone
 from drf_spectacular.helpers import forced_singular_serializer
-from drf_spectacular.utils import OpenApiResponse, extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAuthenticated
@@ -13,7 +14,9 @@ from apps.accounts.features import AccessLevel
 from apps.accounts.permissions import HasFeatureAccess
 from apps.attendance.models import Absence, JustificationProof, RollCall
 from apps.attendance.queries import absence_rows, justification_rows, pupil_marks
+from apps.badges.readings import with_cards
 from apps.core.files import ImageRenderer, JsonErrorsMixin, image_response
+from apps.core.idempotency import HEADER, get_idempotency_key, run_idempotent
 from apps.core.openapi import ERROR_BODY
 from apps.core.pagination import StandardPagination
 from apps.core.tenancy import SchoolIsActive, TenantScopedViewSetMixin
@@ -84,7 +87,8 @@ class RollCallViewSet(AttendanceViewSet):
         data = {
             "slot": slot,
             "late_after_minutes": settings.late_after_minutes,
-            "pupils": pupil_marks(pupils, roll_call),
+            "server_time": timezone.now(),
+            "pupils": with_cards(pupil_marks(pupils, roll_call), slot.classroom, roll_call),
             "corrections": corrections,
         }
         return Response(SheetSerializer(data, context=self._context()).data, status=code)
@@ -119,14 +123,22 @@ class RollCallViewSet(AttendanceViewSet):
 
     @extend_schema(
         summary="Terminer un appel : seulement les absents et les retardataires",
+        description="Avec `Idempotency-Key`, un second envoi rend la première réponse.",
+        parameters=[OpenApiParameter(HEADER, str, OpenApiParameter.HEADER)],
         request=RollCallWriteSerializer,
         responses={201: SheetSerializer, 409: CONFLICT},
     )
     def create(self, request):
-        roll_call = close_roll_call(
-            self.get_scoped_school(), self._validated(RollCallWriteSerializer), request
-        )
-        return self._sheet(self._slot_of(roll_call), status.HTTP_201_CREATED)
+        school, data = self.get_scoped_school(), self._validated(RollCallWriteSerializer)
+
+        def operation():
+            slot = self._slot_of(close_roll_call(school, data, request))
+            return status.HTTP_201_CREATED, self._sheet(slot).data
+
+        if HEADER in request.headers:
+            return run_idempotent(request, school, get_idempotency_key(request), operation)
+        code, sheet = operation()
+        return Response(sheet, status=code)
 
     @extend_schema(
         summary="Feuille d'appel d'un cours, fait ou non",

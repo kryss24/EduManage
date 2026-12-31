@@ -55,6 +55,9 @@
 | `/api/auth/password-reset/` | POST | — (Demande de lien, réponse toujours identique) | — | **Public** |
 | `/api/auth/password-reset/confirm/` | POST | — (Lien à usage unique) | — | **Public** |
 | `/api/auth/refresh/` | POST | — (Renouvellement par le cookie, origine vérifiée) | — | **Public** |
+| `/api/badges/offline/` | GET | `attendance` | E | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
+| `/api/badges/students/{pk}/` | GET | `students` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/badges/students/{pk}/replace/` | POST | `students` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/check-ins/` | POST | `attendance` | E | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
 | `/api/check-ins/arrivals/` | GET | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/check-ins/arrivals/` | POST | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |

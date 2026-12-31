@@ -4,6 +4,8 @@ from rest_framework import serializers
 
 from apps.academics.models import Teacher
 from apps.attendance.api.serializers import DayQuerySerializer, NamedSerializer
+from apps.attendance.models import Doubt
+from apps.attendance.phone_clock import PhoneTimeSerializer
 from apps.checkins.models import Arrival, CheckInCorrection
 from apps.checkins.shifts import STATES
 from apps.core.clock import ClockField
@@ -14,6 +16,7 @@ ArrivalsQuerySerializer = DayQuerySerializer
 
 class ScanSerializer(serializers.Serializer):
     code = serializers.CharField(max_length=100, help_text="Ce que contient le QR de la salle.")
+    phone_time = PhoneTimeSerializer(required=False, help_text="Seulement si fait sans réseau.")
 
 
 class NoteSerializer(serializers.Serializer):
@@ -54,6 +57,10 @@ class ShiftSerializer(serializers.Serializer):
     noted_reason = serializers.SerializerMethodField(
         help_text="Motif, si l'arrivée a été notée par la direction."
     )
+    doubt = serializers.SerializerMethodField(help_text="Scannée sans réseau, heure à vérifier.")
+
+    def get_doubt(self, shift) -> serializers.ChoiceField(choices=Doubt.choices, allow_null=True):
+        return (shift.check_in and shift.check_in.doubt) or None
 
     def get_teacher(self, shift) -> NamedSerializer:
         return {"id": str(shift.teacher.pk), "name": str(shift.teacher)}

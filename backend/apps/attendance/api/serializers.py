@@ -1,11 +1,14 @@
 """Entrées et sorties de `/api/attendance/`."""
 
+from datetime import datetime
+
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiResponse, extend_schema_field
 from rest_framework import serializers
 
 from apps.academics.models import Classroom, Student
-from apps.attendance.models import Absence, Justification, Mark, RollCallCorrection
+from apps.attendance.models import Absence, Doubt, Justification, Mark, RollCallCorrection
+from apps.attendance.phone_clock import PhoneTimeSerializer
 from apps.attendance.summary import STATES
 from apps.core.clock import ClockField
 from apps.core.tenancy import TenantPrimaryKeyRelatedField
@@ -45,8 +48,21 @@ class MarkSerializer(serializers.Serializer):
         return attrs
 
 
+class CardScanSerializer(serializers.Serializer):
+    code = serializers.CharField(max_length=100, help_text="Ce que contient le QR de la carte.")
+    at = serializers.DateTimeField()
+
+
 class RollCallWriteSerializer(SheetQuerySerializer):
     marks = MarkSerializer(many=True, max_length=MAX_PUPILS)
+    scans = CardScanSerializer(many=True, max_length=MAX_PUPILS, default=list)
+    without_card = serializers.ListField(
+        child=serializers.UUIDField(),
+        max_length=MAX_PUPILS,
+        default=list,
+        help_text="Élèves notés à la main alors que la classe scannait ses cartes.",
+    )
+    phone_time = PhoneTimeSerializer(required=False, help_text="Seulement si fait sans réseau.")
 
 
 class CorrectionWriteSerializer(serializers.Serializer):
@@ -65,10 +81,12 @@ class SlotSerializer(serializers.Serializer):
     label = serializers.CharField()
     teachers = serializers.SerializerMethodField()
     started = serializers.SerializerMethodField(help_text="L'appel est ouvert.")
-    done_at = serializers.DateTimeField(
-        source="roll_call.created_at", default=None, allow_null=True
-    )
+    done_at = serializers.SerializerMethodField()
     done_by = serializers.SerializerMethodField()
+    doubt = serializers.SerializerMethodField(help_text="Fait sans réseau, heure à vérifier.")
+    without_card = serializers.IntegerField(
+        source="roll_call.without_card", default=0, help_text="Élèves venus sans leur carte."
+    )
 
     @extend_schema_field(serializers.ListField(child=serializers.CharField()))
     def get_teachers(self, slot):
@@ -77,6 +95,15 @@ class SlotSerializer(serializers.Serializer):
     def get_started(self, slot) -> bool:
         now = self.context["now"]
         return (slot.date, slot.start_time) <= (now.date(), now.time())
+
+    def get_done_at(self, slot) -> datetime | None:
+        roll_call = slot.roll_call
+        return roll_call and serializers.DateTimeField().to_representation(
+            roll_call.noted_at or roll_call.created_at
+        )
+
+    def get_doubt(self, slot) -> serializers.ChoiceField(choices=Doubt.choices, allow_null=True):
+        return (slot.roll_call and slot.roll_call.doubt) or None
 
     def get_done_by(self, slot) -> str | None:
         return slot.roll_call and slot.roll_call.done_by.get_full_name()
@@ -87,9 +114,18 @@ class DaySerializer(serializers.Serializer):
     results = SlotSerializer(many=True)
 
 
-class PupilMarkSerializer(PupilNameSerializer):
+class PupilCardSerializer(PupilNameSerializer):
+    """`card_code` : le contenu du QR de sa carte en service, s'il en a une."""
+
+    photo_url = serializers.CharField(allow_null=True)
+    card_code = serializers.CharField(allow_null=True)
+
+
+class PupilMarkSerializer(PupilCardSerializer):
     status = serializers.ChoiceField(choices=Mark.choices)
     late_minutes = serializers.IntegerField()
+    read_at = serializers.DateTimeField(allow_null=True, help_text="Heure du scan de sa carte.")
+    without_card = serializers.BooleanField(help_text="Noté à la main, sans sa carte.")
 
 
 class CorrectionSerializer(serializers.ModelSerializer):
@@ -116,6 +152,7 @@ class SheetSerializer(serializers.Serializer):
 
     slot = SlotSerializer()
     late_after_minutes = serializers.IntegerField()
+    server_time = serializers.DateTimeField()
     pupils = PupilMarkSerializer(many=True)
     corrections = CorrectionSerializer(many=True)
 

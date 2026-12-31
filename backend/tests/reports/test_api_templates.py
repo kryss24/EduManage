@@ -144,6 +144,13 @@ def test_refused_zones(direction, zones):
     assert DocumentTemplate.objects.get().zones == []
 
 
+def test_a_qr_too_small_to_be_read_is_refused(direction):
+    template = send(direction, "student_card", blank_image((856, 540))).json()
+    for side, code in ((17, 400), (18, 200)):
+        zones = [zone("qr_code", 20, x=60, width=side, height=side)]
+        assert save_zones(direction, template["id"], zones).status_code == code
+
+
 def test_a_template_is_used_once_complete(direction, school):
     template = send(direction).json()
     url = f"{URL}{template['id']}/use/"

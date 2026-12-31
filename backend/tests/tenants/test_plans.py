@@ -43,13 +43,14 @@ def test_plan_table():
             p.parent_messages,
             p.logo,
             p.teacher_check_in,
+            p.pupil_badges,
         )
         for plan, p in PLAN_LIMITS.items()
     }
     assert table == {
-        "STARTER": (6, 200, 0, True, False, False, False),
-        "STANDARD": (15, 600, 200, True, True, True, True),
-        "PREMIUM": (None, None, None, True, True, True, True),
+        "STARTER": (6, 200, 0, True, False, False, False, False),
+        "STANDARD": (15, 600, 200, True, True, True, True, True),
+        "PREMIUM": (None, None, None, True, True, True, True, True),
     }
 
 

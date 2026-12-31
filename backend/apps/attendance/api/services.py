@@ -15,7 +15,9 @@ from apps.academics.api.services.enrollments import lock_school
 from apps.academics.models import Classroom, Student
 from apps.accounts.features import AccessLevel, access_level_for, level_satisfies
 from apps.attendance.models import Absence, Mark, RollCall, RollCallCorrection
+from apps.attendance.phone_clock import Moment, moment_of
 from apps.attendance.slots import Slot, slots_of_day
+from apps.badges.readings import save_readings
 from apps.core.audit import record_audit
 from apps.core.exceptions import BusinessError
 from apps.grades.api.gradebook import class_roster
@@ -69,11 +71,14 @@ def roll_call_clock(school: School, settings: SchoolSettings) -> datetime:
     return timezone.now().astimezone(school_zone(school)) + timedelta(minutes=early)
 
 
-def _check_moment(slot: Slot, school: School, settings: SchoolSettings, user) -> None:
+def _check_moment(slot: Slot, settings: SchoolSettings, user, moment: Moment) -> None:
+    school = slot.classroom.school
     now, clock = timezone.now().astimezone(school_zone(school)), roll_call_clock(school, settings)
     if (slot.date, slot.start_time) > (clock.date(), clock.time()):
         raise BusinessError("Ce cours n'a pas encore commencé.", code="lesson_not_started")
-    if slot.date < now.date() and not is_direction(user):
+    # Un appel gardé dans le téléphone compte pour le jour où il a été fait.
+    day = moment.at.date() if moment.from_phone else now.date()
+    if slot.date < day and not is_direction(user):
         raise BusinessError(
             "Cette journée est passée : demandez à la direction de faire l'appel.",
             code="roll_call_day_over",
@@ -100,6 +105,7 @@ def _by_student(marks: list[dict], pupils: dict) -> dict[Student, dict]:
 @transaction.atomic
 def close_roll_call(school: School, data: dict, request) -> RollCall:
     """Seuls les absents et les retardataires sont envoyés ; les autres sont présents."""
+    moment = moment_of(school, data.get("phone_time"))
     lock_school(school)
     settings = get_school_settings(school)
     classroom = data["classroom"]
@@ -107,11 +113,14 @@ def close_roll_call(school: School, data: dict, request) -> RollCall:
     if slot.roll_call:
         raise BusinessError("Cet appel est déjà terminé.", code="roll_call_already_done")
     lock_open_year(classroom)
-    _check_moment(slot, school, settings, request.user)
+    _check_moment(slot, settings, request.user, moment)
     pupils = {pupil.pk: pupil for pupil in class_roster(classroom)}
     if not pupils:
         raise BusinessError("Cette classe n'a aucun élève.", code="classroom_empty")
-    marks = _by_student(data["marks"], pupils)
+    sent = data["marks"]
+    if moment.from_phone:  # un élève peut avoir changé de classe depuis
+        sent = [mark for mark in sent if mark["student"] in pupils]
+    marks = _by_student(sent, pupils)
     roll_call = RollCall.objects.create(
         school=school,
         classroom=classroom,
@@ -122,14 +131,22 @@ def close_roll_call(school: School, data: dict, request) -> RollCall:
         minutes=slot.minutes,
         pupil_count=len(pupils),
         done_by=request.user,
+        noted_at=moment.at if moment.from_phone else None,
+        doubt=moment.doubt,
     )
     for student, mark in marks.items():
         _write(roll_call, student, *_settled(mark, settings))
+    scanned = save_readings(roll_call, pupils, marks, data)
     audit(
         request,
         "close_roll_call",
         roll_call,
-        {"classroom": str(classroom.pk), "date": str(slot.date), "start": f"{slot.start_time}"},
+        {
+            "classroom": str(classroom.pk),
+            "date": str(slot.date),
+            "start": f"{slot.start_time}",
+            "scanned": scanned,
+        },
     )
     return roll_call
 

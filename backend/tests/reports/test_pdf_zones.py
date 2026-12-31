@@ -91,3 +91,14 @@ def test_an_upright_card_lies_on_the_sheet():
     text = "".join(pages[0].extract_text().split())
     assert all(f"M{i}" in text for i in range(10))
     assert len(render_cards(STANDARD_CARD, contents, SheetOptions(per_page=8))) > 0
+
+
+def test_the_qr_is_drawn_only_when_the_pupil_has_a_card():
+    def printed(code):
+        return render_cards(
+            STANDARD_CARD, [Content({"student_name": "Aïcha Ngo", "qr_code": code})], SheetOptions()
+        )
+
+    without, with_qr = printed(""), printed("0" * 32)
+    assert with_qr == printed("0" * 32)
+    assert with_qr != without

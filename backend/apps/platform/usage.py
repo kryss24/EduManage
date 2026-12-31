@@ -34,7 +34,11 @@ _RULES = [
     (r"student-cards/", Module.STUDENT_CARDS),
     (r"honor-rolls/", Module.HONOR_ROLL),
     (r"timetable/|parent/children/.*timetable/", Module.TIMETABLE),
-    (r"attendance/|check-ins/|parent/children/.*(attendance|absence-reasons)/", Module.ATTENDANCE),
+    (r"badges/students/", Module.STUDENT_CARDS),
+    (
+        r"badges/|attendance/|check-ins/|parent/children/.*(attendance|absence-reasons)/",
+        Module.ATTENDANCE,
+    ),
     (r"(parent/)?support-requests/", Module.SUPPORT_REQUESTS),
     (r"parent/", Module.PARENT_SPACE),
     (r"school-notices/", Module.NOTICES),
