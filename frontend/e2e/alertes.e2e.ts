@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { login } from './helpers'
 
-test.use({ viewport: { width: 360, height: 800 } })
+// Le navigateur allégé que Playwright prend par défaut refuse toujours les notifications
+test.use({ viewport: { width: 360, height: 800 }, channel: 'chromium' })
 
 /** Le service d'envoi du navigateur n'existe pas ici : seule son adresse est simulée. */
 async function installPushService(page: Page) {
