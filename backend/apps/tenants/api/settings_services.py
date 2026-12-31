@@ -2,11 +2,14 @@
 
 from datetime import time
 from decimal import Decimal
+from zoneinfo import ZoneInfo
 
 from django.db import transaction
+from django.utils import timezone
 
 from apps.core.audit import mask_email, record_audit
 from apps.tenants.models import School, SchoolSettings
+from apps.tenants.plans import ensure_feature
 from apps.tenants.school_settings import get_school_settings
 
 
@@ -38,6 +41,9 @@ def update_school_settings(school: School, data: dict, request) -> SchoolSetting
 
     for field in changes:
         setattr(settings, field, data[field])
+    if "check_in_enabled" in changes and settings.check_in_enabled:
+        ensure_feature(school, "teacher_check_in")
+        settings.check_in_since = timezone.now().astimezone(ZoneInfo(school.timezone)).date()
     settings.save()
     record_audit(
         request,

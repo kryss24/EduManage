@@ -350,6 +350,14 @@ les coefficients peuvent changer ensuite. Voir
 - `ReportCard` garde les minutes d'absence, celles non justifiées et le nombre de retards au moment de la publication.
 - Jours de cours : `tenants.SchoolSettings.school_days`, chiffres de 1 (lundi) à 7.
 
+### Pointage : `checkins.CheckIn`, `CheckInCorrection`, `TeacherPhone`
+
+- `CheckIn` : arrivée d'un enseignant pour un cours ou une demi-journée, scannée ou notée par la direction. L'horaire, le libellé et les salles sont **copiés** : l'emploi du temps peut changer sans toucher au passé. Un enseignant qui a des arrivées ne peut plus être supprimé, seulement désactivé.
+- `CheckInCorrection` : ancienne et nouvelle valeur, motif et auteur ; ni modifiable ni supprimable.
+- `TeacherPhone` : un téléphone par enseignant et par école. Seule l'empreinte SHA-256 du cookie est gardée.
+- `scheduling.Room.qr_token` : code du QR de la salle, remplacé quand la direction le renouvelle.
+- `academics.Teacher.contract_type` et `hourly_rate` : permanent ou vacataire, avec son taux horaire.
+
 ### Modèles de l'école : `reports.DocumentTemplate`, `TemplatePage`, `TemplateVersion`
 
 - `DocumentTemplate` : type (bulletin, carte ou tableau d'honneur), nom, taille en mm, `zones` (brouillon), `is_used`, `archived_at`. Un seul utilisé par école et par type.

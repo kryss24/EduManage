@@ -89,7 +89,8 @@ def test_salary_key_exists_only_for_authorised_roles(auth_client, school):
 
     client = auth_client(UserFactory(school=school))
     assert client.get(URL).json()["results"][0]["monthly_salary"] == 150_000
-    assert set(client.get(detail).json()) == PUBLIC_KEYS | {"subjects", "monthly_salary"}
+    pay = {"monthly_salary", "contract_type", "hourly_rate"}
+    assert set(client.get(detail).json()) == PUBLIC_KEYS | {"subjects"} | pay
 
 
 def test_super_admin_uses_the_school_header(auth_client, school):

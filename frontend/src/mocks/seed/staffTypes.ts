@@ -13,3 +13,18 @@ export interface MockStaffRequestRecord extends MockStaffAccessRecord {
   phone?: string
   created_at: string
 }
+
+export interface MockTeacherLinkRequestRecord {
+  id: string
+  teacher: string
+  teacher_user: string
+  created_at: string
+}
+
+/** École qui a indiqué l'adresse du parent, sans son accord pour l'instant. */
+export interface MockParentLinkRequestRecord {
+  id: string
+  guardian: string
+  parent_user: string
+  created_at: string
+}

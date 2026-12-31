@@ -21,6 +21,10 @@ const DEFAULTS: SchoolSettingsValues = {
   roll_call_mode: 'HALF_DAY',
   afternoon_starts_at: '12:00',
   late_after_minutes: 10,
+  check_in_enabled: false,
+  check_in_mode: 'HALF_DAY',
+  check_in_opens_before: 10,
+  check_in_late_after: 15,
 }
 
 export function getMockSchoolSettings(schoolId: string) {

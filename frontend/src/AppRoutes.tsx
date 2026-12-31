@@ -32,6 +32,8 @@ import {
   TimetablePage,
   AttendancePage,
   RollCallPage,
+  CheckInPage,
+  RoomPostersPage,
   TemplateEditorPage,
   TeachersPage,
   TeacherDetailPage,
@@ -80,6 +82,7 @@ const TEACHER_ROUTES = (
   [
     ['/my-classes', MyClassesPage, 'classrooms'],
     ['/my-lessons', MyLessonsPage, undefined],
+    ['/check-in', CheckInPage, 'attendance'],
     ['/my-salaries', MySalariesPage, undefined],
   ] as const
 ).map(([path, Page, feature]) => (
@@ -102,6 +105,7 @@ const FEATURE_ROUTES = (
     ['/support-requests', 'communications', 'A', SupportRequestsPage],
     ['/students/cards', 'students', 'A', StudentCardsPage],
     ['/grades/honor-rolls', 'grades', 'A', HonorRollsPage],
+    ['/settings/room-qr', 'attendance', 'A', RoomPostersPage],
     ['/settings/templates/:id', 'school_settings', 'A', TemplateEditorPage],
   ] as const
 ).map(([path, feature, minLevel, Page]) => (

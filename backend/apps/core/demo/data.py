@@ -62,6 +62,8 @@ SCHOOLS_CONFIG = [
             "grade_step": Decimal("0.5"),
             "overdue_grace_days": 5,
             "receipt_footer": "Merci de conserver ce reçu.",
+            "check_in_enabled": True,
+            "check_in_since": date(2026, 1, 12),
         },
     },
     {

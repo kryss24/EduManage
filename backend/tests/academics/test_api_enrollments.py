@@ -1,6 +1,7 @@
 """Inscriptions : places, quota, changement de classe, archives, concurrence."""
 
 import threading
+from dataclasses import replace
 
 import pytest
 from django.db import connection
@@ -8,7 +9,7 @@ from django.db import connection
 from apps.academics.api.services import create_student
 from apps.academics.models import Enrollment, Student
 from apps.tenants.models import School
-from apps.tenants.plans import PLAN_LIMITS, PlanLimits
+from apps.tenants.plans import PLAN_LIMITS
 from tests.factories import (
     AcademicYearFactory,
     GradeFactory,
@@ -31,7 +32,7 @@ def small_plan(monkeypatch):
     monkeypatch.setitem(
         PLAN_LIMITS,
         School.Plan.STARTER,
-        PlanLimits(6, 2, 0, parent_space=True, parent_messages=False, logo=False),
+        replace(PLAN_LIMITS[School.Plan.STARTER], students=2),
     )
 
 

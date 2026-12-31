@@ -8,6 +8,7 @@ from apps.tenants.models import School, SchoolSettings
 
 from .activities import seed_activities
 from .attendance import seed_attendance
+from .checkins import seed_check_ins
 from .communications import seed_communications
 from .context import DemoContext
 from .data import RNG_SEED, SCHOOLS_CONFIG
@@ -48,6 +49,7 @@ def _seed_school(ctx: DemoContext):
     students = seed_students(ctx, year, classrooms)
     seed_guardians(ctx, students)
     seed_attendance(ctx, classrooms)
+    seed_check_ins(ctx)
     seed_fees(ctx, classrooms)
     seed_payments(ctx, classrooms)
     seed_salaries(ctx)

@@ -29,9 +29,10 @@ SCHOOL_HEADER = {
     "choisit une de ses écoles (sinon la première). Ignoré pour les autres.",
 }
 # Absents pour certains rôles (salaire, effectif) : jamais garantis au client.
+_PAY = {"monthly_salary", "contract_type", "hourly_rate"}
 ROLE_DEPENDENT_FIELDS = {
-    "TeacherWithSalary": {"monthly_salary"},
-    "TeacherDetailWithSalary": {"monthly_salary"},
+    "TeacherWithSalary": _PAY,
+    "TeacherDetailWithSalary": _PAY,
     "StaffFeeConfig": {"students_count", "expected_total"},
 }
 DESCRIPTIONS = {

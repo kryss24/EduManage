@@ -64,7 +64,7 @@ class SlotSerializer(serializers.Serializer):
     end_time = ClockField()
     label = serializers.CharField()
     teachers = serializers.SerializerMethodField()
-    started = serializers.SerializerMethodField(help_text="Le cours a commencé.")
+    started = serializers.SerializerMethodField(help_text="L'appel est ouvert.")
     done_at = serializers.DateTimeField(
         source="roll_call.created_at", default=None, allow_null=True
     )

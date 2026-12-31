@@ -84,8 +84,11 @@ export function slotsOfDay(school: string, date: string): Slot[] {
   )
 }
 
-export function hasStarted({ date, start_time }: { date: string; start_time: string }): boolean {
-  const now = new Date()
+/** L'appel s'ouvre avec le pointage, quand l'école l'utilise. */
+export function hasStarted({ classroom, date, start_time }: Slot | MockRollCallRecord): boolean {
+  const school = mockDb.classrooms.find((c) => c.id === classroom)!.school
+  const { check_in_enabled, check_in_opens_before } = getMockSchoolSettings(school)
+  const now = new Date(Date.now() + (check_in_enabled ? check_in_opens_before * 60_000 : 0))
   return `${date} ${start_time}` <= `${toIsoDate(now)} ${now.toTimeString().slice(0, 5)}`
 }
 

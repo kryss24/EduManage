@@ -38,6 +38,7 @@ export function seedAttendance(): MockAttendance {
       const name = mockDb.classrooms.find((c) => c.id === slot.classroom)!.name
       const isToday = dayIndex === days.length - 1
       if (!hasStarted(slot) || (isToday && name === OPEN_CLASS)) return
+      if (doneAt(slot, index) > new Date().toISOString()) return
       // Un appel oublié la veille
       if (dayIndex === days.length - 2 && name === 'CM2' && slot.start_time >= '12:00') return
       const call = addCall(db, school, slot, index)
@@ -53,6 +54,8 @@ export function seedAttendance(): MockAttendance {
   return db
 }
 
+const doneAt = (slot: Slot, index: number) => at(slot.date, slot.start_time, 6 + (index % 9))
+
 function addCall(db: MockAttendance, school: string, slot: Slot, index: number) {
   const teacher = mockDb.teachers.find((t) => t.id === slot.teachers[0])!
   const call: MockRollCallRecord = {
@@ -64,7 +67,7 @@ function addCall(db: MockAttendance, school: string, slot: Slot, index: number) 
     end_time: slot.end_time,
     label: slot.label,
     minutes: slot.minutes,
-    done_at: at(slot.date, slot.start_time, 6 + (index % 9)),
+    done_at: doneAt(slot, index),
     done_by: teacher.user ?? teacher.id,
     done_by_name: teacherName(teacher.id),
   }

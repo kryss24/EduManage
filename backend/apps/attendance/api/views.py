@@ -1,6 +1,5 @@
 """Présences : l'enseignant fait l'appel, la direction corrige et justifie."""
 
-from django.utils import timezone
 from drf_spectacular.helpers import forced_singular_serializer
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status
@@ -10,7 +9,6 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
-from apps.academics.api.services.context import school_zone
 from apps.accounts.features import AccessLevel
 from apps.accounts.permissions import HasFeatureAccess
 from apps.attendance.models import Absence, JustificationProof, RollCall
@@ -44,6 +42,7 @@ from .services import (
     is_direction,
     pupils_of,
     requested_day,
+    roll_call_clock,
     visible_slots,
 )
 
@@ -71,7 +70,8 @@ class RollCallViewSet(AttendanceViewSet):
     feature_required_levels = {"correct": AccessLevel.ADMIN}
 
     def _context(self) -> dict:
-        now = timezone.now().astimezone(school_zone(self.get_scoped_school()))
+        school = self.get_scoped_school()
+        now = roll_call_clock(school, get_school_settings(school))
         return {**self.get_serializer_context(), "now": now}
 
     def _sheet(self, slot, code=status.HTTP_200_OK):

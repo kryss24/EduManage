@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, time
+from datetime import date, datetime, time, timedelta
 
 from django.db import transaction
 from django.utils import timezone
@@ -20,6 +20,7 @@ from apps.core.audit import record_audit
 from apps.core.exceptions import BusinessError
 from apps.grades.api.gradebook import class_roster
 from apps.tenants.models import School, SchoolSettings
+from apps.tenants.plans import check_in_active
 from apps.tenants.school_settings import get_school_settings
 
 
@@ -62,9 +63,15 @@ def find_slot(
     raise NotFound("Aucun appel n'est prévu à ce moment.")
 
 
-def _check_moment(slot: Slot, school: School, user) -> None:
-    now = timezone.now().astimezone(school_zone(school))
-    if (slot.date, slot.start_time) > (now.date(), now.time()):
+def roll_call_clock(school: School, settings: SchoolSettings) -> datetime:
+    """Heure à laquelle un cours compte comme commencé : l'appel s'ouvre avec le pointage."""
+    early = settings.check_in_opens_before if check_in_active(school, settings) else 0
+    return timezone.now().astimezone(school_zone(school)) + timedelta(minutes=early)
+
+
+def _check_moment(slot: Slot, school: School, settings: SchoolSettings, user) -> None:
+    now, clock = timezone.now().astimezone(school_zone(school)), roll_call_clock(school, settings)
+    if (slot.date, slot.start_time) > (clock.date(), clock.time()):
         raise BusinessError("Ce cours n'a pas encore commencé.", code="lesson_not_started")
     if slot.date < now.date() and not is_direction(user):
         raise BusinessError(
@@ -100,7 +107,7 @@ def close_roll_call(school: School, data: dict, request) -> RollCall:
     if slot.roll_call:
         raise BusinessError("Cet appel est déjà terminé.", code="roll_call_already_done")
     lock_open_year(classroom)
-    _check_moment(slot, school, request.user)
+    _check_moment(slot, school, settings, request.user)
     pupils = {pupil.pk: pupil for pupil in class_roster(classroom)}
     if not pupils:
         raise BusinessError("Cette classe n'a aucun élève.", code="classroom_empty")

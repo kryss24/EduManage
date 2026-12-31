@@ -1,4 +1,5 @@
 import type { MockAttendance } from './attendance'
+import type { MockCheckIns } from './checkIns'
 import type { MockDocumentTemplateRecord } from './documentTemplates'
 import type { MockHonorRollState } from './honorRolls'
 import type { MockTimetable } from './timetable'
@@ -20,9 +21,14 @@ import type { SchoolNoticeStatus } from '../../api/types/schoolNotices'
 import type { SchoolSettingsValues } from '../../api/types/schoolSettings'
 import type { SchoolDto } from '../../api/types/schoolsUsers'
 import type { StudentGender, GuardianRelationship } from '../../api/types/students'
-import type { LanguageSection } from '../../api/types/teachersSubjects'
+import type { ContractType, LanguageSection } from '../../api/types/teachersSubjects'
 import type { AuthUser } from '../../types/auth'
-import type { MockStaffAccessRecord, MockStaffRequestRecord } from './staffTypes'
+import type {
+  MockParentLinkRequestRecord,
+  MockStaffAccessRecord,
+  MockStaffRequestRecord,
+  MockTeacherLinkRequestRecord,
+} from './staffTypes'
 
 export interface MockUserRecord extends AuthUser {
   password: string
@@ -43,6 +49,8 @@ export interface MockTeacherRecord {
   language_section: LanguageSection
   is_active: boolean
   monthly_salary: number | null
+  contract_type?: ContractType
+  hourly_rate?: number | null
   created_at: string
   updated_at: string
 }
@@ -240,21 +248,6 @@ export interface MockParentNotificationRecord {
   created_at: string
 }
 
-/** École qui a indiqué l'adresse du parent, sans son accord pour l'instant. */
-export interface MockParentLinkRequestRecord {
-  id: string
-  guardian: string
-  parent_user: string
-  created_at: string
-}
-
-export interface MockTeacherLinkRequestRecord {
-  id: string
-  teacher: string
-  teacher_user: string
-  created_at: string
-}
-
 export interface MockSchoolNoticeRecord {
   id: string
   school: string
@@ -281,8 +274,9 @@ export interface MockDatabaseState extends MockHonorRollState {
   schoolImages: Map<string, string>
   documentTemplates: MockDocumentTemplateRecord[]
   timetable: MockTimetable
-  /** Créé au premier usage, voir `mocks/attendance.ts` */
+  /** Créés au premier usage, voir `mocks/attendance.ts` et `mocks/checkIns.ts` */
   attendance: MockAttendance | null
+  checkIns: MockCheckIns | null
   /** Réglages modifiés ; le reste vient des valeurs par défaut */
   schoolSettings: Map<string, Partial<SchoolSettingsValues> & { updated_at?: string }>
   users: MockUserRecord[]

@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import type { LanguageSection } from '../../../api/types/teachersSubjects'
+import type { ContractType, LanguageSection } from '../../../api/types/teachersSubjects'
 import { applySimulation, mockDb, nextMockUuid } from '../../db'
 import { requireFeatureAccess, isValidEmail, isValidPhone } from '../../helpers'
 import type { MockTeacherRecord } from '../../seed'
@@ -124,6 +124,8 @@ export const teacherChangeHandlers = [
       phone?: string
       language_section?: LanguageSection
       monthly_salary?: number | null
+      contract_type?: ContractType
+      hourly_rate?: number | null
       classroom_ids?: string[]
       is_active?: boolean
       deactivate_account?: boolean
@@ -159,6 +161,11 @@ export const teacherChangeHandlers = [
       (!Number.isInteger(body.monthly_salary) || body.monthly_salary < 0)
     ) {
       fieldErrors.monthly_salary = ['Le salaire mensuel doit être un entier positif en FCFA.']
+    }
+    const nextContract = body.contract_type ?? teacher.contract_type
+    const nextRate = body.hourly_rate === undefined ? teacher.hourly_rate : body.hourly_rate
+    if (nextContract === 'HOURLY' && !nextRate) {
+      fieldErrors.hourly_rate = ["Indiquez le taux horaire d'un vacataire."]
     }
     if (Object.keys(fieldErrors).length > 0) {
       return HttpResponse.json(fieldErrors, { status: 400 })
@@ -225,6 +232,8 @@ export const teacherChangeHandlers = [
     teacher.email = nextEmail
     teacher.phone = nextPhone
     teacher.language_section = nextSection
+    teacher.contract_type = nextContract
+    teacher.hourly_rate = nextRate
     if (body.monthly_salary !== undefined) {
       teacher.monthly_salary = body.monthly_salary
     }

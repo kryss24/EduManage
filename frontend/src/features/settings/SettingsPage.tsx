@@ -11,6 +11,7 @@ import { TemplatesPanel } from '../templates/TemplatesPanel'
 import { ScheduleSettingsPanel } from '../timetable/ScheduleSettingsPanel'
 import { AcademicYearsSection } from './AcademicYearsSection'
 import { AttendancePanel } from './AttendancePanel'
+import { CheckInPanel } from './CheckInPanel'
 import { IdentityPanel } from './IdentityPanel'
 import { LevelsSection } from './LevelsSection'
 import { PublisherPanel } from './PublisherPanel'
@@ -43,6 +44,7 @@ const RULES_PANELS = {
   payments: PaymentsPanel,
   parents: ParentsPanel,
   attendance: AttendancePanel,
+  'check-in': CheckInPanel,
 }
 
 /** Configuration de l'école. Le profil et le mot de passe sont dans « Mon compte ». */
@@ -184,7 +186,12 @@ function SettingsBinder({
         ]
       : []),
     ...(canManageAcademics ? [{ id: 'schedule' as const, label: 'Horaires et salles' }] : []),
-    ...(canManageSchool ? [{ id: 'attendance' as const, label: 'Présences' }] : []),
+    ...(canManageSchool
+      ? [
+          { id: 'attendance' as const, label: 'Présences' },
+          { id: 'check-in' as const, label: 'Pointage' },
+        ]
+      : []),
   ]
   const requestedTab = searchParams.get('tab')
   const activeTab = (tabs.find((tab) => tab.id === requestedTab) ?? tabs[0]!).id

@@ -9,6 +9,7 @@
 | Contrat | Routes | Exemples | Résultat |
 |---|---|---|---|
 | [`attendance`](attendance.md) | 10 | 0 | Conforme |
+| [`check-ins`](check-ins.md) | 8 | 0 | Conforme |
 | [`dashboards`](dashboards.md) | 4 | 3 | Conforme |
 | [`document-templates`](document-templates.md) | 7 | 0 | Conforme |
 | [`documents`](documents.md) | 6 | 1 | Conforme |
@@ -112,7 +113,7 @@
 
 | Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
 |---|---|---|---|
-| 2.1 Schéma TeacherDTO | `TeacherWithSalary` | — | `account_is_active` |
-| POST /api/teachers/ | `TeacherWrite` | — | `create_account`, `deactivate_account` |
+| 2.1 Schéma TeacherDTO | `TeacherWithSalary` | — | `account_is_active`, `contract_type`, `hourly_rate` |
+| POST /api/teachers/ | `TeacherWrite` | — | `contract_type`, `create_account`, `deactivate_account`, `hourly_rate` |
 | 3.1 GET /api/classrooms/{classroom_id}/teachers/ | `ClassroomTeachersResponse` | — | `en_teacher.is_active`, `fr_teacher.is_active` |
 | 4.1 Schéma SubjectDTO | `Subject` | — | `is_mine` |

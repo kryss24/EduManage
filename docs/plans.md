@@ -2,11 +2,11 @@
 
 Source unique : `backend/apps/tenants/plans.py` (`PLAN_LIMITS`).
 
-| Offre | Classes | Élèves | Espace parent | Échanges avec les parents | SMS par mois | Logo |
-|---|---|---|---|---|---|---|
-| `STARTER` | 6 | 200 | oui | non | 0 | non |
-| `STANDARD` | 15 | 600 | oui | oui | 200 | oui |
-| `PREMIUM` | illimité | illimité | oui | oui | illimité | oui |
+| Offre | Classes | Élèves | Espace parent | Échanges avec les parents | Pointage des enseignants | SMS par mois | Logo |
+|---|---|---|---|---|---|---|---|
+| `STARTER` | 6 | 200 | oui | non | non | 0 | non |
+| `STANDARD` | 15 | 600 | oui | oui | oui | 200 | oui |
+| `PREMIUM` | illimité | illimité | oui | oui | oui | illimité | oui |
 
 **Espace parent** : consulter l'emploi du temps, les notes et les paiements. **Échanges** : mots, demandes et notifications (`SCRUM-48`).
 
@@ -15,7 +15,7 @@ Source unique : `backend/apps/tenants/plans.py` (`PLAN_LIMITS`).
 ## Utilisation
 
 - `ensure_quota(school, "classrooms" | "students", academic_year=None)` : à appeler **dans la transaction** de la création. Verrouille l'école, compte, puis lève `409 plan_quota_exceeded` si la limite est atteinte.
-- `ensure_feature(school, "parent_space" | "parent_messages" | "logo")` : lève `403 plan_feature_unavailable`.
+- `ensure_feature(school, "parent_space" | "parent_messages" | "logo" | "teacher_check_in")` : lève `403 plan_feature_unavailable`.
 
 | Limite | Appliquée par |
 |---|---|
@@ -23,6 +23,7 @@ Source unique : `backend/apps/tenants/plans.py` (`PLAN_LIMITS`).
 | Espace parent | création d'un compte `PARENT`, passage d'un compte au rôle `PARENT` (toutes les offres l'ont) |
 | Échanges avec les parents | écrire ou publier un mot, écrire une demande, créer une notification |
 | Élèves | inscription ou réactivation d'un élève (`/api/students/`) |
+| Pointage des enseignants | activation du réglage, pointer, noter une arrivée, renouveler un QR. Si l'offre baisse, il s'arrête sans rien effacer |
 | Logo | envoi du logo (`/api/school-settings/images/`) |
 | SMS | pas encore de module concerné |
 

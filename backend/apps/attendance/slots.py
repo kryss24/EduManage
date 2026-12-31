@@ -8,7 +8,8 @@ from datetime import date, datetime, time
 
 from apps.academics.models import Classroom, Teacher
 from apps.scheduling.weeks import CANCELLED, MOVED_AWAY, Lesson, active_year, lessons_of_week
-from apps.tenants.models import RollCallMode, School, SchoolSettings
+from apps.tenants.models import School, SchoolSettings
+from apps.tenants.presence_settings import RollCallMode
 
 from .models import RollCall
 

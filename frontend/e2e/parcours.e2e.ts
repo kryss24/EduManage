@@ -62,6 +62,52 @@ test.describe('Appel sur un petit téléphone', () => {
   })
 })
 
+test.describe('Pointage sur un petit téléphone', () => {
+  test.use({ viewport: { width: 360, height: 740 } })
+
+  test("l'enseignant scanne l'affiche imprimée par la direction", async ({ page, browser }) => {
+    const office = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+    await office.clock.setFixedTime(new Date('2027-01-13T07:26:00'))
+    await login(office, 'admin')
+    await office.getByRole('link', { name: 'Paramètres' }).click()
+    await office.getByRole('tab', { name: 'Pointage' }).click()
+    await office.getByRole('link', { name: 'Imprimer le QR, Salle 1' }).click()
+    const poster = office.getByRole('img', { name: 'QR de la Salle 1' })
+    const qr = await poster.evaluate((svg) => new XMLSerializer().serializeToString(svg))
+    await office.close()
+
+    // La caméra filme l'affiche : le QR est lu comme sur un vrai téléphone
+    await page.addInitScript((svg) => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        const [canvas, image] = [document.createElement('canvas'), new Image()]
+        canvas.width = 640
+        canvas.height = 480
+        image.width = image.height = 300
+        image.src = `data:image/svg+xml,${encodeURIComponent(svg)}`
+        await image.decode()
+        const context = canvas.getContext('2d')!
+        setInterval(() => {
+          context.fillStyle = '#d8d2c4'
+          context.fillRect(0, 0, 640, 480)
+          context.drawImage(image, 170, 90, 300, 300)
+        }, 100)
+        return canvas.captureStream(10)
+      }
+    }, qr)
+    await page.clock.setFixedTime(new Date('2027-01-13T07:26:00'))
+    await login(page, 'teacher')
+    await page.getByRole('button', { name: 'Ouvrir le menu' }).click()
+    await page.getByRole('link', { name: 'Mes cours' }).click()
+    await page.getByRole('link', { name: 'Pointer mon arrivée' }).click()
+    await expect(page.getByRole('heading', { name: 'Arrivée notée à 07:26' })).toBeVisible()
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    )
+    expect(overflow).toBeLessThanOrEqual(0)
+    await expect(page.getByRole('link', { name: 'Faire l’appel de CP1' })).toBeVisible()
+  })
+})
+
 test.describe('Espace parent sur un petit téléphone', () => {
   test.use({ viewport: { width: 360, height: 740 } })
 

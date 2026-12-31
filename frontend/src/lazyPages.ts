@@ -239,3 +239,15 @@ export const OfflineGridsPage = lazy(() =>
     default: m.OfflineGridsPage,
   })),
 )
+
+export const CheckInPage = lazy(() =>
+  import('./features/checkins/CheckInPage').then((m) => ({
+    default: m.CheckInPage,
+  })),
+)
+
+export const RoomPostersPage = lazy(() =>
+  import('./features/checkins/RoomPostersPage').then((m) => ({
+    default: m.RoomPostersPage,
+  })),
+)

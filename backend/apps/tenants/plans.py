@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from apps.academics.models import AcademicYear, Classroom, Enrollment
 from apps.core.exceptions import BusinessError
-from apps.tenants.models import School
+from apps.tenants.models import School, SchoolSettings
 
 
 @dataclass(frozen=True)
@@ -18,6 +18,7 @@ class PlanLimits:
     parent_space: bool  # consulter : emploi du temps, notes, paiements
     parent_messages: bool  # mots, demandes et notifications
     logo: bool
+    teacher_check_in: bool
 
 
 PLAN_LIMITS = {
@@ -28,6 +29,7 @@ PLAN_LIMITS = {
         parent_space=True,
         parent_messages=False,
         logo=False,
+        teacher_check_in=False,
     ),
     School.Plan.STANDARD: PlanLimits(
         classrooms=15,
@@ -36,6 +38,7 @@ PLAN_LIMITS = {
         parent_space=True,
         parent_messages=True,
         logo=True,
+        teacher_check_in=True,
     ),
     School.Plan.PREMIUM: PlanLimits(
         classrooms=None,
@@ -44,6 +47,7 @@ PLAN_LIMITS = {
         parent_space=True,
         parent_messages=True,
         logo=True,
+        teacher_check_in=True,
     ),
 }
 
@@ -55,6 +59,7 @@ _FEATURE_LABELS = {
     "parent_space": "l'espace parent",
     "parent_messages": "les échanges avec les parents",
     "logo": "le logo de l'école",
+    "teacher_check_in": "le pointage des enseignants",
 }
 
 
@@ -103,3 +108,8 @@ def ensure_feature(school: School, feature: str) -> None:
             code="plan_feature_unavailable",
             status_code=403,
         )
+
+
+def check_in_active(school: School, settings: SchoolSettings) -> bool:
+    """Une école qui revient à une offre inférieure garde son réglage, sans effet."""
+    return settings.check_in_enabled and limits_for(school).teacher_check_in

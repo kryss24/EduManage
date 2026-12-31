@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { getHumanErrorMessage } from '../../api/errors'
+import type { TeacherDetailDto } from '../../api/types/teachersSubjects'
 import {
   Alert,
   Badge,
@@ -9,12 +10,26 @@ import {
   CardTitle,
   PersonAvatar,
 } from '../../components/ui'
-import { formatMoney, SECTION_LABELS } from '../../utils/formatters'
+import { TeacherArrivals } from '../checkins/TeacherArrivals'
+import { hasFeatureAccess, useAuth } from '../../auth'
+import { formatMoney } from '../../utils/formatters'
+import { ContractCard } from './ContractCard'
 import { useTeacherQuery } from './hooks'
+
+/** « Section francophone, Mathématiques en CP1 et CP2 », ou le nombre de matières. */
+function teachingText({ language_section, subjects }: TeacherDetailDto): string {
+  const section = `Section ${language_section === 'FR' ? 'francophone' : 'anglophone'}`
+  if (!subjects.length) return section
+  const names = [...new Set(subjects.map((subject) => subject.name))]
+  const classes = [...new Set(subjects.map((subject) => subject.classroom_name))]
+  const what = names.length > 2 ? `${names.length} matières` : names.join(' et ')
+  return `${section}, ${what} en ${new Intl.ListFormat('fr').format(classes)}`
+}
 
 export function TeacherDetailPage() {
   const { id } = useParams<{ id: string }>()
   const query = useTeacherQuery(id)
+  const { permissions } = useAuth()
 
   if (query.isLoading) {
     return (
@@ -52,9 +67,7 @@ export function TeacherDetailPage() {
               {teacher.first_name} {teacher.last_name}
             </h1>
             <div className="flex flex-wrap items-center gap-2 mt-1">
-              <Badge variant={teacher.language_section === 'FR' ? 'info' : 'success'}>
-                Section {SECTION_LABELS[teacher.language_section]}
-              </Badge>
+              <p className="text-sm text-[var(--color-text-muted)]">{teachingText(teacher)}</p>
               <Badge variant={teacher.is_active ? 'success' : 'neutral'}>
                 {teacher.is_active ? 'Actif' : 'Inactif'}
               </Badge>
@@ -62,6 +75,11 @@ export function TeacherDetailPage() {
           </div>
         </div>
       </div>
+
+      {teacher.contract_type && hasFeatureAccess(permissions, 'teachers', 'A') && (
+        <ContractCard key={teacher.id} teacher={teacher} />
+      )}
+      {hasFeatureAccess(permissions, 'attendance', 'A') && <TeacherArrivals teacher={teacher.id} />}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card>

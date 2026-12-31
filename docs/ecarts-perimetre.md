@@ -75,6 +75,18 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 | Pièce jointe d'une absence | Photo PNG ou JPG seulement, pas de PDF (SCRUM-49) |
 | Appels du jour dans « Mes cours » | L'enseignant ouvre l'appel depuis une liste ajoutée à cette page, absente des maquettes (SCRUM-49) |
 | Décision sur un motif | La direction peut la changer après coup, avec une réponse facultative au parent (SCRUM-49) |
+| QR des salles | Il contient un code tiré au hasard, gardé par le serveur, au lieu d'une signature : même protection, et les affiches restent valables si les clés du serveur changent (SCRUM-50) |
+| Pointage éteint au départ | Chaque école l'active elle-même. Rien n'est attendu avant ce jour (SCRUM-50) |
+| Pointage par demi-journée | Réglage de l'école : matin et après-midi (au départ), ou à chaque cours (SCRUM-50) |
+| Autre salle scannée | L'arrivée est notée et signalée à la direction, jamais bloquée (SCRUM-50) |
+| Un téléphone pour deux enseignants | Refusé dans une même école : un collègue ne peut pas pointer pour un autre (SCRUM-50) |
+| Pointage sans réseau | Impossible pour l'instant : la direction note l'arrivée. Prévu avec les badges, SCRUM-51 (SCRUM-50) |
+| Ouverture de l'appel | Avec le pointage actif, l'appel s'ouvre 10 minutes avant le cours, comme lui (SCRUM-50) |
+| Arrivée d'un directeur qui enseigne | Il peut noter la sienne ; l'historique montre son nom (SCRUM-50) |
+| Jours fériés et congés | EduManage ne les connaît pas : ces jours affichent « Pas de pointage », sauf si les cours sont annulés (SCRUM-50) |
+| Contrat et taux horaire | Dans toutes les offres. Ils ne changent pas encore la paie : SCRUM-53 (SCRUM-50) |
+| Cookie du téléphone de pointage | Troisième cookie, gardé 400 jours sur le téléphone d'un enseignant ; les pages « Cookies » et « Confidentialité » le disent. **Texte à faire relire avec les autres pages légales** (SCRUM-50) |
+| Accès à la caméra | Autorisé pour le site lui-même, afin de lire les QR. Les images restent dans le téléphone (SCRUM-50) |
 | Bilan financier | Onglet « Bilan » de la Finance, avec un export mois par mois (SCRUM-47) |
 | Identité de l'école | La direction envoie le logo, le cachet et la signature depuis les Paramètres (SCRUM-47) |
 
@@ -82,7 +94,7 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 
 | Sujet | État |
 |---|---|
-| Pointage par QR, badges, contrôles, paie à l'heure | SCRUM-50 à SCRUM-53, dans cet ordre |
+| Badges, contrôles, paie à l'heure | SCRUM-51 à SCRUM-53, dans cet ordre |
 | Établissements secondaires et universités | Après l'analyse du porteur du projet. La limite de deux enseignants par classe ne vaudra que pour le primaire |
 | Application des licences aux écoles | Après les offres du porteur du projet. Les limites actuelles ([`plans.md`](plans.md)) restent appliquées |
 | Branchement du frontend sur la vraie API | Prêt : la CI construit l'application sans données simulées. Attend le serveur et le nom de domaine ([`ci.md`](ci.md#publication-sur-vercel)) |

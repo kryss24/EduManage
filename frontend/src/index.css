@@ -278,7 +278,7 @@ body {
     background-color: #ffffff;
   }
 
-  /* Reçu ouvert : on n'imprime que lui, pas la page ni la fenêtre. */
+  /* Reçu ou affiches : on n'imprime qu'eux, pas la page ni la fenêtre. */
   body:has(> .receipt-print) > :not(.receipt-print) {
     display: none !important;
   }
@@ -292,6 +292,20 @@ body {
 
   .receipt-sheet {
     break-inside: avoid;
+  }
+
+  /* Une affiche de salle par feuille A4. */
+  .room-poster {
+    max-width: none;
+    border: 0;
+    padding: 0;
+    height: 250mm;
+    aspect-ratio: auto;
+    break-inside: avoid;
+  }
+
+  .room-poster + .room-poster {
+    break-before: page;
   }
 
   @page {

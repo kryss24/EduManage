@@ -5,7 +5,13 @@ import type {
 } from '../../api/types/schoolSettings'
 import { formatGradeNumber } from '../../utils/gradeCalculations'
 
-type NumericKey = 'default_class_capacity' | 'pass_threshold' | 'overdue_grace_days' | 'late_after_minutes'
+type NumericKey =
+  | 'default_class_capacity'
+  | 'pass_threshold'
+  | 'overdue_grace_days'
+  | 'late_after_minutes'
+  | 'check_in_opens_before'
+  | 'check_in_late_after'
 
 /** Copie en cours de modification : les nombres restent du texte jusqu'à l'enregistrement. */
 export type SettingsDraft = Omit<SchoolSettingsValues, NumericKey | 'appreciation_bands'> &
@@ -13,7 +19,7 @@ export type SettingsDraft = Omit<SchoolSettingsValues, NumericKey | 'appreciatio
 
 export type SettingsKey = keyof SettingsDraft
 
-export type RulesTab = 'school' | 'grades' | 'payments' | 'parents' | 'attendance'
+export type RulesTab = 'school' | 'grades' | 'payments' | 'parents' | 'attendance' | 'check-in'
 
 /** Onglet où se trouve chaque réglage, pour y conduire en cas d'erreur. */
 export const TAB_OF_SETTING: Record<SettingsKey, RulesTab> = {
@@ -35,6 +41,10 @@ export const TAB_OF_SETTING: Record<SettingsKey, RulesTab> = {
   roll_call_mode: 'attendance',
   afternoon_starts_at: 'attendance',
   late_after_minutes: 'attendance',
+  check_in_enabled: 'check-in',
+  check_in_mode: 'check-in',
+  check_in_opens_before: 'check-in',
+  check_in_late_after: 'check-in',
 }
 
 const toNumber = (text: string) =>
@@ -63,6 +73,10 @@ export function toDraft(settings: SchoolSettingsDto): SettingsDraft {
     roll_call_mode: settings.roll_call_mode,
     afternoon_starts_at: settings.afternoon_starts_at,
     late_after_minutes: settings.late_after_minutes.toString(),
+    check_in_enabled: settings.check_in_enabled,
+    check_in_mode: settings.check_in_mode,
+    check_in_opens_before: settings.check_in_opens_before.toString(),
+    check_in_late_after: settings.check_in_late_after.toString(),
   }
 }
 
@@ -83,9 +97,16 @@ export function validateDraft(draft: SettingsDraft): Partial<Record<SettingsKey,
   if (!Number.isInteger(days) || days < 0 || days > 60) {
     errors.overdue_grace_days = 'Indiquez un nombre de jours entre 0 et 60.'
   }
-  const late = toNumber(draft.late_after_minutes)
-  if (!Number.isInteger(late) || late < 1 || late > 60) {
-    errors.late_after_minutes = 'Indiquez un nombre de minutes entre 1 et 60.'
+  const delays = [
+    ['late_after_minutes', 1],
+    ['check_in_opens_before', 0],
+    ['check_in_late_after', 1],
+  ] as const
+  for (const [key, min] of delays) {
+    const minutes = toNumber(draft[key])
+    if (!Number.isInteger(minutes) || minutes < min || minutes > 60) {
+      errors[key] = `Indiquez un nombre de minutes entre ${min} et 60.`
+    }
   }
   if (!draft.afternoon_starts_at) {
     errors.afternoon_starts_at = 'Indiquez l’heure où commence l’après-midi.'
@@ -126,6 +147,8 @@ export function toPayload(draft: SettingsDraft, keys: SettingsKey[]): SchoolSett
     pass_threshold: toNumber(draft.pass_threshold),
     overdue_grace_days: toNumber(draft.overdue_grace_days),
     late_after_minutes: toNumber(draft.late_after_minutes),
+    check_in_opens_before: toNumber(draft.check_in_opens_before),
+    check_in_late_after: toNumber(draft.check_in_late_after),
     appreciation_bands: draft.appreciation_bands.map((band) => ({
       min: toNumber(band.min),
       label: band.label.trim(),
