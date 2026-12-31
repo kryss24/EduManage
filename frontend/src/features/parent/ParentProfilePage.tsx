@@ -11,6 +11,7 @@ import {
   useUpdateParentProfileMutation,
 } from './hooks'
 import { PhotoConsentSection } from '../consents/PhotoConsentSection'
+import { AlertsSection } from './AlertsSection'
 import { ChildrenBySchool } from './ChildrenBySchool'
 import { ParentSheet, SheetLoading, SheetSection, SheetTitle } from './ParentSheet'
 import { SchoolRequests } from './SchoolRequests'
@@ -90,6 +91,8 @@ export function ParentProfilePage() {
           </SheetSection>
 
           <PhotoConsentSection />
+
+          <AlertsSection />
 
           <div className="mt-6 space-y-3">
             <Button

@@ -25,6 +25,14 @@ const DEFAULTS: SchoolSettingsValues = {
   check_in_mode: 'HALF_DAY',
   check_in_opens_before: 10,
   check_in_late_after: 15,
+  absence_alerts: true,
+  check_missing_check_in: true,
+  check_missing_roll_call: true,
+  check_wrong_room: true,
+  check_left_during_day: true,
+  check_phone_clock: true,
+  check_repeated_absences: true,
+  repeated_absence_hours: 10,
 }
 
 export function getMockSchoolSettings(schoolId: string) {

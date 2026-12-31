@@ -53,7 +53,7 @@ describe('Un parent, plusieurs écoles : contrat d’API', () => {
     expect(onlyB.results.every((n) => n.school_name === '[DEMO] École Horizon')).toBe(true)
     expect(onlyB.unread_count).toBe(all.unread_count)
     expect(all.unread_by_school).toEqual({
-      [SCHOOL_A_ID]: 2,
+      [SCHOOL_A_ID]: 3,
       [SCHOOL_B_ID]: 1,
     })
   })
@@ -63,7 +63,7 @@ describe('Un parent, plusieurs écoles : contrat d’API', () => {
       body: { school: SCHOOL_B_ID },
     })
     expect((await notifications()).unread_by_school).toEqual({
-      [SCHOOL_A_ID]: 2,
+      [SCHOOL_A_ID]: 3,
       [SCHOOL_B_ID]: 0,
     })
   })

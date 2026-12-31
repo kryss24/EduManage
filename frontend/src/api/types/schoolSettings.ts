@@ -42,6 +42,17 @@ export interface SchoolSettingsValues {
   check_in_opens_before: number
   /** Avant ce délai, l'enseignant est à l'heure */
   check_in_late_after: number
+  /** Prévenir les parents à la fin de l'appel */
+  absence_alerts: boolean
+  /** Contrôles automatiques, offre Premium */
+  check_missing_check_in: boolean
+  check_missing_roll_call: boolean
+  check_wrong_room: boolean
+  check_left_during_day: boolean
+  check_phone_clock: boolean
+  check_repeated_absences: boolean
+  /** Heures non justifiées dans la séquence */
+  repeated_absence_hours: number
 }
 
 export type SchoolSettingsInput = Partial<SchoolSettingsValues>

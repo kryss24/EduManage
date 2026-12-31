@@ -1,3 +1,8 @@
+import type {
+  MockAlertDevice,
+  MockClosedFinding,
+  MockParentNotificationRecord,
+} from './alerts'
 import type { MockAttendance } from './attendance'
 import type { MockCard } from './badges'
 import type { MockCheckIns } from './checkIns'
@@ -14,7 +19,6 @@ import type {
   ClassroomDto,
 } from '../../api/generated/schema'
 import type { GradeWorkflowHistoryAction, GradeWorkflowStatus } from '../../api/types/grades'
-import type { ParentNotificationCategory } from '../../api/types/parent'
 import type { SupportStatus } from '../../api/types/support'
 import type { PaymentMethod, PaymentRecordStatus } from '../../api/types/payments'
 import type { SalaryPaymentDto } from '../../api/types/salaries'
@@ -236,19 +240,6 @@ export interface MockSupportRecord {
   updated_at: string
 }
 
-export interface MockParentNotificationRecord {
-  id: string
-  school: string
-  parent_user: string
-  student_id: string | null
-  title: string
-  message: string
-  category: ParentNotificationCategory
-  link?: string
-  is_read: boolean
-  created_at: string
-}
-
 export interface MockSchoolNoticeRecord {
   id: string
   school: string
@@ -304,6 +295,9 @@ export interface MockDatabaseState extends MockHonorRollState {
   documentExportJobs: Map<string, MockDocumentExportJob>
   supportRequests: MockSupportRecord[]
   parentNotifications: MockParentNotificationRecord[]
+  /** Téléphones alertés, le plus récent d'abord */
+  alertDevices: MockAlertDevice[]
+  closedFindings: Map<string, MockClosedFinding>
   parentLinkRequests: MockParentLinkRequestRecord[]
   teacherLinkRequests: MockTeacherLinkRequestRecord[]
   staffAccesses: MockStaffAccessRecord[]

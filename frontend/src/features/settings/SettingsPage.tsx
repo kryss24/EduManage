@@ -6,16 +6,17 @@ import type { ScheduleSettingsDto } from '../../api/types/timetable'
 import { hasFeatureAccess, useAuth } from '../../auth'
 import { Alert, Button, DividerTabs } from '../../components/ui'
 import { HonorRollSettingsPanel } from '../honorRolls/HonorRollSettingsPanel'
-import { LicencesPanel } from '../licences/LicencesPanel'
 import { TemplatesPanel } from '../templates/TemplatesPanel'
 import { ScheduleSettingsPanel } from '../timetable/ScheduleSettingsPanel'
 import { AcademicYearsSection } from './AcademicYearsSection'
 import { AttendancePanel } from './AttendancePanel'
 import { CheckInPanel } from './CheckInPanel'
+import { ChecksPanel } from './ChecksPanel'
 import { IdentityPanel } from './IdentityPanel'
 import { LevelsSection } from './LevelsSection'
-import { PublisherPanel } from './PublisherPanel'
 import { GradesPanel, ParentsPanel, PaymentsPanel, SchoolPanel } from './SchoolRulesPanels'
+import { SiteSettings } from './SiteSettings'
+import { SITE_TABS } from './siteTabs'
 import { useSchoolSettingsQuery, useUpdateSchoolSettingsMutation } from './schoolSettingsHooks'
 import {
   changedKeys,
@@ -29,14 +30,7 @@ import {
 } from './settingsDraft'
 import { UsersSection } from './UsersSection'
 
-type SiteTab = 'licences' | 'publisher'
 type SettingsTab = RulesTab | 'identity' | 'templates' | 'honor-rolls' | 'schedule' | 'general' | 'users'
-
-/** Réservés au super administrateur : ils ne dépendent d'aucune école. */
-const SITE_TABS: { id: SiteTab; label: string }[] = [
-  { id: 'licences', label: 'Licences' },
-  { id: 'publisher', label: 'Éditeur du site' },
-]
 
 const RULES_PANELS = {
   school: SchoolPanel,
@@ -45,6 +39,7 @@ const RULES_PANELS = {
   parents: ParentsPanel,
   attendance: AttendancePanel,
   'check-in': CheckInPanel,
+  checks: ChecksPanel,
 }
 
 /** Configuration de l'école. Le profil et le mot de passe sont dans « Mon compte ». */
@@ -98,40 +93,6 @@ export function SettingsPage() {
           canManageSchool={canManageSchool}
         />
       )}
-    </div>
-  )
-}
-
-/** Réglages d'EduManage, les mêmes quelle que soit l'école choisie en haut de la page. */
-function SiteSettings({ schoolName }: { schoolName?: string }) {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const active = searchParams.get('tab') === 'publisher' ? 'publisher' : 'licences'
-  return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-[var(--color-text)]">Paramètres globaux</h1>
-          <p className="text-sm text-[var(--color-text-muted)]">
-            Ils valent pour tout EduManage, pas pour une école en particulier.
-          </p>
-        </div>
-        {schoolName && (
-          <Link
-            to="/settings?tab=school"
-            className="text-action text-sm text-[var(--color-primary)]"
-          >
-            Régler {schoolName}
-          </Link>
-        )}
-      </div>
-      <DividerTabs
-        label="Paramètres globaux"
-        tabs={SITE_TABS}
-        active={active}
-        onChange={(tab) => setSearchParams({ tab })}
-      >
-        {active === 'publisher' ? <PublisherPanel /> : <LicencesPanel />}
-      </DividerTabs>
     </div>
   )
 }
@@ -190,6 +151,7 @@ function SettingsBinder({
       ? [
           { id: 'attendance' as const, label: 'Présences' },
           { id: 'check-in' as const, label: 'Pointage' },
+          { id: 'checks' as const, label: 'Contrôles et alertes' },
         ]
       : []),
   ]

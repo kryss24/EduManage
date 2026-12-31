@@ -12,6 +12,7 @@ import {
   slotsOfDay,
   type Slot,
 } from '../attendance'
+import { alertParents } from '../attendanceAlerts'
 import { doubtOf, phoneMoment, readingsOf, withCard } from '../badges'
 import { applySimulation, mockDb } from '../db'
 import { paginate, requireFeatureAccess } from '../helpers'
@@ -164,6 +165,10 @@ async function closeRollCall(context: Context) {
   }
   attendance().rollCalls.push(rollCall)
   for (const mark of body.marks) writeMark(rollCall.id, mark.student, settled(school, mark))
+  alertParents(
+    rollCall,
+    attendance().absences.filter((a) => a.roll_call === rollCall.id),
+  )
   return HttpResponse.json(sheetOf(context, { ...slot, rollCall }), { status: 201 })
 }
 
@@ -180,6 +185,7 @@ async function correctRollCall(context: Context) {
     const [status, minutes] = settled(school, mark)
     if (status === (old?.status ?? 'PRESENT') && minutes === (old?.late_minutes ?? 0)) continue
     writeMark(id, mark.student, [status, minutes])
+    alertParents(call, [{ student: mark.student, status, late_minutes: minutes }])
     db.corrections.push({
       id: crypto.randomUUID(),
       roll_call: id,

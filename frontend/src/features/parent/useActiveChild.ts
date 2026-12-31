@@ -14,6 +14,7 @@ export function useActiveChild() {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev)
       next.set('child', studentId)
+      next.delete('reason')
       return next
     })
   }

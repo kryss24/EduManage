@@ -10,7 +10,7 @@ const DATA = [
   ],
   [
     'Parent ou tuteur',
-    'nom, téléphone, e-mail, paiements, demandes à l’école',
+    'nom, téléphone, e-mail, paiements, demandes à l’école, et type des appareils où il a activé les alertes',
     'Communication avec l’école et reçus de pension',
   ],
   [
@@ -28,6 +28,7 @@ const DATA = [
 const KEPT = [
   ['Dossier de l’élève, notes et paiements', 'Tant que l’école en a besoin. Elle décide de leur suppression'],
   ['Notifications aux parents', '180 jours'],
+  ['Appareils alertés d’un parent', 'Jusqu’à ce qu’il les retire ou se déconnecte'],
   ['Sauvegardes chiffrées', '30 jours'],
   ['Notes saisies sans réseau, sur l’appareil de l’enseignant', '24 heures'],
   [
@@ -100,6 +101,10 @@ const SECTIONS: LegalSection[] = [
           L’équipe EduManage peut y accéder pour aider une école ou réparer un problème. Nos
           hébergeurs gardent les données et leurs sauvegardes, et un service d’envoi achemine les
           e-mails.
+        </p>
+        <p>
+          Si un parent active les alertes, elles passent par le service de son navigateur (Google,
+          Apple, Mozilla ou Microsoft). Ce service sait qu’un message part, sans pouvoir le lire.
         </p>
       </>
     ),

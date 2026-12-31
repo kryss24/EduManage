@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ApiError, configureApiClient } from '../api/client'
 import * as authApi from '../api/resources/auth'
 import { loadOfflineSession, purgeOfflineData } from '../features/offline/db'
+import { stopPhoneAlerts } from '../pwa/phoneAlerts'
 import type { AuthSession, UserRole } from '../types/auth'
 import { AuthContext, type AuthContextValue, type AuthStatus } from './AuthContext'
 import { hasSpaceChoice, loadSession, restoreSession, toSession } from './session'
@@ -166,6 +167,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const logout = useCallback(async () => {
     const token = accessTokenRef.current
     const userId = userIdRef.current
+    // Le prochain à se connecter ici ne doit pas recevoir les messages de cette famille
+    await stopPhoneAlerts().catch(() => undefined)
     try {
       if (token) {
         await authApi.logout(token)

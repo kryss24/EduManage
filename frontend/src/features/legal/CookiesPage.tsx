@@ -55,6 +55,11 @@ const SECTIONS: LegalSection[] = [
               'Jusqu’à ce que vous l’effaciez',
             ],
             [
+              'Adresse d’envoi des alertes',
+              'Prévenir un parent sur cet appareil, s’il l’a demandé',
+              'Jusqu’à ce qu’il les désactive ou se déconnecte',
+            ],
+            [
               'Fichiers de l’application',
               'Ouvrir EduManage plus vite, même sans réseau',
               'Jusqu’à ce que vous les effaciez',

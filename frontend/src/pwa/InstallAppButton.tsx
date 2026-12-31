@@ -1,13 +1,8 @@
 import { useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { Button, Modal } from '../components/ui'
-import {
-  getInstallDevice,
-  isInstalled,
-  promptInstall,
-  subscribeInstall,
-  type InstallDevice,
-} from './installPrompt'
+import { getInstallDevice, type InstallDevice } from './installDevice'
+import { isInstalled, promptInstall, subscribeInstall } from './installPrompt'
 import { UpdateAppButton } from './UpdateAppButton'
 
 const STEPS: Record<InstallDevice, { intro: string; steps: string[] }> = {

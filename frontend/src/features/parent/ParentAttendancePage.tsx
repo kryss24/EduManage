@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { getHumanErrorMessage } from '../../api/errors'
 import type { ChildAbsenceDto, ChildAttendanceDto } from '../../api/types/attendance'
 import type { ParentChildDto } from '../../api/types/parent'
@@ -19,6 +20,8 @@ import { useActiveChild } from './useActiveChild'
 export function ParentAttendancePage() {
   const { query, childrenList, activeChild, selectChild } = useActiveChild()
   const { hasSeveral } = useParentSchools()
+  // `?reason=` : le parent vient d'une alerte, le motif de ce jour s'ouvre tout de suite
+  const reasonDay = useSearchParams()[0].get('reason')
   return (
     <ParentSheet
       tabs={
@@ -54,15 +57,24 @@ export function ParentAttendancePage() {
           description="Aucun élève n’est rattaché à votre compte parent."
         />
       ) : (
-        <ChildAttendance key={activeChild.student_id} child={activeChild} />
+        <ChildAttendance
+          key={`${activeChild.student_id}-${reasonDay}`}
+          child={activeChild}
+          reasonDay={reasonDay}
+        />
       )}
     </ParentSheet>
   )
 }
 
-function ChildAttendance({ child }: { child: ParentChildDto }) {
+interface ChildProps {
+  child: ParentChildDto
+  reasonDay: string | null
+}
+
+function ChildAttendance({ child, reasonDay }: ChildProps) {
   const query = useChildAttendanceQuery(child.student_id)
-  const [openDay, setOpenDay] = useState<string | null>(null)
+  const [openDay, setOpenDay] = useState(reasonDay)
   const [isSent, setIsSent] = useState(false)
   const data = query.data
   if (query.isError) return <Alert variant="danger">{getHumanErrorMessage(query.error)}</Alert>

@@ -16,6 +16,7 @@ import { seedStructure } from './seed/structure'
 import { seedUsers } from './seed/users'
 import { seedTeachers } from './seed/teachers'
 import { seedStudents } from './seed/students'
+import { seedAlertDevices } from './seed/alerts'
 import { seedFees } from './seed/fees'
 import { seedGrades } from './seed/grades'
 import { seedPayments } from './seed/payments'
@@ -197,6 +198,8 @@ export function createInitialMockDb(): MockDatabaseState {
     documentExportJobs: new Map<string, MockDocumentExportJob>(),
     supportRequests,
     parentNotifications,
+    alertDevices: seedAlertDevices(users[4]!.id),
+    closedFindings: new Map(),
     parentLinkRequests: [],
     teacherLinkRequests: [],
     staffAccesses: [],
@@ -245,7 +248,6 @@ export type {
   MockSalaryPaymentRecord,
   MockDocumentExportJob,
   MockSupportRecord,
-  MockParentNotificationRecord,
   MockSchoolNoticeRecord,
   MockDatabaseState,
 } from './seed/types'
@@ -263,3 +265,4 @@ export {
   DEMO_PARENT_TEACHER,
   DEMO_TEACHER_TWO_SCHOOLS,
 } from './seed/constants'
+export type { MockParentNotificationRecord } from './seed/alerts'

@@ -17,6 +17,13 @@ const BOOLEANS = [
   'parents_see_class_average',
   'parents_can_write',
   'check_in_enabled',
+  'absence_alerts',
+  'check_missing_check_in',
+  'check_missing_roll_call',
+  'check_wrong_room',
+  'check_left_during_day',
+  'check_phone_clock',
+  'check_repeated_absences',
 ] as const
 const MINUTES = { late_after_minutes: 1, check_in_opens_before: 0, check_in_late_after: 1 } as const
 const METHODS = ['CASH', 'MOBILE_MONEY', 'BANK_TRANSFER', 'CHECK']
@@ -69,6 +76,10 @@ function validate(input: SchoolSettingsInput): Record<string, string[]> {
     if (value !== undefined && !isIntegerBetween(value, min, 60)) {
       errors[key] = [`Indiquez un nombre de minutes entre ${min} et 60.`]
     }
+  }
+  const hours = input.repeated_absence_hours
+  if (hours !== undefined && !isIntegerBetween(hours, 1, 200)) {
+    errors.repeated_absence_hours = ['Indiquez un nombre d’heures entre 1 et 200.']
   }
   const methods = input.accepted_payment_methods
   if (methods !== undefined && (!methods.length || methods.some((m) => !METHODS.includes(m)))) {
