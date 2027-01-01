@@ -21,7 +21,9 @@ export function ClassroomsPage() {
   const canManage = hasFeatureAccess(permissions, 'classrooms', 'E')
 
   const [search, setSearch] = useState('')
-  const [yearFilter, setYearFilter] = useState('')
+  // Sans choix : l'année en cours, et non les classes de toutes les années mélangées
+  const [chosenYear, setYearFilter] = useState<string | null>(null)
+  const yearFilter = chosenYear ?? activeYear?.id ?? ''
   const [levelFilter, setLevelFilter] = useState('')
   const [page, setPage] = useState(1)
   const settings = useSchoolSettingsQuery().data

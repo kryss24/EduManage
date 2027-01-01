@@ -20,7 +20,11 @@ interface NoticeFormProps {
 export function NoticeForm({ notice, isDirection, onClose, onSaved }: NoticeFormProps) {
   const { saveNotice } = useSchoolNoticeMutations()
   const { activeYear } = useAcademicContext()
-  const classrooms = useClassroomsQuery({ page_size: 100, ordering: 'level__order' })
+  const classrooms = useClassroomsQuery({
+    academic_year: activeYear?.id,
+    page_size: 100,
+    ordering: 'level__order',
+  })
   const [message, setMessage] = useState(notice?.message ?? '')
   const [classroom, setClassroom] = useState(notice?.classroom ?? '')
   const [student, setStudent] = useState(notice?.student ?? '')

@@ -23,6 +23,7 @@ import { AttachGuardianModal } from './AttachGuardianModal'
 
 export function StudentDetailPage() {
   const passThreshold = usePassThreshold()
+  const { activeYear, sequences } = useAcademicContext()
   const { id } = useParams<{ id: string }>()
   const { permissions } = useAuth()
   const canWrite = hasFeatureAccess(permissions, 'students', 'A')
@@ -30,7 +31,7 @@ export function StudentDetailPage() {
   const reportCardDownload = useStudentReportCardDownload()
 
   const studentQuery = useStudentQuery(id)
-  const classroomsQuery = useClassroomsQuery({ page_size: 100 })
+  const classroomsQuery = useClassroomsQuery({ academic_year: activeYear?.id, page_size: 100 })
   const [feedback, setFeedback] = useState<string | null>(null)
   const [guardianError, setGuardianError] = useState<string | null>(null)
 
@@ -39,7 +40,6 @@ export function StudentDetailPage() {
   const [gradeSubjectId, setGradeSubjectId] = useState('')
   const [gradeSequenceId, setGradeSequenceId] = useState('')
   const { attachGuardian, detachGuardian } = useStudentMutations()
-  const { activeYear, sequences } = useAcademicContext()
   const studentClassroomId = studentQuery.data?.current_enrollment?.classroom
   const studentSubjectsQuery = useSubjectsQuery(
     studentClassroomId ? { classroom: studentClassroomId, page_size: 100 } : {},

@@ -9,6 +9,7 @@ import { useParentChildOverviewQuery, useParentChildResultsQuery } from './hooks
 import { HonorRollBox, OtherHonorRolls } from './ParentHonorRoll'
 import { ParentChildSelector } from './ParentChildSelector'
 import { ParentSheet, SheetLoading, SheetSection, SheetTitle } from './ParentSheet'
+import { AnnualResult, PastTuition, YearChoice } from './SchoolYears'
 import { SchoolLabel } from './SchoolLabel'
 import { useParentSchools } from './schools'
 import { useActiveChild } from './useActiveChild'
@@ -65,11 +66,13 @@ export function ParentResultsPage() {
 }
 
 function ChildResults({ child }: { child: ParentChildDto }) {
-  const [sequenceId, setSequenceId] = useState('')
-  const resultsQuery = useParentChildResultsQuery(child.student_id, sequenceId || undefined)
+  const [choice, setChoice] = useState<{ sequence?: string; year?: string }>({})
+  const resultsQuery = useParentChildResultsQuery(child.student_id, choice)
   const overviewQuery = useParentChildOverviewQuery(child.student_id)
   const results = resultsQuery.data
-  const evolution = overviewQuery.data?.evolution ?? []
+  // L'évolution ne couvre que l'année en cours
+  const isPast = results && results.child.academic_year !== child.academic_year
+  const evolution = isPast ? [] : (overviewQuery.data?.evolution ?? [])
 
   if (resultsQuery.isError) {
     return <Alert variant="danger">{getHumanErrorMessage(resultsQuery.error)}</Alert>
@@ -77,17 +80,26 @@ function ChildResults({ child }: { child: ParentChildDto }) {
   if (!results) return <SheetLoading>Chargement des résultats...</SheetLoading>
 
   const sequence = results.selected_sequence
+  const years = (
+    <YearChoice results={results} child={child} onChange={(year) => setChoice({ year })} />
+  )
   if (results.sequences.length === 0) {
     return (
-      <EmptyState
-        title="Aucun résultat publié pour l’instant"
-        description="Les notes apparaîtront ici dès que l’école les aura publiées."
-      />
+      <>
+        {years}
+        <EmptyState
+          title="Aucun résultat publié pour l’instant"
+          description="Les notes apparaîtront ici dès que l’école les aura publiées."
+        />
+        <PastTuition results={results} child={child} />
+      </>
     )
   }
 
   return (
     <>
+      {years}
+      <AnnualResult results={results} />
       <div className="mt-3">
         <label htmlFor="parent-results-seq" className="sr-only">
           Séquence des résultats
@@ -95,7 +107,7 @@ function ChildResults({ child }: { child: ParentChildDto }) {
         <select
           id="parent-results-seq"
           value={sequence?.id ?? ''}
-          onChange={(e) => setSequenceId(e.target.value)}
+          onChange={(e) => setChoice({ ...choice, sequence: e.target.value })}
           className="min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm"
         >
           {results.sequences.map((seq) => (
@@ -121,6 +133,7 @@ function ChildResults({ child }: { child: ParentChildDto }) {
       ) : (
         <PublishedResults results={results} evolution={evolution} />
       )}
+      <PastTuition results={results} child={child} />
     </>
   )
 }
@@ -146,7 +159,8 @@ function PublishedResults({
         <div>
           {results.rank !== null && (
             <p className="text-sm">
-              <strong>{formatRank(results.rank)}</strong> sur {results.class_size} élèves
+              <strong>{formatRank(results.rank)}</strong> sur {results.class_size} élève
+              {results.class_size > 1 ? 's' : ''}
             </p>
           )}
           {results.appreciation && (

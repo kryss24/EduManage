@@ -53,11 +53,7 @@ export function StudentTuitionsPanel({ initialStudentId = '' }: { initialStudent
   const canWritePayment = canWrite && !detail?.reserved_to_direction
 
   const canRecordForStudent = Boolean(
-    canWritePayment &&
-    detail &&
-    detail.has_fee_config &&
-    !detail.is_year_archived &&
-    detail.total_remaining > 0,
+    canWritePayment && detail && detail.has_fee_config && detail.total_remaining > 0,
   )
 
   return (

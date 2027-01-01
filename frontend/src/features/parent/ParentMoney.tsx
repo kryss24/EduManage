@@ -60,7 +60,7 @@ export function Tuition({
   )
 }
 
-function Receipts({ child }: { child: ParentChildDto }) {
+export function Receipts({ child }: { child: ParentChildDto }) {
   const [openReceiptId, setOpenReceiptId] = useState<string | null>(null)
   const [downloadingId, setDownloadingId] = useState<string | null>(null)
   const [downloadError, setDownloadError] = useState<string | null>(null)

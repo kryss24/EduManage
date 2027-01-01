@@ -39,22 +39,21 @@ describe('Paramètres : Profil, Sécurité, Années scolaires et Niveaux', () =>
 
     // L'année archivée 2024-2025 ne propose que la consultation de ses séquences
     expect(screen.getByText('Archivée')).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: 'Séquences' })).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: 'Consulter' })).toHaveLength(1)
     expect(screen.getAllByRole('button', { name: 'Modifier' })).toHaveLength(1)
 
-    // Créer 2026-2027
+    // Créer 2026-2027 avec l'assistant, sans ses séquences
     await user.click(screen.getByRole('button', { name: 'Nouvelle année scolaire' }))
-    const createModal = screen.getByRole('dialog', { name: 'Nouvelle année scolaire' })
-    await user.type(within(createModal).getByLabelText('Libellé'), '2026-2027')
-    await user.type(within(createModal).getByLabelText('Date de début'), '2026-09-01')
-    await user.type(within(createModal).getByLabelText('Date de fin'), '2027-06-30')
-    await user.click(within(createModal).getByRole('button', { name: 'Enregistrer' }))
+    await user.click(await screen.findByRole('radio', { name: 'Non, je les créerai plus tard' }))
+    await user.click(screen.getByRole('tab', { name: '6. Mise en route' }))
+    await user.click(await screen.findByRole('button', { name: 'Créer l’année 2026-2027' }))
+    await screen.findByText('L’année 2026-2027 est créée.')
 
-    await screen.findByText('2026-2027')
-
-    // Ouvrir assistant Générer les 6 séquences pour 2026-2027 (premier bouton actif)
-    const generateButtons = screen.getAllByRole('button', { name: 'Générer les 6 séquences' })
-    await user.click(generateButtons[0]!)
+    // Ouvrir l'assistant des 6 séquences depuis la première année de la liste
+    await screen.findByRole('cell', { name: '2026-2027' })
+    const sequenceButtons = await screen.findAllByRole('button', { name: 'Séquences' })
+    await user.click(sequenceButtons[0]!)
+    await user.click(await screen.findByRole('button', { name: 'Générer les 6 séquences' }))
 
     const wizard = screen.getByRole('dialog', { name: /Générer les 6 séquences — 2026-2027/i })
     const validRanges = [
@@ -144,7 +143,9 @@ describe('Paramètres : Profil, Sécurité, Années scolaires et Niveaux', () =>
     const confirmLevelDel = screen.getByRole('dialog', { name: 'Supprimer le niveau' })
     await user.click(within(confirmLevelDel).getByRole('button', { name: 'Confirmer' }))
     await waitFor(() => {
-      expect(within(confirmLevelDel).getByRole('alert')).toHaveTextContent(/classes y sont rattachées/i)
+      expect(within(confirmLevelDel).getByRole('alert')).toHaveTextContent(
+        /classes y sont rattachées/i,
+      )
     })
   })
 })

@@ -4,7 +4,10 @@ import { queryKeys } from '../../api/queryKeys'
 import * as parentApi from '../../api/resources/parent'
 import { getChildAttendance, sendAbsenceReason } from '../../api/resources/attendance'
 import { getChildWeek } from '../../api/resources/timetable'
-import type { ParentNotificationsResponseDto, ParentProfileUpdateInput } from '../../api/types/parent'
+import type {
+  ParentNotificationsResponseDto,
+  ParentProfileUpdateInput,
+} from '../../api/types/parent'
 import { useAuth } from '../../auth'
 import { mondayOf } from '../../utils/week'
 
@@ -32,11 +35,18 @@ export function useParentChildOverviewQuery(studentId: string | undefined, seque
   })
 }
 
-export function useParentChildResultsQuery(studentId: string | undefined, sequenceId?: string) {
+/** Sans année : celle en cours. */
+export function useParentChildResultsQuery(
+  studentId: string | undefined,
+  choice: { sequence?: string; year?: string } = {},
+) {
   const { effectiveSchoolId, isParent } = useParentAccount()
   return useQuery({
-    queryKey: queryKeys.parent.results(effectiveSchoolId, studentId ?? '', sequenceId),
-    queryFn: () => parentApi.getParentChildResults(studentId!, sequenceId),
+    queryKey: [
+      ...queryKeys.parent.results(effectiveSchoolId, studentId ?? '', choice.sequence),
+      choice.year ?? 'current',
+    ],
+    queryFn: () => parentApi.getParentChildResults(studentId!, choice),
     enabled: isParent && Boolean(studentId),
   })
 }

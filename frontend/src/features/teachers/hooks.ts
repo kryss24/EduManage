@@ -74,13 +74,15 @@ export function useClassroomTeacherMutations(classroomId: string) {
       queryClient.invalidateQueries({ queryKey: ['school', scope, 'teachers'] }),
       queryClient.invalidateQueries({ queryKey: ['school', scope, 'subjects'] }),
       queryClient.invalidateQueries({ queryKey: ['school', scope, 'students'] }),
+      // Un poste pourvu retrouve ses matières et ses cours
+      queryClient.invalidateQueries({ queryKey: queryKeys.yearPlans(effectiveSchoolId) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.timetable(effectiveSchoolId) }),
     ])
   }
 
   return {
     assignTeacher: useMutation({
-      mutationFn: (teacherId: string) =>
-        teachersApi.assignClassroomTeacher(classroomId, teacherId),
+      mutationFn: (teacherId: string) => teachersApi.assignClassroomTeacher(classroomId, teacherId),
       onSuccess: invalidateAll,
     }),
     unassignTeacher: useMutation({

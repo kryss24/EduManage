@@ -11,6 +11,8 @@ interface StudentIdentityFieldsProps {
   setGender: Dispatch<SetStateAction<StudentGender>>
   classroomId: string
   setClassroomId: Dispatch<SetStateAction<string>>
+  /** Élève déjà connu, pas encore réinscrit */
+  canBeUnenrolled: boolean
   classrooms: ClassroomDto[]
 }
 
@@ -22,6 +24,7 @@ export function StudentIdentityFields({
   setGender,
   classroomId,
   setClassroomId,
+  canBeUnenrolled,
   classrooms,
 }: StudentIdentityFieldsProps) {
   return (
@@ -67,10 +70,12 @@ export function StudentIdentityFields({
           id="student-classroom"
           value={classroomId}
           onChange={(e) => setClassroomId(e.target.value)}
-          required
+          required={!canBeUnenrolled}
           className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm bg-[var(--color-surface)] text-[var(--color-text)]"
         >
-          <option value="">Sélectionner une classe...</option>
+          <option value="">
+            {canBeUnenrolled ? 'Pas inscrit cette année' : 'Sélectionner une classe...'}
+          </option>
           {classrooms.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name} ({c.academic_year_label})

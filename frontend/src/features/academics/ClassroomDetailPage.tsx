@@ -19,6 +19,7 @@ import { useAcademicContext } from './academicContextStore'
 import { useClassroomQuery } from './hooks'
 import { usePassThreshold } from '../settings/schoolSettingsHooks'
 import { ClassroomStudentsCard } from './ClassroomStudentsCard'
+import { VacantPosts } from '../newYear/VacantPosts'
 import { ClassroomTeachersCard } from './ClassroomTeachersCard'
 import { ClassroomSubjectsCard } from './ClassroomSubjectsCard'
 import { ClassroomRankingCard } from './ClassroomRankingCard'
@@ -156,6 +157,8 @@ export function ClassroomDetailPage() {
           {assignError}
         </Alert>
       )}
+
+      {canAdminClass && <VacantPosts classroom={classroom.id} />}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <ClassroomStudentsCard

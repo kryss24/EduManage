@@ -50,8 +50,7 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     path: '/mentions-legales',
     file: 'mentions-legales.html',
     title: 'Mentions légales | EduManage',
-    description:
-      'Qui édite EduManage, où le site est hébergé et comment nous écrire.',
+    description: 'Qui édite EduManage, où le site est hébergé et comment nous écrire.',
     indexed: true,
   },
   {
@@ -116,6 +115,7 @@ export const PRIVATE_PAGES: ReadonlyArray<readonly [path: string, title: string]
   ['/finance', 'Finance'],
   ['/account', 'Mon compte'],
   ['/settings/room-qr', 'Affiches des salles'],
+  ['/settings/new-year/:id', 'Nouvelle année scolaire'],
   ['/settings/templates/:id', 'Modèle de document'],
   ['/settings', 'Paramètres'],
   ['/parent/timetable', 'Emploi du temps de l’enfant'],

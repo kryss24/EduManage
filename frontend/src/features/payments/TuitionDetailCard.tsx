@@ -51,9 +51,7 @@ export function TuitionDetailCard({
       <CardContent className="space-y-4">
         {detail.reserved_to_direction && <OwnChildNotice detail={detail} />}
         {detail.is_year_archived && (
-          <Alert variant="warning">
-            Année scolaire archivée : les encaissements et annulations sont bloqués.
-          </Alert>
+          <Alert variant="info">Année archivée. Ce qui reste dû peut toujours être payé.</Alert>
         )}
 
         {!detail.has_fee_config ? (
@@ -138,7 +136,7 @@ export function TuitionDetailCard({
                       </td>
                       {canWritePayment && (
                         <td className="py-2.5 text-right">
-                          {!detail.is_year_archived && inst.remaining_amount > 0 && (
+                          {inst.remaining_amount > 0 && (
                             <button
                               type="button"
                               className="text-action text-[var(--color-primary)]"

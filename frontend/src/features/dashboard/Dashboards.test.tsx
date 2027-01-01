@@ -65,6 +65,8 @@ describe('Tableaux de bord', () => {
 
     // Une année sans données reste lisible
     const archived = mockDb.years.find((y) => y.label === '2024-2025')!
+    mockDb.sequences = mockDb.sequences.filter((s) => s.academic_year !== archived.id)
+    mockDb.classrooms = mockDb.classrooms.filter((c) => c.academic_year !== archived.id)
     await user.selectOptions(screen.getByLabelText('Année scolaire'), archived.id)
     await screen.findByText('La moyenne apparaîtra dès les premiers résultats publiés.')
   })

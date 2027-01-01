@@ -1,3 +1,4 @@
+import type { Outcome } from './yearPlans'
 import type { SequenceEvolutionPointDto } from './grades'
 import type { ChildHonorRollDto } from './honorRolls'
 import type { StudentTuitionStatus } from './payments'
@@ -89,7 +90,25 @@ export interface ParentResultSubjectDto {
   appreciation: string | null
 }
 
+/** Une année de l'enfant dans l'école, l'année en cours d'abord. */
+export interface ParentChildYearDto {
+  id: string
+  label: string
+  is_active: boolean
+  classroom_name: string
+  /** 0 aussi quand l'école ne réclame plus le reste */
+  remaining_amount: number
+}
+
 export interface ParentChildResultsDto {
+  years: ParentChildYearDto[]
+  /** `null` tant que les six séquences ne sont pas publiées */
+  annual: {
+    average: number
+    /** Connue une fois la nouvelle année commencée */
+    outcome: Outcome | null
+    next_classroom_name: string
+  } | null
   child: ParentChildDto
   sequences: ParentSequenceOptionDto[]
   selected_sequence: ParentSequenceOptionDto | null

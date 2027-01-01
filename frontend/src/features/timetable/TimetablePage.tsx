@@ -6,6 +6,7 @@ import { Alert, Button, EmptyState } from '../../components/ui'
 import { toIsoDate } from '../../utils/week'
 import { useAcademicContext } from '../academics/academicContextStore'
 import { useClassroomsQuery } from '../academics/hooks'
+import { VacantPosts } from '../newYear/VacantPosts'
 import { useTeachersQuery } from '../teachers/hooks'
 import { DatedWeek } from './DatedWeek'
 import { useScheduleSettingsQuery } from './hooks'
@@ -125,6 +126,7 @@ function Timetable({ settings }: { settings: ScheduleSettingsDto }) {
           />
         )}
       </div>
+      {kind === 'classroom' && chosen && <VacantPosts classroom={chosen.id} />}
       <Content settings={settings} kind={kind} chosen={chosen} date={date} />
     </div>
   )

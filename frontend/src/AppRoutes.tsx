@@ -41,6 +41,7 @@ import {
   GradesHubPage,
   GradeEntryPage,
   OfflineGridsPage,
+  NewYearPage,
   NoticesPage,
   SupportRequestsPage,
   FinanceHubPage,
@@ -109,6 +110,7 @@ const FEATURE_ROUTES = (
     ['/grades/offline', 'grades', 'E', OfflineGridsPage],
     ['/notices', 'communications', 'E', NoticesPage],
     ['/finance/hours/:id', 'teacher_salaries', 'L', TeacherHoursPage],
+    ['/settings/new-year/:id', 'classrooms', 'A', NewYearPage],
     ['/settings/room-qr', 'attendance', 'A', RoomPostersPage],
     ['/settings/templates/:id', 'school_settings', 'A', TemplateEditorPage],
   ] as const

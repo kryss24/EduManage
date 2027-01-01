@@ -10,7 +10,7 @@ import { MyClassStudentsCard } from './MyClassStudentsCard'
 
 export function MyClassesPage() {
   const passThreshold = usePassThreshold()
-  const { sequences, currentSequence } = useAcademicContext()
+  const { activeYear, sequences, currentSequence } = useAcademicContext()
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [selectedClassroomId, setSelectedClassroomId] = useState('')
@@ -21,6 +21,7 @@ export function MyClassesPage() {
     page,
     page_size: 12,
     search: search.trim() || undefined,
+    academic_year: activeYear?.id,
     ordering: 'level__order',
   })
 

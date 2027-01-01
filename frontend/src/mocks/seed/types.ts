@@ -1,8 +1,5 @@
-import type {
-  MockAlertDevice,
-  MockClosedFinding,
-  MockParentNotificationRecord,
-} from './alerts'
+import type { MockVacantPost, MockYearPlan } from './yearPlans'
+import type { MockAlertDevice, MockClosedFinding, MockParentNotificationRecord } from './alerts'
 import type { MockAttendance } from './attendance'
 import type { MockCard } from './badges'
 import type { MockCheckIns } from './checkIns'
@@ -260,6 +257,8 @@ export interface MockSchoolNoticeRecord {
 }
 
 export interface MockDatabaseState extends MockHonorRollState {
+  yearPlans: MockYearPlan[]
+  vacantPosts: MockVacantPost[]
   schoolNotices: MockSchoolNoticeRecord[]
   publisher: PublisherDto
   licences: LicenceDto[]

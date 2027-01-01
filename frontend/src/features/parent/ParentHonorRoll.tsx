@@ -34,7 +34,10 @@ export function HonorRollBox({ results }: { results: ParentChildResultsDto }) {
 }
 
 export function OtherHonorRolls({ results }: { results: ParentChildResultsDto }) {
-  const others = results.honor_rolls.filter((roll) => !isShown(roll, results))
+  // Ceux d'une autre année se lisent en choisissant cette année
+  const others = results.honor_rolls.filter(
+    (roll) => roll.academic_year === results.child.academic_year && !isShown(roll, results),
+  )
   if (others.length === 0) return null
   return (
     <section

@@ -7,7 +7,7 @@ interface ClassroomsFiltersProps {
   setSearch: Dispatch<SetStateAction<string>>
   setPage: Dispatch<SetStateAction<number>>
   yearFilter: string
-  setYearFilter: Dispatch<SetStateAction<string>>
+  setYearFilter: (year: string) => void
   years: AcademicYearDto[]
   levelFilter: string
   setLevelFilter: Dispatch<SetStateAction<string>>
