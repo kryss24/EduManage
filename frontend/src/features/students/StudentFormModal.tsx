@@ -8,8 +8,10 @@ import type {
   StudentListItemDto,
 } from '../../api/types/students'
 import { Alert, Button, Input, Modal } from '../../components/ui'
+import { wantsInvitation } from '../invitations/guardianInvitation'
+import { useParentAccountsAllowed } from '../settings/schoolSettingsHooks'
 import { useStudentMutations } from './hooks'
-import { changedGuardians, warningText } from './guardianChanges'
+import { changedGuardians, invitedText, warningText } from './guardianChanges'
 import { EMPTY_GUARDIAN } from './emptyGuardian'
 import { StudentIdentityFields } from './StudentIdentityFields'
 import { StudentGuardiansFields } from './StudentGuardiansFields'
@@ -31,6 +33,7 @@ function StudentFormBody({
   onSaved,
 }: Omit<StudentFormModalProps, 'isOpen'>) {
   const { createStudent, updateStudent, updateGuardian } = useStudentMutations()
+  const canInvite = useParentAccountsAllowed()
 
   const [firstName, setFirstName] = useState(student?.first_name ?? '')
   const [lastName, setLastName] = useState(student?.last_name ?? '')
@@ -52,6 +55,7 @@ function StudentFormBody({
           phone: g.phone,
           email: g.email ?? '',
           relationship: g.relationship || 'TUTOR',
+          has_account: g.has_account,
         }))
       : [{ ...EMPTY_GUARDIAN }],
   )
@@ -73,7 +77,9 @@ function StudentFormBody({
       phone: g.phone.trim(),
       email: (g.email ?? '').trim() || undefined,
       relationship: (g.relationship ?? 'TUTOR') as GuardianRelationship,
+      ...(canInvite && wantsInvitation(g) && { create_account: true }),
     }))
+    const inviteText = invitedText(normalizedGuardians)
 
     try {
       if (student) {
@@ -93,7 +99,7 @@ function StudentFormBody({
           },
         })
         onSaved?.(
-          `La fiche de ${updated.first_name} ${updated.last_name} a été mise à jour.${warningText(updated)}`,
+          `La fiche de ${updated.first_name} ${updated.last_name} a été mise à jour.${inviteText}${warningText(updated)}`,
         )
       } else {
         const created = await createStudent.mutateAsync({
@@ -105,7 +111,7 @@ function StudentFormBody({
           guardians: normalizedGuardians,
         })
         onSaved?.(
-          `L'élève ${created.first_name} ${created.last_name} (${created.matricule}) a été inscrit.${warningText(created)}`,
+          `L'élève ${created.first_name} ${created.last_name} (${created.matricule}) a été inscrit.${inviteText}${warningText(created)}`,
         )
       }
       onClose()

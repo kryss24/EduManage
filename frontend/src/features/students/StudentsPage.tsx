@@ -3,19 +3,11 @@ import { useSearchParams } from 'react-router-dom'
 import { getHumanErrorMessage } from '../../api/errors'
 import type { StudentListItemDto } from '../../api/types/students'
 import { hasFeatureAccess, useAuth } from '../../auth'
-import {
-  Alert,
-  Button,
-  Card,
-  EmptyState,
-  ExcelImportModal,
-  PaginationBar,
-  runBatchImport,
-} from '../../components/ui'
+import { Alert, Button, Card, EmptyState, PaginationBar } from '../../components/ui'
 import { useAcademicContext } from '../academics/academicContextStore'
 import { useClassroomsQuery, useYearsQuery } from '../academics/hooks'
 import { useNotebookColor } from '../academics/useNotebookColor'
-import { buildStudentsExcelTemplate, parseStudentImportRow } from './excelTemplate'
+import { StudentsImport } from './StudentsImport'
 import { useStudentMutations, useStudentsQuery } from './hooks'
 import { StudentFormModal } from './StudentFormModal'
 import { StudentPhotoModal } from './StudentPhotoModal'
@@ -61,7 +53,7 @@ export function StudentsPage() {
     ordering: 'last_name',
   })
 
-  const { createStudent, deleteStudent } = useStudentMutations()
+  const { deleteStudent } = useStudentMutations()
   const getNotebookColor = useNotebookColor()
 
   if (user?.role === 'SUPER_ADMIN' && !effectiveSchoolId) {
@@ -166,17 +158,11 @@ export function StudentsPage() {
         </Card>
       )}
 
-      <ExcelImportModal
+      <StudentsImport
         isOpen={importOpen}
         onClose={() => setImportOpen(false)}
-        title="Importer des élèves (Excel)"
-        description="Inscrivez plusieurs élèves et leurs responsables légaux à partir du modèle Excel."
-        template={buildStudentsExcelTemplate(classrooms)}
-        parseRow={(values, rowNumber) => parseStudentImportRow(values, rowNumber, classrooms)}
-        importRows={(rows) => runBatchImport(rows, (payload) => createStudent.mutateAsync(payload))}
-        onCompleted={(count) =>
-          setFeedback(`${count} élève${count > 1 ? 's inscrits' : ' inscrit'} avec succès.`)
-        }
+        classrooms={classrooms}
+        onCompleted={setFeedback}
       />
 
       <StudentFormModal

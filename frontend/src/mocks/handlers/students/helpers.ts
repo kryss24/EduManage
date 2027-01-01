@@ -7,10 +7,15 @@ import type {
   GuardianInput,
   GuardianRelationship,
 } from '../../../api/types/students'
+import {
+  guardianHasAccount,
+  openGuardianAccount,
+  parentAccountRefusal,
+} from '../../accountInvitations'
 import { mockDb, nextMockUuid } from '../../db'
 import { isPhotoRefused } from '../../legal'
 import { getTeacherAssignedClassroomIds, isValidPhone, isValidEmail } from '../../helpers'
-import type { MockStudentRecord } from '../../seed'
+import type { MockGuardianRecord, MockStudentRecord } from '../../seed'
 
 export function visibleStudentIdsForUser(
   userId: string,
@@ -82,6 +87,7 @@ function serializeStudentGuardians(studentId: string, schoolId: string): Student
         phone: guardian.phone,
         email: guardian.email || undefined,
         relationship: sg.relationship,
+        has_account: guardianHasAccount(guardian),
       }
     })
     .filter((x): x is StudentGuardianDto => x !== null)
@@ -154,23 +160,36 @@ export function upsertGuardianForSchool(schoolId: string, input: GuardianInput):
     if (!existing.last_name && input.last_name) {
       existing.last_name = input.last_name.trim()
     }
+    if (!existing.email && input.email) existing.email = input.email.trim()
+    if (input.create_account) openGuardianAccount(existing)
     return existing.id
   }
 
-  const createdId = nextMockUuid('66666666')
-  mockDb.guardians.push({
-    id: createdId,
+  const created: MockGuardianRecord = {
+    id: nextMockUuid('66666666'),
     school: schoolId,
     user: null,
     first_name: (input.first_name ?? '').trim(),
     last_name: input.last_name.trim(),
     phone: normalizedPhone,
     email: (input.email ?? '').trim(),
-  })
-  return createdId
+  }
+  mockDb.guardians.push(created)
+  if (input.create_account) openGuardianAccount(created)
+  return created.id
 }
 
-export function validateGuardianInputs(guardians: unknown): {
+/** Une invitation impossible annule tout l'enregistrement, comme sur le serveur. */
+function invitationRefusal(schoolId: string, phone: string, email: string): string | null {
+  const known = mockDb.guardians.find((g) => g.school === schoolId && g.phone.trim() === phone)
+  if (known && guardianHasAccount(known)) return null
+  return parentAccountRefusal(schoolId, known?.email || email)
+}
+
+export function validateGuardianInputs(
+  guardians: unknown,
+  schoolId: string,
+): {
   items: GuardianInput[]
   error?: string
 } {
@@ -198,12 +217,15 @@ export function validateGuardianInputs(guardians: unknown): {
     if (email && !isValidEmail(email)) {
       return { items: [], error: "L'adresse e-mail du tuteur est invalide." }
     }
+    const refusal = g.create_account ? invitationRefusal(schoolId, phone, email) : null
+    if (refusal) return { items: [], error: refusal }
     parsed.push({
       first_name: (g.first_name ?? '').trim(),
       last_name: lastName,
       phone,
       email,
       relationship: (g.relationship ?? 'TUTOR') as GuardianRelationship,
+      create_account: g.create_account === true,
     })
   }
   return { items: parsed }

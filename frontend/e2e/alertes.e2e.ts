@@ -49,7 +49,7 @@ test('alertes activées, message reçu puis touché', async ({ page, context, ba
     }),
   )
   await devtools.send('ServiceWorker.enable')
-  await devtools.send('ServiceWorker.deliverPushMessage', {
+  const message = {
     origin: new URL(baseURL!).origin,
     registrationId: await versions,
     data: JSON.stringify({
@@ -58,13 +58,19 @@ test('alertes activées, message reçu puis touché', async ({ page, context, ba
       url: '/parent/attendance',
       tag: 'absence',
     }),
-  })
-  await expect
-    .poll(() => shown(page))
-    .toContainEqual({
-      title: 'École Les Palmiers',
-      body: 'Marie-Claire est notée absente ce matin.',
-    })
+  }
+  // Sur une machine lente, le navigateur perd parfois cette remise simulée : elle est refaite.
+  // Même étiquette, donc une seule alerte affichée.
+  await expect(async () => {
+    await devtools.send('ServiceWorker.deliverPushMessage', message)
+    await expect
+      .poll(() => shown(page), { timeout: 3_000 })
+      .toContainEqual({
+        title: 'École Les Palmiers',
+        body: 'Marie-Claire est notée absente ce matin.',
+      })
+  }).toPass({ timeout: 15_000 })
+  expect(await shown(page)).toHaveLength(2)
 
   const [worker] = context.serviceWorkers()
   await worker!.evaluate(`self.registration.getNotifications({ tag: 'absence' }).then(([notification]) => {

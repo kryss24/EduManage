@@ -49,8 +49,18 @@ const START: Chapter = {
           shot: 'eleves-tuteurs',
         },
         {
+          title: 'Invitez-les',
+          text: 'Avec une adresse e-mail, « Envoyer une invitation » se coche. Le parent reçoit un lien pour choisir son mot de passe.',
+          shot: 'eleves-inviter',
+        },
+        {
+          title: 'Ou invitez-les plus tard',
+          text: 'Ouvrez la fiche de l’élève avec « Voir ». « Inviter » est à côté de chaque parent sans compte.',
+          shot: 'eleves-inviter-fiche',
+        },
+        {
           title: 'Toute une école ? Importez la liste',
-          text: '« Importer (Excel) » lit un fichier rempli à partir du modèle.',
+          text: '« Importer (Excel) » lit un fichier rempli à partir du modèle. À la fin, l’application demande s’il faut inviter les parents.',
           shot: 'eleves-import',
         },
       ],
@@ -77,8 +87,13 @@ const START: Chapter = {
         },
         {
           title: 'Cochez ses classes',
-          text: 'Seules les classes de l’année active sont proposées. Terminez par « Enregistrer ».',
+          text: 'Seules les classes de l’année active sont proposées.',
           shot: 'enseignants-classes',
+        },
+        {
+          title: 'Envoyez l’invitation',
+          text: 'Laissez la case cochée, puis « Enregistrer ». L’enseignant reçoit un lien pour choisir son mot de passe. Décochée, vous l’inviterez plus tard depuis sa fiche.',
+          shot: 'enseignants-inviter',
         },
       ],
     },

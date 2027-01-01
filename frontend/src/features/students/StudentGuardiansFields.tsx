@@ -1,6 +1,13 @@
 import type { Dispatch, SetStateAction } from 'react'
 import type { GuardianRelationship, GuardianInput } from '../../api/types/students'
 import { Button, Input } from '../../components/ui'
+import {
+  guardianInviteHint,
+  NO_PARENT_SPACE,
+  wantsInvitation,
+} from '../invitations/guardianInvitation'
+import { InviteCheckbox } from '../invitations/InviteCheckbox'
+import { useParentAccountsAllowed } from '../settings/schoolSettingsHooks'
 import { EMPTY_GUARDIAN } from './emptyGuardian'
 
 interface StudentGuardiansFieldsProps {
@@ -16,6 +23,7 @@ export function StudentGuardiansFields({
   guardians,
   updateGuardianAt,
 }: StudentGuardiansFieldsProps) {
+  const canInvite = useParentAccountsAllowed()
   return (
     <div className="space-y-3 pt-2 border-t border-[var(--color-border)]">
       <div className="flex items-center justify-between">
@@ -34,6 +42,7 @@ export function StudentGuardiansFields({
       {fieldErrors.guardians && (
         <p className="text-xs text-[var(--color-danger)]">{fieldErrors.guardians}</p>
       )}
+      {!canInvite && <p className="text-xs text-[var(--color-text-muted)]">{NO_PARENT_SPACE}</p>}
 
       {guardians.map((g, index) => (
         <div
@@ -69,7 +78,7 @@ export function StudentGuardiansFields({
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
               label="Téléphone du tuteur"
               placeholder="+237 670000000"
@@ -83,7 +92,7 @@ export function StudentGuardiansFields({
               value={g.email ?? ''}
               onChange={(e) => updateGuardianAt(index, { email: e.target.value })}
             />
-            <div>
+            <div className="sm:col-span-2">
               <label
                 htmlFor={`guardian-rel-${index}`}
                 className="block text-sm font-medium text-[var(--color-text)] mb-1"
@@ -107,6 +116,14 @@ export function StudentGuardiansFields({
               </select>
             </div>
           </div>
+          {canInvite && !g.has_account && (
+            <InviteCheckbox
+              checked={wantsInvitation(g)}
+              onChange={(checked) => updateGuardianAt(index, { create_account: checked })}
+              disabled={!g.email?.trim()}
+              hint={guardianInviteHint(g)}
+            />
+          )}
         </div>
       ))}
     </div>

@@ -8,6 +8,10 @@ export interface StudentGuardianDto {
   phone: string
   email?: string
   relationship: GuardianRelationship
+  /** Un compte lui a été ouvert, même s'il ne s'est pas encore connecté */
+  has_account?: boolean
+  /** Après un rattachement : ce qui n'a pas pu être fait, en français. */
+  warnings?: string[]
 }
 
 export interface GuardianInput {
@@ -18,6 +22,10 @@ export interface GuardianInput {
   phone: string
   email?: string
   relationship?: GuardianRelationship
+  /** Ouvre son compte et lui envoie l'invitation */
+  create_account?: boolean
+  /** Lu sur sa fiche ; ne part pas dans l'envoi. */
+  has_account?: boolean
 }
 
 export interface GuardianOptionDto {
@@ -27,6 +35,9 @@ export interface GuardianOptionDto {
   last_name: string
   phone: string
   email?: string
+  has_account?: boolean
+  /** Après un enregistrement : ce qui n'a pas pu être fait, en français. */
+  warnings?: string[]
 }
 
 export interface StudentEnrollmentSummaryDto {
@@ -97,6 +108,7 @@ export type AttachGuardianInput =
   | {
       guardian_id: string
       relationship?: GuardianRelationship
+      create_account?: boolean
     }
   | GuardianInput
 

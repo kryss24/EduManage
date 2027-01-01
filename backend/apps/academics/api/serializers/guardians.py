@@ -16,11 +16,25 @@ class StudentGuardianSerializer(serializers.ModelSerializer):
     email = serializers.CharField(
         source="guardian.email", read_only=True, help_text="Vide si inconnue."
     )
+    has_account = serializers.SerializerMethodField(
+        help_text="Un compte lui a été ouvert, même s'il ne s'est pas encore connecté."
+    )
 
     class Meta:
         model = StudentGuardian
-        fields = ["guardian_id", "first_name", "last_name", "phone", "email", "relationship"]
+        fields = [
+            "guardian_id",
+            "first_name",
+            "last_name",
+            "phone",
+            "email",
+            "relationship",
+            "has_account",
+        ]
         read_only_fields = ["relationship"]
+
+    def get_has_account(self, obj) -> bool:
+        return obj.guardian.user_id is not None
 
 
 class GuardianSerializer(serializers.ModelSerializer):

@@ -17,6 +17,7 @@ L'école est celle du compte ; un `SUPER_ADMIN` la désigne par `X-School-Id`. `
 | Champ | Type et limites | Défaut | Effet attendu du serveur |
 |---|---|---|---|
 | `name`, `city`, `currency`, `timezone` | Lecture seule | | Gérés par la plateforme |
+| `parent_accounts_allowed` | Lecture seule | | L'offre comprend l'espace parent (SCRUM-55) |
 | `address`, `phone`, `email` | Texte ≤ 200 / 20 / 254 | `""` | Reçus (adresse, téléphone), coordonnées pour les parents |
 | `head_name`, `head_title` | Texte ≤ 100 / 50 | `""`, `"Directeur"` | Affiché aux parents ; signataire des bulletins PDF |
 | `default_class_capacity` | Entier 1 à 32767 ou `null` | `null` | Aucun : valeur proposée par le formulaire |

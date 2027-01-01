@@ -65,6 +65,8 @@ export interface TeacherCreateInput {
   hourly_rate?: number | null
   classroom_ids?: string[]
   is_active?: boolean
+  /** Ouvre son compte et lui envoie l'invitation */
+  create_account?: boolean
 }
 
 export type TeacherUpdateInput = Partial<TeacherCreateInput> & {

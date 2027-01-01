@@ -95,6 +95,14 @@
     768,
     340
   ],
+  "eleves-inviter": [
+    672,
+    420
+  ],
+  "eleves-inviter-fiche": [
+    816,
+    340
+  ],
   "eleves-liste": [
     816,
     340
@@ -140,6 +148,10 @@
     340
   ],
   "enseignants-fiche": [
+    672,
+    420
+  ],
+  "enseignants-inviter": [
     672,
     420
   ],

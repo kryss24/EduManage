@@ -4,6 +4,7 @@ import type {
   GuardianRelationship,
   GuardianInput,
 } from '../../../api/types/students'
+import { guardianHasAccount, openGuardianAccount } from '../../accountInvitations'
 import { applySimulation, mockDb, nextMockUuid } from '../../db'
 import { requireFeatureAccess, paginate } from '../../helpers'
 import { validateGuardianInputs, upsertGuardianForSchool } from './helpers'
@@ -30,6 +31,7 @@ export const guardianHandlers = [
         last_name: g.last_name,
         phone: g.phone,
         email: g.email || undefined,
+        has_account: guardianHasAccount(g),
       }))
 
     if (search) {
@@ -51,9 +53,7 @@ export const guardianHandlers = [
     const auth = requireFeatureAccess(request, 'students', 'A')
     if ('error' in auth) return auth.error
 
-    const guardian = mockDb.guardians.find(
-      (g) => g.id === params.id && g.school === auth.schoolId,
-    )
+    const guardian = mockDb.guardians.find((g) => g.id === params.id && g.school === auth.schoolId)
     if (!guardian) {
       return HttpResponse.json({ detail: 'Tuteur introuvable.' }, { status: 404 })
     }
@@ -76,12 +76,26 @@ export const guardianHandlers = [
         { status: 409 },
       )
     }
+    if (body.create_account) {
+      const email = body.email ?? guardian.email
+      const refusal = openGuardianAccount(Object.assign(guardian, { email }))
+      if (refusal) return HttpResponse.json({ email: [refusal] }, { status: 400 })
+    }
     guardian.first_name = body.first_name?.trim() ?? guardian.first_name
     guardian.last_name = body.last_name?.trim() ?? guardian.last_name
     guardian.phone = phone ?? guardian.phone
     guardian.email = body.email?.trim() ?? guardian.email
     const { id, school, first_name, last_name, email } = guardian
-    return HttpResponse.json({ id, school, first_name, last_name, phone: guardian.phone, email })
+    return HttpResponse.json({
+      id,
+      school,
+      first_name,
+      last_name,
+      phone: guardian.phone,
+      email,
+      has_account: guardianHasAccount(guardian),
+      warnings: [],
+    })
   }),
 
   http.post('/api/students/:id/guardians/', async ({ request, params }) => {
@@ -98,7 +112,8 @@ export const guardianHandlers = [
     }
 
     const body = (await request.json()) as
-      { guardian_id: string; relationship?: GuardianRelationship } | GuardianInput
+      | { guardian_id: string; relationship?: GuardianRelationship; create_account?: boolean }
+      | GuardianInput
 
     let guardianId: string
     const relationship: GuardianRelationship = body.relationship ?? 'TUTOR'
@@ -112,7 +127,7 @@ export const guardianHandlers = [
       }
       guardianId = existing.id
     } else {
-      const validation = validateGuardianInputs([body])
+      const validation = validateGuardianInputs([body], schoolId)
       if (validation.error || validation.items.length === 0) {
         return HttpResponse.json(
           { detail: validation.error ?? 'Données tuteur invalides.' },
@@ -133,6 +148,10 @@ export const guardianHandlers = [
       )
     }
 
+    const guardian = mockDb.guardians.find((g) => g.id === guardianId)!
+    const refusal = body.create_account ? openGuardianAccount(guardian) : null
+    if (refusal) return HttpResponse.json({ email: [refusal] }, { status: 400 })
+
     mockDb.studentGuardians.push({
       id: nextMockUuid('cccccccc'),
       school: schoolId,
@@ -141,7 +160,6 @@ export const guardianHandlers = [
       relationship,
     })
 
-    const guardian = mockDb.guardians.find((g) => g.id === guardianId)!
     return HttpResponse.json(
       {
         guardian_id: guardian.id,
@@ -150,6 +168,8 @@ export const guardianHandlers = [
         phone: guardian.phone,
         email: guardian.email || undefined,
         relationship,
+        has_account: guardianHasAccount(guardian),
+        warnings: [],
       },
       { status: 201 },
     )

@@ -5,6 +5,8 @@ import type {
   AttachGuardianInput,
 } from '../../api/types/students'
 import { Modal, Alert, Button, Input } from '../../components/ui'
+import { guardianInviteHint } from '../invitations/guardianInvitation'
+import { InviteCheckbox } from '../invitations/InviteCheckbox'
 import type { GuardianForm } from './useGuardianForm'
 
 interface AttachGuardianModalProps {
@@ -37,7 +39,7 @@ export function AttachGuardianModal({
             type="button"
             size="sm"
             variant={guardianForm.attachMode === 'new' ? 'primary' : 'secondary'}
-            onClick={() => guardianForm.setAttachMode('new')}
+            onClick={() => guardianForm.chooseMode('new')}
           >
             Nouveau tuteur
           </Button>
@@ -45,7 +47,7 @@ export function AttachGuardianModal({
             type="button"
             size="sm"
             variant={guardianForm.attachMode === 'existing' ? 'primary' : 'secondary'}
-            onClick={() => guardianForm.setAttachMode('existing')}
+            onClick={() => guardianForm.chooseMode('existing')}
           >
             Tuteur existant
           </Button>
@@ -124,6 +126,15 @@ export function AttachGuardianModal({
             <option value="OTHER">Autre</option>
           </select>
         </div>
+
+        {guardianForm.canInvite && guardianForm.invited && !guardianForm.invited.has_account && (
+          <InviteCheckbox
+            checked={guardianForm.createAccount}
+            onChange={guardianForm.setInvite}
+            disabled={!guardianForm.invited.email?.trim()}
+            hint={guardianInviteHint(guardianForm.invited)}
+          />
+        )}
 
         <div className="flex justify-end gap-2 pt-2">
           <Button

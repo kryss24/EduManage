@@ -7,7 +7,8 @@ import type {
   ClassroomTeacherItemDto,
 } from '../../../api/types/teachersSubjects'
 import type { UserRole } from '../../../types/auth'
-import { mockDb, nextMockUuid } from '../../db'
+import { teacherAccount } from '../../accountInvitations'
+import { mockDb } from '../../db'
 import { isRoleClosed } from '../../spaces'
 import type { MockTeacherRecord, MockSubjectRecord } from '../../seed'
 
@@ -34,19 +35,18 @@ export function serializeTeacher(teacher: MockTeacherRecord, actorRole: UserRole
     (s) => s.school === teacher.school && s.teacher === teacher.id,
   ).length
 
+  const account = teacherAccount(teacher)
   const base: TeacherDto = {
     id: teacher.id,
     school: teacher.school,
-    user: teacher.user,
+    user: account,
     first_name: teacher.first_name,
     last_name: teacher.last_name,
     email: teacher.email,
     phone: teacher.phone || undefined,
     language_section: teacher.language_section,
     is_active: teacher.is_active,
-    account_is_active: teacher.user
-      ? !isRoleClosed(teacher.user, teacher.school, 'TEACHER')
-      : null,
+    account_is_active: account ? !isRoleClosed(account, teacher.school, 'TEACHER') : null,
     assignments,
     subjects_count: subjectsCount,
     created_at: teacher.created_at,
@@ -88,20 +88,6 @@ export function syncTeacherUserClassroomIds(teacher: MockTeacherRecord): void {
   user.assignedClassroomIds = mockDb.classroomTeachers
     .filter((ct) => ct.teacher === teacher.id)
     .map((ct) => ct.classroom)
-}
-
-/** L'adresse a déjà un compte ailleurs : l'enseignant doit accepter. L'école n'en sait rien. */
-export function requestAccountLink(teacher: MockTeacherRecord): void {
-  const account = mockDb.users.find(
-    (u) => u.role !== 'SUPER_ADMIN' && u.email.toLowerCase() === teacher.email,
-  )
-  if (!account) return
-  mockDb.teacherLinkRequests.push({
-    id: nextMockUuid('b7000000'),
-    teacher: teacher.id,
-    teacher_user: account.id,
-    created_at: teacher.created_at,
-  })
 }
 
 export function validateClassroomAssignments(

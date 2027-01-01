@@ -2,19 +2,11 @@ import { useState } from 'react'
 import { getHumanErrorMessage } from '../../api/errors'
 import type { LanguageSection, TeacherDto } from '../../api/types/teachersSubjects'
 import { hasFeatureAccess, useAuth } from '../../auth'
-import {
-  Alert,
-  Button,
-  Card,
-  EmptyState,
-  ExcelImportModal,
-  PaginationBar,
-  runBatchImport,
-} from '../../components/ui'
+import { Alert, Button, Card, EmptyState, PaginationBar } from '../../components/ui'
 import { useAcademicContext } from '../academics/academicContextStore'
 import { useClassroomsQuery } from '../academics/hooks'
 import { useNotebookColor } from '../academics/useNotebookColor'
-import { buildTeachersExcelTemplate, parseTeacherImportRow } from './excelTemplate'
+import { TeachersImport } from './TeachersImport'
 import { useTeacherMutations, useTeachersQuery } from './hooks'
 import { TeacherFormModal } from './TeacherFormModal'
 import { PAGE_SIZE } from './pageSize'
@@ -57,7 +49,7 @@ export function TeachersPage() {
     ordering: 'last_name',
   })
 
-  const { createTeacher, deleteTeacher } = useTeacherMutations()
+  const { deleteTeacher } = useTeacherMutations()
 
   if (user?.role === 'SUPER_ADMIN' && !effectiveSchoolId) {
     return (
@@ -162,19 +154,12 @@ export function TeachersPage() {
         </Card>
       )}
 
-      <ExcelImportModal
+      <TeachersImport
         isOpen={importOpen}
         onClose={() => setImportOpen(false)}
-        title="Importer des enseignants (Excel)"
-        description="Importez votre équipe pédagogique FR/EN et ses affectations de classes via le modèle Excel."
-        template={buildTeachersExcelTemplate(classrooms, canSetSalary)}
-        parseRow={(values, rowNumber) =>
-          parseTeacherImportRow(values, rowNumber, classrooms, canSetSalary)
-        }
-        importRows={(rows) => runBatchImport(rows, (payload) => createTeacher.mutateAsync(payload))}
-        onCompleted={(count) =>
-          setFeedback(`${count} enseignant${count > 1 ? 's importés' : ' importé'} avec succès.`)
-        }
+        classrooms={classrooms}
+        canSetSalary={canSetSalary}
+        onCompleted={setFeedback}
       />
 
       <TeacherFormModal

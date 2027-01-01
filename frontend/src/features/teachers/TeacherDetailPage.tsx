@@ -14,6 +14,7 @@ import { TeacherArrivals } from '../checkins/TeacherArrivals'
 import { hasFeatureAccess, useAuth } from '../../auth'
 import { formatMoney } from '../../utils/formatters'
 import { ContractCard } from './ContractCard'
+import { TeacherAccountRow } from './TeacherAccountRow'
 import { useTeacherQuery } from './hooks'
 
 /** « Section francophone, Mathématiques en CP1 et CP2 », ou le nombre de matières. */
@@ -42,7 +43,10 @@ export function TeacherDetailPage() {
   if (query.isError || !query.data) {
     return (
       <div className="space-y-4">
-        <Link to="/teachers" className="text-sm font-medium text-[var(--color-primary)] hover:underline">
+        <Link
+          to="/teachers"
+          className="text-sm font-medium text-[var(--color-primary)] hover:underline"
+        >
           ← Retour aux enseignants
         </Link>
         <Alert variant="danger">
@@ -57,7 +61,10 @@ export function TeacherDetailPage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link to="/teachers" className="text-sm font-medium text-[var(--color-primary)] hover:underline">
+        <Link
+          to="/teachers"
+          className="text-sm font-medium text-[var(--color-primary)] hover:underline"
+        >
           ← Retour aux enseignants
         </Link>
         <div className="mt-3 flex flex-wrap items-center gap-4">
@@ -89,7 +96,9 @@ export function TeacherDetailPage() {
           <CardContent className="space-y-3 text-sm">
             <div className="flex items-center justify-between gap-2 py-1 border-b border-[var(--color-border)]">
               <span className="text-[var(--color-text-muted)] shrink-0">E-mail</span>
-              <span className="font-medium text-[var(--color-text)] truncate text-right">{teacher.email}</span>
+              <span className="font-medium text-[var(--color-text)] truncate text-right">
+                {teacher.email}
+              </span>
             </div>
             <div className="flex justify-between gap-2 py-1 border-b border-[var(--color-border)]">
               <span className="text-[var(--color-text-muted)]">Téléphone</span>
@@ -111,6 +120,9 @@ export function TeacherDetailPage() {
               <span className="text-[var(--color-text-muted)]">Matières enseignées</span>
               <span className="font-medium text-[var(--color-text)]">{teacher.subjects_count}</span>
             </div>
+            {hasFeatureAccess(permissions, 'teachers', 'A') && (
+              <TeacherAccountRow key={teacher.id} teacher={teacher} />
+            )}
           </CardContent>
         </Card>
 
@@ -170,13 +182,24 @@ export function TeacherDetailPage() {
               Aucune matière attribuée pour le moment.
             </p>
           ) : (
-            <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Tableau défilant">
+            <div
+              className="overflow-x-auto"
+              tabIndex={0}
+              role="group"
+              aria-label="Tableau défilant"
+            >
               <table className="w-full text-sm text-left">
                 <thead className="text-xs uppercase text-[var(--color-text-muted)] border-b border-[var(--color-border)]">
                   <tr>
-                    <th scope="col" className="py-2 pr-4">Matière</th>
-                    <th scope="col" className="py-2 pr-4">Classe</th>
-                    <th scope="col" className="py-2">Coefficient</th>
+                    <th scope="col" className="py-2 pr-4">
+                      Matière
+                    </th>
+                    <th scope="col" className="py-2 pr-4">
+                      Classe
+                    </th>
+                    <th scope="col" className="py-2">
+                      Coefficient
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--color-border)]">
