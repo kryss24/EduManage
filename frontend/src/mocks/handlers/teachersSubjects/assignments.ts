@@ -1,3 +1,4 @@
+import { fillVacancy } from '../../rolloverCreate'
 import { http, HttpResponse } from 'msw'
 import type { LanguageSection, ClassroomTeacherItemDto } from '../../../api/types/teachersSubjects'
 import { applySimulation, mockDb, nextMockUuid } from '../../db'
@@ -99,6 +100,7 @@ export const classroomTeacherHandlers = [
       )
     }
 
+    fillVacancy(classroom.id, teacher)
     const assignmentId = nextMockUuid('aaaaaaaa')
     mockDb.classroomTeachers.push({
       id: assignmentId,

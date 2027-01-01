@@ -7,11 +7,18 @@ séquence non publiée n'a pas de bulletin, elle est donc absente.
 
 from __future__ import annotations
 
+from django.db.models import Q, Sum
+
 from apps.academics.api.services.context import school_today
-from apps.communications.children import Child
+from apps.academics.models import Enrollment
+from apps.communications.children import Child, visible_enrollments
 from apps.finance.api.payment_queries import Account, school_payments, student_accounts
 from apps.finance.dues import UNCONFIGURED
+from apps.finance.models import FeeConfig, Payment
+from apps.grades.calculations import annual_average
 from apps.grades.models import ReportCard
+from apps.rollover.models import Outcome, PupilDecision
+from apps.rollover.pupils import SEQUENCES
 from apps.tenants.models import School
 from apps.tenants.school_settings import get_school_settings
 
@@ -86,19 +93,76 @@ def child_results(school: School, child: Child, sequence_id=None) -> dict:
     }
 
 
+def child_years(child: Child) -> list[dict]:
+    """Ses années et le reste à payer de chacune, en trois requêtes."""
+    enrollments = list(visible_enrollments([child.student.pk]))
+    rooms = [enrollment.classroom_id for enrollment in enrollments]
+    due = dict(
+        FeeConfig.objects.filter(classroom__in=rooms).values_list("classroom", "total_amount")
+    )
+    payments = Payment.objects.filter(student=child.student, status=Payment.Status.VALID)
+    by_year = payments.order_by().values_list("installment__fee_config__academic_year")
+    paid = dict(by_year.annotate(Sum("amount")))
+    rows = [
+        {
+            "academic_year": item.academic_year,
+            "classroom": item.classroom,
+            "remaining_amount": (
+                0
+                if item.academic_year.hides_debts
+                else max(due.get(item.classroom_id, 0) - paid.get(item.academic_year_id, 0), 0)
+            ),
+        }
+        for item in enrollments
+    ]
+    return sorted(rows, key=lambda row: row["academic_year"].start_date, reverse=True)
+
+
+def child_annual(child: Child, averages: list) -> dict | None:
+    """Moyenne de l'année et décision, connues quand tout est publié.
+
+    La décision se lit une fois l'année suivante activée.
+    """
+    if len(averages) < SEQUENCES:
+        return None
+    decision = (
+        PupilDecision.objects.filter(student=child.student, plan__source_year=child.year)
+        .exclude(outcome=Outcome.UNDECIDED)
+        .filter(Q(plan__year__is_active=True) | Q(plan__year__is_archived=True))
+        .select_related("plan")
+        .first()
+    )
+    following = None
+    if decision is not None:
+        following = Enrollment.objects.filter(
+            student=child.student, academic_year=decision.plan.year
+        ).select_related("classroom")
+        following = following.first()
+    return {
+        "average": annual_average(averages),
+        "outcome": decision and decision.outcome,
+        "next_classroom_name": following.classroom.name if following else "",
+    }
+
+
 def _account(school: School, child: Child) -> Account | None:
     accounts = student_accounts(school, child.year, student_id=child.student.id)
     return accounts[0] if accounts else None
 
 
-def _tuition(account: Account | None) -> dict:
-    installments = account.installments if account else []
+def _is_waived(child: Child) -> bool:
+    return bool(child.year and child.year.hides_debts)
+
+
+def _tuition(account: Account | None, waived: bool = False) -> dict:
+    """`waived` : l'école ne réclame plus le reste, le parent ne le voit donc pas."""
+    installments = account.installments if account and not waived else []
     unpaid = [item for item in installments if item["remaining_amount"] > 0]
     return {
         "overall_status": account.overall_status if account else UNCONFIGURED,
         "total_due": account.total_due if account else 0,
         "total_paid": account.total_paid if account else 0,
-        "total_remaining": account.total_remaining if account else 0,
+        "total_remaining": account.total_remaining if account and not waived else 0,
         "next_installment": min(unpaid, key=lambda item: item["due_date"], default=None),
     }
 
@@ -108,20 +172,23 @@ def child_overview(school: School, child: Child, sequence_id=None) -> dict:
     return {
         **results,
         "recent_grades": results["subjects"][:RECENT_GRADES],
-        "tuition_summary": _tuition(_account(school, child)),
+        "tuition_summary": _tuition(_account(school, child), _is_waived(child)),
     }
 
 
 def child_tuition(school: School, child: Child) -> dict:
     """Tranches de l'année et paiements de l'enfant, annulés compris."""
     account = _account(school, child)
+    waived = _is_waived(child)
     payments = school_payments(school).filter(
         student=child.student, installment__fee_config__academic_year=child.year
     )
     return {
         "child": child,
+        "years": child_years(child),
+        "is_waived": waived,
         "reference_date": school_today(school),
-        **_tuition(account),
-        "installments": account.installments if account else [],
+        **_tuition(account, waived),
+        "installments": account.installments if account and not waived else [],
         "payments": payments.order_by("-paid_at", "id"),
     }

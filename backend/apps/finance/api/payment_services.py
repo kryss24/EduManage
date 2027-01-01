@@ -10,8 +10,7 @@ from django.db.models import Sum
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, ValidationError
 
-from apps.academics.api.services.assignments import lock_open_year
-from apps.academics.models import Classroom, Enrollment, Student
+from apps.academics.models import AcademicYear, Classroom, Enrollment, Student
 from apps.core.audit import record_audit
 from apps.core.exceptions import BusinessError
 from apps.core.idempotency import key_reused
@@ -38,6 +37,11 @@ def _audit(request, action: str, payment: Payment, metadata: dict | None = None)
         },
         school=payment.school,
     )
+
+
+def _lock_year(classroom: Classroom) -> None:
+    """Une année archivée reste payable : seul son contenu scolaire est figé."""
+    AcademicYear.objects.select_for_update(no_key=True).get(pk=classroom.academic_year_id)
 
 
 def _check_enrolled(student: Student, classroom: Classroom) -> None:
@@ -94,7 +98,7 @@ def record_payment(school: School, data: dict, key: uuid.UUID, request) -> Payme
     if found is None:
         raise NotFound("Tranche introuvable.")
     classroom = found.fee_config.classroom
-    lock_open_year(classroom)
+    _lock_year(classroom)
     # Relue sous verrou : deux paiements simultanés passent l'un après l'autre.
     installment = installments.select_for_update(no_key=True).first()
     if installment is None:
@@ -129,7 +133,7 @@ def record_payment(school: School, data: dict, key: uuid.UUID, request) -> Payme
 @transaction.atomic
 def cancel_payment(payment: Payment, reason: str, request) -> None:
     """Annule définitivement : le paiement et son reçu restent visibles."""
-    lock_open_year(payment.installment.fee_config.classroom)
+    _lock_year(payment.installment.fee_config.classroom)
     payment = (
         Payment.objects.select_for_update(of=("self",))
         .select_related("school", "receipt")

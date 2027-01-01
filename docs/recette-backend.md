@@ -31,6 +31,8 @@ Tests relatifs à `backend/tests/`. « Couvert » : un test automatique échoue 
 | Personne n'encaisse à la caisse pour son propre enfant | `finance/test_own_child.py` | Couvert |
 | Validation de ses propres notes mentionnée au journal | `grades/test_own_grades.py` | Couvert |
 | Aucun téléchargement de bulletin par un parent | `reports/test_api_report_card_pdf.py::test_a_parent_never_downloads_the_report_card_of_their_child` | Couvert |
+| Nouvelle année : rien avant la création, tout ou rien ensuite, aucun élève décidé sans moyenne complète | `rollover/test_creation.py`, `rollover/test_pupils.py` | Couvert |
+| Impayés d'une année archivée encore payables | `finance/test_api_payments.py::test_debts_of_an_archived_year_can_still_be_paid` | Couvert |
 | Aucune donnée personnelle envoyée à l'extérieur | `core/test_monitoring.py`, `core/test_request_log.py` | Couvert |
 | 200 utilisateurs en même temps | [`performance.md`](performance.md) | Voir le rapport |
 | Sauvegardes quotidiennes gardées 30 jours, restauration | [`deploiement.md`](deploiement.md) | **Partiel** : restauration vérifiée en local ; la sauvegarde automatique est prête et essayée en CI, reste à installer sur le serveur |

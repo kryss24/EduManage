@@ -37,7 +37,10 @@ function StudentFormBody({
   const [birthDate, setBirthDate] = useState(student?.birth_date ?? '')
   const [gender, setGender] = useState<StudentGender>(student?.gender ?? 'M')
   const [classroomId, setClassroomId] = useState(
-    student?.current_enrollment?.classroom || defaultClassroomId || classrooms[0]?.id || '',
+    // Un élève pas encore réinscrit n'a pas de classe : rien n'est choisi à sa place
+    student
+      ? (student.current_enrollment?.classroom ?? '')
+      : defaultClassroomId || classrooms[0]?.id || '',
   )
   const [isActive, setIsActive] = useState(student?.is_active ?? true)
   const [guardians, setGuardians] = useState<GuardianInput[]>(() =>
@@ -84,12 +87,14 @@ function StudentFormBody({
             last_name: lastName.trim(),
             birth_date: birthDate,
             gender,
-            classroom: classroomId,
+            ...(classroomId && { classroom: classroomId }),
             guardians: normalizedGuardians,
             ...(student.is_active !== undefined ? { is_active: isActive } : {}),
           },
         })
-        onSaved?.(`La fiche de ${updated.first_name} ${updated.last_name} a été mise à jour.${warningText(updated)}`)
+        onSaved?.(
+          `La fiche de ${updated.first_name} ${updated.last_name} a été mise à jour.${warningText(updated)}`,
+        )
       } else {
         const created = await createStudent.mutateAsync({
           first_name: firstName.trim(),
@@ -110,8 +115,7 @@ function StudentFormBody({
     }
   }
 
-  const saving =
-    createStudent.isPending || updateStudent.isPending || updateGuardian.isPending
+  const saving = createStudent.isPending || updateStudent.isPending || updateGuardian.isPending
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -153,6 +157,7 @@ function StudentFormBody({
         setGender={setGender}
         classroomId={classroomId}
         setClassroomId={setClassroomId}
+        canBeUnenrolled={Boolean(student && !student.current_enrollment)}
         classrooms={classrooms}
       />
 

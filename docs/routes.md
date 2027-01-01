@@ -37,6 +37,7 @@
 | `/api/academics/years/{pk}/` | DELETE | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/academics/years/{pk}/activate/` | POST | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/academics/years/{pk}/archive/` | POST | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/academics/years/{pk}/debts/` | PUT | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/academics/years/{pk}/generate-sequences/` | POST | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/attendance/absences/` | GET | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/attendance/justifications/` | GET | `attendance` | A | SUPER_ADMIN, SCHOOL_ADMIN |
@@ -258,3 +259,14 @@
 | `/api/users/{pk}/reset-password/` | POST | `school_settings` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/users/{pk}/roles/{role}/activate/` | POST | `school_settings` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/users/{pk}/roles/{role}/deactivate/` | POST | `school_settings` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/vacant-posts/` | GET | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/year-plans/` | GET | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/year-plans/` | POST | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/year-plans/{pk}/` | GET | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/year-plans/{pk}/` | PATCH | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/year-plans/{pk}/` | DELETE | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/year-plans/{pk}/create/` | POST | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/year-plans/{pk}/enroll/` | POST | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/year-plans/{pk}/pupils/` | GET | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/year-plans/{pk}/pupils/{student_id}/` | PUT | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/year-plans/{pk}/pupils/{student_id}/` | DELETE | `classrooms` | A | SUPER_ADMIN, SCHOOL_ADMIN |

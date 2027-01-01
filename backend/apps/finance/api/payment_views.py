@@ -24,6 +24,7 @@ from apps.tenants.school_settings import get_school_settings
 
 from .ledger import LedgerMixin, load_entries
 from .payment_queries import (
+    accounts_for_parent,
     check_classroom,
     financial_summary,
     is_reserved_to_direction,
@@ -218,6 +219,8 @@ class TuitionAccountViewSet(PaymentAccessMixin, GenericViewSet):
         year_id = self._query(YearQuerySerializer).get("academic_year")
         year = select_year(school_years(school), year_id)
         accounts = student_accounts(school, year, student_id=student.id)
+        if request.user.role == User.Role.PARENT:
+            accounts = accounts_for_parent(accounts, student, year)
         if not accounts:
             raise NotFound("Cet élève n'est pas inscrit pour cette année scolaire.")
         payments = payments_visible_to(self.request.user, school).filter(

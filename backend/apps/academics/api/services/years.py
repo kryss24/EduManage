@@ -82,6 +82,24 @@ def archive_academic_year(year: AcademicYear, request=None) -> AcademicYear:
         return locked_year
 
 
+def set_debts_waived(year: AcademicYear, waived: bool, request=None) -> AcademicYear:
+    """Cache ou montre de nouveau aux parents les impayés d'une année, même archivée."""
+    if year.is_active:
+        raise AcademicConflictError("Cette année est en cours.", code="year_active")
+    if year.debts_waived != waived:
+        year.debts_waived = waived
+        year.save(update_fields=["debts_waived", "updated_at"])
+        record_audit(
+            request,
+            action="set_debts_waived",
+            entity_type="AcademicYear",
+            entity_id=year.id,
+            metadata={"waived": waived},
+            school=year.school,
+        )
+    return year
+
+
 def delete_academic_year(year: AcademicYear, request=None) -> None:
     """Supprime une année scolaire si elle n'a ni séquences ni classes."""
     check_year_not_archived(year)

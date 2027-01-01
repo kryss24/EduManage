@@ -52,9 +52,8 @@ function resolveEnrollment(
   const studentEnrollments = mockDb.enrollments.filter(
     (e) => e.school === schoolId && e.student === studentId,
   )
-  const enrollment =
-    (targetYearId ? studentEnrollments.find((e) => e.academic_year === targetYearId) : undefined) ??
-    studentEnrollments[0]
+  // Comme le serveur : pas d'inscription cette année, donc pas de classe
+  const enrollment = studentEnrollments.find((e) => e.academic_year === targetYearId)
   if (!enrollment) return null
 
   const classroom = mockDb.classrooms.find((c) => c.id === enrollment.classroom)

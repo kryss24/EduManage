@@ -24,6 +24,8 @@ from apps.grades import models as grades
 from apps.payroll.models import TeachingHour
 from apps.platform.models import Licence
 from apps.reports.models import DocumentTemplate, ExportJob, TemplatePage
+from apps.rollover.draft import default_answers
+from apps.rollover.models import YearPlan
 from apps.scheduling.models import Period, Room, TimetableChange, TimetableEntry
 from apps.tenants.models import School
 from tests.conftest import login
@@ -92,6 +94,7 @@ PATHS = {
     "/api/school-notices/": communications.SchoolNotice,
     "/api/schools/": School,
     "/api/students/": academics.Student,
+    "/api/year-plans/": YearPlan,
     "/api/subjects/": academics.Subject,
     "/api/support-requests/": communications.SupportRequest,
     "/api/teachers/": academics.Teacher,
@@ -228,6 +231,16 @@ def _create_phones(school: School) -> None:
         )
 
 
+def _create_plan(school: School) -> None:
+    source = academics.AcademicYear.objects.get(school=school, is_active=True)
+    YearPlan.objects.create(
+        school=school,
+        source_year=source,
+        answers=default_answers(source),
+        created_by=User.objects.filter(school=school).first(),
+    )
+
+
 def create_world() -> World:
     seed_demo_data(PASSWORD)
     with connection.cursor() as cursor:
@@ -242,6 +255,7 @@ def create_world() -> World:
         _create_findings(owner)
         _create_hours(owner)
         _create_phones(owner)
+        _create_plan(owner)
     staff = User.objects.filter(school=school, is_active=True).order_by("date_joined")
     guardians = academics.StudentGuardian.objects.filter(school=school)
     users = {

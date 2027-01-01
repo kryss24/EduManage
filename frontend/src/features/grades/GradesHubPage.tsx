@@ -23,6 +23,12 @@ import { SubjectStatusGroups } from './SubjectStatusGroups'
 import { GradeRecordsTab } from './GradeRecordsTab'
 import { useSubmitClassGrades } from './useSubmitClassGrades'
 
+const currentClassrooms = (year: string | undefined) => ({
+  academic_year: year,
+  page_size: 100,
+  ordering: 'level__order' as const,
+})
+
 export function GradesHubPage() {
   const passThreshold = usePassThreshold()
   const { user, permissions } = useAuth()
@@ -41,7 +47,7 @@ export function GradesHubPage() {
 
   const effectiveSequenceId = filters.sequenceId || currentSequence?.id || sequences[0]?.id || ''
 
-  const classroomsQuery = useClassroomsQuery({ page_size: 100, ordering: 'level__order' })
+  const classroomsQuery = useClassroomsQuery(currentClassrooms(activeYear?.id))
   const statusesQuery = useSubjectStatusesQuery(
     {
       classroom: filters.classroomId || undefined,

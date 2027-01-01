@@ -25,16 +25,14 @@ export function getParentChildOverview(
 
 export function getParentChildResults(
   studentId: string,
-  sequenceId?: string,
+  { sequence, year }: { sequence?: string; year?: string } = {},
 ): Promise<ParentChildResultsDto> {
   return apiFetch<ParentChildResultsDto>(
-    `/parent/children/${studentId}/results/${buildQueryString({ sequence: sequenceId })}`,
+    `/parent/children/${studentId}/results/${buildQueryString({ sequence, academic_year: year })}`,
   )
 }
 
-export function listParentNotifications(
-  school?: string,
-): Promise<ParentNotificationsResponseDto> {
+export function listParentNotifications(school?: string): Promise<ParentNotificationsResponseDto> {
   return apiFetch<ParentNotificationsResponseDto>(
     `/parent/notifications/${buildQueryString({ school })}`,
   )
@@ -73,9 +71,7 @@ export function getParentProfile(): Promise<ParentProfileDto> {
   return apiFetch<ParentProfileDto>('/parent/profile/')
 }
 
-export function updateParentProfile(
-  payload: ParentProfileUpdateInput,
-): Promise<ParentProfileDto> {
+export function updateParentProfile(payload: ParentProfileUpdateInput): Promise<ParentProfileDto> {
   return apiFetch<ParentProfileDto>('/parent/profile/', {
     method: 'PATCH',
     body: payload,

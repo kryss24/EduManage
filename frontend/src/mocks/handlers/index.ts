@@ -29,6 +29,7 @@ import { schoolSettingsHandlers } from './schoolSettings'
 import { schoolsUsersHandlers } from './schoolsUsers'
 import { studentsHandlers } from './students'
 import { teacherSchoolHandlers } from './teacherSchools'
+import { yearPlanHandlers } from './yearPlans'
 import { timetableHandlers } from './timetable'
 import { timetableChangeHandlers } from './timetableChanges'
 import { timetableSettingsHandlers } from './timetableSettings'
@@ -38,6 +39,7 @@ export const handlers = [
   ...authHandlers,
   ...spaceHandlers,
   ...academicsHandlers,
+  ...yearPlanHandlers,
   ...schoolSettingsHandlers,
   ...documentTemplatesHandlers,
   ...honorRollHandlers,

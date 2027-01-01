@@ -126,17 +126,6 @@ export const paymentRecordingHandlers = [
       )
     }
 
-    const year = mockDb.years.find((y) => y.id === targetFeeConfig.academic_year)
-    if (year?.is_archived) {
-      return HttpResponse.json(
-        {
-          code: 'year_archived',
-          detail: 'Année scolaire archivée : encaissement impossible.',
-        },
-        { status: 409 },
-      )
-    }
-
     if (!paymentMethod || !VALID_METHODS.has(paymentMethod)) {
       return HttpResponse.json({ payment_method: ['Mode de paiement invalide.'] }, { status: 400 })
     }
@@ -237,17 +226,6 @@ export const paymentRecordingHandlers = [
     )
     if (!record) {
       return HttpResponse.json({ detail: 'Paiement introuvable.' }, { status: 404 })
-    }
-
-    const year = mockDb.years.find((y) => y.id === record.academic_year)
-    if (year?.is_archived) {
-      return HttpResponse.json(
-        {
-          code: 'year_archived',
-          detail: 'Année scolaire archivée : annulation impossible.',
-        },
-        { status: 409 },
-      )
     }
 
     if (record.status === 'CANCELLED') {

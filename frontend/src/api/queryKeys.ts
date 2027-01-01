@@ -27,6 +27,8 @@ export const queryKeys = {
     ['school', tenantScope(schoolId), 'timetable'] as const,
   attendance: (schoolId: string | null | undefined) =>
     ['school', tenantScope(schoolId), 'attendance'] as const,
+  yearPlans: (schoolId: string | null | undefined) =>
+    ['school', tenantScope(schoolId), 'year-plans'] as const,
   honorRolls: (schoolId: string | null | undefined) =>
     ['school', tenantScope(schoolId), 'honor-rolls'] as const,
   schoolNotices: (schoolId: string | null | undefined) =>

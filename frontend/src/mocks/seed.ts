@@ -1,3 +1,4 @@
+import { seedPastYear } from './seed/pastYear'
 import {
   mulberry32,
   FIRST_NAMES_M,
@@ -151,6 +152,8 @@ export function createInitialMockDb(): MockDatabaseState {
   const db: MockDatabaseState = {
     schools,
     schoolNotices,
+    yearPlans: [],
+    vacantPosts: [],
     publisher: { ...EMPTY_PUBLISHER },
     licences: seedLicences(),
     parentConsents: new Map(),
@@ -228,6 +231,7 @@ export function createInitialMockDb(): MockDatabaseState {
   seedConsents(db)
   seedNewSchools(db)
   seedHonorRolls(db)
+  seedPastYear(db)
   return db
 }
 

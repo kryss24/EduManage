@@ -35,6 +35,8 @@ export interface AcademicYearDto {
   end_date: string
   is_active: boolean
   is_archived: boolean
+  /** Impayés plus réclamés aux parents, sans être effacés */
+  debts_waived?: boolean
   created_at: string
   updated_at: string
 }

@@ -2,7 +2,8 @@
 
 from django.db.models import Count, F, Q
 
-from apps.academics.models import Classroom, Enrollment
+from apps.academics.models import Classroom
+from apps.academics.visibility import parent_enrollments
 from apps.accounts.models import User
 from apps.accounts.scoping import students_visible_to
 from apps.finance.models import FeeConfig
@@ -19,7 +20,7 @@ def fee_classrooms_visible_to(user, school):
         return queryset
     if user.role == User.Role.PARENT:
         children = students_visible_to(user, school)
-        enrollments = Enrollment.objects.filter(student__in=children)
+        enrollments = parent_enrollments().filter(student__in=children)
         return queryset.filter(id__in=enrollments.values("classroom_id"))
     return queryset.none()
 

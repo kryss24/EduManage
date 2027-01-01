@@ -33,7 +33,16 @@ export const subjectStatusHandlers = [
       return HttpResponse.json({ detail: 'Séquence introuvable.' }, { status: 404 })
     }
 
-    let subjects = mockDb.subjects.filter((s) => s.school === auth.schoolId)
+    const yearId =
+      mockDb.classrooms.find((c) => c.id === classroomId)?.academic_year ??
+      sequence?.academic_year ??
+      mockDb.years.find((y) => y.school === auth.schoolId && y.is_active)?.id
+    const inYear = new Set(
+      mockDb.classrooms.filter((c) => c.academic_year === yearId).map((c) => c.id),
+    )
+    let subjects = mockDb.subjects.filter(
+      (s) => s.school === auth.schoolId && inYear.has(s.classroom),
+    )
     if (classroomId) {
       const cls = mockDb.classrooms.find((c) => c.id === classroomId && c.school === auth.schoolId)
       if (!cls) {

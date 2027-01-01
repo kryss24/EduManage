@@ -195,8 +195,8 @@ def test_results_queries_do_not_depend_on_sequences(
         grade_class(subject, sequence, published, "10", "11", "12")
         publish_all(direction, classroom, sequence)
     make_subject(classroom, subject.teacher, "Sciences")
-    # La dernière lit les tableaux d'honneur, toutes périodes ensemble
-    with django_assert_max_num_queries(11):
+    # Dont une pour les tableaux d'honneur et trois pour les années de l'enfant
+    with django_assert_max_num_queries(14):
         assert len(of_child(parent, child, "results").json()["evolution"]) == 4
 
 

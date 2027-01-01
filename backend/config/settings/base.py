@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     "apps.alerts",
     "apps.checks",
     "apps.payroll",
+    "apps.rollover",
     "apps.dashboards",
     "apps.consents",
     "apps.platform",

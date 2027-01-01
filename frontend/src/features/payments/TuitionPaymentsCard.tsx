@@ -95,7 +95,7 @@ export function TuitionPaymentsCard({
                         >
                           Voir reçu
                         </button>
-                        {canAdminPayments && !detail.is_year_archived && p.status === 'VALID' && (
+                        {canAdminPayments && p.status === 'VALID' && (
                           <button
                             type="button"
                             className="text-action text-[var(--color-danger)]"

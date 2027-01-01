@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import type { ParentSequenceOptionDto } from '../../../api/types/parent'
 import { applySimulation, mockDb } from '../../db'
+import { childInYear, schoolYearsOf } from './years'
 import { honorRollsOf } from '../../honorRolls'
 import { computeStudentTuition } from '../payments'
 import {
@@ -29,9 +30,7 @@ export const parentChildrenHandlers = [
     const auth = requireParentUser(request)
     if ('error' in auth) return auth.error
 
-    const child = buildParentChildrenList(auth.user).find(
-      (c) => c.student_id === params.studentId,
-    )
+    const child = buildParentChildrenList(auth.user).find((c) => c.student_id === params.studentId)
     if (!child) {
       return HttpResponse.json({ detail: 'Élève introuvable.' }, { status: 404 })
     }
@@ -142,9 +141,11 @@ export const parentChildrenHandlers = [
     const auth = requireParentUser(request)
     if ('error' in auth) return auth.error
 
-    const child = buildParentChildrenList(auth.user).find(
+    const current = buildParentChildrenList(auth.user).find(
       (c) => c.student_id === params.studentId,
     )
+    const year = new URL(request.url).searchParams.get('academic_year')
+    const child = current && childInYear(current, year)
     if (!child) {
       return HttpResponse.json({ detail: 'Élève introuvable.' }, { status: 404 })
     }
@@ -189,6 +190,7 @@ export const parentChildrenHandlers = [
 
     return HttpResponse.json({
       child,
+      ...schoolYearsOf(child),
       sequences,
       selected_sequence: selectedSequence,
       is_published: Boolean(publishedStats),

@@ -32,7 +32,7 @@ from .teachers import (
     TeacherWithSalarySerializer,
     TeacherWriteSerializer,
 )
-from .years import AcademicYearSerializer
+from .years import AcademicYearSerializer, DebtsSerializer
 
 __all__ = [
     "AssignTeacherSerializer",
@@ -60,6 +60,7 @@ __all__ = [
     "StudentWrittenSerializer",
     "AcademicContextSerializer",
     "AcademicYearSerializer",
+    "DebtsSerializer",
     "ClassroomSerializer",
     "LevelSerializer",
     "SequencePeriodSerializer",

@@ -1,18 +1,22 @@
 import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { getHumanErrorMessage } from '../../api/errors'
 import type { AcademicYearDto, SequenceDto } from '../../api/generated/schema'
 import { Alert, Button, ExcelImportModal, runBatchImport, StatusText } from '../../components/ui'
 import { useYearMutations, useYearSequencesQuery, useYearsQuery } from '../academics/hooks'
 import { parseAcademicYearImportRow, YEARS_EXCEL_TEMPLATE } from './excelTemplates'
+import { useYearPlanning } from './useYearPlanning'
 import { useYearForm } from './useYearForm'
 import { useSequenceWizard } from './useSequenceWizard'
-import { YearsList } from './YearsList'
+import { PlanBanner } from './PlanBanner'
+import { YearsList, type YearAction } from './YearsList'
 import { SequencesTable } from './SequencesTable'
 import { YearFormModal } from './YearFormModal'
 import { SequenceWizardModal } from './SequenceWizardModal'
 import { ConfirmYearActionModal } from './ConfirmYearActionModal'
 
 export function AcademicYearsSection() {
+  const location = useLocation()
   const yearsQuery = useYearsQuery({ page_size: 50, ordering: '-start_date' })
   const {
     createYear,
@@ -35,7 +39,9 @@ export function AcademicYearsSection() {
   >(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [bannerError, setBannerError] = useState<string | null>(null)
-  const [feedback, setFeedback] = useState<string | null>(null)
+  const [feedback, setFeedback] = useState<string | null>(
+    (location.state as { message?: string } | null)?.message ?? null,
+  )
   const [importOpen, setImportOpen] = useState(false)
   const [sequenceRowError, setSequenceRowError] = useState<{
     number: number
@@ -53,6 +59,25 @@ export function AcademicYearsSection() {
     } catch (err) {
       setBannerError(getHumanErrorMessage(err))
     }
+  }
+
+  const { plans, openPlan, startYear, setDebts, isPending } = useYearPlanning({
+    setBannerError,
+    setFeedback,
+  })
+  /** Première année de l'école : rien à reprendre, le formulaire suffit. */
+  const handleNewYear = () => (years.length === 0 ? yearForm.openCreateYear() : void startYear())
+
+  const handleAction = (action: YearAction, year: AcademicYearDto) => {
+    setActionError(null)
+    if (action === 'promote') void startYear(year.id)
+    else if (action === 'activate') void handleActivate(year)
+    else if (action === 'edit') yearForm.openEditYear(year)
+    else if (action === 'archive') setConfirmAction({ type: 'archive-year', year })
+    else if (action === 'delete') setConfirmAction({ type: 'delete-year', year })
+    else if (action === 'sequences') {
+      setSelectedYearForSeqs(selectedYearForSeqs?.id === year.id ? null : year)
+    } else void setDebts(year, action === 'waive-debts')
   }
 
   const handleConfirmAction = async () => {
@@ -89,15 +114,20 @@ export function AcademicYearsSection() {
               Années scolaires
             </h2>
             <p className="text-sm text-[var(--color-text-muted)]">
-              Pour archiver une année, activez d’abord la suivante. Une année archivée ne peut plus
-              être modifiée.
+              Pour archiver une année, activez d’abord la suivante. Les impayés d’une année archivée
+              restent payables.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="secondary" onClick={() => setImportOpen(true)}>
               Importer (Excel)
             </Button>
-            <Button size="sm" onClick={yearForm.openCreateYear}>
+            <Button
+              size="sm"
+              isLoading={isPending}
+              disabled={!yearsQuery.data || !plans}
+              onClick={handleNewYear}
+            >
               Nouvelle année scolaire
             </Button>
           </div>
@@ -108,6 +138,7 @@ export function AcademicYearsSection() {
               {feedback}
             </Alert>
           )}
+          {openPlan && <PlanBanner plan={openPlan} />}
           {bannerError && <Alert variant="danger">{bannerError}</Alert>}
           {yearsQuery.isError && (
             <Alert variant="danger">{getHumanErrorMessage(yearsQuery.error)}</Alert>
@@ -121,14 +152,10 @@ export function AcademicYearsSection() {
           ) : (
             <YearsList
               years={years}
-              setSelectedYearForSeqs={setSelectedYearForSeqs}
-              selectedYearForSeqs={selectedYearForSeqs}
-              wizard={wizard}
-              activateYear={activateYear}
-              handleActivate={handleActivate}
-              setActionError={setActionError}
-              setConfirmAction={setConfirmAction}
-              yearForm={yearForm}
+              plans={plans}
+              openYear={selectedYearForSeqs?.id}
+              isBusy={activateYear.isPending || isPending}
+              onAction={handleAction}
             />
           )}
         </div>

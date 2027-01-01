@@ -20,7 +20,12 @@ from .students import (
 )
 from .subjects import create_subject, create_subjects, delete_subject, update_subject
 from .teachers import create_teacher, delete_teacher, update_teacher
-from .years import activate_academic_year, archive_academic_year, delete_academic_year
+from .years import (
+    activate_academic_year,
+    archive_academic_year,
+    delete_academic_year,
+    set_debts_waived,
+)
 
 __all__ = [
     "assign_teacher",
@@ -50,6 +55,7 @@ __all__ = [
     "check_year_not_archived",
     "create_default_levels",
     "delete_academic_year",
+    "set_debts_waived",
     "delete_classroom",
     "delete_level",
     "delete_sequence",

@@ -48,6 +48,7 @@ from apps.grades.models import (
 from apps.payroll.models import Deduction, HourCorrection, SalaryLine, TeachingHour
 from apps.platform.models import ActiveDay, UsageCounter
 from apps.reports.models import DocumentTemplate, ExportJob
+from apps.rollover.models import PupilDecision, VacantPost, YearPlan
 from apps.scheduling.models import Period, Room, TimetableChange, TimetableEntry
 from apps.tenants.models import School, SchoolImage, SchoolSettings
 
@@ -79,6 +80,9 @@ _MODELS = {
     "teaching_hours": TeachingHour,
     "salary_payments": SalaryPayment,
     "salary_counters": SalaryCounter,
+    "pupil_decisions": PupilDecision,
+    "vacant_posts": VacantPost,
+    "year_plans": YearPlan,
     "justifications": Justification,  # et leurs pièces jointes
     "roll_call_corrections": RollCallCorrection,
     "card_readings": CardReading,

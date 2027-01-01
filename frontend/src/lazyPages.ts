@@ -257,3 +257,7 @@ export const RoomPostersPage = lazy(() =>
     default: m.RoomPostersPage,
   })),
 )
+
+export const NewYearPage = lazy(() =>
+  import('./features/newYear/NewYearPage').then((m) => ({ default: m.NewYearPage })),
+)
