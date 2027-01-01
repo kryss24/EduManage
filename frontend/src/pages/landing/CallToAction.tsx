@@ -1,7 +1,7 @@
 import { DemoLink, type DemoTarget } from './DemoLink'
 
 /** Couverture de cahier et sa grande étiquette. */
-export function CallToAction({ target }: { target: DemoTarget }) {
+export function CallToAction({ target, isDemo }: { target: DemoTarget; isDemo: boolean }) {
   return (
     <section
       aria-labelledby="essai-title"
@@ -13,10 +13,12 @@ export function CallToAction({ target }: { target: DemoTarget }) {
             id="essai-title"
             className="font-cursive text-xl leading-[1.9] text-[var(--color-primary)] sm:text-[1.7rem] sm:leading-[1.9]"
           >
-            Essayez avec une école fictive
+            {isDemo ? 'Essayez avec une école fictive' : 'Retrouvez votre école'}
           </h2>
           <p className="mb-6 mt-3 text-[#374151]">
-            Choisissez un rôle : direction, caisse, enseignant ou parent.
+            {isDemo
+              ? 'Choisissez un rôle : direction, caisse, enseignant ou parent.'
+              : 'Direction, caisse, enseignant ou parent : à chacun son espace.'}
           </p>
           <DemoLink target={target} />
         </div>

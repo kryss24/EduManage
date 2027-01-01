@@ -5,5 +5,5 @@ export const LEGAL_PAGES = [
   { to: '/mentions-legales', label: 'Mentions légales' },
 ] as const
 
-/** Affichées en tête de chaque document. */
-export const LEGAL_VERSION = 'Version 1 - Mise à jour le 30 décembre 2026'
+/** En tête de chaque document. Changer la date dès qu'un des textes change. */
+export const LEGAL_VERSION = 'Version 1 - Mise à jour le 1er janvier 2027'

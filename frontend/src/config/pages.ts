@@ -19,7 +19,7 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     file: 'accueil.html',
     title: 'EduManage, la gestion des écoles primaires',
     description:
-      'Élèves, notes, bulletins, pensions et salaires au même endroit. Les parents suivent la scolarité depuis leur téléphone. Démonstration libre.',
+      'Élèves, notes, bulletins, pensions et salaires au même endroit. Les parents suivent la scolarité depuis leur téléphone.',
     indexed: true,
   },
   {

@@ -9,6 +9,11 @@ const DATA = [
     'Suivi scolaire et édition des bulletins',
   ],
   [
+    'Absence d’un élève',
+    'motif et, si le parent ou l’école en ajoute une, photo d’un justificatif comme un certificat médical',
+    'Décider si l’absence est justifiée',
+  ],
+  [
     'Parent ou tuteur',
     'nom, téléphone, e-mail, paiements, demandes à l’école, et type des appareils où il a activé les alertes',
     'Communication avec l’école et reçus de pension',
@@ -26,7 +31,11 @@ const DATA = [
 ]
 
 const KEPT = [
-  ['Dossier de l’élève, notes et paiements', 'Tant que l’école en a besoin. Elle décide de leur suppression'],
+  [
+    'Dossier de l’élève, notes et paiements',
+    'Tant que l’école en a besoin. Elle décide de leur suppression',
+  ],
+  ['Motifs d’absence et photos de justificatifs', 'Aussi longtemps que le dossier de l’élève'],
   ['Notifications aux parents', '180 jours'],
   ['Appareils alertés d’un parent', 'Jusqu’à ce qu’il les retire ou se déconnecte'],
   ['Sauvegardes chiffrées', '30 jours'],
@@ -81,9 +90,8 @@ const SECTIONS: LegalSection[] = [
           sont ni vendues, ni utilisées pour de la publicité.
         </p>
         <p>
-          EduManage compte aussi les actions faites dans chaque école, pour améliorer
-          l’application et aider les écoles en difficulté. Ces statistiques n’affichent aucun nom de
-          personne.
+          EduManage compte aussi les actions faites dans chaque école, pour améliorer l’application
+          et aider les écoles en difficulté. Ces statistiques n’affichent aucun nom de personne.
         </p>
       </>
     ),
@@ -111,9 +119,7 @@ const SECTIONS: LegalSection[] = [
   },
   {
     title: 'Combien de temps',
-    content: (
-      <LegalTable label="Combien de temps" head={['Informations', 'Durée']} rows={KEPT} />
-    ),
+    content: <LegalTable label="Combien de temps" head={['Informations', 'Durée']} rows={KEPT} />,
   },
   {
     title: 'Les données des enfants',
@@ -128,6 +134,11 @@ const SECTIONS: LegalSection[] = [
           fait. Elle n’est jamais publique. Le parent l’autorise ou la refuse pour chacun de ses
           enfants, et peut changer d’avis dans son profil. S’il refuse, la photo de cet enfant est
           supprimée de l’application.
+        </p>
+        <p>
+          Le motif d’une absence ou son justificatif peut parler de la santé de l’enfant. Joindre
+          une photo est facultatif. Dans l’école, seule la direction peut l’ouvrir : ni les
+          enseignants ni la caisse ne la voient.
         </p>
       </>
     ),

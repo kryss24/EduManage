@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 
 export interface DemoTarget {
   to: string
-  label: 'Accéder à mon espace' | 'Tester la démo'
+  label: 'Accéder à mon espace' | 'Tester la démo' | 'Se connecter'
 }
 
 export function DemoLink({ target, compact = false }: { target: DemoTarget; compact?: boolean }) {

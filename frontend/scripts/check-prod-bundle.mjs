@@ -43,6 +43,13 @@ for (const forbidden of FORBIDDEN_FILES) {
     }
 }
 
+// Absente après un `vite build` seul : c'est `prerender.mjs` qui l'écrit
+const homePage = files.find((file) => file.endsWith('/accueil.html'))
+if (homePage && /démo|fictive/i.test(readFileSync(homePage, 'utf8'))) {
+    console.error('Erreur build : la page d’accueil de la vraie version propose encore la démo.')
+    process.exit(1)
+}
+
 const jsFiles = files.filter((file) => file.endsWith('.js'))
 for (const jsFile of jsFiles) {
     const content = readFileSync(jsFile, 'utf8')
