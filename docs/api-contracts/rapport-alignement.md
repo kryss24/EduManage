@@ -117,7 +117,8 @@
 
 | Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
 |---|---|---|---|
-| 2.4 StudentListItemDTO et StudentDetailDTO | `StudentDetail` | — | `is_active`, `photo_refused` |
+| 2.2 StudentGuardianDTO | `AttachGuardian` | — | `create_account` |
+| 2.4 StudentListItemDTO et StudentDetailDTO | `StudentDetail` | — | `guardians[].has_account`, `is_active`, `photo_refused` |
 | 3.2 POST /api/students/ (création atomique) | `StudentWrite` | — | `guardians[].create_account`, `is_active` |
 
 ## teachers-subjects

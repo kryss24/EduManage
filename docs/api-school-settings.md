@@ -12,6 +12,7 @@ Contrat d'origine : [`api-contracts/school-settings.md`](api-contracts/school-se
 - L'école est celle du compte ; un `SUPER_ADMIN` envoie `X-School-Id`.
 - `PATCH` accepte une partie des champs et renvoie l'objet complet. Si un champ est refusé, rien n'est enregistré : `400`, `{ "<champ>": ["message"] }`.
 - `name`, `city`, `currency`, `timezone` sont ignorés ici : la direction les modifie par `PATCH /api/school/`.
+- `parent_accounts_allowed`, en lecture seule : l'offre de l'école comprend l'espace parent, donc ses parents peuvent être invités.
 - Le barème revient trié du plus haut au plus bas, les modes de paiement toujours dans le même ordre et sans doublon.
 - Audit : `update_school_settings`, avec l'ancienne et la nouvelle valeur de chaque champ modifié. L'adresse e-mail y est masquée.
 

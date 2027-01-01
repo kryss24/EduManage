@@ -27,3 +27,12 @@ export function changedGuardians(known: StudentGuardianDto[], edited: GuardianIn
 export function warningText({ warnings = [] }: Pick<StudentDetailDto, 'warnings'>): string {
   return warnings.length > 0 ? ` ${warnings.join(' ')}` : ''
 }
+
+/** Le numéro d'un tuteur déjà connu peut mener à une fiche qui a son compte : rien ne part alors. */
+export function invitedText(guardians: GuardianInput[]): string {
+  const invited = guardians.filter((g) => g.create_account).length
+  if (invited === 0) return ''
+  return invited > 1
+    ? ' Les parents invités reçoivent un e-mail, sauf s’ils ont déjà un compte.'
+    : ' Le parent invité reçoit un e-mail, sauf s’il a déjà un compte.'
+}

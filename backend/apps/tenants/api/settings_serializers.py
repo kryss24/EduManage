@@ -5,6 +5,7 @@ from rest_framework import serializers
 
 from apps.core.clock import ClockField
 from apps.tenants.models import PaymentMethod, SchoolSettings
+from apps.tenants.plans import limits_for
 from apps.tenants.validators import (
     MAX_BAND_LABEL_LENGTH,
     MAX_BANDS,
@@ -73,6 +74,9 @@ class SchoolSettingsSerializer(serializers.ModelSerializer):
     appreciation_bands = AppreciationBandsField(validators=[validate_appreciation_bands])
     afternoon_starts_at = ClockField()
     accepted_payment_methods = PaymentMethodsField(choices=PaymentMethod.choices, allow_empty=False)
+    parent_accounts_allowed = serializers.SerializerMethodField(
+        help_text="L'offre de l'école comprend l'espace parent : ses parents peuvent être invités."
+    )
 
     class Meta:
         model = SchoolSettings
@@ -81,6 +85,7 @@ class SchoolSettingsSerializer(serializers.ModelSerializer):
             "city",
             "currency",
             "timezone",
+            "parent_accounts_allowed",
             "address",
             "phone",
             "email",
@@ -116,3 +121,6 @@ class SchoolSettingsSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = ["updated_at"]
+
+    def get_parent_accounts_allowed(self, obj) -> bool:
+        return limits_for(obj.school).parent_space

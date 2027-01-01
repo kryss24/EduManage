@@ -47,7 +47,7 @@ export const studentChangeHandlers = [
       fieldErrors.classroom = ['Classe invalide pour cette école.']
     }
 
-    const guardianValidation = validateGuardianInputs(body.guardians)
+    const guardianValidation = validateGuardianInputs(body.guardians, schoolId)
     if (guardianValidation.error) {
       fieldErrors.guardians = [guardianValidation.error]
     }
@@ -152,7 +152,7 @@ export const studentChangeHandlers = [
     }
 
     if (body.guardians !== undefined) {
-      const guardianValidation = validateGuardianInputs(body.guardians)
+      const guardianValidation = validateGuardianInputs(body.guardians, schoolId)
       if (guardianValidation.error) {
         fieldErrors.guardians = [guardianValidation.error]
       }
@@ -203,7 +203,7 @@ export const studentChangeHandlers = [
     }
 
     if (body.guardians !== undefined) {
-      const guardianValidation = validateGuardianInputs(body.guardians)
+      const guardianValidation = validateGuardianInputs(body.guardians, schoolId)
       mockDb.studentGuardians = mockDb.studentGuardians.filter(
         (sg) => !(sg.school === schoolId && sg.student === student.id),
       )

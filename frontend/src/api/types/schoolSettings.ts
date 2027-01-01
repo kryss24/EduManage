@@ -67,6 +67,8 @@ export interface SchoolSettingsDto extends SchoolSettingsValues {
   city: string
   currency: string
   timezone: string
+  /** L'offre comprend l'espace parent */
+  parent_accounts_allowed: boolean
   updated_at: string
 }
 

@@ -23640,6 +23640,11 @@ components:
         timezone:
           type: string
           readOnly: true
+        parent_accounts_allowed:
+          type: boolean
+          readOnly: true
+          description: 'L''offre de l''école comprend l''espace parent : ses parents
+            peuvent être invités.'
         address:
           type: string
           title: Adresse
@@ -26089,6 +26094,11 @@ components:
         timezone:
           type: string
           readOnly: true
+        parent_accounts_allowed:
+          type: boolean
+          readOnly: true
+          description: 'L''offre de l''école comprend l''espace parent : ses parents
+            peuvent être invités.'
         address:
           type: string
           title: Adresse
@@ -26244,6 +26254,7 @@ components:
       - currency
       - grade_step
       - name
+      - parent_accounts_allowed
       - pass_threshold
       - timezone
       - updated_at
@@ -27327,10 +27338,15 @@ components:
           - $ref: '#/components/schemas/RelationshipEnum'
           readOnly: true
           title: Lien de parenté
+        has_account:
+          type: boolean
+          readOnly: true
+          description: Un compte lui a été ouvert, même s'il ne s'est pas encore connecté.
       required:
       - email
       - first_name
       - guardian_id
+      - has_account
       - last_name
       - phone
       - relationship

@@ -15,9 +15,16 @@ export const DIRECTION_SCENES = {
         await button('Ajouter un élève').click()
         await shot('eleves-fiche', page.getByLabel(/^Prénom/), { height: 420 })
         await shot('eleves-tuteurs', button('+ Ajouter un tuteur'), { height: 420 })
+        await page.getByLabel(/^E-mail/).fill('emmanuel.kamga@mail.cm')
+        await shot('eleves-inviter', page.getByLabel('Envoyer une invitation'), { height: 420 })
         await page.keyboard.press('Escape')
         await button('Importer (Excel)').click()
         await shot('eleves-import', button(/modèle Excel/, false))
+        await page.keyboard.press('Escape')
+        await page.getByLabel('Rechercher un élève').fill('DEMO-A-0003')
+        await page.getByText('1 résultat', { exact: true }).waitFor()
+        await page.getByRole('link', { name: 'Voir' }).first().click()
+        await shot('eleves-inviter-fiche', button(/^Inviter /, false))
     },
     async enseignants({ page, go, shot, button }) {
         await go('/teachers')
@@ -25,6 +32,8 @@ export const DIRECTION_SCENES = {
         await button('Ajouter un enseignant').click()
         await shot('enseignants-fiche', page.getByLabel(/^Adresse e-mail/), { height: 420 })
         await shot('enseignants-classes', page.getByRole('dialog').getByRole('checkbox').first().locator('xpath=ancestor::div[1]'))
+        await page.getByLabel(/^Adresse e-mail/).fill('helene.nkomo@ecole.cm')
+        await shot('enseignants-inviter', page.getByLabel('Envoyer une invitation'), { height: 420 })
     },
     async emploi({ page, go, shot, button }) {
         await go('/timetable')

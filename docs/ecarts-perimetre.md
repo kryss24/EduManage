@@ -126,6 +126,9 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 | Aide dans l'application | Une page « Aide » par rôle, avec des guides illustrés et imprimables. Elle remplace un manuel séparé (SCRUM-29) |
 | Guide « Annuler un paiement » | Chez la direction et non chez la caisse, qui n'a pas le droit d'annuler (SCRUM-29) |
 | Absence annoncée à l'avance par un parent | N'existe pas : le guide parle seulement de justifier une absence déjà notée, et renvoie vers Assistance (SCRUM-29) |
+| Ouverture du compte d'un enseignant ou d'un parent | Case « Envoyer une invitation » dans les formulaires, ou bouton « Inviter » sur la fiche. Cochée d'office pour un enseignant, et pour un nouveau parent dès qu'il a une adresse e-mail (SCRUM-55) |
+| Invitations après un import Excel | Rien ne part sans l'accord de la direction, demandé une seule fois à la fin (SCRUM-55) |
+| Gros imports | Au-delà de 120 demandes par minute, l'application patiente et reprend. Avant, les lignes suivantes échouaient (SCRUM-55) |
 | Année créée à la main | Le passage des élèves fonctionne aussi vers elle (SCRUM-54) |
 | Services de Google, Apple, Mozilla et Microsoft | Ils acheminent les alertes, chiffrées. Les pages « Cookies » et « Confidentialité » le disent. **Texte à faire relire avec les autres pages légales** (SCRUM-52) |
 | Bilan financier | Onglet « Bilan » de la Finance, avec un export mois par mois (SCRUM-47) |
@@ -135,7 +138,6 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 
 | Sujet | État |
 |---|---|
-| Ouverture du compte d'un enseignant ou d'un parent | Le backend sait l'ouvrir (`create_account`), mais aucun formulaire ne le demande. **À faire avant d'ouvrir la vraie application** (vu pendant SCRUM-29, sans ticket) |
 | Alertes par WhatsApp et SMS | Hors de SCRUM-52, sans ticket |
 | Établissements secondaires et universités | Après l'analyse du porteur du projet. La limite de deux enseignants par classe ne vaudra que pour le primaire |
 | Application des licences aux écoles | Après les offres du porteur du projet. Les limites actuelles ([`plans.md`](plans.md)) restent appliquées |

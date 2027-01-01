@@ -1,10 +1,10 @@
 import { http, HttpResponse } from 'msw'
 import type { ContractType, LanguageSection } from '../../../api/types/teachersSubjects'
+import { openTeacherAccount } from '../../accountInvitations'
 import { applySimulation, mockDb, nextMockUuid } from '../../db'
 import { requireFeatureAccess, isValidEmail, isValidPhone } from '../../helpers'
 import type { MockTeacherRecord } from '../../seed'
 import {
-  requestAccountLink,
   validateClassroomAssignments,
   serializeTeacher,
   syncTeacherUserClassroomIds,
@@ -29,6 +29,7 @@ export const teacherChangeHandlers = [
       monthly_salary?: number | null
       classroom_ids?: string[]
       is_active?: boolean
+      create_account?: boolean
     }
 
     const firstName = (body.first_name ?? '').trim()
@@ -88,8 +89,9 @@ export const teacherChangeHandlers = [
       created_at: now,
       updated_at: now,
     }
+    const refusal = body.create_account ? openTeacherAccount(created) : null
+    if (refusal) return HttpResponse.json({ email: [refusal] }, { status: 400 })
     mockDb.teachers.push(created)
-    requestAccountLink(created)
 
     for (const classroomId of classroomIds) {
       mockDb.classroomTeachers.push({
@@ -129,6 +131,7 @@ export const teacherChangeHandlers = [
       classroom_ids?: string[]
       is_active?: boolean
       deactivate_account?: boolean
+      create_account?: boolean
     }
 
     const nextFirst = (body.first_name ?? teacher.first_name).trim()
@@ -239,6 +242,16 @@ export const teacherChangeHandlers = [
     }
     if (typeof body.is_active === 'boolean') {
       teacher.is_active = body.is_active
+    }
+    if (body.create_account) {
+      if (!teacher.is_active) {
+        return HttpResponse.json(
+          { create_account: ["Cet enseignant est désactivé : réactivez-le d'abord."] },
+          { status: 400 },
+        )
+      }
+      const refusal = openTeacherAccount(teacher)
+      if (refusal) return HttpResponse.json({ email: [refusal] }, { status: 400 })
     }
     const account = mockDb.users.find((u) => u.id === teacher.user)
     if (body.deactivate_account && account) {

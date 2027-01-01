@@ -28,6 +28,11 @@ export function useUpdateSchoolSettingsMutation() {
   })
 }
 
+/** Vrai tant qu'on ne sait pas : le serveur, lui, vérifie toujours. */
+export function useParentAccountsAllowed(): boolean {
+  return useSchoolSettingsQuery().data?.parent_accounts_allowed ?? true
+}
+
 export function usePassThreshold(): number {
   return useSchoolSettingsQuery().data?.pass_threshold ?? PROVISIONAL_PASS_THRESHOLD
 }

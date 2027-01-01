@@ -18,5 +18,5 @@
 
 ## Ajouts
 - `warnings` dans les réponses d'écriture, `create_account` pour un tuteur.
-- `GET` et `PATCH /api/guardians/{id}/`, `has_account`.
+- `GET` et `PATCH /api/guardians/{id}/`, `has_account` (aussi dans `guardians[]` d'un élève).
 - Codes `classroom_full`, `plan_quota_exceeded`, `guardian_phone_exists`, `image_dimensions_too_large`.

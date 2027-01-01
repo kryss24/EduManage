@@ -63,7 +63,10 @@ function validate(input: SchoolSettingsInput): Record<string, string[]> {
   ) {
     errors.overdue_grace_days = ['Indiquez un nombre de jours entre 0 et 60.']
   }
-  if (input.roll_call_mode !== undefined && !['HALF_DAY', 'LESSON'].includes(input.roll_call_mode)) {
+  if (
+    input.roll_call_mode !== undefined &&
+    !['HALF_DAY', 'LESSON'].includes(input.roll_call_mode)
+  ) {
     errors.roll_call_mode = ['Choix invalide.']
   }
   if (input.afternoon_starts_at !== undefined && !isTime(input.afternoon_starts_at)) {
@@ -103,7 +106,15 @@ function validate(input: SchoolSettingsInput): Record<string, string[]> {
 
 function serialize(schoolId: string) {
   const { name, city, currency, timezone } = mockDb.schools.find((s) => s.id === schoolId)!
-  return { ...getMockSchoolSettings(schoolId), name, city, currency, timezone }
+  return {
+    ...getMockSchoolSettings(schoolId),
+    name,
+    city,
+    currency,
+    timezone,
+    // Toutes les offres d'aujourd'hui ont l'espace parent
+    parent_accounts_allowed: true,
+  }
 }
 
 export const schoolSettingsHandlers = [

@@ -27,10 +27,7 @@ export function useStudentQuery(studentId: string | undefined) {
   })
 }
 
-export function useGuardiansQuery(
-  params: studentsApi.ListGuardiansParams = {},
-  enabled = true,
-) {
+export function useGuardiansQuery(params: studentsApi.ListGuardiansParams = {}, enabled = true) {
   const { effectiveSchoolId } = useAuth()
   return useQuery({
     queryKey: queryKeys.students.guardians(effectiveSchoolId, { ...params }),
@@ -63,8 +60,13 @@ export function useStudentMutations() {
       onSuccess: invalidateAll,
     }),
     updateGuardian: useMutation({
-      mutationFn: ({ id, payload }: { id: string; payload: Omit<GuardianInput, 'relationship'> }) =>
-        studentsApi.updateGuardian(id, payload),
+      mutationFn: ({
+        id,
+        payload,
+      }: {
+        id: string
+        payload: Partial<Omit<GuardianInput, 'relationship'>>
+      }) => studentsApi.updateGuardian(id, payload),
       onSuccess: invalidateAll,
     }),
     deleteStudent: useMutation({
@@ -81,23 +83,13 @@ export function useStudentMutations() {
       onSuccess: invalidateAll,
     }),
     attachGuardian: useMutation({
-      mutationFn: ({
-        studentId,
-        payload,
-      }: {
-        studentId: string
-        payload: AttachGuardianInput
-      }) => studentsApi.attachStudentGuardian(studentId, payload),
+      mutationFn: ({ studentId, payload }: { studentId: string; payload: AttachGuardianInput }) =>
+        studentsApi.attachStudentGuardian(studentId, payload),
       onSuccess: invalidateAll,
     }),
     detachGuardian: useMutation({
-      mutationFn: ({
-        studentId,
-        guardianId,
-      }: {
-        studentId: string
-        guardianId: string
-      }) => studentsApi.detachStudentGuardian(studentId, guardianId),
+      mutationFn: ({ studentId, guardianId }: { studentId: string; guardianId: string }) =>
+        studentsApi.detachStudentGuardian(studentId, guardianId),
       onSuccess: invalidateAll,
     }),
   }

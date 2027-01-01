@@ -113,18 +113,17 @@ export function StudentDetailPage() {
         </Alert>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <StudentIdentityCard student={student} />
+      <StudentIdentityCard student={student} />
 
-        <StudentGuardiansCard
-          canWrite={canWrite}
-          setGuardianError={setGuardianError}
-          guardianForm={guardianForm}
-          student={student}
-          detachGuardian={detachGuardian}
-          handleDetachGuardian={handleDetachGuardian}
-        />
-      </div>
+      <StudentGuardiansCard
+        canWrite={canWrite}
+        setGuardianError={setGuardianError}
+        setFeedback={setFeedback}
+        guardianForm={guardianForm}
+        student={student}
+        detachGuardian={detachGuardian}
+        handleDetachGuardian={handleDetachGuardian}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <StudentGradesCard

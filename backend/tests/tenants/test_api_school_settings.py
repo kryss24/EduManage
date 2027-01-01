@@ -110,6 +110,7 @@ def test_other_methods_are_refused(direction):
 def test_defaults_without_a_row(direction, school):
     body = direction.get(URL).json()
     platform = {"name": school.name, "city": "Douala", "currency": "XAF"}
+    platform["parent_accounts_allowed"] = True
     updated_at = body.pop("updated_at")
     assert body == {**DEFAULTS, **platform, "timezone": "Africa/Douala"}
     assert updated_at is not None

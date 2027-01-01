@@ -42,6 +42,7 @@ Contrat d'origine : [`api-contracts/students.md`](api-contracts/students.md) ; d
 - Un tuteur est reconnu **à son téléphone** dans l'école, espaces ignorés. Ses champs vides sont alors complétés, jamais remplacés.
 - `PATCH guardians` sur un élève remplace la liste entière. Un élève garde toujours au moins un tuteur.
 - **`create_account: true`** crée un compte `PARENT` et envoie l'invitation (adresse e-mail obligatoire). Un compte parent libre de l'école ayant la même adresse est relié. S'il existe dans **une autre école**, le parent doit d'abord accepter ; la réponse est la même, l'école n'en sait rien ([détail](api-parent.md#10-plusieurs-écoles)). Si l'offre n'inclut pas l'espace parent, le tuteur est créé sans compte et `warnings` l'explique.
+- `has_account` accompagne chaque tuteur, y compris sur la fiche de l'élève. Il est vrai dès que le compte est demandé, même si le parent n'a pas encore répondu.
 - Rattacher un tuteur qui a un compte lui donne **aussitôt** accès à l'élève : vérifier le numéro saisi.
 
 ## 4. Photo

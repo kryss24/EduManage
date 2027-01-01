@@ -3,6 +3,8 @@ import { extractFieldErrors, getHumanErrorMessage } from '../../api/errors'
 import type { ClassroomDto } from '../../api/generated/schema'
 import type { LanguageSection, TeacherDto } from '../../api/types/teachersSubjects'
 import { Alert, Button, Input, Modal } from '../../components/ui'
+import { InviteCheckbox } from '../invitations/InviteCheckbox'
+import { TeacherClassroomsField } from './TeacherClassroomsField'
 import { useTeacherMutations } from './hooks'
 
 export interface TeacherFormModalProps {
@@ -37,6 +39,7 @@ function TeacherFormBody({
   const [isActive, setIsActive] = useState(teacher?.is_active ?? true)
   const [closeAccount, setCloseAccount] = useState(true)
   const canCloseAccount = Boolean(teacher?.is_active && teacher.account_is_active && !isActive)
+  const [invite, setInvite] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
@@ -72,8 +75,10 @@ function TeacherFormBody({
         })
         onSaved?.(`La fiche de ${updated.first_name} ${updated.last_name} a été mise à jour.`)
       } else {
-        const created = await createTeacher.mutateAsync(payload)
-        onSaved?.(`L'enseignant ${created.first_name} ${created.last_name} a été ajouté.`)
+        const isInvited = invite && isActive
+        const created = await createTeacher.mutateAsync({ ...payload, create_account: isInvited })
+        const sent = isInvited ? ` Invitation envoyée à ${created.email}.` : ''
+        onSaved?.(`L'enseignant ${created.first_name} ${created.last_name} a été ajouté.${sent}`)
       }
       onClose()
     } catch (err) {
@@ -160,33 +165,12 @@ function TeacherFormBody({
         />
       </div>
 
-      <div>
-        <span className="block text-sm font-medium text-[var(--color-text)] mb-2">
-          Classes affectées (année active)
-        </span>
-        {classrooms.length === 0 ? (
-          <p className="text-xs text-[var(--color-text-muted)]">
-            Aucune classe disponible pour l’année active.
-          </p>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)]">
-            {classrooms.map((c) => (
-              <label key={c.id} className="flex items-center gap-2 text-sm cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={classroomIds.includes(c.id)}
-                  onChange={() => toggleClassroom(c.id)}
-                  className="rounded border-[var(--color-border)]"
-                />
-                <span>{c.name}</span>
-              </label>
-            ))}
-          </div>
-        )}
-        {fieldErrors.classroom_ids && (
-          <p className="text-xs text-[var(--color-danger)] mt-1">{fieldErrors.classroom_ids}</p>
-        )}
-      </div>
+      <TeacherClassroomsField
+        classrooms={classrooms}
+        selectedIds={classroomIds}
+        onToggle={toggleClassroom}
+        error={fieldErrors.classroom_ids}
+      />
 
       <label className="flex items-center gap-2 text-sm text-[var(--color-text)]">
         <input
@@ -215,6 +199,21 @@ function TeacherFormBody({
         </label>
       )}
 
+      {!teacher && (
+        <div className="border-t border-[var(--color-border)] pt-4">
+          <InviteCheckbox
+            checked={invite && isActive}
+            onChange={setInvite}
+            disabled={!isActive}
+            hint={
+              isActive
+                ? `Un e-mail partira à ${email.trim() || 'son adresse'} pour choisir son mot de passe.`
+                : 'Un enseignant inactif ne peut pas être invité.'
+            }
+          />
+        </div>
+      )}
+
       <div className="flex justify-end gap-2 pt-2">
         <Button type="button" variant="secondary" onClick={onClose}>
           Annuler
@@ -240,9 +239,7 @@ export function TeacherFormModal({
       onClose={onClose}
       size="lg"
       title={
-        teacher
-          ? `Modifier ${teacher.first_name} ${teacher.last_name}`
-          : 'Ajouter un enseignant'
+        teacher ? `Modifier ${teacher.first_name} ${teacher.last_name}` : 'Ajouter un enseignant'
       }
     >
       {isOpen && (

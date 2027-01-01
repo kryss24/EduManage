@@ -115,6 +115,8 @@ def test_account_is_created_and_invited(
     assert [message.to for message in mailoutbox] == [["claire@ndongo.test"]]
     shown = direction.get(f"{GUARDIANS}{body['guardian_id']}/").json()
     assert shown["has_account"] is True
+    record = direction.get(f"{URL}{student.id}/").json()["guardians"]
+    assert sorted(g["has_account"] for g in record) == [False, True]
 
 
 def test_a_plan_without_parent_space_creates_guardian_without_account(
@@ -129,6 +131,7 @@ def test_a_plan_without_parent_space_creates_guardian_without_account(
     assert response.status_code == 201
     assert "l'offre de l'école" in response.json()["warnings"][0]
     assert not User.objects.filter(role="PARENT").exists()
+    assert client.get("/api/school-settings/").json()["parent_accounts_allowed"] is False
 
 
 def test_account_refusals_cancel_everything(direction, school, student):
