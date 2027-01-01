@@ -1,10 +1,15 @@
-import { screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { MemoryRouter } from 'react-router-dom'
 import { axe } from 'vitest-axe'
+import { AuthContext, type AuthContextValue } from '../auth/AuthContext'
 import { renderApp, seedMockSessionCookie } from '../test/renderApp'
+import { LandingPage } from './LandingPage'
 
 describe('LandingPage (/)', () => {
+  afterEach(() => vi.unstubAllEnvs())
+
   it('affiche la page marketing à la racine, et ouvre le cahier de chaque rôle', async () => {
     const user = userEvent.setup()
     renderApp(['/'])
@@ -30,6 +35,25 @@ describe('LandingPage (/)', () => {
     expect(screen.getByRole('tabpanel', { name: 'Parents' })).toHaveTextContent(
       'depuis leur téléphone',
     )
+  })
+
+  it('ne parle pas de démo dans la vraie version', () => {
+    vi.stubEnv('VITE_API_MODE', 'real')
+    const { container } = render(
+      <MemoryRouter>
+        <AuthContext.Provider value={{ isAuthenticated: false, user: null } as AuthContextValue}>
+          <LandingPage />
+        </AuthContext.Provider>
+      </MemoryRouter>,
+    )
+
+    for (const link of screen.getAllByRole('link', { name: 'Se connecter' })) {
+      expect(link).toHaveAttribute('href', '/login')
+    }
+    // Un seul bouton dans l'en-tête
+    const header = within(screen.getByRole('banner'))
+    expect(header.queryByRole('link', { name: 'Connexion' })).not.toBeInTheDocument()
+    expect(container).not.toHaveTextContent(/démo|fictive/i)
   })
 
   it('respecte les règles d’accessibilité', async () => {

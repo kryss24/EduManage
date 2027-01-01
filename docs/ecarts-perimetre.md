@@ -113,6 +113,8 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 | Salaire annulé | Ses heures redeviennent modifiables, sauf si un salaire suivant les a déjà corrigées (SCRUM-53) |
 | Direction payée à l'heure | Un directeur qui enseigne peut valider ses propres heures ; le journal de l'école le mentionne (SCRUM-53) |
 | Super administrateur et paie | Il lit les heures mais ne décide ni heure ni retenue (SCRUM-53) |
+| Accueil de la vraie version | « Se connecter » remplace « Tester la démo ». Aucune inscription libre : l'école ouvre les comptes (SCRUM-56) |
+| Photo d'un justificatif d'absence | Peut toucher à la santé : décrite dans « Confidentialité ». Gardée avec le dossier de l'élève, sans suppression automatique. **Durée à faire valider par le juriste** (SCRUM-56) |
 | Nouvelle année par questions | Un assistant de 18 questions remplace la création à la main, avec le passage des élèves (SCRUM-54) |
 | Élève sans moyenne complète | S'il manque une séquence publiée, rien n'est décidé à sa place (SCRUM-54) |
 | Admis sous la moyenne | Possible avec un motif, gardé par l'école et non montré au parent (SCRUM-54) |

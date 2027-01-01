@@ -10,6 +10,10 @@ Ce que voient un visiteur, Google et les réseaux sociaux avant la connexion.
 - **Google** n'affiche que les pages marquées `indexed: true`. Les autres envoient `noindex`.
 - **Changer de nom de domaine** : construire avec `VITE_SITE_URL=https://…`. Le plan du site, `robots.txt` et l'image de partage suivent.
 
+## Accueil : démo ou vraie version
+
+La démo propose « Tester la démo ». La vraie version propose « Se connecter » et ne parle pas de démo : `scripts/check-prod-bundle.mjs` le vérifie dans la page construite.
+
 ## Construction
 
 `npm run build` lance ensuite `scripts/prerender.mjs`, qui crée :

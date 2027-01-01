@@ -10,10 +10,11 @@ const LINKS = [
 ] as const
 
 export function LandingHeader({
-  isAuthenticated,
+  showLogin,
   target,
 }: {
-  isAuthenticated: boolean
+  /** Inutile dans la vraie version : le bouton principal mène déjà à la connexion. */
+  showLogin: boolean
   target: DemoTarget
 }) {
   return (
@@ -33,7 +34,7 @@ export function LandingHeader({
           ))}
         </nav>
         <div className="flex items-center gap-4 sm:gap-5">
-          {!isAuthenticated && (
+          {showLogin && (
             <Link
               to="/login"
               className="text-sm font-semibold text-[var(--color-brand-navy)] hover:underline"

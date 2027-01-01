@@ -2,7 +2,7 @@ import { SlippedPapers } from './SlippedPapers'
 import { DemoLink, type DemoTarget } from './DemoLink'
 
 /** Grand cahier à spirale ouvert : le message à gauche, des papiers d'école à droite. */
-export function HeroSection({ target }: { target: DemoTarget }) {
+export function HeroSection({ target, isDemo }: { target: DemoTarget; isDemo: boolean }) {
   return (
     <section
       aria-labelledby="landing-title"
@@ -30,7 +30,9 @@ export function HeroSection({ target }: { target: DemoTarget }) {
             </a>
           </div>
           <p className="mt-4 text-sm leading-8 text-[#4b5563]">
-            Démonstration libre, avec une école fictive.
+            {isDemo
+              ? 'Démonstration libre, avec une école fictive.'
+              : 'Votre compte est ouvert par votre école.'}
           </p>
         </div>
       </div>
