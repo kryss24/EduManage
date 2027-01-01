@@ -76,6 +76,11 @@ ci/upgrade.sh ../avant
 ci/backup_restore.sh
 ```
 
+## Mises à jour proposées par Dependabot
+
+- Dependabot lit ses réglages sur `main`. **Tant que `develop` n'y est pas fusionné, ses PR visent `main` : ne pas les fusionner.** Les reprendre sur une branche de `develop`.
+- `jsdom` reste en version 30 : avec la 31, `vitest` 5.1.2 ne sait pas lire un fichier envoyé, et un test échoue.
+
 ## Limites
 
 - Les contrôles n'empêchent une fusion que s'ils sont déclarés **obligatoires** dans les réglages GitHub de `develop` et `main`.
