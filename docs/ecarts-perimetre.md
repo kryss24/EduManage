@@ -84,7 +84,7 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 | Ouverture de l'appel | Avec le pointage actif, l'appel s'ouvre 10 minutes avant le cours, comme lui (SCRUM-50) |
 | Arrivée d'un directeur qui enseigne | Il peut noter la sienne ; l'historique montre son nom (SCRUM-50) |
 | Jours fériés et congés | EduManage ne les connaît pas : ces jours affichent « Pas de pointage », sauf si les cours sont annulés (SCRUM-50) |
-| Contrat et taux horaire | Dans toutes les offres. Ils ne changent pas encore la paie : SCRUM-53 (SCRUM-50) |
+| Contrat et taux horaire | Dans toutes les offres. Le calcul de la paie à partir des heures demande l'offre Premium (SCRUM-50, SCRUM-53) |
 | Cookie du téléphone de pointage | Troisième cookie, gardé 400 jours sur le téléphone d'un enseignant ; les pages « Cookies » et « Confidentialité » le disent. **Texte à faire relire avec les autres pages légales** (SCRUM-50) |
 | Accès à la caméra | Autorisé pour le site lui-même, afin de lire les QR. Les images restent dans le téléphone (SCRUM-50) |
 | Données d'élèves sur le téléphone | Noms, photos et codes de carte des classes de l'enseignant, gardés sept jours ou jusqu'à la déconnexion. Les pages « Cookies » et « Confidentialité » le disent. **Texte à faire relire avec les autres pages légales** (SCRUM-51) |
@@ -104,6 +104,15 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 | Jour sans appel ni arrivée | Aucun cours sans pointage ni appel non fait n'est signalé : EduManage ne connaît pas les jours fériés (SCRUM-52) |
 | Alertes sur un ordinateur | Possibles aussi, avec les mêmes choix que sur un téléphone (SCRUM-52) |
 | Déconnexion du parent | Elle arrête les alertes de l'appareil, pour ne pas prévenir la mauvaise famille (SCRUM-52) |
+| Arrivée trop tardive | Un vacataire arrivé plus de 60 minutes après le début n'est pas compté ; délai modifiable, et la direction peut valider à la main (SCRUM-53) |
+| Retenue sur un salaire fixe | Éteinte au départ. Elle ne concerne que les cours non faits, jamais les retards, et demande toujours une décision. **Vérifier avec un juriste du travail avant de l'activer dans une école** (SCRUM-53) |
+| Paiement avec des heures en attente | Refusé : la direction décide d'abord de chaque cours (SCRUM-53) |
+| Montant d'un vacataire | Calculé, non modifiable. Celui d'un permanent peut encore être ajusté : l'écart est écrit sur le reçu (SCRUM-53) |
+| Cours validé après le versement du mois | Payé avec le salaire suivant, sur une ligne à part (SCRUM-53) |
+| Erreur sur une heure payée | Corrigée cours par cours, avec un motif lu par l'enseignant ; ce bouton n'est pas dans les maquettes (SCRUM-53) |
+| Salaire annulé | Ses heures redeviennent modifiables, sauf si un salaire suivant les a déjà corrigées (SCRUM-53) |
+| Direction payée à l'heure | Un directeur qui enseigne peut valider ses propres heures ; le journal de l'école le mentionne (SCRUM-53) |
+| Super administrateur et paie | Il lit les heures mais ne décide ni heure ni retenue (SCRUM-53) |
 | Services de Google, Apple, Mozilla et Microsoft | Ils acheminent les alertes, chiffrées. Les pages « Cookies » et « Confidentialité » le disent. **Texte à faire relire avec les autres pages légales** (SCRUM-52) |
 | Bilan financier | Onglet « Bilan » de la Finance, avec un export mois par mois (SCRUM-47) |
 | Identité de l'école | La direction envoie le logo, le cachet et la signature depuis les Paramètres (SCRUM-47) |

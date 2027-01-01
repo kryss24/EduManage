@@ -3,10 +3,11 @@ import type { OwnSalaryDto } from '../../api/types/salaries'
 import { formatMoney } from '../../utils/formatters'
 import { applySimulation, authenticateBearer, mockDb } from '../db'
 import { paginate, resolveScopedSchool } from '../helpers'
+import { recordHours } from '../payroll'
 import { buildMinimalPdfBytes } from '../pdfFixtures'
 
 /** La fiche de l'enseignant connecté, dans l'école ouverte. */
-async function findOwnTeacher(request: Request) {
+export async function findOwnTeacher(request: Request) {
   const sim = await applySimulation()
   if (sim) return { error: sim }
   const user = authenticateBearer(request)
@@ -33,6 +34,7 @@ export const ownSalariesHandlers = [
     const found = await findOwnTeacher(request)
     if ('error' in found) return found.error
     const { teacher } = found
+    if (teacher) recordHours(teacher.school)
     const items: OwnSalaryDto[] = mockDb.salaryPayments
       .filter((p) => p.teacher === teacher?.id)
       .sort((a, b) => b.month.localeCompare(a.month) || b.paid_at.localeCompare(a.paid_at))
@@ -45,6 +47,7 @@ export const ownSalariesHandlers = [
         status: p.status,
         paid_at: p.paid_at,
         cancellation_reason: p.cancellation_reason ?? null,
+        lines: p.lines ?? [],
       }))
     return HttpResponse.json({
       ...paginate(items, new URL(request.url)),

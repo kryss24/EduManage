@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router-dom'
 import { hasFeatureAccess, useAuth } from '../../auth'
 import { DividerTabs } from '../../components/ui'
+import { HoursTab } from '../payroll/HoursTab'
 import { FeesPage } from '../fees/FeesPage'
 import { BalancePanel } from '../reports/BalancePanel'
 import { ReportsPanel } from '../reports/ReportsPanel'
@@ -8,7 +9,7 @@ import { SalariesPanel } from '../salaries/SalariesPanel'
 import { FinancialCenterPanel } from './FinancialCenterPanel'
 import { StudentTuitionsPanel } from './StudentTuitionsPanel'
 
-type FinanceTab = 'center' | 'pensions' | 'salaries' | 'reports' | 'balance' | 'config'
+type FinanceTab = 'center' | 'pensions' | 'salaries' | 'hours' | 'reports' | 'balance' | 'config'
 
 export function FinanceHubPage() {
   const { permissions } = useAuth()
@@ -20,7 +21,7 @@ export function FinanceHubPage() {
   const activeTab: FinanceTab =
     rawTab === 'pensions' ||
     rawTab === 'config' ||
-    (rawTab === 'salaries' && canReadSalaries) ||
+    ((rawTab === 'salaries' || rawTab === 'hours') && canReadSalaries) ||
     ((rawTab === 'reports' || rawTab === 'balance') && canReadReports)
       ? rawTab
       : 'center'
@@ -55,7 +56,12 @@ export function FinanceHubPage() {
         tabs={[
           { id: 'center', label: 'Centre financier' },
           { id: 'pensions', label: 'Pensions & Encaissements' },
-          ...(canReadSalaries ? [{ id: 'salaries' as const, label: 'Salaires' }] : []),
+          ...(canReadSalaries
+            ? [
+                { id: 'salaries' as const, label: 'Salaires' },
+                { id: 'hours' as const, label: 'Heures' },
+              ]
+            : []),
           ...(canReadReports
             ? [
                 { id: 'reports' as const, label: 'Rapports financiers' },
@@ -77,6 +83,7 @@ export function FinanceHubPage() {
         <StudentTuitionsPanel key={selectedStudent || 'default'} initialStudentId={selectedStudent} />
       )}
       {activeTab === 'salaries' && canReadSalaries && <SalariesPanel />}
+      {activeTab === 'hours' && canReadSalaries && <HoursTab />}
       {activeTab === 'reports' && canReadReports && <ReportsPanel />}
       {activeTab === 'balance' && canReadReports && <BalancePanel />}
       {activeTab === 'config' && <FeesPage />}

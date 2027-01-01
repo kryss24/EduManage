@@ -28,6 +28,12 @@ interface SalariesTeachersCardProps {
   setPage: Dispatch<SetStateAction<number>>
 }
 
+/** Salaire fixe, ou taux d'un vacataire. */
+function baseSalary({ contract_type, hourly_rate, monthly_salary }: TeacherSalarySummaryDto) {
+  if (contract_type === 'HOURLY' && hourly_rate !== null) return `${formatMoney(hourly_rate)} l’heure`
+  return monthly_salary === null ? 'Non défini' : formatMoney(monthly_salary)
+}
+
 export function SalariesTeachersCard({
   data,
   teachersQuery,
@@ -102,7 +108,7 @@ export function SalariesTeachersCard({
                         {SECTION_LABELS[t.language_section]}
                       </td>
                       <td className="py-2.5 pr-3 text-right font-semibold">
-                        {t.monthly_salary !== null ? formatMoney(t.monthly_salary) : 'Non défini'}
+                        {baseSalary(t)}
                       </td>
                       <td className="py-2.5 pr-3">
                         <StatusText tone={t.month_status === 'PAID' ? 'success' : 'warning'}>

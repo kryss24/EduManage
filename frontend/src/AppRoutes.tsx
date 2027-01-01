@@ -44,6 +44,7 @@ import {
   NoticesPage,
   SupportRequestsPage,
   FinanceHubPage,
+  TeacherHoursPage,
   AccountPage,
   SettingsPage,
   ParentHomePage,
@@ -105,6 +106,9 @@ const FEATURE_ROUTES = (
     ['/support-requests', 'communications', 'A', SupportRequestsPage],
     ['/students/cards', 'students', 'A', StudentCardsPage],
     ['/grades/honor-rolls', 'grades', 'A', HonorRollsPage],
+    ['/grades/offline', 'grades', 'E', OfflineGridsPage],
+    ['/notices', 'communications', 'E', NoticesPage],
+    ['/finance/hours/:id', 'teacher_salaries', 'L', TeacherHoursPage],
     ['/settings/room-qr', 'attendance', 'A', RoomPostersPage],
     ['/settings/templates/:id', 'school_settings', 'A', TemplateEditorPage],
   ] as const
@@ -260,22 +264,6 @@ export function AppRoutes() {
                   element={
                     <ProtectedRoute feature="grades" minLevel="L">
                       <GradeEntryPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/grades/offline"
-                  element={
-                    <ProtectedRoute feature="grades" minLevel="E">
-                      <OfflineGridsPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/notices"
-                  element={
-                    <ProtectedRoute feature="communications" minLevel="E">
-                      <NoticesPage />
                     </ProtectedRoute>
                   }
                 />

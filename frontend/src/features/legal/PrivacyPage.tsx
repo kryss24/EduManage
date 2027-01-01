@@ -15,7 +15,7 @@ const DATA = [
   ],
   [
     'Enseignant',
-    'nom, téléphone, e-mail, classes, contrat, salaire, heures d’arrivée et type de téléphone si l’école utilise le pointage',
+    'nom, téléphone, e-mail, classes, contrat, salaire, heures d’arrivée, heures de cours et type de téléphone si l’école utilise le pointage',
     'Gestion des classes, suivi des présences et des salaires',
   ],
   [

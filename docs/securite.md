@@ -361,6 +361,12 @@ Un modèle peut être un bulletin déjà rempli, donc porter **les données d'un
 - Une écriture commencée avant une déconnexion est abandonnée : rien ne revient après l'effacement.
 - **Sans réseau, l'heure vient du téléphone.** L'application la corrige avec la dernière heure du serveur, et signale une horloge décalée de plus de 5 minutes ou un envoi après 48 h. Quelqu'un qui règle son horloge avant le geste et la remet juste avant l'envoi n'est pas détecté : la direction garde la possibilité de corriger.
 
+### Heures et paie (`SCRUM-53`)
+
+- La caisse lit les heures ; seule la direction de l'école décide, **pas le super administrateur**. L'enseignant ne lit que les siennes, sans savoir qui a décidé.
+- Une décision et un paiement verrouillent l'école : une heure ne peut pas changer pendant qu'on la paie.
+- Le journal d'audit note chaque décision, sans montant ni motif.
+
 ### Contrôles et alertes (`SCRUM-52`)
 
 - **Un écran verrouillé se lit sans code.** Le prénom de l'enfant s'y affiche au départ, choix du porteur du projet ; le parent peut préférer un message discret, appareil par appareil. Aucun motif, aucune note, aucun montant n'est envoyé.

@@ -25,6 +25,7 @@
 | [`licences`](licences.md) | 4 | 1 | Conforme |
 | [`parent`](parent.md) | 9 | 1 | Conforme |
 | [`payments`](payments.md) | 8 | 3 | Conforme |
+| [`payroll`](payroll.md) | 9 | 0 | Conforme |
 | [`reports`](reports.md) | 3 | 1 | Conforme |
 | [`salaries`](salaries.md) | 3 | 2 | Conforme |
 | [`school-notices`](school-notices.md) | 6 | 1 | Conforme |
@@ -96,6 +97,12 @@
 | Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
 |---|---|---|---|
 | 2.1 GET /api/reports/recovery/ | `Recovery` | — | `classrooms[].overdue_amount` |
+
+## salaries
+
+| Exemple du contrat | Schéma | Absents de l'API | En plus dans l'API |
+|---|---|---|---|
+| 2.1 GET /api/salaries/teachers/ | `TeacherSalary` | — | `contract_type`, `hourly_rate` |
 
 ## schools-users
 

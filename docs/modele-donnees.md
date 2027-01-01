@@ -371,6 +371,14 @@ les coefficients peuvent changer ensuite. Voir
 - `PushDelivery` : file des alertes à envoyer, vidée après l'envoi ou trois échecs.
 - `communications.Notification.category` : `ATTENDANCE` pour les absences.
 
+### Paie à l'heure : `payroll.TeachingHour`, `HourCorrection`, `Deduction`, `SalaryLine`
+
+- `TeachingHour` : cours passé d'un vacataire, **recopié** de l'emploi du temps. La base refuse deux fois le même cours, un rejet sans motif et une décision sans date.
+- `HourCorrection` : erreur sur un cours déjà payé ; minutes négatives si elles sont à retirer, au taux payé ce mois-là.
+- `Deduction` : décision de la direction pour un permanent et un mois ; 0 pour « rien à retenir ».
+- `SalaryLine` : détail d'un versement, écrit une fois. La somme des lignes est le montant payé.
+- `salary` rempli sur une heure, une correction ou une retenue : elle est réglée et ne change plus.
+
 ### Modèles de l'école : `reports.DocumentTemplate`, `TemplatePage`, `TemplateVersion`
 
 - `DocumentTemplate` : type (bulletin, carte ou tableau d'honneur), nom, taille en mm, `zones` (brouillon), `is_used`, `archived_at`. Un seul utilisé par école et par type.

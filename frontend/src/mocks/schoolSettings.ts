@@ -33,6 +33,8 @@ const DEFAULTS: SchoolSettingsValues = {
   check_phone_clock: true,
   check_repeated_absences: true,
   repeated_absence_hours: 10,
+  uncounted_after_minutes: 60,
+  suggest_deductions: false,
 }
 
 export function getMockSchoolSettings(schoolId: string) {
