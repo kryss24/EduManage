@@ -4,6 +4,8 @@ La sauvegarde de la base à 1 h 30 ([`deploiement-vps.md`](deploiement-vps.md)),
 
 `run_checks` cherche les situations à vérifier des écoles en Premium ([contrat](api-contracts/checks.md)) : toutes les 15 minutes, et sur les huit derniers jours à 2 h 35.
 
+`record_hours` relève les cours donnés par les vacataires des écoles en Premium ([contrat](api-contracts/payroll.md)), toutes les 15 minutes, pour les trois derniers jours. Ouvrir la page « Heures » les relève aussi ; la tâche évite qu'un emploi du temps modifié entre-temps ne fasse perdre un cours.
+
 | Fichier | Rôle |
 |---|---|
 | `deploy/cron/edumanage` | Horaires |

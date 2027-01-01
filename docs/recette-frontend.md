@@ -44,6 +44,7 @@ Fichiers relatifs à `frontend/src/`, sauf `e2e/` (dans `frontend/`).
 | | Tableaux de bord | Synthèse par rôle | `features/dashboard/Dashboards.test.tsx` | Couvert |
 | | Espace parent | Ses enfants seulement, bulletin consultable sans téléchargement, 360 px | `features/parent/ParentPortal.test.tsx`, `e2e/parcours.e2e.ts` | Couvert ; le backend doit aussi refuser le téléchargement |
 | | Installation | Manifeste, icônes, critères de Chromium | `e2e/hors-ligne.e2e.ts` | Partiel : installation sur un vrai téléphone à faire |
+| | Paie | Heures validées, rejetées ou corrigées, montant d'un vacataire, retenue d'un permanent, « Mes heures » | `features/payroll/Payroll.test.tsx`, `e2e/paie.e2e.ts` | Couvert |
 | | Accessibilité | axe, contrastes compris | `test/accessibility.test.tsx`, `e2e/qualite.e2e.ts` | Partiel : aucun essai avec un lecteur d'écran |
 | | Performance | Affichage sur réseau lent, poids des pages | `e2e/qualite.e2e.ts`, `npm run verify:prod` | Couvert |
 | | Sécurité | Cloisonnement par école et par rôle | `features/dashboard/Dashboards.test.tsx`, `features/payments/PaymentsPage.test.tsx` | Partiel : la protection réelle est côté backend |

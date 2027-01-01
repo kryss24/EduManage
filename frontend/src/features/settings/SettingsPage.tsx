@@ -12,6 +12,7 @@ import { AcademicYearsSection } from './AcademicYearsSection'
 import { AttendancePanel } from './AttendancePanel'
 import { CheckInPanel } from './CheckInPanel'
 import { ChecksPanel } from './ChecksPanel'
+import { HoursPanel } from './HoursPanel'
 import { IdentityPanel } from './IdentityPanel'
 import { LevelsSection } from './LevelsSection'
 import { GradesPanel, ParentsPanel, PaymentsPanel, SchoolPanel } from './SchoolRulesPanels'
@@ -40,6 +41,7 @@ const RULES_PANELS = {
   attendance: AttendancePanel,
   'check-in': CheckInPanel,
   checks: ChecksPanel,
+  hours: HoursPanel,
 }
 
 /** Configuration de l'école. Le profil et le mot de passe sont dans « Mon compte ». */
@@ -152,6 +154,7 @@ function SettingsBinder({
           { id: 'attendance' as const, label: 'Présences' },
           { id: 'check-in' as const, label: 'Pointage' },
           { id: 'checks' as const, label: 'Contrôles et alertes' },
+          { id: 'hours' as const, label: 'Heures et paie' },
         ]
       : []),
   ]

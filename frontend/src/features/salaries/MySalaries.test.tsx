@@ -64,6 +64,7 @@ describe('ownSalaryLines', () => {
     status,
     paid_at,
     cancellation_reason: null,
+    lines: [],
   })
 
   it('garde un salaire de vacances sans réclamer les autres mois d’été', () => {

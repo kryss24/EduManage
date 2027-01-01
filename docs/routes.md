@@ -160,6 +160,14 @@
 | `/api/payments/{pk}/` | GET | `tuition_payments` | L | SUPER_ADMIN, SCHOOL_ADMIN, PARENT, CASHIER |
 | `/api/payments/{pk}/cancel/` | POST | `tuition_payments` | A | SUPER_ADMIN, SCHOOL_ADMIN |
 | `/api/payments/{pk}/receipt.pdf` | GET | `tuition_payments` | L | SUPER_ADMIN, SCHOOL_ADMIN, PARENT, CASHIER |
+| `/api/payroll/corrections/{pk}/` | POST | `teacher_salaries` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/payroll/corrections/{pk}/` | DELETE | `teacher_salaries` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/payroll/hours/` | GET | `teacher_salaries` | L | SUPER_ADMIN, SCHOOL_ADMIN, CASHIER |
+| `/api/payroll/hours/decide/` | POST | `teacher_salaries` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/payroll/payslip/` | GET | `teacher_salaries` | L | SUPER_ADMIN, SCHOOL_ADMIN, CASHIER |
+| `/api/payroll/permanents/` | GET | `teacher_salaries` | L | SUPER_ADMIN, SCHOOL_ADMIN, CASHIER |
+| `/api/payroll/teachers/{pk}/deduction/` | PUT | `teacher_salaries` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/payroll/teachers/{pk}/hours/` | GET | `teacher_salaries` | L | SUPER_ADMIN, SCHOOL_ADMIN, CASHIER |
 | `/api/post-requests/{pk}/accept/` | POST | — (Demandes adressées à ce compte) | — | SCHOOL_ADMIN, TEACHER, PARENT, CASHIER |
 | `/api/post-requests/{pk}/refuse/` | POST | — (Demandes adressées à ce compte) | — | SCHOOL_ADMIN, TEACHER, PARENT, CASHIER |
 | `/api/publisher/` | GET | — (Éditeur du site : mention légale publique) | — | **Public** |
@@ -225,6 +233,7 @@
 | `/api/teacher/schools/` | GET | — (Ses propres écoles) | — | TEACHER |
 | `/api/teachers/` | GET | `teachers` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |
 | `/api/teachers/` | POST | `teachers` | A | SUPER_ADMIN, SCHOOL_ADMIN |
+| `/api/teachers/me/hours/` | GET | — (Ses propres heures) | — | TEACHER |
 | `/api/teachers/me/salaries/` | GET | — (Ses propres versements) | — | TEACHER |
 | `/api/teachers/me/salaries/{pk}/receipt.pdf` | GET | — (Ses propres versements) | — | TEACHER |
 | `/api/teachers/{pk}/` | GET | `teachers` | L | SUPER_ADMIN, SCHOOL_ADMIN, TEACHER |

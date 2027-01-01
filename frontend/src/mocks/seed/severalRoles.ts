@@ -27,7 +27,14 @@ function childIn(db: MockDatabaseState, school: string, level: string, position:
  */
 function seedDirectorTeacher(db: MockDatabaseState) {
   const teacher = db.teachers.find((t) => t.email === 'enseignant.ce1.en@ecole-demo-a.test')!
-  Object.assign(teacher, { first_name: 'Paul', last_name: 'Essomba', email: DEMO_DIRECTOR_TEACHER })
+  Object.assign(teacher, {
+    first_name: 'Paul',
+    last_name: 'Essomba',
+    email: DEMO_DIRECTOR_TEACHER,
+    monthly_salary: null,
+    contract_type: 'HOURLY',
+    hourly_rate: 1500,
+  })
   const account = openAccount(db, teacher, deterministicUuid('10000000', 900_003))
   account.role = 'SCHOOL_ADMIN'
 

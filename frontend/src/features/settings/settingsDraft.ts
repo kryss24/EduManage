@@ -13,6 +13,7 @@ type NumericKey =
   | 'check_in_opens_before'
   | 'check_in_late_after'
   | 'repeated_absence_hours'
+  | 'uncounted_after_minutes'
 
 /** Copie en cours de modification : les nombres restent du texte jusqu'à l'enregistrement. */
 export type SettingsDraft = Omit<SchoolSettingsValues, NumericKey | 'appreciation_bands'> &
@@ -28,6 +29,7 @@ export type RulesTab =
   | 'attendance'
   | 'check-in'
   | 'checks'
+  | 'hours'
 
 /** Onglet où se trouve chaque réglage, pour y conduire en cas d'erreur. */
 export const TAB_OF_SETTING: Record<SettingsKey, RulesTab> = {
@@ -61,6 +63,8 @@ export const TAB_OF_SETTING: Record<SettingsKey, RulesTab> = {
   check_phone_clock: 'checks',
   check_repeated_absences: 'checks',
   repeated_absence_hours: 'checks',
+  uncounted_after_minutes: 'hours',
+  suggest_deductions: 'hours',
 }
 
 const toNumber = (text: string) =>
@@ -101,6 +105,8 @@ export function toDraft(settings: SchoolSettingsDto): SettingsDraft {
     check_phone_clock: settings.check_phone_clock,
     check_repeated_absences: settings.check_repeated_absences,
     repeated_absence_hours: settings.repeated_absence_hours.toString(),
+    uncounted_after_minutes: settings.uncounted_after_minutes.toString(),
+    suggest_deductions: settings.suggest_deductions,
   }
 }
 
@@ -135,6 +141,10 @@ export function validateDraft(draft: SettingsDraft): Partial<Record<SettingsKey,
   const hours = toNumber(draft.repeated_absence_hours)
   if (!Number.isInteger(hours) || hours < 1 || hours > 200) {
     errors.repeated_absence_hours = 'Indiquez un nombre d’heures entre 1 et 200.'
+  }
+  const uncounted = toNumber(draft.uncounted_after_minutes)
+  if (!Number.isInteger(uncounted) || uncounted < 1 || uncounted > 240) {
+    errors.uncounted_after_minutes = 'Indiquez un nombre de minutes entre 1 et 240.'
   }
   if (!draft.afternoon_starts_at) {
     errors.afternoon_starts_at = 'Indiquez l’heure où commence l’après-midi.'
@@ -178,6 +188,7 @@ export function toPayload(draft: SettingsDraft, keys: SettingsKey[]): SchoolSett
     check_in_opens_before: toNumber(draft.check_in_opens_before),
     check_in_late_after: toNumber(draft.check_in_late_after),
     repeated_absence_hours: toNumber(draft.repeated_absence_hours),
+    uncounted_after_minutes: toNumber(draft.uncounted_after_minutes),
     appreciation_bands: draft.appreciation_bands.map((band) => ({
       min: toNumber(band.min),
       label: band.label.trim(),

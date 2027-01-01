@@ -111,6 +111,8 @@ class SchoolSettingsSerializer(serializers.ModelSerializer):
             "check_phone_clock",
             "check_repeated_absences",
             "repeated_absence_hours",
+            "uncounted_after_minutes",
+            "suggest_deductions",
             "updated_at",
         ]
         read_only_fields = ["updated_at"]

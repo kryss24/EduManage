@@ -1,5 +1,6 @@
 import type { PaginatedResponse } from '../pagination'
-import type { LanguageSection } from './teachersSubjects'
+import type { PaidLineDto } from './payroll'
+import type { ContractType, LanguageSection } from './teachersSubjects'
 import type { PaymentMethod } from './payments'
 
 export type SalaryPaymentStatus = 'PAID' | 'UNPAID'
@@ -20,6 +21,8 @@ export interface SalaryPaymentDto {
   cancelled_at: string | null
   cancelled_by_name: string | null
   cancellation_reason: string | null
+  /** Détail figé au paiement ; aucune ligne pour un simple salaire mensuel */
+  lines: PaidLineDto[]
 }
 
 export interface TeacherSalarySummaryDto {
@@ -30,6 +33,8 @@ export interface TeacherSalarySummaryDto {
   language_section: LanguageSection
   is_active: boolean
   monthly_salary: number | null
+  contract_type: ContractType
+  hourly_rate: number | null
   month_status: SalaryPaymentStatus
   latest_payment: {
     id: string
@@ -68,6 +73,7 @@ export type OwnSalaryDto = Pick<
   | 'status'
   | 'paid_at'
   | 'cancellation_reason'
+  | 'lines'
 >
 
 export interface OwnSalariesResponseDto extends PaginatedResponse<OwnSalaryDto> {

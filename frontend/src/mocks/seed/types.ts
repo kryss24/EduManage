@@ -6,6 +6,7 @@ import type {
 import type { MockAttendance } from './attendance'
 import type { MockCard } from './badges'
 import type { MockCheckIns } from './checkIns'
+import type { MockPayroll } from './payroll'
 import type { MockDocumentTemplateRecord } from './documentTemplates'
 import type { MockHonorRollState } from './honorRolls'
 import type { MockTimetable } from './timetable'
@@ -201,8 +202,11 @@ export interface MockPasswordResetToken {
 }
 
 type SalaryCancellation = 'cancelled_at' | 'cancelled_by_name' | 'cancellation_reason'
-export type MockSalaryPaymentRecord = Omit<SalaryPaymentDto, 'teacher_name' | SalaryCancellation> &
-  Partial<Pick<SalaryPaymentDto, SalaryCancellation>>
+export type MockSalaryPaymentRecord = Omit<
+  SalaryPaymentDto,
+  'teacher_name' | 'lines' | SalaryCancellation
+> &
+  Partial<Pick<SalaryPaymentDto, 'lines' | SalaryCancellation>>
 
 export interface MockDocumentExportJob {
   job_id: string
@@ -270,6 +274,7 @@ export interface MockDatabaseState extends MockHonorRollState {
   attendance: MockAttendance | null
   checkIns: MockCheckIns | null
   badges: Map<string, MockCard> | null
+  payroll: MockPayroll | null
   /** Réglages modifiés ; le reste vient des valeurs par défaut */
   schoolSettings: Map<string, Partial<SchoolSettingsValues> & { updated_at?: string }>
   users: MockUserRecord[]

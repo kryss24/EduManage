@@ -39,6 +39,7 @@ def test_pay_a_salary(cashier, school, teacher):
         "cancelled_at": None,
         "cancelled_by_name": None,
         "cancellation_reason": None,
+        "lines": [],
     }
 
 
@@ -198,6 +199,7 @@ def test_a_teacher_sees_only_their_own_salaries(auth_client, school, teacher):
             "status": "VALID",
             "paid_at": "2026-12-01T11:00:00+01:00",
             "cancellation_reason": None,
+            "lines": [],
         }
     ]
     assert data["monthly_salary"] == 150_000
@@ -284,7 +286,7 @@ def test_database_refuses_invalid_rows(teacher):
 def test_reads_do_not_grow_queries(cashier, school, django_assert_max_num_queries):
     for _ in range(12):
         SalaryPaymentFactory(teacher__school=school)
-    for url, limit in ((TEACHERS, 9), (URL, 4)):
+    for url, limit in ((TEACHERS, 9), (URL, 5)):
         with django_assert_max_num_queries(limit):
             assert cashier.get(url).json()["count"] == 12
 

@@ -2,8 +2,8 @@ import type { UseMutationResult } from '@tanstack/react-query'
 import type { PaymentMethod } from '../../api/types/payments'
 import type { SalaryPaymentDto, PaySalaryInput } from '../../api/types/salaries'
 import { Modal, Alert, Input, Button } from '../../components/ui'
-import { formatMoney } from '../../utils/formatters'
 import { PAYMENT_METHOD_LABELS } from '../../utils/paymentStatus'
+import { AmountFields } from './AmountFields'
 import type { SalaryPayment } from './useSalaryPayment'
 
 interface PaySalaryModalProps {
@@ -23,7 +23,7 @@ export function PaySalaryModal({ payment, payMutation }: PaySalaryModalProps) {
       onClose={payment.closePayModal}
       title={
         payment.payTarget
-          ? `Payer le salaire — ${payment.payTarget.first_name} ${payment.payTarget.last_name}`
+          ? `Payer le salaire de ${payment.payTarget.first_name} ${payment.payTarget.last_name}`
           : 'Payer le salaire'
       }
     >
@@ -31,34 +31,7 @@ export function PaySalaryModal({ payment, payMutation }: PaySalaryModalProps) {
         <form onSubmit={payment.handlePaySubmit} className="space-y-4">
           {payment.payError && <Alert variant="danger">{payment.payError}</Alert>}
 
-          <Input
-            label="Mois concerné"
-            type="month"
-            value={payment.payMonth}
-            onChange={(e) => {
-              payment.setPayMonth(e.target.value)
-              payment.forgetKey()
-            }}
-            error={payment.payFieldErrors.month}
-            required
-          />
-
-          <Input
-            label="Montant du versement (FCFA)"
-            type="text"
-            inputMode="numeric"
-            value={payment.payAmountRaw}
-            onChange={(e) => {
-              payment.setPayAmountRaw(e.target.value)
-              payment.forgetKey()
-            }}
-            error={payment.payFieldErrors.amount}
-            helperText={
-              payment.payTarget.monthly_salary !== null
-                ? `Salaire de base : ${formatMoney(payment.payTarget.monthly_salary)}`
-                : 'Entier positif en FCFA'
-            }
-          />
+          <AmountFields payment={payment} target={payment.payTarget} />
 
           <div>
             <label
@@ -94,7 +67,7 @@ export function PaySalaryModal({ payment, payMutation }: PaySalaryModalProps) {
             <Button
               type="submit"
               isLoading={payMutation.isPending}
-              disabled={!payment.isAmountValid || payMutation.isPending}
+              disabled={!payment.canPay || payMutation.isPending}
             >
               Confirmer le paiement
             </Button>

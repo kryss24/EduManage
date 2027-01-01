@@ -21,6 +21,7 @@ class PlanLimits:
     teacher_check_in: bool
     pupil_badges: bool  # QR des cartes d'élève et appel par scan
     automatic_checks: bool  # absences et pointages à vérifier
+    hourly_pay: bool  # heures des vacataires et retenues des permanents
 
 
 PLAN_LIMITS = {
@@ -34,6 +35,7 @@ PLAN_LIMITS = {
         teacher_check_in=False,
         pupil_badges=False,
         automatic_checks=False,
+        hourly_pay=False,
     ),
     School.Plan.STANDARD: PlanLimits(
         classrooms=15,
@@ -45,6 +47,7 @@ PLAN_LIMITS = {
         teacher_check_in=True,
         pupil_badges=True,
         automatic_checks=False,
+        hourly_pay=False,
     ),
     School.Plan.PREMIUM: PlanLimits(
         classrooms=None,
@@ -56,6 +59,7 @@ PLAN_LIMITS = {
         teacher_check_in=True,
         pupil_badges=True,
         automatic_checks=True,
+        hourly_pay=True,
     ),
 }
 
@@ -70,6 +74,7 @@ _FEATURE_LABELS = {
     "teacher_check_in": "le pointage des enseignants",
     "pupil_badges": "le scan des cartes d'élève",
     "automatic_checks": "les contrôles automatiques",
+    "hourly_pay": "la paie à l'heure validée",
 }
 
 

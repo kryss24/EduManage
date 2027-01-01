@@ -4,7 +4,10 @@ import type { SalaryPaymentDto, TeacherSalarySummaryDto } from '../../api/types/
 import { applySimulation, mockDb, nextMockUuid } from '../db'
 import { MIN_CANCEL_REASON } from '../../utils/paymentStatus'
 import { paginate, requireFeatureAccess } from '../helpers'
+import { recordHours } from '../payroll'
+import { agreedPay, payslipOf, release, settle } from '../payslip'
 import type { MockSalaryPaymentRecord } from '../seed'
+import { refuse } from './timetable'
 
 const VALID_METHODS: ReadonlySet<PaymentMethod> = new Set([
   'CASH',
@@ -31,6 +34,7 @@ function serializeSalaryPayment(record: MockSalaryPaymentRecord): SalaryPaymentD
     cancelled_at: record.cancelled_at ?? null,
     cancelled_by_name: record.cancelled_by_name ?? null,
     cancellation_reason: record.cancellation_reason ?? null,
+    lines: record.lines ?? [],
   }
 }
 
@@ -42,6 +46,7 @@ export const salariesHandlers = [
     const auth = requireFeatureAccess(request, 'teacher_salaries', 'L')
     if ('error' in auth) return auth.error
 
+    recordHours(auth.schoolId)
     const url = new URL(request.url)
     const monthParam = url.searchParams.get('month') || new Date().toISOString().slice(0, 7)
     const statusFilter = url.searchParams.get('status')
@@ -65,6 +70,8 @@ export const salariesHandlers = [
         language_section: t.language_section,
         is_active: t.is_active,
         monthly_salary: t.monthly_salary,
+        contract_type: t.contract_type ?? 'PERMANENT',
+        hourly_rate: t.hourly_rate ?? null,
         month_status: payment ? 'PAID' : 'UNPAID',
         latest_payment: payment
           ? {
@@ -118,6 +125,7 @@ export const salariesHandlers = [
     const auth = requireFeatureAccess(request, 'teacher_salaries', 'L')
     if ('error' in auth) return auth.error
 
+    recordHours(auth.schoolId)
     const url = new URL(request.url)
     const teacherId = url.searchParams.get('teacher')
     const month = url.searchParams.get('month')
@@ -244,6 +252,9 @@ export const salariesHandlers = [
       )
     }
 
+    const pay = agreedPay(payslipOf(teacher, month), body.amount)
+    if ('code' in pay) return refuse(pay.detail, pay.code)
+
     const nowIso = new Date().toISOString()
     const yearNumber = Number(nowIso.slice(0, 4)) || 2026
     const counterKey = `${auth.schoolId}:${yearNumber}`
@@ -256,13 +267,15 @@ export const salariesHandlers = [
       school: auth.schoolId,
       teacher: teacher.id,
       month,
-      amount: body.amount,
+      amount: pay.amount,
+      lines: pay.lines,
       payment_method: paymentMethod,
       note: note || `Salaire ${month}`,
       status: 'VALID',
       paid_at: nowIso,
       recorded_by_name: `${auth.user.first_name} ${auth.user.last_name}`.trim() || auth.user.email,
     }
+    settle(teacher, record)
     mockDb.salaryPayments.push(record)
     mockDb.salaryIdempotencyRecords.set(scopedKey, { payloadHash, paymentId: record.id })
 
@@ -295,6 +308,8 @@ export const salariesHandlers = [
         { status: 400 },
       )
     }
+    const blocked = release(record.id)
+    if (blocked) return refuse(blocked.detail, blocked.code)
     record.status = 'CANCELLED'
     record.cancelled_at = new Date().toISOString()
     record.cancelled_by_name =

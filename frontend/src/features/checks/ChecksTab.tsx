@@ -3,7 +3,7 @@ import { ApiError } from '../../api/client'
 import { getHumanErrorMessage } from '../../api/errors'
 import { FINDINGS_PER_PAGE } from '../../api/resources/checks'
 import type { FindingDto, FindingSubject } from '../../api/types/checks'
-import { Alert, EmptyState, PaginationBar } from '../../components/ui'
+import { Alert, EmptyState, PaginationBar, Segments } from '../../components/ui'
 import { DAY_NAMES, dayAndMonth, weekday } from '../../utils/week'
 import { FILTER } from '../attendance/format'
 import { FindingPanel } from './FindingPanel'
@@ -59,27 +59,15 @@ export function ChecksTab() {
             </option>
           ))}
         </select>
-        <div
-          role="group"
-          aria-label="Constats montrés"
-          className="flex rounded-lg border border-[var(--color-border)] bg-white p-0.5"
-        >
-          {[false, true].map((value) => (
-            <button
-              key={String(value)}
-              type="button"
-              aria-pressed={value === closed}
-              onClick={() => show(() => setClosed(value))}
-              className={`min-h-9 cursor-pointer rounded-md px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] ${
-                value === closed
-                  ? 'bg-[var(--color-primary)] text-white'
-                  : 'hover:bg-[var(--color-bg)]'
-              }`}
-            >
-              {value ? 'Traités' : `À traiter${data ? ` (${data.open_count})` : ''}`}
-            </button>
-          ))}
-        </div>
+        <Segments
+          label="Constats montrés"
+          options={[
+            ['open', `À traiter${data ? ` (${data.open_count})` : ''}`],
+            ['closed', 'Traités'],
+          ]}
+          value={closed ? 'closed' : 'open'}
+          onChange={(value) => show(() => setClosed(value === 'closed'))}
+        />
       </div>
       {query.isError ? (
         <Alert variant="danger">{getHumanErrorMessage(error)}</Alert>

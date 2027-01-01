@@ -112,6 +112,7 @@ export const PRIVATE_PAGES: ReadonlyArray<readonly [path: string, title: string]
   ['/grades', 'Notes'],
   ['/notices', 'Mots aux parents'],
   ['/support-requests', 'Demandes des parents'],
+  ['/finance/hours/:id', 'Heures d’un enseignant'],
   ['/finance', 'Finance'],
   ['/account', 'Mon compte'],
   ['/settings/room-qr', 'Affiches des salles'],

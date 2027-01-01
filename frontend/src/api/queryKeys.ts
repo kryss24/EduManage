@@ -105,6 +105,9 @@ export const queryKeys = {
       ['school', tenantScope(schoolId), 'salaries', 'payments', params ?? {}] as const,
     own: (schoolId: string | null | undefined) =>
       ['school', tenantScope(schoolId), 'salaries', 'own'] as const,
+    /** Heures, retenues et montant à payer : relus après chaque versement. */
+    payroll: (schoolId: string | null | undefined, part: string, params: Record<string, unknown>) =>
+      ['school', tenantScope(schoolId), 'salaries', 'payroll', part, params] as const,
   },
   reports: {
     recovery: (schoolId: string | null | undefined, yearId?: string | null) =>

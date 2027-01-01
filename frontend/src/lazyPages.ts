@@ -180,6 +180,12 @@ export const FinanceHubPage = lazy(() =>
   })),
 )
 
+export const TeacherHoursPage = lazy(() =>
+  import('./features/payroll/TeacherHoursPage').then((m) => ({
+    default: m.TeacherHoursPage,
+  })),
+)
+
 export const GradesHubPage = lazy(() =>
   import('./features/grades/GradesHubPage').then((m) => ({
     default: m.GradesHubPage,

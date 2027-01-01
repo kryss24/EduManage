@@ -16,6 +16,7 @@ import { licencesHandlers } from './licences'
 import { ownSalariesHandlers } from './ownSalaries'
 import { parentHandlers } from './parent'
 import { paymentHandlers } from './payments'
+import { payrollHandlers } from './payroll'
 import { reportsHandlers } from './reports'
 import { salariesHandlers } from './salaries'
 import { documentTemplatesHandlers } from './documentTemplates'
@@ -55,6 +56,7 @@ export const handlers = [
   ...schoolsUsersHandlers,
   ...studentsHandlers,
   ...ownSalariesHandlers,
+  ...payrollHandlers,
   ...teachersSubjectsHandlers,
   ...teacherSchoolHandlers,
   ...feesHandlers,

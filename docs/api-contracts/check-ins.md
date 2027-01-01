@@ -66,7 +66,7 @@ Refus `409` : `lesson_not_started`, `nothing_to_correct`. Aucune arrivée attend
 
 ## 7. Contrat de l'enseignant
 
-`contract_type` (`PERMANENT` au départ, ou `HOURLY`) et `hourly_rate` (FCFA, obligatoire pour `HOURLY`) sont dans `/api/teachers/`, avec les mêmes droits que `monthly_salary`. Ils existent dans toutes les offres. La paie à l'heure viendra avec `SCRUM-53`.
+`contract_type` (`PERMANENT` au départ, ou `HOURLY`) et `hourly_rate` (FCFA, obligatoire pour `HOURLY`) sont dans `/api/teachers/`, avec les mêmes droits que `monthly_salary`. Ils existent dans toutes les offres. Ils servent à la paie : voir [`payroll.md`](payroll.md).
 
 ## 8. Arrivée scannée sans réseau
 

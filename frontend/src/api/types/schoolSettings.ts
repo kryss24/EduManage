@@ -53,6 +53,10 @@ export interface SchoolSettingsValues {
   check_repeated_absences: boolean
   /** Heures non justifiées dans la séquence */
   repeated_absence_hours: number
+  /** Un vacataire arrivé plus tard : cours non compté, sauf décision de la direction */
+  uncounted_after_minutes: number
+  /** Proposer une retenue pour les cours non faits d'un permanent */
+  suggest_deductions: boolean
 }
 
 export type SchoolSettingsInput = Partial<SchoolSettingsValues>

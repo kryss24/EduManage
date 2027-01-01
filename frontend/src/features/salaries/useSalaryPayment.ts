@@ -1,5 +1,6 @@
 import type { UseMutationResult } from '@tanstack/react-query'
 import { useState, useRef, type FormEvent, type Dispatch, type SetStateAction } from 'react'
+import { ApiError } from '../../api/client'
 import { extractFieldErrors, getHumanErrorMessage } from '../../api/errors'
 import type { PaymentMethod } from '../../api/types/payments'
 import type {
@@ -8,7 +9,11 @@ import type {
   PaySalaryInput,
 } from '../../api/types/salaries'
 import { formatMoney } from '../../utils/formatters'
+import { usePayslipQuery } from '../payroll/hooks'
 import { createIdempotencyKey } from '../../utils/idempotencyKey'
+
+/** La direction a décidé entre-temps : le calcul est relu et le versement est nouveau. */
+const HOURS_CHANGED = new Set(['amount_changed', 'hours_pending', 'nothing_to_pay'])
 
 interface SalaryPaymentParams {
   month: string
@@ -25,7 +30,8 @@ interface SalaryPaymentParams {
 export function useSalaryPayment({ month, payMutation, setFeedback }: SalaryPaymentParams) {
   const [payTarget, setPayTarget] = useState<TeacherSalarySummaryDto | null>(null)
   const [payMonth, setPayMonth] = useState('')
-  const [payAmountRaw, setPayAmountRaw] = useState('')
+  /** Vide tant que personne ne l'a changé : le montant proposé vient du serveur. */
+  const [typedAmount, setTypedAmount] = useState<string | null>(null)
   const [payMethod, setPayMethod] = useState<PaymentMethod>('BANK_TRANSFER')
   const [payNote, setPayNote] = useState('')
   const [payError, setPayError] = useState<string | null>(null)
@@ -41,7 +47,7 @@ export function useSalaryPayment({ month, payMutation, setFeedback }: SalaryPaym
   const openPayModal = (teacher: TeacherSalarySummaryDto) => {
     setPayTarget(teacher)
     setPayMonth(month)
-    setPayAmountRaw(teacher.monthly_salary ? String(teacher.monthly_salary) : '')
+    setTypedAmount(null)
     setPayMethod('BANK_TRANSFER')
     setPayNote(`Salaire ${month}`)
     setPayError(null)
@@ -58,8 +64,18 @@ export function useSalaryPayment({ month, payMutation, setFeedback }: SalaryPaym
     lockRef.current = false
   }
 
+  const payslip = usePayslipQuery(
+    payTarget?.teacher ?? '',
+    payMonth,
+    Boolean(payTarget) && /^\d{4}-\d{2}$/.test(payMonth),
+  )
+  const slip = payslip.data
+  const proposed = slip ? slip.total : (payTarget?.monthly_salary ?? null)
+  const payAmountRaw = (slip?.is_hourly ? null : typedAmount) ?? proposed?.toString() ?? ''
+
   const parsedAmount = /^\d+$/.test(payAmountRaw.trim()) ? Number(payAmountRaw.trim()) : NaN
   const isAmountValid = Number.isInteger(parsedAmount) && parsedAmount > 0
+  const canPay = isAmountValid && !payslip.isLoading && !slip?.pending_minutes
 
   const handlePaySubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -67,7 +83,7 @@ export function useSalaryPayment({ month, payMutation, setFeedback }: SalaryPaym
     setPayError(null)
     setPayFieldErrors({})
 
-    if (!isAmountValid) {
+    if (!canPay) {
       setPayFieldErrors({ amount: 'Saisissez un montant entier positif en FCFA.' })
       return
     }
@@ -94,6 +110,10 @@ export function useSalaryPayment({ month, payMutation, setFeedback }: SalaryPaym
     } catch (err) {
       setPayFieldErrors(extractFieldErrors(err))
       setPayError(getHumanErrorMessage(err))
+      if (err instanceof ApiError && HOURS_CHANGED.has(err.code ?? '')) {
+        forgetKey()
+        void payslip.refetch()
+      }
     } finally {
       lockRef.current = false
     }
@@ -110,12 +130,13 @@ export function useSalaryPayment({ month, payMutation, setFeedback }: SalaryPaym
     forgetKey,
     payFieldErrors,
     payAmountRaw,
-    setPayAmountRaw,
+    setPayAmountRaw: setTypedAmount,
+    payslip,
     payMethod,
     setPayMethod,
     payNote,
     setPayNote,
-    isAmountValid,
+    canPay,
   }
 }
 
