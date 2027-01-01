@@ -21,6 +21,9 @@ from apps.finance.models import Payment, SalaryCounter, SalaryPayment
 from apps.finance.money import format_amount
 from apps.finance.months import add_months, format_month, month_label
 from apps.finance.receipts import next_number
+from apps.payroll.hours import record_month
+from apps.payroll.lessons import payroll_of
+from apps.payroll.payslip import Payslip, agreed_amount, payslip, release, settle
 from apps.tenants.models import School
 
 # Garde-fous contre une faute de frappe.
@@ -84,6 +87,12 @@ def create_salary(*, paid_at: datetime.datetime, school: School, **fields) -> Sa
     )
 
 
+def _payslip(school: School, teacher: Teacher, month: datetime.date) -> Payslip:
+    payroll = payroll_of(school, month)
+    record_month(payroll, teacher)
+    return payslip(payroll, teacher)
+
+
 @transaction.atomic
 def record_salary(school: School, data: dict, key: uuid.UUID, request) -> SalaryPayment:
     # Le même verrou protège la désactivation et la suppression d'un enseignant.
@@ -110,17 +119,20 @@ def record_salary(school: School, data: dict, key: uuid.UUID, request) -> Salary
             f"{month_label(month)} a déjà été payé.",
             code="salary_already_paid",
         )
+    slip = _payslip(school, teacher, month)
+    amount = agreed_amount(slip, data.get("amount"))
     payment = create_salary(
         paid_at=timezone.now(),
         school=school,
         teacher=teacher,
         month=month,
-        amount=_plausible_amount(teacher, data.get("amount")),
+        amount=amount if slip.is_hourly else _plausible_amount(teacher, amount),
         payment_method=data["payment_method"],
         note=data["note"],
         paid_by=request.user,
         idempotency_key=key,
     )
+    settle(slip, payment)
     _audit(request, "record_salary", payment)
     return payment
 
@@ -132,6 +144,7 @@ def cancel_salary(payment: SalaryPayment, reason: str, request) -> None:
     payment.refresh_from_db()
     if payment.status == Payment.Status.CANCELLED:
         raise BusinessError("Ce paiement est déjà annulé.", code="payment_already_cancelled")
+    release(payment)
     payment.status = Payment.Status.CANCELLED
     payment.cancelled_at = timezone.now()
     payment.cancelled_by = request.user

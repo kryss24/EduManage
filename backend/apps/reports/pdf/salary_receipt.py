@@ -45,6 +45,7 @@ class SalaryReceiptData:
     method: str
     paid_on: str
     paid_by: str
+    detail: tuple[tuple[str, str], ...] = ()  # (libellé, montant)
 
 
 def _heading(receipt: SalaryReceiptData, school: Letterhead, width) -> Table:
@@ -66,6 +67,18 @@ def _heading(receipt: SalaryReceiptData, school: Letterhead, width) -> Table:
 def _line(label: str, value: str, width) -> Table:
     text = f'<font color="{MUTED.hexval()}" size="7.5">{label}</font>  {value}'
     return Table([[paragraph(text, 10.5, leading=17)]], [width], style=[*_RULED, _LINE])
+
+
+def _detail(receipt: SalaryReceiptData, width) -> list[Table]:
+    """Le calcul, sous la somme. Un simple salaire mensuel n'en a pas."""
+    return [
+        Table(
+            [[paragraph(markup(label), 8.5, color=MUTED), paragraph(amount, 8.5, align=2)]],
+            [width - 130, 130],
+            style=_RULED,
+        )
+        for label, amount in receipt.detail
+    ]
 
 
 def _signatures(receipt: SalaryReceiptData, school: Letterhead, width) -> Table:
@@ -99,6 +112,7 @@ def render_salary_receipt(receipt: SalaryReceiptData, school: Letterhead) -> byt
         _line("Reçu par", handwritten(receipt.teacher_name), inner),
         _line("Salaire du mois de", handwritten(receipt.month), inner),
         _line("La somme de", handwritten(receipt.amount_in_words), inner),
+        *_detail(receipt, inner),
         _line("Mode de paiement", f"<b>{markup(receipt.method)}</b>", inner),
         _line("Payé le", f"<b>{markup(receipt.paid_on)}</b>", inner),
         Spacer(0, 16),

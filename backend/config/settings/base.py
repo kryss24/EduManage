@@ -15,6 +15,8 @@ import environ
 
 from config.databases import CACHE_ALIAS, build_databases
 
+from .enum_names import ENUM_NAMES
+
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 env = environ.Env(
@@ -58,6 +60,7 @@ INSTALLED_APPS = [
     "apps.communications",
     "apps.alerts",
     "apps.checks",
+    "apps.payroll",
     "apps.dashboards",
     "apps.consents",
     "apps.platform",
@@ -228,37 +231,7 @@ REST_FRAMEWORK = {
 }
 
 SPECTACULAR_SETTINGS = {
-    # Un seul nom pour ces choix, présents sous `section` et `language_section`.
-    "ENUM_NAME_OVERRIDES": {
-        "ZoneKeyEnum": "apps.reports.zones.ZoneKey",
-        "HonorPeriodEnum": "apps.grades.models.HonorPeriod",
-        "MarkColumnEnum": "apps.reports.zones.MarkColumn",
-        "TemplateSideEnum": "apps.reports.models.TemplatePage.Side",
-        "DocumentKindEnum": "apps.reports.models.DocumentTemplate.Kind",
-        "RoleEnum": "apps.accounts.models.User.Role",
-        "SpaceEnum": "apps.accounts.models.SPACE_CHOICES",
-        "WorkRoleEnum": "apps.accounts.models.WORK_ROLE_CHOICES",
-        "LanguageSectionEnum": "apps.academics.models.LanguageSection",
-        "WorkflowStatusEnum": "apps.grades.models.WorkflowStatus",
-        "GradeProgressStatusEnum": "apps.dashboards.api.admin_queries.PROGRESS_STATUSES",
-        "TuitionStatusEnum": "apps.finance.dues.TUITION_STATUSES",
-        "PaymentStatusEnum": "apps.finance.models.Payment.Status",
-        "ExportStatusEnum": "apps.reports.models.ExportStatus",
-        "PaymentMethodEnum": "apps.tenants.models.PaymentMethod",
-        "NoticeStatusEnum": "apps.communications.models.NoticeStatus",
-        "SupportStatusEnum": "apps.communications.models.SupportRequest.Status",
-        "ModuleEnum": "apps.platform.modules.Module",
-        "LessonStatusEnum": "apps.scheduling.weeks.STATUSES",
-        "FindingKindEnum": "apps.checks.models.FindingKind",
-        "FindingSubjectEnum": "apps.checks.api.serializers.FindingSubject",
-        "DoubtEnum": "apps.attendance.models.Doubt",
-        "ArrivalEnum": "apps.checkins.models.Arrival",
-        "ArrivalStateEnum": "apps.checkins.shifts.STATES",
-        "RollCallModeEnum": "apps.tenants.presence_settings.RollCallMode",
-        "MarkEnum": "apps.attendance.models.Mark",
-        "AbsenceStateEnum": "apps.attendance.summary.STATES",
-        "JustificationStatusEnum": "apps.attendance.models.Justification.Status",
-    },
+    "ENUM_NAME_OVERRIDES": ENUM_NAMES,
     "TITLE": "EduManage API",
     "DESCRIPTION": "API de gestion d'écoles primaires privées (multi-tenant).",
     "VERSION": "1.0.0",

@@ -1,4 +1,4 @@
-"""Réglages de l'appel, du pointage, des alertes aux parents et des contrôles."""
+"""Réglages de l'appel, du pointage, des alertes, des contrôles et des heures payées."""
 
 from datetime import time
 
@@ -73,6 +73,16 @@ class PresenceSettings(models.Model):
         validators=[MinValueValidator(1), MaxValueValidator(200)],
     )
 
+    uncounted_after_minutes = models.PositiveSmallIntegerField(
+        "cours non compté si l'enseignant arrive après (minutes)",
+        default=60,
+        db_default=60,
+        validators=[MinValueValidator(1), MaxValueValidator(240)],
+    )
+    suggest_deductions = models.BooleanField(
+        "proposer une retenue pour les cours non faits", default=False, db_default=False
+    )
+
     class Meta:
         abstract = True
 
@@ -91,5 +101,9 @@ PRESENCE_CONSTRAINTS = [
     models.CheckConstraint(
         condition=Q(repeated_absence_hours__gte=1, repeated_absence_hours__lte=200),
         name="settings_repeated_absence_range",
+    ),
+    models.CheckConstraint(
+        condition=Q(uncounted_after_minutes__gte=1, uncounted_after_minutes__lte=240),
+        name="settings_uncounted_after_range",
     ),
 ]

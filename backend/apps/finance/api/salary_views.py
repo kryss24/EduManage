@@ -49,7 +49,7 @@ class SalaryViewSet(TenantScopedViewSetMixin, GenericViewSet):
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return SalaryPayment.objects.none()
-        return salary_payments(self.get_scoped_school())
+        return salary_payments(self.get_scoped_school()).prefetch_related("lines")
 
     def _shown(self, payment):
         return SalaryPaymentSerializer(self.get_queryset().get(pk=payment.pk)).data
@@ -117,7 +117,7 @@ class OwnSalaryViewSet(TenantScopedViewSetMixin, mixins.ListModelMixin, GenericV
     """Versements de l'enseignant connecté, et de lui seul : aucun paramètre ne
     permet d'en désigner un autre."""
 
-    queryset = SalaryPayment.objects.order_by("-month", "-paid_at", "id")
+    queryset = SalaryPayment.objects.prefetch_related("lines").order_by("-month", "-paid_at", "id")
     serializer_class = OwnSalarySerializer
     permission_classes = [IsAuthenticated, SchoolIsActive, IsTeacher]
     pagination_class = StandardPagination

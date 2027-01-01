@@ -45,6 +45,7 @@ from apps.grades.models import (
     ReportCard,
     ReportCardLine,
 )
+from apps.payroll.models import Deduction, HourCorrection, SalaryLine, TeachingHour
 from apps.platform.models import ActiveDay, UsageCounter
 from apps.reports.models import DocumentTemplate, ExportJob
 from apps.scheduling.models import Period, Room, TimetableChange, TimetableEntry
@@ -72,6 +73,10 @@ _MODELS = {
     "receipts": Receipt,
     "receipt_counters": ReceiptCounter,
     "payments": Payment,
+    "salary_lines": SalaryLine,
+    "hour_corrections": HourCorrection,
+    "deductions": Deduction,
+    "teaching_hours": TeachingHour,
     "salary_payments": SalaryPayment,
     "salary_counters": SalaryCounter,
     "justifications": Justification,  # et leurs pièces jointes

@@ -7,6 +7,7 @@ from rest_framework import serializers
 from apps.academics.models import Teacher
 from apps.finance.models import Payment, SalaryPayment
 from apps.finance.months import format_month, month_label, parse_month
+from apps.payroll.models import SalaryLine
 from apps.tenants.models import PaymentMethod
 
 from .payment_serializers import full_name
@@ -38,9 +39,19 @@ class SalaryWriteSerializer(serializers.Serializer):
     note = serializers.CharField(max_length=500, allow_blank=True, default="")
 
 
+class PaidLineSerializer(serializers.ModelSerializer):
+    """Détail figé au paiement ; aucune ligne pour un simple salaire mensuel."""
+
+    class Meta:
+        model = SalaryLine
+        fields = ["kind", "label", "minutes", "rate", "amount"]
+        read_only_fields = fields
+
+
 class SalaryPaymentSerializer(serializers.ModelSerializer):
     """Attend un queryset de `salary_queries.salary_payments`."""
 
+    lines = PaidLineSerializer(many=True)
     teacher_name = serializers.SerializerMethodField()
     month = MonthField()
     recorded_by_name = serializers.SerializerMethodField()
@@ -65,6 +76,7 @@ class SalaryPaymentSerializer(serializers.ModelSerializer):
             "cancelled_at",
             "cancelled_by_name",
             "cancellation_reason",
+            "lines",
         ]
         read_only_fields = fields
 
@@ -84,6 +96,7 @@ class SalaryPaymentSerializer(serializers.ModelSerializer):
 class OwnSalarySerializer(serializers.ModelSerializer):
     """Ce que voit l'enseignant. La note et les auteurs restent internes."""
 
+    lines = PaidLineSerializer(many=True)
     month = MonthField()
     cancellation_reason = serializers.SerializerMethodField()
 
@@ -98,6 +111,7 @@ class OwnSalarySerializer(serializers.ModelSerializer):
             "status",
             "paid_at",
             "cancellation_reason",
+            "lines",
         ]
         read_only_fields = fields
 
@@ -135,6 +149,8 @@ class TeacherSalarySerializer(serializers.ModelSerializer):
             "language_section",
             "is_active",
             "monthly_salary",
+            "contract_type",
+            "hourly_rate",
             "month_status",
             "latest_payment",
         ]

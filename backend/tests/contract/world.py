@@ -21,6 +21,7 @@ from apps.core.demo.attendance import FIRST_DAY
 from apps.core.demo.seed import seed_demo_data
 from apps.finance import models as finance
 from apps.grades import models as grades
+from apps.payroll.models import TeachingHour
 from apps.platform.models import Licence
 from apps.reports.models import DocumentTemplate, ExportJob, TemplatePage
 from apps.scheduling.models import Period, Room, TimetableChange, TimetableEntry
@@ -60,6 +61,7 @@ FIELDS = {
     "room": Room,
     "new_room": Room,
     "substitute": academics.Teacher,
+    "hours": TeachingHour,
 }
 # Début d'une route : la table de son `{id}`.
 PATHS = {
@@ -83,6 +85,8 @@ PATHS = {
     "/api/parent/notifications/": communications.Notification,
     "/api/parent/support-requests/": communications.SupportRequest,
     "/api/payments/": finance.Payment,
+    "/api/payroll/corrections/": TeachingHour,
+    "/api/payroll/teachers/": academics.Teacher,
     "/api/report-cards/": grades.ReportCard,
     "/api/salaries/payments/": finance.SalaryPayment,
     "/api/school-notices/": communications.SchoolNotice,
@@ -193,6 +197,27 @@ def _create_findings(school: School) -> None:
     check_school(school, [FIRST_DAY, FIRST_DAY + timedelta(days=1)])
 
 
+def _create_hours(school: School) -> None:
+    """Un vacataire et ses cours de la semaine ; les autres restent permanents."""
+    lesson = TimetableEntry.objects.filter(school=school).order_by("created_at").first()
+    teacher = lesson.teacher
+    teacher.contract_type, teacher.hourly_rate = "HOURLY", 1500
+    teacher.save()
+    for entry in teacher.timetable_entries.select_related("period", "subject", "classroom"):
+        TeachingHour.objects.create(
+            school=school,
+            teacher=teacher,
+            classroom=entry.classroom,
+            date=FIRST_DAY + timedelta(days=entry.day - 1),
+            start_time=entry.period.start_time,
+            end_time=entry.period.end_time,
+            minutes=60,
+            subject_name=entry.subject.name,
+            classroom_name=entry.classroom.name,
+            status="PENDING",
+        )
+
+
 def _create_phones(school: School) -> None:
     for user in User.objects.filter(school=school, role=User.Role.PARENT):
         PushDevice.objects.create(
@@ -215,6 +240,7 @@ def create_world() -> World:
         _create_templates(owner)
         _create_honor_rolls(owner)
         _create_findings(owner)
+        _create_hours(owner)
         _create_phones(owner)
     staff = User.objects.filter(school=school, is_active=True).order_by("date_joined")
     guardians = academics.StudentGuardian.objects.filter(school=school)

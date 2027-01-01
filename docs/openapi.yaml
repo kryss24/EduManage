@@ -9856,6 +9856,524 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/payroll/corrections/{id}/:
+    post:
+      operationId: payroll_corrections_create
+      description: La caisse lit ; la direction décide.
+      summary: Corriger un cours déjà payé, avec le prochain salaire
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - payroll
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Reason'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Reason'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: payroll_corrections_destroy
+      description: La caisse lit ; la direction décide.
+      summary: Retirer une correction pas encore payée
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - payroll
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/payroll/hours/:
+    get:
+      operationId: payroll_hours_retrieve
+      description: La caisse lit ; la direction décide.
+      summary: Heures du mois, vacataire par vacataire
+      parameters:
+      - in: query
+        name: month
+        schema:
+          type: string
+        description: Par défaut, le mois en cours.
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - payroll
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MonthHours'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/payroll/hours/decide/:
+    post:
+      operationId: payroll_hours_decide_create
+      description: La caisse lit ; la direction décide.
+      summary: Valider ou rejeter des cours, ou revenir sur la décision
+      tags:
+      - payroll
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HourDecision'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HourDecision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HourDecision'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+  /api/payroll/payslip/:
+    get:
+      operationId: payroll_payslip_retrieve
+      description: 'Toutes les offres : sans suivi des heures, seul le salaire mensuel
+        est rendu.'
+      summary: Détail du salaire à payer
+      parameters:
+      - in: query
+        name: month
+        schema:
+          type: string
+        description: Par défaut, le mois en cours.
+      - in: query
+        name: teacher
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - payroll
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payslip'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/payroll/permanents/:
+    get:
+      operationId: payroll_permanents_retrieve
+      description: La caisse lit ; la direction décide.
+      summary: Cours non faits et retards des permanents
+      parameters:
+      - in: query
+        name: month
+        schema:
+          type: string
+        description: Par défaut, le mois en cours.
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - payroll
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MonthStatements'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/payroll/teachers/{id}/deduction/:
+    put:
+      operationId: payroll_teachers_deduction_update
+      description: La caisse lit ; la direction décide.
+      summary: Appliquer une retenue, ou ne rien retenir
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - payroll
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeductionWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeductionWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeductionWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Statement'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/payroll/teachers/{id}/hours/:
+    get:
+      operationId: payroll_teachers_hours_retrieve
+      description: La caisse lit ; la direction décide.
+      summary: Heures du mois d'un vacataire, cours par cours
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: month
+        schema:
+          type: string
+        description: Par défaut, le mois en cours.
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - payroll
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherHoursMonth'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/post-requests/{id}/accept/:
     post:
       operationId: post_requests_accept_create
@@ -14540,6 +15058,59 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/teachers/me/hours/:
+    get:
+      operationId: teachers_me_hours_retrieve
+      description: Les heures de l'enseignant connecté, et de lui seul.
+      summary: Mes heures du mois (enseignant connecté)
+      parameters:
+      - in: query
+        name: month
+        schema:
+          type: string
+        description: Par défaut, le mois en cours.
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - teachers
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnMonth'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/teachers/me/salaries/:
     get:
       operationId: teachers_me_salaries_list
@@ -17560,6 +18131,23 @@ components:
           maxLength: 200
       required:
       - accepted
+    DeductionWrite:
+      type: object
+      properties:
+        month:
+          type: string
+        amount:
+          type: integer
+          maximum: 2000000000
+          minimum: 0
+        reason:
+          type: string
+          default: ''
+          description: Obligatoire si le montant n'est pas nul.
+          maxLength: 200
+      required:
+      - amount
+      - month
     Detail:
       type: object
       properties:
@@ -19165,6 +19753,184 @@ components:
       required:
       - classroom
       - period
+    Hour:
+      type: object
+      description: '`evidence` (contexte) : le pointage et l''appel du mois.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        date:
+          type: string
+          format: date
+          readOnly: true
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        end_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        minutes:
+          type: integer
+          readOnly: true
+        subject_name:
+          type: string
+          readOnly: true
+          title: Matière
+        classroom_name:
+          type: string
+          readOnly: true
+          title: Nom de la classe
+        room_name:
+          type: string
+          readOnly: true
+          title: Salle
+        status:
+          allOf:
+          - $ref: '#/components/schemas/HourStatusEnum'
+          readOnly: true
+          title: État
+        cause:
+          oneOf:
+          - $ref: '#/components/schemas/HourCauseEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        cause_label:
+          type: string
+        reason:
+          type: string
+          readOnly: true
+          title: Motif du rejet
+        is_paid:
+          type: boolean
+        correction:
+          allOf:
+          - $ref: '#/components/schemas/HourCorrection'
+          nullable: true
+        arrived_at:
+          type: string
+          readOnly: true
+          description: '`HH:MM`, vide sans arrivée.'
+        late_minutes:
+          type: integer
+          description: Retard sur ce cours, quand l'arrivée en est un pour l'école.
+          readOnly: true
+        wrong_room:
+          type: string
+          readOnly: true
+          description: Salle scannée si c'est une autre.
+        roll_call_at:
+          type: string
+          readOnly: true
+          description: '`HH:MM`, vide sans appel.'
+        decided_by:
+          type: string
+          nullable: true
+        decided_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Décidé le
+      required:
+      - arrived_at
+      - cause
+      - cause_label
+      - classroom_name
+      - date
+      - decided_at
+      - end_time
+      - id
+      - is_paid
+      - late_minutes
+      - minutes
+      - reason
+      - roll_call_at
+      - room_name
+      - start_time
+      - status
+      - subject_name
+      - wrong_room
+    HourCauseEnum:
+      enum:
+      - BEFORE_START
+      - NO_CHECK_IN
+      - ABSENT
+      - TOO_LATE
+      - NO_ROLL_CALL
+      type: string
+      description: |-
+        * `BEFORE_START` - Le pointage n'était pas encore en route.
+        * `NO_CHECK_IN` - Aucun pointage.
+        * `ABSENT` - Enseignant noté absent.
+        * `TOO_LATE` - Arrivée trop tardive.
+        * `NO_ROLL_CALL` - L'appel n'a pas été terminé.
+    HourCorrection:
+      type: object
+      properties:
+        minutes:
+          type: integer
+          readOnly: true
+          description: 'Négatif : heures payées en trop.'
+        reason:
+          type: string
+          readOnly: true
+          title: Motif
+        is_paid:
+          type: boolean
+      required:
+      - is_paid
+      - minutes
+      - reason
+    HourDecision:
+      type: object
+      properties:
+        hours:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 300
+          minItems: 1
+        status:
+          allOf:
+          - $ref: '#/components/schemas/HourDecisionStatusEnum'
+          description: |-
+            `PENDING` : revenir sur la décision.
+
+            * `PENDING` - À valider
+            * `VALIDATED` - Validée
+            * `REJECTED` - Rejetée
+        reason:
+          type: string
+          default: ''
+          description: Obligatoire pour un rejet.
+          maxLength: 200
+      required:
+      - hours
+      - status
+    HourDecisionStatusEnum:
+      enum:
+      - PENDING
+      - VALIDATED
+      - REJECTED
+      type: string
+      description: |-
+        * `PENDING` - À valider
+        * `VALIDATED` - Validée
+        * `REJECTED` - Rejetée
+    HourStatusEnum:
+      enum:
+      - PENDING
+      - VALIDATED
+      - REJECTED
+      - NOT_COUNTED
+      type: string
+      description: |-
+        * `PENDING` - À valider
+        * `VALIDATED` - Validée
+        * `REJECTED` - Rejetée
+        * `NOT_COUNTED` - Non comptée
     Justification:
       type: object
       properties:
@@ -19259,6 +20025,24 @@ components:
       description: |-
         * `FR` - Français
         * `EN` - Anglais
+    LateArrival:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+          readOnly: true
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        late_minutes:
+          type: integer
+          readOnly: true
+          title: Minutes de retard
+      required:
+      - date
+      - late_minutes
+      - start_time
     LatestSalary:
       type: object
       properties:
@@ -19656,6 +20440,36 @@ components:
       - open
       - roll_call
       - week
+    MissedLesson:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+          readOnly: true
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        minutes:
+          type: integer
+          readOnly: true
+        subject_name:
+          type: string
+          readOnly: true
+          title: Matière
+        classroom_name:
+          type: string
+          readOnly: true
+          title: Nom de la classe
+        cause_label:
+          type: string
+      required:
+      - cause_label
+      - classroom_name
+      - date
+      - minutes
+      - start_time
+      - subject_name
     ModuleEnum:
       enum:
       - students
@@ -19710,6 +20524,33 @@ components:
       - collected
       - month
       - salaries
+    MonthHours:
+      type: object
+      properties:
+        month:
+          type: string
+        teachers:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeacherHours'
+      required:
+      - month
+      - teachers
+    MonthStatements:
+      type: object
+      properties:
+        month:
+          type: string
+        suggests_deductions:
+          type: boolean
+        teachers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Statement'
+      required:
+      - month
+      - suggests_deductions
+      - teachers
     MonthStatusEnum:
       enum:
       - PAID
@@ -20013,6 +20854,92 @@ components:
       - late_after
       - opens_before
       - shifts
+    OwnHour:
+      type: object
+      description: Ce que l'enseignant lit de ses propres heures.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        date:
+          type: string
+          format: date
+          readOnly: true
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        end_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        minutes:
+          type: integer
+          readOnly: true
+        subject_name:
+          type: string
+          readOnly: true
+          title: Matière
+        classroom_name:
+          type: string
+          readOnly: true
+          title: Nom de la classe
+        room_name:
+          type: string
+          readOnly: true
+          title: Salle
+        status:
+          allOf:
+          - $ref: '#/components/schemas/HourStatusEnum'
+          readOnly: true
+          title: État
+        cause:
+          oneOf:
+          - $ref: '#/components/schemas/HourCauseEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        cause_label:
+          type: string
+        reason:
+          type: string
+          readOnly: true
+          title: Motif du rejet
+        is_paid:
+          type: boolean
+        correction:
+          allOf:
+          - $ref: '#/components/schemas/HourCorrection'
+          nullable: true
+      required:
+      - cause
+      - cause_label
+      - classroom_name
+      - date
+      - end_time
+      - id
+      - is_paid
+      - minutes
+      - reason
+      - room_name
+      - start_time
+      - status
+      - subject_name
+    OwnMonth:
+      type: object
+      description: '`summary` vide : pas de suivi d''heures pour ce mois ou ce contrat.'
+      properties:
+        month:
+          type: string
+        summary:
+          allOf:
+          - $ref: '#/components/schemas/TeacherHours'
+          nullable: true
+        hours:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnHour'
+      required:
+      - hours
+      - month
+      - summary
     OwnSalary:
       type: object
       description: Ce que voit l'enseignant. La note et les auteurs restent internes.
@@ -20050,10 +20977,15 @@ components:
           type: string
           nullable: true
           readOnly: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaidLine'
       required:
       - amount
       - cancellation_reason
       - id
+      - lines
       - month
       - paid_at
       - payment_method
@@ -20755,6 +21687,38 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/UnpaidRow'
+    PaidLine:
+      type: object
+      description: Détail figé au paiement ; aucune ligne pour un simple salaire mensuel.
+      properties:
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/SalaryLineKindEnum'
+          readOnly: true
+          title: Sorte
+        label:
+          type: string
+          readOnly: true
+          title: Libellé
+        minutes:
+          type: integer
+          readOnly: true
+          nullable: true
+        rate:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Taux horaire (FCFA)
+        amount:
+          type: integer
+          readOnly: true
+          title: Montant (FCFA)
+      required:
+      - amount
+      - kind
+      - label
+      - minutes
+      - rate
     ParentProfile:
       type: object
       description: Seuls le prénom, le nom et le téléphone se modifient.
@@ -21690,6 +22654,14 @@ components:
           maximum: 200
           minimum: 1
           title: Absences répétées à partir de (heures non justifiées)
+        uncounted_after_minutes:
+          type: integer
+          maximum: 240
+          minimum: 1
+          title: Cours non compté si l'enseignant arrive après (minutes)
+        suggest_deductions:
+          type: boolean
+          title: Proposer une retenue pour les cours non faits
         updated_at:
           type: string
           format: date-time
@@ -22046,6 +23018,31 @@ components:
       - installment
       - payment_method
       - student
+    Payslip:
+      type: object
+      description: Ce que montre la fenêtre de paiement.
+      properties:
+        month:
+          type: string
+        is_hourly:
+          type: boolean
+          description: Montant imposé par les heures validées.
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaidLine'
+        total:
+          type: integer
+          nullable: true
+        pending_minutes:
+          type: integer
+          description: 'Non nul : le paiement est refusé.'
+      required:
+      - is_hourly
+      - lines
+      - month
+      - pending_minutes
+      - total
     PerPageEnum:
       enum:
       - 10
@@ -22592,6 +23589,14 @@ components:
       - ready
       type: string
       description: '* `ready` - ready'
+    Reason:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 200
+      required:
+      - reason
     ReasonWrite:
       type: object
       description: Motif d'un parent, pour un enfant donné par l'adresse.
@@ -23221,6 +24226,22 @@ components:
           title: Active
       required:
       - name
+    SalaryLineKindEnum:
+      enum:
+      - HOURS
+      - LATE_HOURS
+      - CORRECTION
+      - SALARY
+      - DEDUCTION
+      - ADJUSTMENT
+      type: string
+      description: |-
+        * `HOURS` - Heures du mois
+        * `LATE_HOURS` - Heures d'un mois déjà payé
+        * `CORRECTION` - Correction
+        * `SALARY` - Salaire mensuel
+        * `DEDUCTION` - Retenue
+        * `ADJUSTMENT` - Ajustement
     SalaryPayment:
       type: object
       description: Attend un queryset de `salary_queries.salary_payments`.
@@ -23288,12 +24309,17 @@ components:
           type: string
           nullable: true
           readOnly: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaidLine'
       required:
       - amount
       - cancellation_reason
       - cancelled_at
       - cancelled_by_name
       - id
+      - lines
       - month
       - note
       - paid_at
@@ -23784,6 +24810,14 @@ components:
           maximum: 200
           minimum: 1
           title: Absences répétées à partir de (heures non justifiées)
+        uncounted_after_minutes:
+          type: integer
+          maximum: 240
+          minimum: 1
+          title: Cours non compté si l'enseignant arrive après (minutes)
+        suggest_deductions:
+          type: boolean
+          title: Proposer une retenue pour les cours non faits
         updated_at:
           type: string
           format: date-time
@@ -24595,6 +25629,54 @@ components:
           $ref: '#/components/schemas/DocumentKindEnum'
       required:
       - kind
+    Statement:
+      type: object
+      properties:
+        teacher:
+          type: string
+          format: uuid
+        name:
+          type: string
+        monthly_salary:
+          type: integer
+          nullable: true
+        planned_minutes:
+          type: integer
+        missed_minutes:
+          type: integer
+        late_minutes:
+          type: integer
+        missed:
+          type: array
+          items:
+            $ref: '#/components/schemas/MissedLesson'
+        late:
+          type: array
+          items:
+            $ref: '#/components/schemas/LateArrival'
+        proposed:
+          type: integer
+          description: 0 si l'école ne propose pas de retenue.
+        deduction:
+          type: integer
+          nullable: true
+          description: 'Vide : à décider.'
+        deduction_reason:
+          type: string
+          default: ''
+        is_paid:
+          type: boolean
+      required:
+      - is_paid
+      - late
+      - late_minutes
+      - missed
+      - missed_minutes
+      - monthly_salary
+      - name
+      - planned_minutes
+      - proposed
+      - teacher
     StudentDetail:
       type: object
       description: Élève en lecture. Attend un queryset préparé par `with_student_details`.
@@ -25497,6 +26579,57 @@ components:
       - subjects_count
       - updated_at
       - user
+    TeacherHours:
+      type: object
+      description: Un vacataire et son mois ; les minutes, jamais des heures à virgule.
+      properties:
+        teacher:
+          type: string
+          format: uuid
+        name:
+          type: string
+        hourly_rate:
+          type: integer
+          nullable: true
+        pending_minutes:
+          type: integer
+        validated_minutes:
+          type: integer
+        rejected_minutes:
+          type: integer
+        uncounted_minutes:
+          type: integer
+        validated_amount:
+          type: integer
+        paid_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - hourly_rate
+      - name
+      - paid_at
+      - pending_minutes
+      - rejected_minutes
+      - teacher
+      - uncounted_minutes
+      - validated_amount
+      - validated_minutes
+    TeacherHoursMonth:
+      type: object
+      properties:
+        month:
+          type: string
+        summary:
+          $ref: '#/components/schemas/TeacherHours'
+        hours:
+          type: array
+          items:
+            $ref: '#/components/schemas/Hour'
+      required:
+      - hours
+      - month
+      - summary
     TeacherLesson:
       type: object
       description: Cours à une date. `status` dit s'il est annulé, remplacé ou déplacé.
@@ -25605,6 +26738,16 @@ components:
           readOnly: true
           nullable: true
           title: Salaire mensuel (FCFA)
+        contract_type:
+          allOf:
+          - $ref: '#/components/schemas/ContractTypeEnum'
+          readOnly: true
+          title: Contrat
+        hourly_rate:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Taux horaire (FCFA)
         month_status:
           allOf:
           - $ref: '#/components/schemas/MonthStatusEnum'
@@ -25615,8 +26758,10 @@ components:
           nullable: true
           readOnly: true
       required:
+      - contract_type
       - email
       - first_name
+      - hourly_rate
       - is_active
       - language_section
       - last_name

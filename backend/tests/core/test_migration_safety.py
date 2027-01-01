@@ -32,6 +32,8 @@ ACCEPTED: dict[str, str] = {
     "ajoutée, avec 10 partout",
     "tenants.0007_check_in_settings": "une ligne par école ; les colonnes vérifiées viennent "
     "d'être ajoutées, avec 10 et 15 partout",
+    "tenants.0009_hours_and_pay": "une ligne par école ; la colonne vérifiée vient d'être "
+    "ajoutée, avec 60 partout",
     "tenants.0008_alerts_and_checks": "une ligne par école ; la colonne vérifiée vient d'être "
     "ajoutée, avec 10 partout",
     "academics.0006_guardian_several_schools": "table des tuteurs, courte ; `user` y était "

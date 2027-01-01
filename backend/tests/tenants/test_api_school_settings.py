@@ -48,6 +48,8 @@ DEFAULTS = {
     "check_phone_clock": True,
     "check_repeated_absences": True,
     "repeated_absence_hours": 10,
+    "uncounted_after_minutes": 60,
+    "suggest_deductions": False,
 }
 
 
