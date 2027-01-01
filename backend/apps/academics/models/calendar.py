@@ -16,6 +16,8 @@ class AcademicYear(TenantModel):
     end_date = models.DateField("date de fin")
     is_active = models.BooleanField("active", default=False)
     is_archived = models.BooleanField("archivée", default=False)
+    # Rien n'est effacé : les impayés ne sont plus montrés aux parents.
+    debts_waived = models.BooleanField("impayés plus réclamés", default=False, db_default=False)
 
     class Meta:
         verbose_name = "année scolaire"
@@ -52,6 +54,11 @@ class AcademicYear(TenantModel):
                 ],
             ),
         ]
+
+    @property
+    def hides_debts(self) -> bool:
+        """Choisi pendant la préparation, appliqué une fois l'année terminée."""
+        return self.debts_waived and not self.is_active
 
     def __str__(self):
         return f"{self.label} ({self.school.name})"

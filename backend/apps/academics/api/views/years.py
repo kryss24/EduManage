@@ -19,13 +19,19 @@ from apps.core.pagination import StandardPagination
 from apps.core.tenancy import SchoolIsActive, TenantScopedViewSetMixin
 
 from ..filters import AcademicYearFilter
-from ..serializers import AcademicYearSerializer, SequencePeriodSerializer, SequenceSerializer
+from ..serializers import (
+    AcademicYearSerializer,
+    DebtsSerializer,
+    SequencePeriodSerializer,
+    SequenceSerializer,
+)
 from ..services import (
     YearArchivedError,
     activate_academic_year,
     archive_academic_year,
     delete_academic_year,
     generate_sequences_for_year,
+    set_debts_waived,
 )
 
 
@@ -49,6 +55,7 @@ class AcademicYearViewSet(TenantScopedViewSetMixin, ModelViewSet):
         "activate": AccessLevel.ADMIN,
         "archive": AccessLevel.ADMIN,
         "generate_sequences": AccessLevel.ADMIN,
+        "debts": AccessLevel.ADMIN,
     }
     pagination_class = StandardPagination
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, StrictOrderingFilter]
@@ -109,6 +116,19 @@ class AcademicYearViewSet(TenantScopedViewSetMixin, ModelViewSet):
         archived = archive_academic_year(instance, request=request)
         serializer = self.get_serializer(archived)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+    @extend_schema(
+        summary="Ne plus réclamer les impayés d'une année passée, ou y revenir",
+        request=DebtsSerializer,
+        responses={200: AcademicYearSerializer},
+    )
+    @action(detail=True, methods=["put"], url_path="debts")
+    def debts(self, request, pk=None):
+        year = self.get_object()
+        serializer = DebtsSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        year = set_debts_waived(year, serializer.validated_data["waived"], request=request)
+        return Response(self.get_serializer(year).data)
 
     @extend_schema(
         summary="Générer les 6 séquences d'une année scolaire",

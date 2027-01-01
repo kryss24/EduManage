@@ -113,6 +113,17 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 | Salaire annulé | Ses heures redeviennent modifiables, sauf si un salaire suivant les a déjà corrigées (SCRUM-53) |
 | Direction payée à l'heure | Un directeur qui enseigne peut valider ses propres heures ; le journal de l'école le mentionne (SCRUM-53) |
 | Super administrateur et paie | Il lit les heures mais ne décide ni heure ni retenue (SCRUM-53) |
+| Nouvelle année par questions | Un assistant de 18 questions remplace la création à la main, avec le passage des élèves (SCRUM-54) |
+| Élève sans moyenne complète | S'il manque une séquence publiée, rien n'est décidé à sa place (SCRUM-54) |
+| Admis sous la moyenne | Possible avec un motif, gardé par l'école et non montré au parent (SCRUM-54) |
+| Cours sans enseignant | Ils attendent hors de l'emploi du temps et y entrent dès qu'un enseignant est affecté à la classe (SCRUM-54) |
+| Impayés d'une année archivée | Ils restent payables, et un paiement s'y annule encore. Avant, une année archivée bloquait la caisse (SCRUM-54) |
+| Impayés plus réclamés | Cachés au parent sans être effacés ; la direction peut y revenir (SCRUM-54) |
+| Années passées | Le parent relit les résultats et la pension de chaque année (SCRUM-54) |
+| Dates des tranches | La maquette proposait « Non, je les fixerai plus tard ». Une tranche a toujours une date : la direction la choisit tout de suite (SCRUM-54) |
+| Une seule année à la fois dans les écrans | Classes, mots aux parents, notes et fiches ne proposent que les classes de l'année en cours. Sans cela, celles de l'année à venir s'y mêlaient (SCRUM-54) |
+| Élève pas réinscrit | Sa fiche affiche « Pas inscrit cette année » et s'enregistre sans classe. Avant, la première classe de la liste était choisie à sa place (SCRUM-54) |
+| Année créée à la main | Le passage des élèves fonctionne aussi vers elle (SCRUM-54) |
 | Services de Google, Apple, Mozilla et Microsoft | Ils acheminent les alertes, chiffrées. Les pages « Cookies » et « Confidentialité » le disent. **Texte à faire relire avec les autres pages légales** (SCRUM-52) |
 | Bilan financier | Onglet « Bilan » de la Finance, avec un export mois par mois (SCRUM-47) |
 | Identité de l'école | La direction envoie le logo, le cachet et la signature depuis les Paramètres (SCRUM-47) |
@@ -121,7 +132,6 @@ Le départ laissait un doute ; la règle est maintenant fixée.
 
 | Sujet | État |
 |---|---|
-| Paie à l'heure | SCRUM-53 |
 | Alertes par WhatsApp et SMS | Hors de SCRUM-52, sans ticket |
 | Établissements secondaires et universités | Après l'analyse du porteur du projet. La limite de deux enseignants par classe ne vaudra que pour le primaire |
 | Application des licences aux écoles | Après les offres du porteur du projet. Les limites actuelles ([`plans.md`](plans.md)) restent appliquées |

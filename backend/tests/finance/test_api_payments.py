@@ -94,8 +94,6 @@ def test_refused_payments(cashier, school, other_school, paying):
     ]
     for response, status, code in cases:
         assert (response.status_code, response.json().get("code")) == (status, code)
-    AcademicYear.objects.for_school(school).update(is_active=False, is_archived=True)
-    assert pay(cashier, student, installments[0]).json()["code"] == "year_archived"
     assert not Payment.objects.exists() and not Receipt.objects.exists()
 
 
@@ -176,7 +174,13 @@ def test_cancellation(direction, paying):
 def test_cancellation_in_an_archived_year(direction, school, paying):
     payment = PaymentFactory(installment=paying[0][0], student=paying[1])
     AcademicYear.objects.update(is_active=False, is_archived=True)
-    assert cancel(direction, payment.id).json()["code"] == "year_archived"
+    assert cancel(direction, payment.id).status_code == 200
+
+
+def test_debts_of_an_archived_year_can_still_be_paid(cashier, paying):
+    installments, student = paying
+    AcademicYear.objects.update(is_active=False, is_archived=True)
+    assert pay(cashier, student, installments[0], 5_000).status_code == 201
 
 
 def test_SEC_02_operations_are_audited(auth_client, school, paying):

@@ -37,6 +37,7 @@
 | [`teacher-schools`](teacher-schools.md) | 4 | 1 | Conforme |
 | [`teachers-subjects`](teachers-subjects.md) | 13 | 6 | Conforme |
 | [`timetable`](timetable.md) | 10 | 0 | Conforme |
+| [`year-plans`](year-plans.md) | 12 | 0 | Conforme |
 
 ## dashboards
 

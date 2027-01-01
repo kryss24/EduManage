@@ -1826,6 +1826,85 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/academics/years/{id}/debts/:
+    put:
+      operationId: academics_years_debts_update
+      description: CRUD des années scolaires et actions d'activation/archivage/génération.
+      summary: Ne plus réclamer les impayés d'une année passée, ou y revenir
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) année scolaire.
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - academics
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Debts'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Debts'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Debts'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicYear'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Contraire à une règle métier, voir `code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/academics/years/{id}/generate-sequences/:
     post:
       operationId: academics_years_generate_sequences_create
@@ -8021,6 +8100,11 @@ paths:
       summary: Accueil d'un enfant
       parameters:
       - in: query
+        name: academic_year
+        schema:
+          type: string
+          format: uuid
+      - in: query
         name: sequence
         schema:
           type: string
@@ -8079,6 +8163,11 @@ paths:
         répond 404.
       summary: Résultats publiés d'un enfant
       parameters:
+      - in: query
+        name: academic_year
+        schema:
+          type: string
+          format: uuid
       - in: query
         name: sequence
         schema:
@@ -8198,6 +8287,11 @@ paths:
         répond 404.
       summary: Pension, paiements et reçus d'un enfant
       parameters:
+      - in: query
+        name: academic_year
+        schema:
+          type: string
+          format: uuid
       - in: path
         name: student_id
         schema:
@@ -16496,6 +16590,690 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/vacant-posts/:
+    get:
+      operationId: vacant_posts_list
+      description: |-
+        Mixin pour ViewSets DRF opérant sur un `TenantModel`.
+
+        - `get_queryset()` filtre toujours sur l'école de la requête.
+        - `perform_create()` injecte cette même école, quoi que le corps de la
+          requête ait pu envoyer.
+        - Un objet d'une autre école renvoie 404 (jamais 403, pour ne pas en
+          révéler l'existence) : le filtrage du queryset avant résolution de
+          l'objet dans `get_object()` suffit à obtenir ce comportement.
+      summary: Postes à pourvoir, avec les cours qui attendent
+      parameters:
+      - in: query
+        name: academic_year
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - vacant-posts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VacantPosts'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/year-plans/:
+    get:
+      operationId: year_plans_list
+      description: Réservé à la direction. Rien n'est créé avant `create_year`.
+      summary: Préparations d'année de l'école
+      tags:
+      - year-plans
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanRows'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+    post:
+      operationId: year_plans_create
+      description: Réservé à la direction. Rien n'est créé avant `create_year`.
+      summary: Commencer la préparation de l'année suivante
+      tags:
+      - year-plans
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Start'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Start'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Start'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - $ref: '#/components/parameters/SchoolId'
+  /api/year-plans/{id}/:
+    get:
+      operationId: year_plans_retrieve
+      description: Réservé à la direction. Rien n'est créé avant `create_year`.
+      summary: Relire une préparation
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - year-plans
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    patch:
+      operationId: year_plans_partial_update
+      description: Réservé à la direction. Rien n'est créé avant `create_year`.
+      summary: Enregistrer des réponses
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - year-plans
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSaveAnswers'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSaveAnswers'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSaveAnswers'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: year_plans_destroy
+      description: Réservé à la direction. Rien n'est créé avant `create_year`.
+      summary: Abandonner une préparation
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - year-plans
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/year-plans/{id}/create/:
+    post:
+      operationId: year_plans_create_create
+      description: Réservé à la direction. Rien n'est créé avant `create_year`.
+      summary: Créer l'année préparée
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - year-plans
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Created'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/year-plans/{id}/enroll/:
+    post:
+      operationId: year_plans_enroll_create
+      description: Réservé à la direction. Rien n'est créé avant `create_year`.
+      summary: Réinscrire les élèves décidés dans l'année créée
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - year-plans
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enrolled'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/year-plans/{id}/pupils/:
+    get:
+      operationId: year_plans_pupils_retrieve
+      description: Réservé à la direction. Rien n'est créé avant `create_year`.
+      summary: Passage des élèves d'une classe
+      parameters:
+      - in: query
+        name: classroom
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - year-plans
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pupils'
+          description: ''
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/year-plans/{id}/pupils/{student_id}/:
+    put:
+      operationId: year_plans_pupils_update
+      description: Réservé à la direction. Rien n'est créé avant `create_year`.
+      summary: Décider pour un élève
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - year-plans
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PupilDecision'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PupilDecision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PupilDecision'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Format du corps non pris en charge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: year_plans_pupils_destroy
+      description: Réservé à la direction. Rien n'est créé avant `create_year`.
+      summary: Revenir à la décision proposée
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - $ref: '#/components/parameters/SchoolId'
+      tags:
+      - year-plans
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Refus, voir `code`
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Non connecté, ou session expirée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rôle, offre ou école non autorisés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Introuvable, ou dans une autre école
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Trop de requêtes, voir l'en-tête `Retry-After`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 components:
   schemas:
     Absence:
@@ -16614,6 +17392,10 @@ components:
         is_archived:
           type: boolean
           readOnly: true
+        debts_waived:
+          type: boolean
+          readOnly: true
+          title: Impayés plus réclamés
         created_at:
           type: string
           format: date-time
@@ -16626,6 +17408,7 @@ components:
           title: Modifié le
       required:
       - created_at
+      - debts_waived
       - end_date
       - id
       - is_active
@@ -16921,6 +17704,124 @@ components:
         * `left` - left
         * `center` - center
         * `right` - right
+    Annual:
+      type: object
+      properties:
+        average:
+          type: number
+          format: double
+        outcome:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/PassOutcomeEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        next_classroom_name:
+          type: string
+      required:
+      - average
+      - next_classroom_name
+      - outcome
+    Answers:
+      type: object
+      description: 'Enregistre aussi des réponses incomplètes : `blockers` dit ce
+        qui manque.'
+      properties:
+        label:
+          type: string
+          maxLength: 20
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        keep_sequences:
+          type: boolean
+        sequences:
+          type: array
+          items:
+            $ref: '#/components/schemas/PeriodAnswer'
+        keep_classes:
+          type: boolean
+        classes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassAnswer'
+        keep_subjects:
+          type: boolean
+        keep_teachers:
+          type: boolean
+        posts:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanPost'
+        keep_timetable:
+          type: boolean
+        fees:
+          $ref: '#/components/schemas/FeesEnum'
+        raise_value:
+          type: integer
+          maximum: 10000000
+          minimum: 0
+        raise_unit:
+          $ref: '#/components/schemas/RaiseUnitEnum'
+        fee_amounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeeAnswer'
+        shift_due_dates:
+          type: boolean
+        due_dates:
+          type: array
+          items:
+            type: string
+            format: date
+          maxItems: 24
+        keep_debts:
+          type: boolean
+        promotion:
+          $ref: '#/components/schemas/PromotionEnum'
+        pass_average:
+          type: number
+          format: double
+          maximum: 20
+          minimum: 0
+        below:
+          $ref: '#/components/schemas/BelowEnum'
+        spread:
+          $ref: '#/components/schemas/SpreadEnum'
+        last_level:
+          $ref: '#/components/schemas/LastLevelEnum'
+        unpaid:
+          $ref: '#/components/schemas/UnpaidEnum'
+        activate:
+          type: boolean
+      required:
+      - activate
+      - below
+      - classes
+      - due_dates
+      - end_date
+      - fee_amounts
+      - fees
+      - keep_classes
+      - keep_debts
+      - keep_sequences
+      - keep_subjects
+      - keep_teachers
+      - keep_timetable
+      - label
+      - last_level
+      - pass_average
+      - posts
+      - promotion
+      - raise_unit
+      - raise_value
+      - sequences
+      - shift_due_dates
+      - spread
+      - start_date
+      - unpaid
     ArrivalEnum:
       enum:
       - PRESENT
@@ -17058,9 +17959,27 @@ components:
       - salaries_count
       - total_collected
       - total_salaries
+    BelowEnum:
+      enum:
+      - REPEAT
+      - DECIDE
+      type: string
+      description: |-
+        * `REPEAT` - Redoublent
+        * `DECIDE` - Au cas par cas
     BlankEnum:
       enum:
       - ''
+    Blocker:
+      type: object
+      properties:
+        step:
+          type: integer
+        message:
+          type: string
+      required:
+      - message
+      - step
     BulkSubjects:
       type: object
       properties:
@@ -17591,7 +18510,17 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ChildHonorRoll'
+        years:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChildYear'
+        annual:
+          allOf:
+          - $ref: '#/components/schemas/Annual'
+          nullable: true
+          description: Une fois les 6 séquences publiées.
       required:
+      - annual
       - appreciation
       - child
       - class_average
@@ -17604,6 +18533,7 @@ components:
       - selected_sequence
       - sequences
       - subjects
+      - years
     ChildTuition:
       type: object
       properties:
@@ -17624,6 +18554,13 @@ components:
         reference_date:
           type: string
           format: date
+        years:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChildYear'
+        is_waived:
+          type: boolean
+          description: L'école ne réclame plus le reste à payer.
         installments:
           type: array
           items:
@@ -17635,6 +18572,7 @@ components:
       required:
       - child
       - installments
+      - is_waived
       - next_installment
       - overall_status
       - payments
@@ -17642,6 +18580,29 @@ components:
       - total_due
       - total_paid
       - total_remaining
+      - years
+    ChildYear:
+      type: object
+      description: Une année de l'enfant, la plus récente d'abord.
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+        is_active:
+          type: boolean
+        classroom_name:
+          type: string
+        remaining_amount:
+          type: integer
+          description: Reste à payer ; 0 si l'école ne le réclame plus.
+      required:
+      - classroom_name
+      - id
+      - is_active
+      - label
+      - remaining_amount
     Children:
       type: object
       properties:
@@ -17651,6 +18612,36 @@ components:
             $ref: '#/components/schemas/Child'
       required:
       - results
+    ClassAnswer:
+      type: object
+      properties:
+        key:
+          type: string
+          maxLength: 36
+        source:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          maxLength: 50
+        level:
+          type: string
+          format: uuid
+        capacity:
+          type: integer
+          maximum: 32767
+          minimum: 1
+          nullable: true
+        kept:
+          type: boolean
+      required:
+      - capacity
+      - kept
+      - key
+      - level
+      - name
+      - source
     ClassList:
       type: object
       properties:
@@ -18028,6 +19019,40 @@ components:
       required:
       - marks
       - reason
+    Counts:
+      type: object
+      properties:
+        admitted:
+          type: integer
+        repeats:
+          type: integer
+        leaves:
+          type: integer
+        undecided:
+          type: integer
+      required:
+      - admitted
+      - leaves
+      - repeats
+      - undecided
+    Created:
+      type: object
+      properties:
+        year:
+          type: string
+          format: uuid
+        label:
+          type: string
+        is_active:
+          type: boolean
+        skipped_lessons:
+          type: integer
+          description: 'Cours non repris : deux à la même heure.'
+      required:
+      - is_active
+      - label
+      - skipped_lessons
+      - year
     CurrencyEnum:
       enum:
       - XAF
@@ -18121,6 +19146,24 @@ components:
       required:
       - date
       - results
+    Debts:
+      type: object
+      properties:
+        waived:
+          type: boolean
+          description: Ne plus réclamer les impayés de cette année.
+      required:
+      - waived
+    DebtsSummary:
+      type: object
+      properties:
+        students_count:
+          type: integer
+        amount:
+          type: integer
+      required:
+      - amount
+      - students_count
     Decision:
       type: object
       properties:
@@ -18370,6 +19413,25 @@ components:
       - CLOCK
       - LATE
       type: string
+    Enrolled:
+      type: object
+      properties:
+        admitted:
+          type: integer
+        repeats:
+          type: integer
+        leaves:
+          type: integer
+        undecided:
+          type: integer
+        enrolled:
+          type: integer
+      required:
+      - admitted
+      - enrolled
+      - leaves
+      - repeats
+      - undecided
     EnrollmentSummary:
       type: object
       properties:
@@ -18619,6 +19681,19 @@ components:
         * `RUNNING` - En cours
         * `COMPLETED` - Terminé
         * `FAILED` - Échec
+    FeeAnswer:
+      type: object
+      properties:
+        classroom:
+          type: string
+          maxLength: 36
+        amount:
+          type: integer
+          maximum: 2000000000
+          minimum: 1
+      required:
+      - amount
+      - classroom
     FeeClassroom:
       type: object
       properties:
@@ -18776,6 +19851,16 @@ components:
       - is_active
       - is_archived
       - label
+    FeesEnum:
+      enum:
+      - SAME
+      - RAISE
+      - LATER
+      type: string
+      description: |-
+        * `SAME` - Même montant
+        * `RAISE` - Avec une hausse
+        * `LATER` - Plus tard
     FinancialSummary:
       type: object
       properties:
@@ -20025,6 +21110,14 @@ components:
       description: |-
         * `FR` - Français
         * `EN` - Anglais
+    LastLevelEnum:
+      enum:
+      - LEAVE
+      - DECIDE
+      type: string
+      description: |-
+        * `LEAVE` - Quittent l'école
+        * `DECIDE` - Au cas par cas
     LateArrival:
       type: object
       properties:
@@ -21955,6 +23048,18 @@ components:
       - student_name
       - subject
       - updated_at
+    PassOutcomeEnum:
+      enum:
+      - ADMITTED
+      - REPEATS
+      - LEAVES
+      - UNDECIDED
+      type: string
+      description: |-
+        * `ADMITTED` - Admis
+        * `REPEATS` - Redouble
+        * `LEAVES` - Quitte l'école
+        * `UNDECIDED` - À décider
     PassStatusEnum:
       enum:
       - PASS
@@ -22002,6 +23107,10 @@ components:
         is_archived:
           type: boolean
           readOnly: true
+        debts_waived:
+          type: boolean
+          readOnly: true
+          title: Impayés plus réclamés
         created_at:
           type: string
           format: date-time
@@ -22439,6 +23548,17 @@ components:
           format: date-time
           readOnly: true
           nullable: true
+    PatchedSaveAnswers:
+      type: object
+      properties:
+        step:
+          type: integer
+          maximum: 6
+          minimum: 1
+        answers:
+          type: object
+          additionalProperties: {}
+          description: Une partie des réponses suffit.
     PatchedScheduleSettingsWrite:
       type: object
       description: Seulement ce qui change ; le reste ne bouge pas.
@@ -23076,6 +24196,18 @@ components:
       - id
       - name
       - start_time
+    PeriodAnswer:
+      type: object
+      properties:
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+      required:
+      - end_date
+      - start_date
     PeriodWrite:
       type: object
       properties:
@@ -23148,6 +24280,59 @@ components:
           type: string
       required:
       - photo_url
+    Plan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        year:
+          type: string
+          format: uuid
+          nullable: true
+        step:
+          type: integer
+        source_label:
+          type: string
+        answers:
+          $ref: '#/components/schemas/Answers'
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanNamed'
+        teachers:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanTeacher'
+        source_classes:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceClass'
+        inactive_teachers:
+          type: array
+          items:
+            type: string
+        debts:
+          $ref: '#/components/schemas/DebtsSummary'
+        pupils:
+          $ref: '#/components/schemas/Counts'
+        blockers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Blocker'
+      required:
+      - answers
+      - blockers
+      - debts
+      - id
+      - inactive_teachers
+      - levels
+      - pupils
+      - source_classes
+      - source_label
+      - step
+      - teachers
+      - year
     PlanEnum:
       enum:
       - STARTER
@@ -23158,6 +24343,110 @@ components:
         * `STARTER` - Starter
         * `STANDARD` - Standard
         * `PREMIUM` - Premium
+    PlanNamed:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    PlanPost:
+      type: object
+      properties:
+        classroom:
+          type: string
+          maxLength: 36
+        section:
+          $ref: '#/components/schemas/LanguageSectionEnum'
+        teacher:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - classroom
+      - section
+      - teacher
+    PlanRow:
+      type: object
+      description: Une préparation dans la liste des années.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        label:
+          type: string
+          readOnly: true
+        source_year:
+          type: string
+          format: uuid
+          readOnly: true
+          title: Année de départ
+        year:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+          title: Année créée
+        step:
+          type: integer
+          readOnly: true
+          title: Étape
+        waiting_count:
+          type: integer
+          readOnly: true
+          description: Élèves de l'année de départ pas encore réinscrits, hors départs.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Créé le
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Modifié le
+      required:
+      - created_at
+      - id
+      - label
+      - source_year
+      - step
+      - updated_at
+      - waiting_count
+      - year
+    PlanRows:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanRow'
+        years:
+          type: array
+          items:
+            $ref: '#/components/schemas/YearCount'
+      required:
+      - results
+      - years
+    PlanTeacher:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        section:
+          $ref: '#/components/schemas/LanguageSectionEnum'
+      required:
+      - id
+      - name
+      - section
     PlatformDashboard:
       type: object
       properties:
@@ -23405,6 +24694,14 @@ components:
       - id
       - remark
       - replaced_by
+    PromotionEnum:
+      enum:
+      - NOW
+      - LATER
+      type: string
+      description: |-
+        * `NOW` - Maintenant
+        * `LATER` - Plus tard
     Publish:
       type: object
       properties:
@@ -23499,6 +24796,46 @@ components:
           nullable: true
       required:
       - updated_at
+    Pupil:
+      type: object
+      properties:
+        student:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+        last_name:
+          type: string
+        average:
+          type: number
+          format: double
+          nullable: true
+        sequences_count:
+          type: integer
+        debt:
+          type: integer
+        outcome:
+          $ref: '#/components/schemas/PassOutcomeEnum'
+        target:
+          type: string
+        reason:
+          type: string
+        is_custom:
+          type: boolean
+        is_enrolled:
+          type: boolean
+      required:
+      - average
+      - debt
+      - first_name
+      - is_custom
+      - is_enrolled
+      - last_name
+      - outcome
+      - reason
+      - sequences_count
+      - student
+      - target
     PupilCard:
       type: object
       description: '`card_code` : le contenu du QR de sa carte en service, s''il en
@@ -23523,6 +24860,39 @@ components:
       - id
       - last_name
       - photo_url
+    PupilClass:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        level:
+          type: string
+          format: uuid
+        counts:
+          $ref: '#/components/schemas/Counts'
+      required:
+      - counts
+      - id
+      - level
+      - name
+    PupilDecision:
+      type: object
+      properties:
+        outcome:
+          $ref: '#/components/schemas/PassOutcomeEnum'
+        target:
+          type: string
+          default: ''
+          maxLength: 36
+        reason:
+          type: string
+          default: ''
+          maxLength: 200
+      required:
+      - outcome
     PupilMark:
       type: object
       description: '`card_code` : le contenu du QR de sa carte en service, s''il en
@@ -23577,6 +24947,49 @@ components:
       - first_name
       - id
       - last_name
+    Pupils:
+      type: object
+      properties:
+        label:
+          type: string
+          description: Année où les élèves seront inscrits.
+        pass_average:
+          type: number
+          format: double
+        classrooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/PupilClass'
+        classroom:
+          type: string
+          format: uuid
+          nullable: true
+        targets:
+          type: array
+          items:
+            $ref: '#/components/schemas/Target'
+        counts:
+          $ref: '#/components/schemas/Counts'
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/Pupil'
+      required:
+      - classroom
+      - classrooms
+      - counts
+      - label
+      - pass_average
+      - students
+      - targets
+    RaiseUnitEnum:
+      enum:
+      - PERCENT
+      - AMOUNT
+      type: string
+      description: |-
+        * `PERCENT` - %
+        * `AMOUNT` - FCFA
     Ready:
       type: object
       properties:
@@ -25464,6 +26877,36 @@ components:
       - start_time
       - started
       - teachers
+    SourceClass:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        fee_total:
+          type: integer
+          nullable: true
+        installments_count:
+          type: integer
+        fr_subjects:
+          type: integer
+        en_subjects:
+          type: integer
+        fr_lessons:
+          type: integer
+        en_lessons:
+          type: integer
+      required:
+      - en_lessons
+      - en_subjects
+      - fee_total
+      - fr_lessons
+      - fr_subjects
+      - id
+      - installments_count
+      - name
     SpaceChild:
       type: object
       properties:
@@ -25534,6 +26977,16 @@ components:
       - parent
       - posts
       - requests
+    SpreadEnum:
+      enum:
+      - GROUPS
+      - BALANCE
+      - MANUAL
+      type: string
+      description: |-
+        * `GROUPS` - Garder les groupes
+        * `BALANCE` - Équilibrer
+        * `MANUAL` - À la main
     StaffFeeConfig:
       type: object
       description: Avec l'effectif et le total attendu, que les parents ne voient
@@ -25629,6 +27082,13 @@ components:
           $ref: '#/components/schemas/DocumentKindEnum'
       required:
       - kind
+    Start:
+      type: object
+      properties:
+        year:
+          type: string
+          format: uuid
+          description: 'Année déjà créée à la main : seul le passage est à faire.'
     Statement:
       type: object
       properties:
@@ -26370,6 +27830,27 @@ components:
       required:
       - description
       - subject
+    Target:
+      type: object
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        level:
+          type: string
+          format: uuid
+        capacity:
+          type: integer
+          nullable: true
+        pupils_count:
+          type: integer
+      required:
+      - capacity
+      - key
+      - level
+      - name
+      - pupils_count
     TeacherAssignment:
       type: object
       properties:
@@ -27127,6 +28608,14 @@ components:
       - unavailable
       type: string
       description: '* `unavailable` - unavailable'
+    UnpaidEnum:
+      enum:
+      - ENROLL
+      - HOLD
+      type: string
+      description: |-
+        * `ENROLL` - Avec un avertissement
+        * `HOLD` - En attente
     UnpaidRow:
       type: object
       properties:
@@ -27216,6 +28705,35 @@ components:
       - id
       - last_name
       - role
+    VacantPost:
+      type: object
+      properties:
+        classroom:
+          type: string
+          format: uuid
+        classroom_name:
+          type: string
+        section:
+          $ref: '#/components/schemas/LanguageSectionEnum'
+        subjects_count:
+          type: integer
+        lessons_count:
+          type: integer
+      required:
+      - classroom
+      - classroom_name
+      - lessons_count
+      - section
+      - subjects_count
+    VacantPosts:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/VacantPost'
+      required:
+      - results
     Verification:
       type: object
       properties:
@@ -27482,6 +29000,17 @@ components:
       - subject_name
       - teacher_name
       - total_students
+    YearCount:
+      type: object
+      properties:
+        year:
+          type: string
+          format: uuid
+        students_count:
+          type: integer
+      required:
+      - students_count
+      - year
     Zone:
       type: object
       description: Une information et son emplacement, depuis le coin en haut à gauche.

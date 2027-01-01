@@ -11,7 +11,13 @@ from dataclasses import dataclass, field
 
 from rest_framework.exceptions import NotFound
 
-from apps.academics.models import ClassroomTeacher, Enrollment, Student, StudentGuardian
+from apps.academics.models import (
+    ClassroomTeacher,
+    Enrollment,
+    Student,
+    StudentGuardian,
+)
+from apps.academics.visibility import parent_enrollments
 from apps.accounts.models import User
 from apps.accounts.school_access import linked_schools
 from apps.tenants.models import School
@@ -49,14 +55,22 @@ class Child:
         return self.enrollment and self.enrollment.academic_year
 
 
-def load_children(students) -> list[Child]:
-    """Enfants dans l'ordre reçu, en trois requêtes quel que soit leur nombre."""
-    children = [Child(student) for student in students.select_related("school")]
-    enrollments = (
-        Enrollment.objects.filter(student__in=[child.student.id for child in children])
+def visible_enrollments(students):
+    """Année active d'abord, puis de la plus récente à la plus ancienne."""
+    return (
+        parent_enrollments()
+        .filter(student__in=students)
         .select_related("classroom", "academic_year")
         .order_by("-academic_year__is_active", "-academic_year__start_date")
     )
+
+
+def load_children(students, year_id=None) -> list[Child]:
+    """Enfants dans l'ordre reçu, en trois requêtes quel que soit leur nombre."""
+    children = [Child(student) for student in students.select_related("school")]
+    enrollments = visible_enrollments([child.student.id for child in children])
+    if year_id:
+        enrollments = enrollments.filter(academic_year=year_id)
     latest = {}
     for enrollment in enrollments:
         latest.setdefault(enrollment.student_id, enrollment)
@@ -85,5 +99,10 @@ def get_child_student(user: User, student_id) -> Student:
     return student
 
 
-def get_child(user: User, student_id) -> Child:
-    return load_children(children_of(user).filter(pk=get_child_student(user, student_id).pk))[0]
+def get_child(user: User, student_id, year_id=None) -> Child:
+    """L'année demandée doit être une de celles de l'enfant, sinon 404."""
+    students = children_of(user).filter(pk=get_child_student(user, student_id).pk)
+    child = load_children(students, year_id)[0]
+    if year_id and child.enrollment is None:
+        raise NotFound("Année introuvable pour cet enfant.")
+    return child

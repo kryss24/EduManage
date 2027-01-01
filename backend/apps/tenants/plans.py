@@ -82,8 +82,10 @@ def limits_for(school: School) -> PlanLimits:
     return PLAN_LIMITS[school.plan]
 
 
-def ensure_quota(school: School, resource: str, academic_year: AcademicYear | None = None) -> None:
-    """Lève 409 `plan_quota_exceeded` si une création de plus dépasse l'offre.
+def ensure_quota(
+    school: School, resource: str, academic_year: AcademicYear | None = None, adding: int = 1
+) -> None:
+    """Lève 409 `plan_quota_exceeded` si `adding` créations de plus dépassent l'offre.
 
     À appeler dans la transaction de la création : l'école est verrouillée
     jusqu'à la fin de celle-ci, donc deux créations simultanées ne peuvent pas
@@ -107,7 +109,7 @@ def ensure_quota(school: School, resource: str, academic_year: AcademicYear | No
         # Un élève parti (désactivé) libère sa place.
         queryset = queryset.filter(student__is_active=True)
 
-    if queryset.count() >= limit:
+    if queryset.count() + adding > limit:
         raise BusinessError(
             f"L'offre {locked.get_plan_display()} est limitée à {limit} {label} par année "
             "scolaire. Passez à une offre supérieure pour en ajouter.",

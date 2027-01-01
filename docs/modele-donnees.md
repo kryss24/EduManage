@@ -379,6 +379,13 @@ les coefficients peuvent changer ensuite. Voir
 - `SalaryLine` : détail d'un versement, écrit une fois. La somme des lignes est le montant payé.
 - `salary` rempli sur une heure, une correction ou une retenue : elle est réglée et ne change plus.
 
+### Nouvelle année : `rollover.YearPlan`, `PupilDecision`, `VacantPost`
+
+- `YearPlan` : année de départ, étape et réponses (JSON). `year` reste vide tant que rien n'est créé ; une seule préparation ouverte par école.
+- `PupilDecision` : décision de la direction pour un élève, ou décision appliquée à sa réinscription. `target` désigne une classe prévue, puis la vraie classe.
+- `VacantPost` : section d'une classe recopiée sans enseignant. Supprimé dès qu'il est pourvu.
+- `AcademicYear.debts_waived` : impayés cachés aux parents, jamais effacés.
+
 ### Modèles de l'école : `reports.DocumentTemplate`, `TemplatePage`, `TemplateVersion`
 
 - `DocumentTemplate` : type (bulletin, carte ou tableau d'honneur), nom, taille en mm, `zones` (brouillon), `is_used`, `archived_at`. Un seul utilisé par école et par type.

@@ -14,7 +14,13 @@ from apps.scheduling.api.serializers import WeekQuerySerializer, WeekSerializer
 from apps.scheduling.weeks import lessons_of_week, week_view
 
 from .access import PARENT_PERMISSIONS, validated
-from .parent_queries import child_overview, child_results, child_tuition
+from .parent_queries import (
+    child_annual,
+    child_overview,
+    child_results,
+    child_tuition,
+    child_years,
+)
 from .parent_serializers import (
     ChildOverviewSerializer,
     ChildrenSerializer,
@@ -23,6 +29,7 @@ from .parent_serializers import (
     ChildTuitionSerializer,
     ParentProfileSerializer,
     SequenceQuerySerializer,
+    YearQuerySerializer,
 )
 
 
@@ -33,6 +40,10 @@ class ParentChildViewSet(ViewSet):
 
     def _child(self, student_id):
         return get_child(self.request.user, student_id)
+
+    def _child_of_year(self, student_id):
+        query = validated(YearQuerySerializer, self.request.query_params)
+        return get_child(self.request.user, student_id, query.get("academic_year"))
 
     def _sequence_id(self):
         return validated(SequenceQuerySerializer, self.request.query_params).get("sequence")
@@ -57,16 +68,20 @@ class ParentChildViewSet(ViewSet):
         responses=ChildResultsSerializer,
     )
     def results(self, request, student_id=None):
-        child = self._child(student_id)
+        child = self._child_of_year(student_id)
         data = child_results(child.student.school, child, self._sequence_id())
         data["honor_rolls"] = honor_rolls_of(child.student)
+        data["years"] = child_years(child)
+        data["annual"] = child_annual(child, [item["average"] for item in data["evolution"]])
         return Response(ChildResultsSerializer(data).data)
 
     @extend_schema(
-        summary="Pension, paiements et reçus d'un enfant", responses=ChildTuitionSerializer
+        summary="Pension, paiements et reçus d'un enfant",
+        parameters=[YearQuerySerializer],
+        responses=ChildTuitionSerializer,
     )
     def tuition(self, request, student_id=None):
-        child = self._child(student_id)
+        child = self._child_of_year(student_id)
         data = child_tuition(child.student.school, child)
         return Response(ChildTuitionSerializer(data).data)
 

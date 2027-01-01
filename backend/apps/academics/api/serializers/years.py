@@ -24,10 +24,19 @@ class AcademicYearSerializer(SchoolAwareSerializer):
             "end_date",
             "is_active",
             "is_archived",
+            "debts_waived",
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["id", "school", "is_active", "is_archived", "created_at", "updated_at"]
+        read_only_fields = [
+            "id",
+            "school",
+            "is_active",
+            "is_archived",
+            "debts_waived",
+            "created_at",
+            "updated_at",
+        ]
 
     def validate(self, attrs):
         # Vérification année archivée en cas de modification
@@ -74,3 +83,7 @@ class AcademicYearSerializer(SchoolAwareSerializer):
                 )
 
         return attrs
+
+
+class DebtsSerializer(serializers.Serializer):
+    waived = serializers.BooleanField(help_text="Ne plus réclamer les impayés de cette année.")

@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import datetime
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from django.db.models import Count, Q, Sum
 from rest_framework.exceptions import NotFound
 
 from apps.academics.api.services.context import school_midnight, school_today
 from apps.academics.models import AcademicYear, Classroom, Enrollment, Student, StudentGuardian
+from apps.academics.visibility import parent_enrollments
 from apps.accounts.models import User
 from apps.accounts.scoping import students_visible_to
 from apps.finance.dues import OVERDUE, installment_status, overall_status
@@ -169,6 +170,15 @@ def student_accounts(
         _account(enrollment, configs.get(enrollment.classroom_id), paid, today, grace)
         for enrollment in enrollments
     ]
+
+
+def accounts_for_parent(accounts: list[Account], student, year) -> list[Account]:
+    """Ni année à venir, ni impayé que l'école ne réclame plus."""
+    if not parent_enrollments().filter(student=student, academic_year=year).exists():
+        return []
+    if not year.hides_debts:
+        return accounts
+    return [replace(account, installments=[], total_due=account.total_paid) for account in accounts]
 
 
 def _total_since(payments, school: School, day: datetime.date) -> int:

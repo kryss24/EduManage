@@ -8,6 +8,7 @@ from apps.finance.api.payment_serializers import AccountInstallmentSerializer
 from apps.finance.dues import TUITION_STATUSES
 from apps.finance.models import Payment
 from apps.grades.models import HonorPeriod
+from apps.rollover.models import Outcome
 from apps.tenants.plans import limits_for
 
 
@@ -38,8 +39,30 @@ class ChildrenSerializer(serializers.Serializer):
     results = ChildSerializer(many=True)
 
 
-class SequenceQuerySerializer(serializers.Serializer):
+class YearQuerySerializer(serializers.Serializer):
+    academic_year = serializers.UUIDField(required=False)
+
+
+class SequenceQuerySerializer(YearQuerySerializer):
     sequence = serializers.UUIDField(required=False)
+
+
+class ChildYearSerializer(serializers.Serializer):
+    """Une année de l'enfant, la plus récente d'abord."""
+
+    id = serializers.UUIDField(source="academic_year.id")
+    label = serializers.CharField(source="academic_year.label")
+    is_active = serializers.BooleanField(source="academic_year.is_active")
+    classroom_name = serializers.CharField(source="classroom.name")
+    remaining_amount = serializers.IntegerField(
+        help_text="Reste à payer ; 0 si l'école ne le réclame plus."
+    )
+
+
+class AnnualSerializer(serializers.Serializer):
+    average = serializers.FloatField()
+    outcome = serializers.ChoiceField(choices=Outcome.choices, allow_null=True)
+    next_classroom_name = serializers.CharField(allow_blank=True)
 
 
 class PublishedSequenceSerializer(serializers.Serializer):
@@ -97,6 +120,8 @@ class ChildHonorRollSerializer(serializers.Serializer):
 class ChildResultsSerializer(_ResultHeaderSerializer):
     subjects = SubjectResultSerializer(many=True)
     honor_rolls = ChildHonorRollSerializer(many=True)
+    years = ChildYearSerializer(many=True)
+    annual = AnnualSerializer(allow_null=True, help_text="Une fois les 6 séquences publiées.")
 
 
 class NextInstallmentSerializer(serializers.Serializer):
@@ -147,6 +172,8 @@ class ChildPaymentSerializer(serializers.ModelSerializer):
 class ChildTuitionSerializer(TuitionSummarySerializer):
     child = ChildSerializer()
     reference_date = serializers.DateField()
+    years = ChildYearSerializer(many=True)
+    is_waived = serializers.BooleanField(help_text="L'école ne réclame plus le reste à payer.")
     installments = AccountInstallmentSerializer(many=True)
     payments = ChildPaymentSerializer(many=True)
 

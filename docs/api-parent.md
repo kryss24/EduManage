@@ -22,8 +22,8 @@ Contrats d'origine : [`parent.md`](api-contracts/parent.md) et [`school-notices.
 |---|---|
 | `GET /api/parent/children/` | École, nom, classe, année, enseignants FR et EN |
 | `GET /api/parent/children/{id}/overview/?sequence=` | Moyenne, rang, cinq notes, évolution, résumé de la pension |
-| `GET /api/parent/children/{id}/results/?sequence=` | Notes par matière et évolution |
-| `GET /api/parent/children/{id}/tuition/` | Tranches, paiements, prochaine échéance, adresse des reçus |
+| `GET /api/parent/children/{id}/results/?sequence=&academic_year=` | Notes par matière, évolution, années de l'enfant et moyenne annuelle |
+| `GET /api/parent/children/{id}/tuition/?academic_year=` | Tranches, paiements, prochaine échéance, adresse des reçus et années de l'enfant |
 
 L'année est l'année active, sinon la dernière où l'enfant était inscrit. Un enfant parti reste visible.
 

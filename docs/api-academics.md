@@ -116,6 +116,7 @@ Permet au frontend de charger en un seul appel l'état actif de l'établissement
 - `end_date` (date `YYYY-MM-DD`, obligatoire) : Doit être postérieure à `start_date`. Ne doit pas chevaucher une autre année de la même école.
 - `is_active` (booléen, lecture seule) : Modifiable uniquement via `/activate/`.
 - `is_archived` (booléen, lecture seule) : Modifiable uniquement via `/archive/`.
+- `debts_waived` (booléen, lecture seule) : impayés cachés aux parents. Modifiable via `PUT /debts/`.
 - `created_at`, `updated_at` (lecture seule)
 
 ### Filtres et recherche
@@ -135,7 +136,7 @@ Permet au frontend de charger en un seul appel l'état actif de l'établissement
 - Marque l'année comme archivée (`is_archived = true`).
 - **Erreurs** :
   - `409 Conflict` si l'année est encore active : message `"Impossible d'archiver l'année scolaire active. Veuillez activer d'abord une autre année scolaire."`.
-- **Règle Année Archivée** : Une fois archivée, l'année devient en **lecture seule stricte**. Toute tentative de modification (`PATCH`), suppression (`DELETE`), ajout de séquence ou de classe renvoie `409 Conflict` avec `{"code": "year_archived"}`.
+- **Règle Année Archivée** : Une fois archivée, l'année devient en **lecture seule stricte**. Toute tentative de modification (`PATCH`), suppression (`DELETE`), ajout de séquence ou de classe renvoie `409 Conflict` avec `{"code": "year_archived"}`. Ses impayés restent payables.
 
 #### 3. Génération des séquences (`POST /years/{id}/generate-sequences/`)
 Crée les 6 séquences de l'année scolaire en une transaction atomique.

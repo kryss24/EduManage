@@ -6,6 +6,7 @@ from django.db import transaction
 from rest_framework.exceptions import NotFound, ValidationError
 
 from apps.academics.models import AcademicYear, Classroom, ClassroomTeacher, Teacher
+from apps.academics.signals import teacher_assigned
 from apps.core.audit import record_audit
 from apps.scheduling.occupancy import give_lessons_to
 
@@ -47,6 +48,7 @@ def add_assignment(classroom: Classroom, teacher: Teacher, request) -> Classroom
         school=classroom.school, classroom=classroom, teacher=teacher, section=section
     )
     _audit(request, "assign_teacher", classroom, teacher.id, section)
+    teacher_assigned.send(ClassroomTeacher, classroom=classroom, teacher=teacher)
     return assignment
 
 

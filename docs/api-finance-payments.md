@@ -30,7 +30,7 @@ Le caissier n'a pas accès aux élèves ni aux classes : ces routes lui donnent 
 
 ## 3. Encaisser
 
-- L'élève est inscrit dans la classe de la tranche ; l'année n'est pas archivée ; le mode de paiement est accepté par l'école.
+- L'élève est inscrit dans la classe de la tranche  ; le mode de paiement est accepté par l'école.
 - **FIN-02** : le cumul des paiements valides ne dépasse jamais la tranche. Deux paiements simultanés passent l'un après l'autre.
 - **FIN-01** : le reçu `EDU-AAAA-XXXXXX` est créé dans la même transaction. `AAAA` est l'année civile, à l'heure de l'école. La suite est propre à chaque école, sans trou ni doublon. Un numéro ne resert jamais, même après une annulation.
 - Une tranche se paie **en autant de versements que voulu**, chacun avec son reçu.
@@ -43,7 +43,7 @@ La réponse est gardée 48 h (`apps/core/idempotency.py`, réutilisable). Au-del
 
 ## 4. Annuler
 
-Définitif. Le paiement et son reçu restent visibles, marqués annulés, et sortent de tous les totaux. Impossible dans une année archivée.
+Définitif. Le paiement et son reçu restent visibles, marqués annulés, et sortent de tous les totaux. Possible aussi dans une année archivée.
 
 ## 5. Statut d'une tranche
 
@@ -75,7 +75,6 @@ Définitif. Le paiement et son reçu restent visibles, marqués annulés, et sor
 | 409 | `fee_config_missing` | La classe de l'élève n'a pas de pension |
 | 409 | `payment_already_cancelled` | Seconde annulation |
 | 409 | `idempotency_key_reused` | Clé déjà utilisée |
-| 409 | `year_archived` | Année archivée |
 
 ## 9. Effets sur les autres modules
 

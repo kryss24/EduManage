@@ -34,5 +34,6 @@ ENUM_NAMES = {
     "RollCallModeEnum": "apps.tenants.presence_settings.RollCallMode",
     "MarkEnum": "apps.attendance.models.Mark",
     "AbsenceStateEnum": "apps.attendance.summary.STATES",
+    "PassOutcomeEnum": "apps.rollover.models.Outcome",
     "JustificationStatusEnum": "apps.attendance.models.Justification.Status",
 }
