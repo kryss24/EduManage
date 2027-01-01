@@ -16,6 +16,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "verify:prod": "node scripts/check-prod-bundle.mjs",
+    "guides:captures": "node scripts/help-shots.mjs",
     "api:types": "sh -c 'docker compose -f ../docker-compose.yml run --rm -T backend python manage.py spectacular --format openapi-json > /tmp/edumanage-openapi.json && openapi-typescript /tmp/edumanage-openapi.json -o src/api/generated/schema.ts'"
   },
   "dependencies": {

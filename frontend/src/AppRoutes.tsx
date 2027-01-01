@@ -55,6 +55,8 @@ import {
   ParentSupportPage,
   ParentNotificationsPage,
   ParentProfilePage,
+  HelpPage,
+  GuidePage,
 } from './lazyPages'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -76,6 +78,8 @@ const PARENT_ROUTES = (
       <Route path="/parent/support" element={<ParentSupportPage />} />
       <Route path="/parent/notifications" element={<ParentNotificationsPage />} />
       <Route path="/parent/profile" element={<ParentProfilePage />} />
+      <Route path="/parent/help" element={<HelpPage />} />
+      <Route path="/parent/help/:slug" element={<GuidePage />} />
     </Route>
   </Route>
 )
@@ -277,6 +281,8 @@ export function AppRoutes() {
                     </ProtectedRoute>
                   }
                 />
+                <Route path="/help" element={<HelpPage />} />
+                <Route path="/help/:slug" element={<GuidePage />} />
                 <Route path="/account" element={<AccountPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
               </Route>

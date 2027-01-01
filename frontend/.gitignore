@@ -80,5 +80,6 @@ Thumbs.db
 .vercel
 .env*
 dist-e2e
+dist-captures
 playwright-report
 test-results

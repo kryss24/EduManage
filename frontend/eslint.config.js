@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'dist-e2e', 'playwright-report', 'test-results', '.vercel', 'public/mockServiceWorker.js', 'coverage']),
+  globalIgnores(['dist', 'dist-e2e', 'dist-captures', 'playwright-report', 'test-results', '.vercel', 'public/mockServiceWorker.js', 'coverage']),
   {
     files: ['scripts/**/*.mjs'],
     languageOptions: {

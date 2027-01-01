@@ -1,0 +1,330 @@
+{
+  "absences-appels": [
+    816,
+    420
+  ],
+  "absences-jour": [
+    816,
+    340
+  ],
+  "absences-motifs": [
+    816,
+    420
+  ],
+  "annee-bouton": [
+    816,
+    340
+  ],
+  "annee-creer": [
+    816,
+    340
+  ],
+  "annee-questions": [
+    816,
+    460
+  ],
+  "annee-quitter": [
+    816,
+    340
+  ],
+  "annuler-ligne": [
+    816,
+    340
+  ],
+  "annuler-motif": [
+    512,
+    372
+  ],
+  "appel-cours": [
+    390,
+    380
+  ],
+  "appel-marquer": [
+    390,
+    380
+  ],
+  "appel-terminer": [
+    390,
+    380
+  ],
+  "bulletins-archive": [
+    816,
+    340
+  ],
+  "bulletins-classement": [
+    816,
+    340
+  ],
+  "bulletins-un": [
+    816,
+    340
+  ],
+  "cartes-bouton": [
+    390,
+    380
+  ],
+  "classes-fiche": [
+    512,
+    420
+  ],
+  "classes-import": [
+    768,
+    340
+  ],
+  "classes-liste": [
+    816,
+    340
+  ],
+  "demandes-liste": [
+    816,
+    420
+  ],
+  "demandes-regle": [
+    816,
+    340
+  ],
+  "demandes-reponse": [
+    816,
+    340
+  ],
+  "eleves-fiche": [
+    672,
+    420
+  ],
+  "eleves-import": [
+    768,
+    340
+  ],
+  "eleves-liste": [
+    816,
+    340
+  ],
+  "eleves-tuteurs": [
+    672,
+    420
+  ],
+  "emploi-case": [
+    816,
+    460
+  ],
+  "emploi-classe": [
+    816,
+    340
+  ],
+  "emploi-reglages": [
+    816,
+    340
+  ],
+  "emploi-semaine": [
+    816,
+    340
+  ],
+  "encaisser-bouton": [
+    816,
+    340
+  ],
+  "encaisser-eleve": [
+    816,
+    340
+  ],
+  "encaisser-montant": [
+    512,
+    460
+  ],
+  "encaisser-recu": [
+    512,
+    255
+  ],
+  "enseignants-classes": [
+    672,
+    340
+  ],
+  "enseignants-fiche": [
+    672,
+    420
+  ],
+  "enseignants-liste": [
+    816,
+    340
+  ],
+  "envoi-classe": [
+    390,
+    460
+  ],
+  "envoi-soumettre": [
+    390,
+    380
+  ],
+  "honneur-choix": [
+    816,
+    340
+  ],
+  "honneur-imprimer": [
+    816,
+    340
+  ],
+  "honneur-retirer": [
+    816,
+    340
+  ],
+  "horsligne-garder": [
+    358,
+    363
+  ],
+  "horsligne-preparer": [
+    390,
+    380
+  ],
+  "impayes-liste": [
+    816,
+    420
+  ],
+  "impayes-retard": [
+    816,
+    340
+  ],
+  "mot-ecrire": [
+    358,
+    460
+  ],
+  "mot-liste": [
+    390,
+    380
+  ],
+  "mots-ecrire": [
+    512,
+    468
+  ],
+  "mots-liste": [
+    816,
+    340
+  ],
+  "mots-valider": [
+    816,
+    420
+  ],
+  "notes-publier": [
+    512,
+    305
+  ],
+  "notes-validation": [
+    816,
+    460
+  ],
+  "notes-valider": [
+    816,
+    340
+  ],
+  "parent-absences-lien": [
+    388,
+    380
+  ],
+  "parent-alertes": [
+    388,
+    380
+  ],
+  "parent-assistance": [
+    388,
+    300
+  ],
+  "parent-demande": [
+    388,
+    460
+  ],
+  "parent-emploi": [
+    388,
+    460
+  ],
+  "parent-emploi-lien": [
+    388,
+    380
+  ],
+  "parent-installer": [
+    388,
+    300
+  ],
+  "parent-motdepasse": [
+    358,
+    420
+  ],
+  "parent-motdepasse-lien": [
+    388,
+    300
+  ],
+  "parent-motif": [
+    388,
+    480
+  ],
+  "parent-motif-lien": [
+    388,
+    380
+  ],
+  "parent-notes": [
+    388,
+    520
+  ],
+  "parent-pension": [
+    388,
+    380
+  ],
+  "parent-recu": [
+    388,
+    460
+  ],
+  "parent-recus": [
+    388,
+    380
+  ],
+  "parent-resultats": [
+    388,
+    300
+  ],
+  "pension-copier": [
+    816,
+    340
+  ],
+  "pension-onglet": [
+    816,
+    420
+  ],
+  "pension-tranches": [
+    816,
+    460
+  ],
+  "pointer-bouton": [
+    390,
+    380
+  ],
+  "recu-imprimer": [
+    896,
+    460
+  ],
+  "recu-ligne": [
+    816,
+    340
+  ],
+  "saisie-enregistrer": [
+    390,
+    380
+  ],
+  "saisie-grille": [
+    390,
+    380
+  ],
+  "saisie-matiere": [
+    390,
+    380
+  ],
+  "salaire-liste": [
+    390,
+    460
+  ],
+  "salaires-liste": [
+    816,
+    340
+  ],
+  "salaires-payer": [
+    512,
+    460
+  ]
+}

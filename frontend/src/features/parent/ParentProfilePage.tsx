@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { extractFieldErrors, getHumanErrorMessage } from '../../api/errors'
 import type { ParentProfileDto } from '../../api/types/parent'
 import { useAuth } from '../../auth'
@@ -113,6 +113,12 @@ export function ParentProfilePage() {
             >
               Changer le mot de passe
             </Button>
+            <Link
+              to="/parent/help"
+              className="block w-full text-center text-sm text-[var(--color-action)] underline"
+            >
+              Aide
+            </Link>
             <InstallAppButton className="block w-full text-center text-sm text-[var(--color-action)] underline" />
           </div>
 

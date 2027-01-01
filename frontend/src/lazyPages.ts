@@ -261,3 +261,11 @@ export const RoomPostersPage = lazy(() =>
 export const NewYearPage = lazy(() =>
   import('./features/newYear/NewYearPage').then((m) => ({ default: m.NewYearPage })),
 )
+
+export const HelpPage = lazy(() =>
+  import('./features/help/HelpPage').then((m) => ({ default: m.HelpPage })),
+)
+
+export const GuidePage = lazy(() =>
+  import('./features/help/GuidePage').then((m) => ({ default: m.GuidePage })),
+)
