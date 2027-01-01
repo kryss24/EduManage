@@ -308,6 +308,23 @@ body {
     break-before: page;
   }
 
+  /* Un guide ne sépare jamais une étape de son image. */
+  .guide-step {
+    break-inside: avoid;
+    padding-block: 3mm;
+    margin-top: 0;
+  }
+
+  .guide-step img {
+    width: auto;
+    max-height: 56mm;
+    margin-top: 2mm;
+  }
+
+  .guide-print + .guide-print {
+    break-before: page;
+  }
+
   @page {
     margin: 10mm;
   }

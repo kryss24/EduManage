@@ -104,6 +104,8 @@ export function ParentLayout() {
       >
         {PARENT_TABS.map((tab) => {
           const isNotif = tab.id === 'parent-notifications'
+          // L'aide s'ouvre depuis le profil
+          const holdsHelp = tab.id === 'parent-profile' && pathname.startsWith('/parent/help')
           const notifLabel =
             isNotif && unreadCount > 0
               ? `${tab.label} (${unreadCount} non lue${unreadCount > 1 ? 's' : ''})`
@@ -117,7 +119,7 @@ export function ParentLayout() {
               aria-label={notifLabel}
               className={({ isActive }) =>
                 `relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-primary)] ${
-                  isActive
+                  isActive || holdsHelp
                     ? 'font-bold text-[var(--color-brand-navy)]'
                     : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
                 }`
@@ -136,7 +138,7 @@ export function ParentLayout() {
                       </span>
                     )}
                   </span>
-                  <span className={isActive ? 'highlighter' : ''}>{tab.label}</span>
+                  <span className={isActive || holdsHelp ? 'highlighter' : ''}>{tab.label}</span>
                 </>
               )}
             </NavLink>

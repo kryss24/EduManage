@@ -46,6 +46,7 @@ Fichiers relatifs à `frontend/src/`, sauf `e2e/` (dans `frontend/`).
 | | Installation | Manifeste, icônes, critères de Chromium | `e2e/hors-ligne.e2e.ts` | Partiel : installation sur un vrai téléphone à faire |
 | | Paie | Heures validées, rejetées ou corrigées, montant d'un vacataire, retenue d'un permanent, « Mes heures » | `features/payroll/Payroll.test.tsx`, `e2e/paie.e2e.ts` | Couvert |
 | | Nouvelle année | Six étapes, reprise et abandon, hausse de pension, poste à pourvoir, classe trop petite, admission avec motif, passage en plusieurs fois, année passée et impayé chez le parent | `features/newYear/NewYear.test.tsx`, `e2e/nouvelle-annee.e2e.ts` | Couvert ; backend prêt, pas encore relié |
+| | Aide | Guides du rôle ouvert seulement, recherche, guide suivant, impression de tout le guide, images présentes et refaites par le script, petit téléphone | `features/help/Help.test.tsx`, `scripts/help-shots.test.mjs`, `e2e/aide.e2e.ts` | Partiel : impression sur une vraie imprimante à faire |
 | | Accessibilité | axe, contrastes compris | `test/accessibility.test.tsx`, `e2e/qualite.e2e.ts` | Partiel : aucun essai avec un lecteur d'écran |
 | | Performance | Affichage sur réseau lent, poids des pages | `e2e/qualite.e2e.ts`, `npm run verify:prod` | Couvert |
 | | Sécurité | Cloisonnement par école et par rôle | `features/dashboard/Dashboards.test.tsx`, `features/payments/PaymentsPage.test.tsx` | Partiel : la protection réelle est côté backend |

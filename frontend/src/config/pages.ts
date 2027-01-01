@@ -113,6 +113,8 @@ export const PRIVATE_PAGES: ReadonlyArray<readonly [path: string, title: string]
   ['/support-requests', 'Demandes des parents'],
   ['/finance/hours/:id', 'Heures d’un enseignant'],
   ['/finance', 'Finance'],
+  ['/help/:slug', 'Guide'],
+  ['/help', 'Aide'],
   ['/account', 'Mon compte'],
   ['/settings/room-qr', 'Affiches des salles'],
   ['/settings/new-year/:id', 'Nouvelle année scolaire'],
@@ -124,5 +126,7 @@ export const PRIVATE_PAGES: ReadonlyArray<readonly [path: string, title: string]
   ['/parent/support', 'Assistance'],
   ['/parent/notifications', 'Notifications'],
   ['/parent/profile', 'Mon profil'],
+  ['/parent/help/:slug', 'Guide pour les parents'],
+  ['/parent/help', 'Aide aux parents'],
   ['/parent', 'Mes enfants'],
 ]

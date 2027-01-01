@@ -117,6 +117,15 @@ export function AppLayout() {
             ))}
           </nav>
 
+          <NavLink
+            to="/help"
+            onClick={() => setSidebarOpen(false)}
+            className={`shrink-0 h-12 pl-10 flex items-center text-base text-[var(--color-brand-navy)] border-t border-[var(--color-ruling)] ${SIDEBAR_FOCUS}`}
+          >
+            {({ isActive }) => (
+              <span className={isActive ? 'highlighter font-bold' : ''}>Aide</span>
+            )}
+          </NavLink>
           <InstallAppButton
             className={`shrink-0 h-12 pl-10 text-left text-sm text-[var(--color-action)] hover:underline border-t border-[var(--color-ruling)] ${SIDEBAR_FOCUS}`}
           />
